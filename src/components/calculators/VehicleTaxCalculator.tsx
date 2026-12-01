@@ -133,6 +133,12 @@ export default function VehicleTaxCalculator() {
     return num.toLocaleString('ru-KZ') + ' ₸';
   };
 
+  // Доля годовой суммы бывает с тиынами (16 475 / 2 = 8 237,50) — показываем их, а не округляем.
+  const formatPartial = (num: number) => {
+    const digits = Number.isInteger(num) ? 0 : 2;
+    return num.toLocaleString(NUMBER_LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits }) + ' ₸';
+  };
+
   const formatMRP = (rate: number) => {
     return `${rate} ${i18n.language === 'kk' ? 'АЕК' : 'МРП'} (${formatNumber(rate * MRP_2026)})`;
   };
@@ -343,6 +349,24 @@ export default function VehicleTaxCalculator() {
                 <span className="text-xl font-bold text-teal-700">{formatNumber(results.finalAmount)}</span>
               </div>
             </div>
+
+            {/* Годовая сумма — не обязательно сумма к оплате: при владении часть года налог
+                считают по месяцам (ст. 566 п. 3–4 НК РК). До 02.12.2026 итог был подписан
+                «К доплате до 1 апреля», и купившие или продавшие машину в течение года
+                принимали годовую сумму за свою. */}
+            {results.finalAmount > 0 && (
+              <div className="bg-gray-50 rounded-lg p-4">
+                <h3 className="text-sm font-medium text-gray-900 mb-1">
+                  {t('vehicle-tax.partialYearTitle')}
+                </h3>
+                <p className="text-gray-700 text-sm">
+                  {t('vehicle-tax.partialYearText', {
+                    half: formatPartial(results.finalAmount / 2),
+                    monthly: formatPartial(results.finalAmount / 12),
+                  })}
+                </p>
+              </div>
+            )}
 
             <div className="bg-amber-50 rounded-lg p-4 mt-6">
               <div className="flex items-start space-x-2">
