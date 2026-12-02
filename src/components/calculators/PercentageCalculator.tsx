@@ -164,7 +164,8 @@ export default function PercentageCalculator() {
       secondaryLabel: t('percentage.results.changeAmount'),
       secondaryValue: formatSignedNumber(changeAmount),
       formula: percentChangeValid
-        ? `(${formatNumber(changeToNumber ?? 0)} - ${formatNumber(changeFromNumber ?? 0)}) ÷ ${formatNumber(changeFromNumber ?? 0)} × 100 = ${formatSignedPercent(changePercent)}`
+        // Делитель — модуль старого значения (так и считается): при −10 → 5 раньше показывалось «÷ -10», а итог +150%.
+        ? `(${formatNumber(changeToNumber ?? 0)} − ${(changeFromNumber ?? 0) < 0 ? `(${formatNumber(changeFromNumber ?? 0)})` : formatNumber(changeFromNumber ?? 0)}) ÷ ${(changeFromNumber ?? 0) < 0 ? `|${formatNumber(changeFromNumber ?? 0)}|` : formatNumber(changeFromNumber ?? 0)} × 100 = ${formatSignedPercent(changePercent)}`
         : '',
       inputs: [
         { label: t('percentage.inputs.oldValue'), value: formatNumber(changeFromNumber ?? 0) },

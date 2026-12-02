@@ -53,12 +53,19 @@ export default function WallpaperCalculator() {
     const stripWidth = roll.width;
     const stripsNeeded = Math.ceil(perimeter / stripWidth);
 
-    // Длина одной полосы: высота + 10 см на подрезку сверху и снизу + рапорт (см → м).
+    // Длина полосы: высота + 10 см на подрезку сверху и снизу.
     // Без припуска при потолке 2,5 м из рулона выходило 4 полосы, а на деле 3.
     const TRIM = 0.1;
-    const stripLength = h + TRIM + (p / 100);
-    // Полос из одного рулона
-    const stripsPerRoll = Math.floor(roll.length / stripLength);
+    const baseLength = h + TRIM;
+    // Раппорт R: чтобы рисунок совпал, полосы режут с шагом, кратным R (ceil(база / R) × R),
+    // а начало рулона один раз подгоняют — теряется до R. Раньше к КАЖДОЙ полосе прибавлялся
+    // целый раппорт: при 2,7 м и 64 см выходило 2 полосы из рулона вместо 3 (17 рулонов вместо 12).
+    const R = p / 100;
+    const stripLength = R > 0 ? Math.ceil(baseLength / R - 1e-9) * R : baseLength;
+    const usableRoll = roll.length - R;
+    const stripsPerRoll = usableRoll >= baseLength
+      ? Math.floor((usableRoll - baseLength) / stripLength + 1e-9) + 1
+      : 0;
 
     if (stripsPerRoll <= 0) return null;
 

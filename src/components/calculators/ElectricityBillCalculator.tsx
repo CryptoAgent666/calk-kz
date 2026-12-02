@@ -159,12 +159,14 @@ export default function ElectricityBillCalculator() {
 
     const averageRate = totalAmount / kwhConsumed;
 
+    // Оценка — на человека: пороги ступеней тоже на человека, и 250 кВт·ч на семью из 4 — это мало, а не «высокое».
+    const perPerson = kwhConsumed / residentsCount;
     let recommendationKey = '';
-    if (kwhConsumed > 200) {
+    if (perPerson > 200) {
       recommendationKey = 'calculators:electricity.recommendationHigh';
-    } else if (kwhConsumed > 150) {
+    } else if (perPerson > 150) {
       recommendationKey = 'calculators:electricity.recommendationAboveAverage';
-    } else if (kwhConsumed < 50) {
+    } else if (perPerson < 50) {
       recommendationKey = 'calculators:electricity.recommendationLow';
     } else {
       recommendationKey = 'calculators:electricity.recommendationModerate';
@@ -378,31 +380,31 @@ export default function ElectricityBillCalculator() {
 
             {results.recommendationKey && (
               <div className={`rounded-lg p-4 ${
-                parseFloat(consumption) > 200 ? 'bg-red-50 border border-red-200' :
-                parseFloat(consumption) > 150 ? 'bg-amber-50 border border-amber-200' :
-                parseFloat(consumption) < 50 ? 'bg-green-50 border border-green-200' :
+                parseFloat(consumption) / residentsCount > 200 ? 'bg-red-50 border border-red-200' :
+                parseFloat(consumption) / residentsCount > 150 ? 'bg-amber-50 border border-amber-200' :
+                parseFloat(consumption) / residentsCount < 50 ? 'bg-green-50 border border-green-200' :
                 'bg-blue-50 border border-blue-200'
               }`}>
                 <div className="flex items-start space-x-2">
                   <Lightbulb className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
-                    parseFloat(consumption) > 200 ? 'text-red-600' :
-                    parseFloat(consumption) > 150 ? 'text-amber-600' :
-                    parseFloat(consumption) < 50 ? 'text-green-600' :
+                    parseFloat(consumption) / residentsCount > 200 ? 'text-red-600' :
+                    parseFloat(consumption) / residentsCount > 150 ? 'text-amber-600' :
+                    parseFloat(consumption) / residentsCount < 50 ? 'text-green-600' :
                     'text-blue-600'
                   }`} />
                   <div>
                     <h3 className={`font-medium mb-1 ${
-                      parseFloat(consumption) > 200 ? 'text-red-900' :
-                      parseFloat(consumption) > 150 ? 'text-amber-900' :
-                      parseFloat(consumption) < 50 ? 'text-green-900' :
+                      parseFloat(consumption) / residentsCount > 200 ? 'text-red-900' :
+                      parseFloat(consumption) / residentsCount > 150 ? 'text-amber-900' :
+                      parseFloat(consumption) / residentsCount < 50 ? 'text-green-900' :
                       'text-blue-900'
                     }`}>
                       {t('electricity.consumptionAssessment')}
                     </h3>
                     <p className={`text-sm ${
-                      parseFloat(consumption) > 200 ? 'text-red-800' :
-                      parseFloat(consumption) > 150 ? 'text-amber-800' :
-                      parseFloat(consumption) < 50 ? 'text-green-800' :
+                      parseFloat(consumption) / residentsCount > 200 ? 'text-red-800' :
+                      parseFloat(consumption) / residentsCount > 150 ? 'text-amber-800' :
+                      parseFloat(consumption) / residentsCount < 50 ? 'text-green-800' :
                       'text-blue-800'
                     }`}>
                       {t(results.recommendationKey)}

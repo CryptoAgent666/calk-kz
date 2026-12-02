@@ -13,12 +13,13 @@ import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 
-// Цены по умолчанию, ₸ за грамм: золото — учётная цена НБРК на 23.10.2026 (58 814 ₸),
-// серебро — спот ($54,02/унция) × курс НБРК 451,05 ≈ 783 ₸. Поля редактируемые.
+// Цены по умолчанию, ₸ за грамм, на 02.12.2026: спот × курс НБРК 455,58 ₸/$ (учётная цена НБРК
+// с сайта недоступна): золото $3 609/унция ≈ 52 862 ₸, серебро $43,34/унция ≈ 635 ₸. Поля редактируемые.
+// Было на 23.10.2026: 58 814 и 783 ₸ — золото за месяц подешевело на 10%, нисаб сдвинулся на 0,5 млн ₸.
 // Нисаб — по золоту (85 г), как в калькуляторе фонда «Зекет» ДУМК (zeket.online);
 // серебряный нисаб показывается только для справки.
-const DEFAULT_GOLD_PRICE_PER_GRAM = 58814;
-const DEFAULT_SILVER_PRICE_PER_GRAM = 783;
+const DEFAULT_GOLD_PRICE_PER_GRAM = 52862;
+const DEFAULT_SILVER_PRICE_PER_GRAM = 635;
 
 export default function ZakatCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -109,7 +110,7 @@ export default function ZakatCalculator() {
     return num.toLocaleString('ru-KZ') + ' ₸';
   };
 
-  // Нисаб для примеров — золото по цене по умолчанию (85 г × 58 814 ₸ = 4 999 190 ₸).
+  // Нисаб для примеров — золото по цене по умолчанию (85 г × 52 862 ₸ = 4 493 270 ₸).
   const EXAMPLE_NISAB = GOLD_NISAB_GRAMS * DEFAULT_GOLD_PRICE_PER_GRAM;
 
   const formatGrams = (grams: number) => {
@@ -544,7 +545,7 @@ export default function ZakatCalculator() {
                     </div>
                   </div>
                   <div className="text-sm text-gray-600">
-                    {results.zakatRate}% {t('zakat.from')} {formatNumber(results.zakatableAmount)}
+                    {t('zakat.rateOf', { rate: results.zakatRate, amount: formatNumber(results.zakatableAmount) })}
                   </div>
                 </div>
               )}
@@ -658,7 +659,7 @@ export default function ZakatCalculator() {
               <div>
                 <div className="font-medium text-green-700">{t('zakat.zakat')}:</div>
                 <div className="text-lg font-bold text-green-600">137 500 ₸</div>
-                <div className="text-xs text-green-600">2,5% {t('zakat.from')} 5 500 000 ₸</div>
+                <div className="text-xs text-green-600">{t('zakat.rateOf', { rate: '2,5', amount: '5 500 000 ₸' })}</div>
               </div>
             </div>
           </div>
@@ -719,7 +720,7 @@ export default function ZakatCalculator() {
               <div>
                 <div className="font-medium text-blue-700">{t('zakat.zakat')}:</div>
                 <div className="text-lg font-bold text-blue-600">150 000 ₸</div>
-                <div className="text-xs text-blue-600">2,5% {t('zakat.from')} 6 000 000 ₸</div>
+                <div className="text-xs text-blue-600">{t('zakat.rateOf', { rate: '2,5', amount: '6 000 000 ₸' })}</div>
               </div>
             </div>
           </div>

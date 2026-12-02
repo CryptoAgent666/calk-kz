@@ -88,7 +88,7 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     NBK,
   ],
   'house-heating': [
-    { title: 'АО «QazaqGaz Aimaq»: цены на газ с 01.10.2026', url: 'https://www.aimaq.kz/wp-content/uploads/2026/09/czeny-s-01.10.2026-rus-1.doc' },
+    { title: 'АО «QazaqGaz Aimaq»: цены на газ с 01.12.2026', url: 'https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc' },
     { title: 'Zakon.kz: нормы потребления тепловой энергии по регионам (приказ Минпромстроя от 17.02.2026)', url: 'https://www.zakon.kz/pravo/6509075-utverzhdeny-normy-potrebleniya-teplovoy-energii-po-regionam-kazakhstana.html' },
     { title: 'АО «Алатау Жарық Компаниясы» — «Энергосбыт»: тарифы для населения', url: 'https://www.esalmaty.kz/ru/home-tariffs' },
   ],
@@ -309,7 +309,7 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'Комитет по регулированию ЕРР', url: 'https://kremzk.gov.kz/' },
   ],
   'gas': [
-    { title: 'АО «QazaqGaz Aimaq»: цены на газ с 01.10.2026', url: 'https://www.aimaq.kz/wp-content/uploads/2026/09/czeny-s-01.10.2026-rus-1.doc' },
+    { title: 'АО «QazaqGaz Aimaq»: цены на газ с 01.12.2026', url: 'https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc' },
     { title: 'QazaqGaz', url: 'https://qazaqgaz.kz/' },
   ],
 
@@ -376,7 +376,7 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   ],
   'calories': [
     { title: 'PubMed — Mifflin-St Jeor (1990)', url: 'https://pubmed.ncbi.nlm.nih.gov/2305711/' },
-    { title: 'USDA Dietary Guidelines 2020-2025', url: 'https://www.dietaryguidelines.gov/sites/default/files/2021-03/Dietary_Guidelines_for_Americans-2020-2025.pdf' },
+    { title: 'USDA Dietary Guidelines 2025–2030', url: 'https://www.dietaryguidelines.gov/' },
     { title: 'WHO — Healthy Diet', url: 'https://www.who.int/news-room/fact-sheets/detail/healthy-diet' },
   ],
   'pregnancy': [
@@ -477,7 +477,7 @@ const SOURCE_TITLE_KK: Record<string, string> = {
   "АО «Астана-РЭК»: тарифы для физических лиц": "«Астана-РЭК» АҚ: жеке тұлғаларға арналған тарифтер",
   "ТОО «Энергопоток» (Шымкент): тарифы": "«Энергопоток» ЖШС (Шымкент): тарифтер",
   "BES.media: какие кешбэки предлагают банки Казахстана (24.08.2026)": "BES.media: Қазақстан банктері қандай кэшбэк ұсынады (24.08.2026)",
-  "АО «QazaqGaz Aimaq»: цены на газ с 01.10.2026": "«QazaqGaz Aimaq» АҚ: 01.10.2026 бастап газ бағалары",
+  "АО «QazaqGaz Aimaq»: цены на газ с 01.12.2026": "«QazaqGaz Aimaq» АҚ: 01.12.2026 бастап газ бағалары",
   "Zakon.kz: нормы потребления тепловой энергии по регионам (приказ Минпромстроя от 17.02.2026)": "Zakon.kz: өңірлер бойынша жылу энергиясын тұтыну нормалары (ӨҚМ 17.02.2026 бұйрығы)",
   "НК РК ст. 667 п. 3 пп. 7 — госпошлина за номера": "ҚР СК 667-бап 3-т. 7) тт. — нөмірлер үшін мемлекеттік баж",
   "ГОСТ ISO 4000-1-2013 Шины для легковых автомобилей (метрические серии)": "ГОСТ ISO 4000-1-2013 Жеңіл автомобильдерге арналған шиналар (метрлік сериялар)",
