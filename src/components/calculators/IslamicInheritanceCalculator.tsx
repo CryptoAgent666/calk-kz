@@ -259,7 +259,7 @@ export default function IslamicInheritanceCalculator() {
   };
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return Math.round(num).toLocaleString('ru-KZ') + ' ₸';
   };
 
   // Синхронный расчёт: значения готовы уже на ПЕРВОМ рендере, поэтому

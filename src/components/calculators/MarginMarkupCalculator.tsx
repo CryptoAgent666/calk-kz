@@ -43,6 +43,7 @@ export default function MarginMarkupCalculator() {
   const [priceInput, setPriceInput] = useState<string>('1500');
   const [volume, setVolume] = useState<string>('100');
   const [tax, setTax] = useState<TaxMode>('none');
+  const [fixedCosts, setFixedCosts] = useState<string>('0');
 
   // Результаты считаются СИНХРОННО (useMemo ниже), а не через
   // useState(нули) + useEffect: пререндер сохраняет страницу уже с числами, и
@@ -61,6 +62,7 @@ export default function MarginMarkupCalculator() {
   const computeResults = (): Results => {
     const c = parseFloat(cost) || 0;
     const vol = parseFloat(volume) || 0;
+    const fixed = Math.max(0, parseFloat(fixedCosts) || 0);
 
     if (c <= 0) {
       return EMPTY_RESULTS;
@@ -91,13 +93,16 @@ export default function MarginMarkupCalculator() {
     const monthlyProfit = profitPerUnit * vol;
 
     const taxRate = TAX_RATES[tax];
+    // ИПН и КПН берутся с прибыли ПОСЛЕ постоянных расходов (аренда, зарплата). До 02.12.2026 налог
+    // считался с валовой прибыли, и «Сумма налогов» была завышена. Упрощёнка — 4% с выручки.
+    const profitBeforeTax = monthlyProfit - fixed;
     let taxAmount = 0;
     if (tax === 'simplified') {
       taxAmount = monthlyRevenue * taxRate;
     } else {
-      taxAmount = Math.max(monthlyProfit, 0) * taxRate;
+      taxAmount = Math.max(profitBeforeTax, 0) * taxRate;
     }
-    const profitAfterTax = monthlyProfit - taxAmount;
+    const profitAfterTax = profitBeforeTax - taxAmount;
 
     return {
       sellingPrice: Math.round(sellingPrice),
@@ -116,7 +121,7 @@ export default function MarginMarkupCalculator() {
   const results = useMemo(
     computeResults,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mode, cost, markupPctInput, marginPctInput, priceInput, volume, tax]
+    [mode, cost, markupPctInput, marginPctInput, priceInput, volume, tax, fixedCosts]
   );
 
   const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
@@ -141,6 +146,7 @@ export default function MarginMarkupCalculator() {
         data: [
           { label: t('margin-markup.cost'), value: formatCurrency(parseFloat(cost) || 0) },
           { label: t('margin-markup.volume'), value: `${volume} ${t('margin-markup.volumeUnit')}` },
+          ...(tax !== 'none' ? [{ label: t('margin-markup.fixedCosts'), value: formatCurrency(parseFloat(fixedCosts) || 0) }] : []),
         ],
       },
       {
@@ -395,6 +401,21 @@ export default function MarginMarkupCalculator() {
                 ))}
               </div>
             </div>
+
+            {/* Fixed costs — нужны для налога с прибыли и чистой прибыли */}
+            {tax !== 'none' && (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{t('margin-markup.fixedCosts')}</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={fixedCosts}
+                  onChange={(e) => setFixedCosts(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500 focus:border-transparent"
+                />
+                <p className="mt-1 text-xs text-gray-500">{t('margin-markup.fixedCostsHint')}</p>
+              </div>
+            )}
           </div>
         </div>
 

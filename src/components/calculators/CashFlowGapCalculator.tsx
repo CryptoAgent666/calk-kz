@@ -55,7 +55,10 @@ export default function CashFlowGapCalculator() {
     const dailyRevenue = revenue / 30;
     const dailyExpenses = expenses / 30;
     const cashCycle = dsoDays + dioDays - dpoDays;
-    const gapSize = Math.max(0, dailyRevenue * cashCycle);
+    // Разрыв финансируют уже понесённые расходы (закупки, зарплата, аренда), а не выручка с маржой:
+    // разрыв = расходы в день × денежный цикл. До 02.12.2026 стояла выручка в день — по умолчанию
+    // 25 млн вместо 20 млн (завышение на маржу), и это расходилось с FAQ «CCC 30 дней = месяц операций».
+    const gapSize = Math.max(0, dailyExpenses * cashCycle);
     // Минимальный резерв = 30 дней расходов + сам разрыв — так он описан в подписи и FAQ.
     // Раньше здесь стояло gapSize × 1,25, и цифра расходилась с описанием (31,25 млн вместо 37 млн).
     const recommended = gapSize + dailyExpenses * 30;
@@ -113,9 +116,9 @@ export default function CashFlowGapCalculator() {
 ─────────────────────────────
 ${t('cash-flow-gap.monthlyRevenue')}: ${formatCurrency(revenueNum)}
 ${t('cash-flow-gap.monthlyExpenses')}: ${formatCurrency(expensesNum)}
-DSO: ${dso} ${t('cash-flow-gap.days')}
-DPO: ${dpo} ${t('cash-flow-gap.days')}
-DIO: ${dio} ${t('cash-flow-gap.days')}
+DSO: ${daysText(parseFloat(dso) || 0)}
+DPO: ${daysText(parseFloat(dpo) || 0)}
+DIO: ${daysText(parseFloat(dio) || 0)}
 
 ${t('cash-flow-gap.resultsTitle')}:
 ─────────────────────────────
@@ -344,8 +347,7 @@ calk.kz`;
             {/* Info */}
             <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
               <Info className="w-4 h-4 inline mr-1" />
-              {t('cash-flow-gap.cashCycleDesc')} = {dso} + {dio} − {dpo} = {results.cashCycle}{' '}
-              {t('cash-flow-gap.days')}
+              {t('cash-flow-gap.cashCycleDesc')} = {dso} + {dio} − {dpo} = {daysText(results.cashCycle)}
             </div>
           </div>
         </div>

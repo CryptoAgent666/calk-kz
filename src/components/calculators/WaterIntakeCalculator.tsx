@@ -125,7 +125,8 @@ export default function WaterIntakeCalculator() {
               <div className="bg-gradient-to-r from-sky-50 to-blue-50 rounded-lg p-6 border border-sky-200 text-center">
                 <div className="text-sm text-gray-600">{t('water-intake.dailyNorm')}</div>
                 <div className="text-5xl font-bold text-sky-700">{results.liters} л</div>
-                <div className="text-sm text-gray-500 mt-1">= {results.totalMl} мл</div>
+                <div className="text-sm text-gray-500 mt-1">= {results.totalMl.toLocaleString('ru-KZ')} мл</div>
+                <div className="text-xs text-gray-500 mt-2">{t('water-intake.drinksNote')}</div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -181,13 +182,6 @@ export default function WaterIntakeCalculator() {
       {/* Medical sources (Apple App Store Guideline 1.4.1 compliance) */}
       <MedicalDisclaimer
         sources={[
-          {
-            title: 'Institute of Medicine — Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate (2005)',
-            url: 'https://nap.nationalacademies.org/catalog/10925/dietary-reference-intakes-for-water-potassium-sodium-chloride-and-sulfate',
-            description: i18n.language === 'kk'
-              ? 'National Academies Press. Тәуліктік су қажеттілігі туралы негізгі жарияланым: сұйықтықты жалпы тұтыну ерлер үшін 3,7 л, әйелдер үшін 2,7 л. Калькулятордың базалық нормаларының дереккөзі.'
-              : 'National Academies Press. Базовая публикация о суточной потребности в воде: 3,7 л для мужчин и 2,7 л для женщин общего потребления жидкости. Источник базовых норм калькулятора.',
-          },
           {
             title: 'EFSA Panel on Dietetic Products — Scientific Opinion on Dietary Reference Values for water (2010)',
             url: 'https://www.efsa.europa.eu/en/efsajournal/pub/1459',

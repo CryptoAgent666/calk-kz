@@ -228,6 +228,9 @@ ${t('currency-converter.exportSource')}`;
         </div>
       )}
 
+      {/* До 02.12.2026 QuickAnswer был только в ветке загрузки: после получения курсов блок пропадал. */}
+      <div className="mb-6"><QuickAnswer calculatorId="currency-converter" /></div>
+
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('currency-converter.conversionTitle')}</h2>
