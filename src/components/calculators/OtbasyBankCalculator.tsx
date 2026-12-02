@@ -101,8 +101,8 @@ export default function OtbasyBankCalculator() {
       totalPayments = monthlyPayment * termYears * 12;
       overpayment = totalPayments - actualLoan;
     }
-    // КДН ≤ 0,5 (п. 36 Нормативов НБ РК № 52). К займам ЖСС предел не применяется
-    // с 01.01.2025 по 31.12.2026 (п. 20 ч. 4) — для Наурыз/Отау это ориентир, а не требование.
+    // КДН ≤ 0,5 (п. 36 Нормативов НБ РК № 52). Исключение для займов ЖСС (п. 20 ч. 4) действовало
+    // только для займов, выданных с 01.01.2025 по 31.12.2026: с 01.01.2027 предел обязателен для всех программ.
     const requiredIncome = Math.round(monthlyPayment / 0.5);
 
     const isDownPaymentOk = dpPercent >= program.downPaymentMin;
@@ -393,7 +393,7 @@ export default function OtbasyBankCalculator() {
               <div className="bg-purple-50 rounded-lg p-4 flex justify-between items-center">
                 <div>
                   <div className="text-sm text-purple-600">{t('otbasy-bank.requiredIncome')}</div>
-                  <div className="text-xs text-purple-500">{results.isTwoStage ? t('otbasy-bank.dtiNotApplied') : 'DTI ≤ 50%'}</div>
+                  <div className="text-xs text-purple-500">DTI ≤ 50%</div>
                 </div>
                 <span className="text-lg font-bold text-purple-700">{formatCurrency(results.requiredIncome)}</span>
               </div>

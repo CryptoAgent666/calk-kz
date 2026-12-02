@@ -13,6 +13,7 @@ import { getSources } from '../../data/calculatorSources';
 import { pluralize } from '../../utils/pluralize';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MZP } from '../../data/budgetConstants';
 
 type WorkType = 'weekend' | 'holiday' | 'night' | 'overtime';
 
@@ -103,7 +104,7 @@ export default function OvertimeCalculator() {
           <h2 className="text-xl font-semibold">{t('overtime.parameters')}</h2>
 
           <RangeSlider label={t('overtime.monthlySalary')} value={parseFloat(monthlySalary) || 0}
-            onChange={v => setMonthlySalary(String(v))} min={85000} max={3000000} step={5000} formatValue={formatNumber} />
+            onChange={v => setMonthlySalary(String(v))} min={MZP} max={3000000} step={5000} formatValue={formatNumber} />
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">{t('overtime.workType')}</label>

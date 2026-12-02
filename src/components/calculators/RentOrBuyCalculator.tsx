@@ -856,7 +856,8 @@ export default function RentOrBuyCalculator() {
             <h3 className="font-semibold text-gray-900 mb-2">{t('rent-vs-buy.marketContext.mortgageRates')}</h3>
             <div className="text-gray-600 text-sm space-y-1">
               <div>{t('rent-vs-buy.marketContext.program720')}: <strong>7%</strong></div>
-              {/* Вторичка: ~21% номинала, ГЭСВ 23–25% (предел по ипотеке — 25%), как на mortgage-compare (26.10.2026). */}
+              {/* Вторичка: ~21% номинала, ГЭСВ 23–25%, как на mortgage-compare (26.10.2026). Предел ГЭСВ по ипотеке с 01.01.2027 —
+                  25% при КЗЗ > 0,7 и 20% при КЗЗ ≤ 0,7 (взнос от 30%): у дефолтного взноса 20% рыночные 23–25% в пределе. */}
               <div>{t('rent-vs-buy.marketContext.standardMortgage')}: <strong>23–25%</strong></div>
               <div>{t('rent-vs-buy.marketContext.partnerPrograms')}: <strong>7–9%</strong></div>
             </div>

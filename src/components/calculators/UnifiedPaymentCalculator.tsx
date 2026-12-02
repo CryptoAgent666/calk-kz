@@ -18,16 +18,16 @@ export default function UnifiedPaymentCalculator() {
   const { t, i18n } = useTranslation('calculators');
   const [grossSalary, setGrossSalary] = useState<string>('300000');
 
-  // Единый платёж — 24,8% от ФОТ в 2026 (НК РК ст. 822 п. 1); с 2027 — 25,8%, с 2028 — 26,3% (rollover!)
-  const EP_RATE = 0.248;
+  // Единый платёж — 25,8% от ФОТ с 01.01.2027 (НК РК ст. 822 п. 1; 24,8% в 2026, 26,3% с 2028 — rollover!)
+  const EP_RATE = 0.258;
 
-  // Распределение ЕП по фондам
-  const OPV_SHARE = 0.403;
-  const VOSMS_SHARE = 0.081;
-  const IPN_SHARE = 0.073;
-  const OPVR_SHARE = 0.141;
-  const OOSMS_SHARE = 0.121;
-  const SO_SHARE = 0.181;
+  // Распределение ЕП по фондам с 01.01.2027 (в сумме 100%):
+  const OPV_SHARE = 0.388;   // Соцкодекс ст. 249 п. 2
+  const VOSMS_SHARE = 0.078; // Закон об ОСМС ст. 28 п. 1-1
+  const IPN_SHARE = 0.07;    // НК ст. 822 п. 2
+  const OPVR_SHARE = 0.174;  // Соцкодекс ст. 251 п. 3
+  const OOSMS_SHARE = 0.116; // Закон об ОСМС ст. 27 п. 1-1
+  const SO_SHARE = 0.174;    // Соцкодекс ст. 244 п. 3
 
   const calculate = (gross: number) => {
     if (gross <= 0) {
@@ -154,14 +154,14 @@ ${t('unified-payment.breakdown')}:
             <div className="bg-indigo-50 rounded-lg p-4">
               <h3 className="text-sm font-medium text-indigo-900 mb-2">{t('unified-payment.ratesTitle')}</h3>
               <div className="text-xs text-indigo-800 space-y-1">
-                <div><strong>{t('unified-payment.epRateLabel')}</strong> 24,8%</div>
+                <div><strong>{t('unified-payment.epRateLabel')}</strong> 25,8%</div>
                 <div className="mt-2"><strong>{t('unified-payment.distributionLabel')}</strong></div>
-                <div>• {t('unified-payment.opv')} — 40,3%</div>
-                <div>• {t('unified-payment.vosms')} — 8,1%</div>
-                <div>• {t('unified-payment.ipn')} — 7,3%</div>
-                <div>• {t('unified-payment.opvr')} — 14,1%</div>
-                <div>• {t('unified-payment.oosms')} — 12,1%</div>
-                <div>• {t('unified-payment.so')} — 18,1%</div>
+                <div>• {t('unified-payment.opv')} — 38,8%</div>
+                <div>• {t('unified-payment.vosms')} — 7,8%</div>
+                <div>• {t('unified-payment.ipn')} — 7,0%</div>
+                <div>• {t('unified-payment.opvr')} — 17,4%</div>
+                <div>• {t('unified-payment.oosms')} — 11,6%</div>
+                <div>• {t('unified-payment.so')} — 17,4%</div>
               </div>
             </div>
 
@@ -190,7 +190,7 @@ ${t('unified-payment.breakdown')}:
             <div className="flex justify-between items-center py-4 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg px-4">
               <div>
                 <span className="text-lg font-semibold text-gray-900">{t('unified-payment.epTotal')}</span>
-                <span className="text-sm text-gray-500 ml-2">(24,8%)</span>
+                <span className="text-sm text-gray-500 ml-2">(25,8%)</span>
               </div>
               <div className="flex items-center space-x-2">
                 <Calculator className="w-5 h-5 text-indigo-600" />

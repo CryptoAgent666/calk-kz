@@ -20,8 +20,8 @@ import { NUMBER_LOCALE } from '../../utils/localeFormat';
  *   до этого 76,56 и 47,50.
  * - Астана («Астана су арнасы», astanasu.kz): 119,36 и 127,41 с 01.04.2026
  *   (приказ ДКРЕМ № 21-ОД от 25.06.2026 — до 31.12.2026).
- * - Шымкент («Водные ресурсы – Маркетинг», wrm.kz): 111,44 и 62,41
- *   (приказ ДКРЕМ № 75 от 02.10.2026 — 10.10–31.12.2026, с 01.01.2027 — 126,44 и 73,25).
+ * - Шымкент («Водные ресурсы – Маркетинг», wrm.kz): с 01.01.2027 — 126,44 и 73,25
+ *   (приказ ДКРЕМ № 75 от 02.10.2026, 01.01–30.06.2027; 10.10–31.12.2026 было 111,44 и 62,41).
  * Прежние ступени 103/123,6/154,49/205,99 и 89,40…178,80 ₸ не совпадали ни с
  * одним действующим приказом, водоотведение в Астане было занижено в 2,6 раза.
  */
@@ -61,11 +61,12 @@ export default function WaterBillCalculator() {
     // Алматы — ГКП «Алматы Су», с 01.10.2026: 178,06 / 119,46 ₸/м³ (было 76,56 / 47,50), без счётчика
     //   2 670,90 + 1 791,85 ₸ на человека (almatysu.kz/tarify.html);
     // Астана — ГКП «Астана су арнасы», 01.07–31.12.2026: 119,36 / 127,41 (astanasu.kz);
-    // Шымкент — ТОО «Водные ресурсы – Маркетинг», приказ ДКРЕМ № 75 от 02.10.2026, 10.10–31.12.2026:
-    //   111,44 / 62,41, без счётчика 542,38 + 303,73 ₸ на человека (норма 4,867 м³); с 01.01.2027 — 126,44 / 73,25.
+    // Шымкент — ТОО «Водные ресурсы – Маркетинг», приказ ДКРЕМ № 75 от 02.10.2026, 01.01–30.06.2027:
+    //   126,44 / 73,25, без счётчика 615,36 + 356,50 ₸ на человека (норма 4,867 м³); 10.10–31.12.2026 было
+    //   111,44 / 62,41 и 542,38 + 303,73 (wrm.kz, сверка 02.12.2026).
     { id: 'almaty', nameKey: 'calculators:water.cityAlmaty', waterRate: 178.06, sewerageRate: 119.46, noMeter: { water: 2670.90, sewerage: 1791.85 } },
     { id: 'astana', nameKey: 'calculators:water.cityAstana', waterRate: 119.36, sewerageRate: 127.41 },
-    { id: 'shymkent', nameKey: 'calculators:water.cityShymkent', waterRate: 111.44, sewerageRate: 62.41, noMeter: { water: 542.38, sewerage: 303.73 } },
+    { id: 'shymkent', nameKey: 'calculators:water.cityShymkent', waterRate: 126.44, sewerageRate: 73.25, noMeter: { water: 615.36, sewerage: 356.50 } },
     {
       id: 'other',
       nameKey: 'calculators:water.otherRegions',
@@ -272,7 +273,7 @@ export default function WaterBillCalculator() {
                   <div>• {t('water.waterSupply')}: <strong>{formatRate(selectedCityData?.waterRate || 0)}</strong></div>
                   <div>• {t('water.sewerage')}: <strong>{formatRate(selectedCityData?.sewerageRate || 0)}</strong></div>
                   <div className="mt-2 text-blue-700">
-                    {t(city === 'almaty' ? 'water.almatyTiersSuspended' : 'water.flatTariffNote')}
+                    {t(city === 'almaty' ? 'water.almatyTiersSuspended' : city === 'shymkent' ? 'water.shymkentTariffNote' : 'water.flatTariffNote')}
                   </div>
                 </div>
               </div>

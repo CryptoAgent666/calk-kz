@@ -12,6 +12,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP } from '../../data/budgetConstants';
 
 interface PropertyType {
   id: string;
@@ -41,7 +42,7 @@ export default function PropertySaleTaxCalculator() {
   // Прогрессивная шкала ст. 363 пп. 1 НК РК: 15% с части годового дохода свыше
   // 8 500 МРП. Порог — по совокупному доходу за год; здесь считаем по одной сделке.
   const TAX_RATE_HIGH = 0.15;
-  const IPN_THRESHOLD = 8500 * 4325; // 36 762 500 ₸
+  const IPN_THRESHOLD = 8500 * MRP; // 2027: 39 890 500 ₸
 
   const [selectedType, setSelectedType] = useState<string>('apartment');
   const [salePrice, setSalePrice] = useState<string>('25000000');

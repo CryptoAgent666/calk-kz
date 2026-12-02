@@ -83,7 +83,7 @@ export default function RentalIncomeTaxCalculator() {
       const base = Math.min(MZP, OPV_MAX_BASE);
       const baseSO = Math.min(MZP, SO_MAX_BASE);
       const opv = base * 0.10;
-      const opvr = base * 0.035;
+      const opvr = base * 0.045; // ОПВР 4,5% с 01.01.2027 (Соцкодекс ст. 251 п. 1)
       const so = baseSO * 0.05;
       const vosms = VOSMS_FIXED;
       socialPayments = (opv + opvr + so + vosms) * months;

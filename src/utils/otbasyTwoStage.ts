@@ -1,3 +1,4 @@
+import { MRP } from '../data/budgetConstants';
 /**
  * «Наурыз» и «Отау» (Отбасы банк) — не один аннуитет на 19 лет, а две стадии
  * (hcsbk.kz, страницы программ и «Предварительный заём», сверка 26.10.2026):
@@ -18,7 +19,7 @@ const MONTHLY_TOPUP_SHARE = 0.0026;
 const DEPOSIT_RATE = 0.02;
 const STATE_PREMIUM_RATE = 0.2;
 // Премия начисляется на взносы за год, но не более чем на 200 МРП (Закон о ЖСС, ст. 10).
-const STATE_PREMIUM_BASE_CAP = 200 * 4325;
+const STATE_PREMIUM_BASE_CAP = 200 * MRP;
 export const OTBASY_HOUSING_LOAN_RATE = 5;
 export const OTBASY_STAGE1_YEARS = STAGE1_MONTHS / 12;
 /** Модель двух стадий имеет смысл, когда после 8 лет остаётся хотя бы год жилищного займа. */

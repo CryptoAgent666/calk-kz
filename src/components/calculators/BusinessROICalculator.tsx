@@ -14,6 +14,7 @@ import { TaxPieChart } from '../ui/ChartComponents';
 import { getSources } from '../../data/calculatorSources';
 import { pluralize } from '../../utils/pluralize';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP } from '../../data/budgetConstants';
 
 type TaxRegime = 'simplified' | 'general' | 'self-employed';
 type PeriodYears = 1 | 3 | 5;
@@ -31,7 +32,7 @@ export default function BusinessROICalculator() {
   // Преемник для бывших патентщиков — СНР для самозанятых: ИПН 0% и социальные платежи 4% от
   // дохода (НК ст. 715, таблица). До 27.10.2026 здесь стоял 0 — соцплатежи терялись (по умолчанию
   // −120 000 ₸ в месяц, ROI 980% вместо 894%). Режим — без работников и до 300 МРП в месяц (ст. 718).
-  const SELF_EMPLOYED_INCOME_CAP = 300 * 4325;
+  const SELF_EMPLOYED_INCOME_CAP = 300 * MRP;
   const taxOptions: TaxOption[] = [
     { id: 'self-employed', labelKey: 'business-roi.taxSelfEmployed', rate: 0.04 },
     { id: 'simplified', labelKey: 'business-roi.taxSimplified', rate: 0.04 },

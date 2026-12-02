@@ -9,6 +9,7 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { MRP } from '../../data/budgetConstants';
 
 interface FranchisePreset {
   id: string; labelKey: string; paushal: number; equipment: number; training: number;
@@ -18,7 +19,7 @@ interface FranchisePreset {
 const DEPOSIT_RATE = 15; // % годовых — ориентир для сравнения
 // Порог обязательной постановки на учёт по НДС — 10 000 МРП оборота за год (НК ст. 99 п. 4);
 // на упрощёнке (спецрежим) на учёт по НДС не ставят (ст. 99 п. 3 пп. 4).
-const VAT_THRESHOLD = 10_000 * 4325;
+const VAT_THRESHOLD = 10_000 * MRP;
 
 interface MoneyInputProps { label: string; value: string; onChange: (v: string) => void; suffix: string; step?: string; hint?: string; }
 

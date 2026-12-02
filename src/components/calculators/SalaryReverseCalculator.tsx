@@ -12,6 +12,7 @@ import { TaxPieChart } from '../ui/ChartComponents';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { MRP, MZP } from '../../data/budgetConstants';
+import { OPVR_RATE } from '../../utils/salary2026';
 
 export default function SalaryReverseCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -19,7 +20,7 @@ export default function SalaryReverseCalculator() {
   const [isResident, setIsResident] = useState<boolean>(true);
   const [isPrimaryJob, setIsPrimaryJob] = useState<boolean>(true);
 
-  // МРП и МЗП — текущего года (budgetConstants); ставки — НК/Соцкодекс 2026
+  // МРП и МЗП — текущего года (budgetConstants); ставки — НК/Соцкодекс; ОПВР — utils/salary2026
   const OPV_RATE = 0.10;
   const VOSMS_RATE = 0.02;
   const IPN_RATE_BASE = 0.10;
@@ -35,7 +36,6 @@ export default function SalaryReverseCalculator() {
   const SO_MAX_BASE = 7 * MZP;
   const OOSMS_RATE = 0.03;
   const OOSMS_MAX_BASE = 40 * MZP; // С 2026: макс. база ООСМС = 40 МЗП
-  const OPVR_RATE = 0.035;
 
   const calculateForwardNet = (gross: number): number => {
     if (gross <= 0) return 0;

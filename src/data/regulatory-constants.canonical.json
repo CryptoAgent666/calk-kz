@@ -504,8 +504,8 @@
       "key": "mortgage_max_dti_ratio",
       "value": 50,
       "unit": "percent",
-      "law": "Нормативы НБ РК (пост. № 52 от 25.08.2025), п. 36: КДН ≤ 0,5; п. 20 ч. 4 — исключения 2025–2026",
-      "year": "2026",
+      "law": "Нормативы НБ РК (пост. № 52 от 25.08.2025 в ред. № 92 от 31.07.2026), п. 36: КДН ≤ 0,5; исключения п. 20 ч. 4 — только для займов 01.01.2025–31.12.2026",
+      "year": "2027",
       "change_frequency": "rare",
       "aliases": [
         "mortgage_max_dti_ratio"
@@ -516,11 +516,10 @@
         "OtbasyBankCalculator"
       ],
       "audit_status": "representation_variants",
-      "source_url": "https://adilet.zan.kz/rus/docs/V2500036722",
-      "changes_next_fy": "с 01.01.2027 исключение для займов ЖСС и автокредитов (п. 20 ч. 4) заканчивается — КДН 0,5 снова обязателен; убрать пометку dtiNotApplied в OtbasyBankCalculator",
-      "verify_note": "calkcheck 2026-10-26: КДН 0,5 — п. 36 Нормативов (пост. НБ РК № 52 от 25.08.2025 в ред. № 92 от 31.07.2026); к займам в системе ЖСС (Наурыз/Отау) с 01.01.2025 по 31.12.2026 не применяется (п. 20 ч. 4) — на странице это показано как ориентир; для 7-20-25 действует.",
-      "reverified": "2026-10-26",
-      "verified_date": "2026-10-26",
+      "source_url": "https://old.adilet.zan.kz/rus/docs/V2500036722",
+      "verify_note": "rollover 2027-01-01: исключение п. 20 ч. 4 (займы ЖСС, автокредиты в залоге) действует только для займов, выданных с 01.01.2025 по 31.12.2026 (Нормативы V2500036722 в ред. № 92, old.adilet 02.12.2026); значение 0,5 не меняется, пометка dtiNotApplied в OtbasyBankCalculator убрана (ключ удалён из ru/kk), FAQ otbasy-bank обновлён | calkcheck 2026-10-26: КДН 0,5 — п. 36 Нормативов (пост. НБ РК № 52 от 25.08.2025 в ред. № 92 от 31.07.2026); к займам в системе ЖСС (Наурыз/Отау) с 01.01.2025 по 31.12.2026 не применяется (п. 20 ч. 4) — на странице это показано как ориентир; для 7-20-25 действует.",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
       "verify_method": "calkcheck-primary"
     },
     {
@@ -594,7 +593,7 @@
       "value": 45,
       "unit": "percent",
       "law": "ГФСС РК — коэффициент замещения дохода для пособия по утрате работы",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "rare",
       "aliases": [
         "unemployment_income_replacement_coef"
@@ -606,13 +605,12 @@
       ],
       "note_deep": "MISMATCH: file uses 0.45 everywhere (lines 20/76/87/98, UI shows '(45%)' at line 259, comment cites ст.118); list has 40 — the stale pre-202",
       "audit_status": "clean",
-      "source_url": "https://adilet.zan.kz/rus/docs/V2300032881",
+      "source_url": "https://old.adilet.zan.kz/rus/docs/Z2600000306",
       "official_value": "45",
-      "verify_note": "Коэффициент замещения дохода для соцвыплаты по потере работы = 0.45 (45%). Подтверждено (Правила V2300032881). | calkcheck 2026-10-06 б8: СК ст. 118 п. 3 дословно (old.adilet) — КЗД 0,45, КСУ 0,7…1,3 (+0,02 за 12 мес сверх 60); ст. 117 п. 1 — из выплаты удерживаются ОПВ 10%, теперь показывается сумма на руки. Примечание ИЗПИ: ст. 114, 118, 119 меняются Законом № 306-VIII от 11.06.2026 с 01.01.2027.",
-      "reverified": "2026-10-06",
-      "verified_date": "2026-10-06",
-      "verify_method": "calkcheck-primary",
-      "changes_next_fy": "С 01.01.2027 (Закон № 306-VIII, ст. 118 п. 2 ч. 2 СК): максимум выплаты — 45% от 7 МЗП на дату возникновения права (267 750 ₸ при МЗП 85 000); повторно — не ранее 12 мес после последней выплаты (п. 5). Коэф. 0,45 и КСУ не меняются."
+      "verify_note": "rollover 2027-01-01: коэффициент 0,45 не меняется; с 01.01.2027 выплата не выше 45% от 7 МЗП = 346 500 ₸ при МЗП 110 000 (ст. 118 п. 2 ч. 2 в ред. № 306-VIII ст. 1 п. 9 пп. 32, old.adilet 02.12.2026), повторно — через 12 мес (п. 5); в калькуляторе уже применено (MAX_BENEFIT) | Коэффициент замещения дохода для соцвыплаты по потере работы = 0.45 (45%). Подтверждено (Правила V2300032881). | calkcheck 2026-10-06 б8: СК ст. 118 п. 3 дословно (old.adilet) — КЗД 0,45, КСУ 0,7…1,3 (+0,02 за 12 мес сверх 60); ст. 117 п. 1 — из выплаты удерживаются ОПВ 10%, теперь показывается сумма на руки. Примечание ИЗПИ: ст. 114, 118, 119 меняются Законом № 306-VIII от 11.06.2026 с 01.01.2027.",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
+      "verify_method": "calkcheck-primary"
     },
     {
       "key": "unemployment_min_experience_months",
@@ -658,10 +656,10 @@
     },
     {
       "key": "unemployment_benefit_payment_period_table",
-      "value": "6-12m:1; 1-2y:2; 2-3y:3; 3-4y:4; 4-5y:5; 5y+:6 (months)",
+      "value": "6-12m:1; 1-2y:2; 2y+:3 (months)",
       "unit": "table",
-      "law": "Социальный кодекс РК, ст. 118 п. 1 (социальная выплата по случаю потери работы); администратор — ГФСС",
-      "year": "2026",
+      "law": "Социальный кодекс РК, ст. 118 п. 1 в ред. Закона № 306-VIII от 11.06.2026 (с 01.01.2027); получателям на 31.12.2026 — до назначенного срока",
+      "year": "2027",
       "change_frequency": "rare",
       "aliases": [
         "unemployment_payment_period_table"
@@ -672,11 +670,11 @@
         "UnemploymentBenefitCalculator"
       ],
       "audit_status": "representation_variants",
-      "source_url": "https://egov.kz/cms/ru/articles/allowance",
-      "official_value": "6-12m:1; 1-2y:2; 2-3y:3; 3-4y:4; 4-5y:5; 5y+:6 (мес)",
-      "verify_note": "Период выплаты: 6-12мес→1, 12-24→2, 24-36→3, 36-48→4, 48-60→5, 60+→6 месяцев. Полностью подтверждено.",
-      "reverified": "2026-08-17",
-      "changes_next_fy": "С 01.01.2027 (Закон № 306-VIII от 11.06.2026, ст. 1 п. 9 пп. 32): не более 3 мес — 6–12 мес стажа → 1, 12–24 → 2, 24 и более → 3; получателям на 31.12.2026 — до утверждённого срока (ст. 262 п. 10 СК, добавлен пп. 60)."
+      "source_url": "https://old.adilet.zan.kz/rus/docs/Z2600000306",
+      "official_value": "6-12m:1; 1-2y:2; 2y+:3 (мес)",
+      "verify_note": "rollover 2027-01-01: 6 ступеней → 3: 6–12 мес → 1, 12–24 → 2, 24+ → 3 (Закон № 306-VIII ст. 1 п. 9 пп. 32, ввод с 01.01.2027 по ст. 2 п. 1 пп. 4, old.adilet 02.12.2026); в UnemploymentBenefitCalculator уже применено | Период выплаты: 6-12мес→1, 12-24→2, 24-36→3, 36-48→4, 48-60→5, 60+→6 месяцев. Полностью подтверждено.",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02"
     },
     {
       "key": "bankruptcy_extrajudicial_limit_mrp",
@@ -2285,7 +2283,7 @@
       "key": "mrp_2026",
       "value": 4325,
       "unit": "KZT",
-      "law": "Закон РК от 08.12.2025 № 239-VIII «О республиканском бюджете на 2026–2028 годы», ст. 7 пп. 4)",
+      "law": "Закон РК от 08.12.2025 № 239-VIII «О республиканском бюджете на 2026–2028 годы», ст. 7 пп. 4). В 2027 году действует для налогов за 2026 год и, по ст. 11 закона № 14-I, для пособий семьям с детьми, спецгоспособия и выплаты на погребение",
       "year": "2026",
       "change_frequency": "annual",
       "aliases": [
@@ -2295,47 +2293,32 @@
       "status": "current",
       "conflict": "Same МРП constant captured two ways: a scalar (mrp = 4325) and a historical year-table (mrp_by_year_table). The 2026 anchor is identical in both (2026 = 4325), so no value conflict. The table additionally carries the prior-year series for InflationCalculator: 2015:1982; 2016:2121; 2017:2269; 2018:2405; 2019:2525; 2020:2651; 2021:2917; 2022:3063 (3180 from 2H); 2023:3450; 2024:3692; 2025:3932; 2026:4325. МРП is reset yearly in the republican budget law (hence annual). Canonical 2026 value = 4325 ₸.",
       "used_by": [
-        "AlimonyCalculator",
-        "BankruptcyCalculator",
-        "BusinessTripCalculator",
-        "CarTransferCalculator",
-        "CasinoWinningsTaxCalculator",
-        "CourtFeeCalculator",
-        "DivorceCalculator",
-        "FancyPlatesCalculator",
-        "FarmLandTaxCalculator",
-        "GONSCalculator",
-        "IPSimplifiedCalculator",
-        "IncomeTaxCalculator",
-        "DividendTaxCalculator",
-        "SelfEmployedCalculator",
-        "DataFreshnessBadge",
-        "GphTaxCalculator",
-        "MrpConverterCalculator",
-        "BusinessROICalculator",
-        "FranchisePaybackCalculator"
+        "VehicleTaxCalculator",
+        "PropertyTaxCalculator",
+        "MaternityBenefitsCalculator",
+        "InflationCalculator",
+        "MrpConverterCalculator"
       ],
       "audit_status": "representation_variants",
       "source_url": "https://adilet.zan.kz/rus/docs/Z2500000239",
-      "verify_note": "2026-12-02: закон о бюджете на 2027–2029 подписан 30.11.2026 — changes_next_fy переписан с проекта на закон | calkcheck 2026-10-27: проект 2027 занесён в changes_next_fy; used_by + MrpConverter, BusinessROI (кап самозанятого 300 МРП), FranchisePayback (порог НДС 10 000 МРП); тексты с МРП в тенге: alcohol-blood faq.a2 (200 МРП = 865 000 ₸), apartment-valuation faq.a3 (1 МРП) | МРП 2026 = 4 325 ₸ по Закону № 239-VIII «О республиканском бюджете на 2026-2028 годы» (утв. 08.12.2025). Совпадает с ledger. | Tier-2 2026-09-09: ст. 7 пп. 4): «Установить с 1 января 2026 года … 4325 тенге». Закон после 2026-07-08 не правился (маркеров редакции в тексте нет вовсе). Алерт монитора по этой странице — артефакт парсинга: в ст. 6 внутри числа «2 770 000 000 тысяч тенге» (гарантированный трансферт из Нацфонда) проходит граница тега, экстрактор выдаёт то 2770000000, то 770000000. Сумма не менялась.",
-      "reverified": "2026-10-27",
+      "verify_note": "rollover 2027-01-01: общий МРП сайта с 01.01.2027 — mrp_2027 (4 693); 4 325 остаётся в budgetConstants (MRP_BY_YEAR[2026], BENEFIT_MRP 2027) | 2026-12-02: закон о бюджете на 2027–2029 подписан 30.11.2026 — changes_next_fy переписан с проекта на закон | calkcheck 2026-10-27: проект 2027 занесён в changes_next_fy; used_by + MrpConverter, BusinessROI (кап самозанятого 300 МРП), FranchisePayback (порог НДС 10 000 МРП); тексты с МРП в тенге: alcohol-blood faq.a2 (200 МРП = 865 000 ₸), apartment-valuation faq.a3 (1 МРП) | МРП 2026 = 4 325 ₸ по Закону № 239-VIII «О республиканском бюджете на 2026-2028 годы» (утв. 08.12.2025). Совпадает с ledger. | Tier-2 2026-09-09: ст. 7 пп. 4): «Установить с 1 января 2026 года … 4325 тенге». Закон после 2026-07-08 не правился (маркеров редакции в тексте нет вовсе). Алерт монитора по этой странице — артефакт парсинга: в ст. 6 внутри числа «2 770 000 000 тысяч тенге» (гарантированный трансферт из Нацфонда) проходит граница тега, экстрактор выдаёт то 2770000000, то 770000000. Сумма не менялась.",
+      "reverified": "2026-12-02",
       "official_value": "4325",
-      "verified_date": "2026-10-27",
-      "changes_next_fy": "С 01.01.2027 по Закону РК от 30.11.2026 «О республиканском бюджете на 2027–2029 годы» (подписан 30.11.2026, вступает в силу 01.01.2027): МРП 4 693 ₸, МЗП 110 000 ₸ (в проекте было 85 000 ₸ — изменено при принятии), прожиточный минимум 55 173 ₸. Обновить к 01.01.2027 used_by, MrpConverterCalculator (MRP_2026/HISTORY) и тексты, где МРП или МЗП переведены в тенге.",
+      "verified_date": "2026-12-02",
       "verify_method": "calkcheck-primary"
     },
     {
       "key": "mzp_min_wage",
-      "value": 85000,
+      "value": 110000,
       "unit": "KZT",
-      "law": "Закон РК от 08.12.2025 № 239-VIII «О республиканском бюджете на 2026–2028 годы», ст. 7 пп. 1)",
-      "year": "2026",
+      "law": "Закон РК от 30.11.2026 № 14-I «О республиканском бюджете на 2027–2029 годы», ст. 8 пп. 1)",
+      "year": "2027",
       "change_frequency": "annual",
       "aliases": [
         "mzp_min_wage_2026"
       ],
       "status": "current",
-      "conflict": "Minimum wage (МЗП) = 85,000 KZT for 2026, set in the annual budget law. Indexed/reset yearly, so annual.",
+      "conflict": "МЗП 2027 = 110 000 ₸ (2026 — 85 000). Задаётся в src/data/budgetConstants.ts (MZP, MZP_BY_YEAR).",
       "used_by": [
         "AlimonyCalculator",
         "AverageEarningsCalculator",
@@ -2357,13 +2340,13 @@
         "MrpConverterCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://adilet.zan.kz/rus/docs/Z2500000239",
-      "verify_note": "2026-12-02: закон о бюджете на 2027–2029 подписан 30.11.2026 — changes_next_fy переписан с проекта на закон (МЗП 2027 — 110 000 ₸, а не 85 000 ₸ проекта) | calkcheck 2026-10-27: проект бюджета 2027: МЗП 85 000 ₸ без изменений → changes_next_fy | МЗП 2026 = 85 000 ₸ (не изменился к 2025) по Закону № 239-VIII о бюджете на 2026-2028. Совпадает с ledger. | Tier-2 2026-09-09: ст. 7 пп. 1): «Установить с 1 января 2026 года … 85000 тенге». Закон после 2026-07-08 не правился (маркеров редакции в тексте нет вовсе). Алерт монитора по этой странице — артефакт парсинга: в ст. 6 внутри числа «2 770 000 000 тысяч тенге» (гарантированный трансферт из Нацфонда) проходит граница тега, экстрактор выдаёт то 2770000000, то 770000000. Сумма не менялась.",
-      "reverified": "2026-10-27",
-      "official_value": "85000",
-      "verified_date": "2026-10-27",
-      "changes_next_fy": "С 01.01.2027 по Закону РК от 30.11.2026 «О республиканском бюджете на 2027–2029 годы» (подписан 30.11.2026, вступает в силу 01.01.2027): МРП 4 693 ₸, МЗП 110 000 ₸ (в проекте было 85 000 ₸ — изменено при принятии), прожиточный минимум 55 173 ₸. Обновить к 01.01.2027 used_by, MrpConverterCalculator (MRP_2026/HISTORY) и тексты, где МРП или МЗП переведены в тенге.",
-      "verify_method": "calkcheck-primary"
+      "source_url": "https://prg.kz/m/amp/document/33803038/",
+      "verify_note": "rollover 2027-01-01: МЗП 85 000 → 110 000 ₸ (в проекте бюджета было 85 000, изменено при принятии) | 2026-12-02: закон о бюджете на 2027–2029 подписан 30.11.2026 — changes_next_fy переписан с проекта на закон (МЗП 2027 — 110 000 ₸, а не 85 000 ₸ проекта) | calkcheck 2026-10-27: проект бюджета 2027: МЗП 85 000 ₸ без изменений → changes_next_fy | МЗП 2026 = 85 000 ₸ (не изменился к 2025) по Закону № 239-VIII о бюджете на 2026-2028. Совпадает с ledger. | Tier-2 2026-09-09: ст. 7 пп. 1): «Установить с 1 января 2026 года … 85000 тенге». Закон после 2026-07-08 не правился (маркеров редакции в тексте нет вовсе). Алерт монитора по этой странице — артефакт парсинга: в ст. 6 внутри числа «2 770 000 000 тысяч тенге» (гарантированный трансферт из Нацфонда) проходит граница тега, экстрактор выдаёт то 2770000000, то 770000000. Сумма не менялась.",
+      "reverified": "2026-12-02",
+      "official_value": "110000",
+      "verified_date": "2026-12-02",
+      "verify_method": "calkcheck-primary",
+      "official_source": "https://prg.kz/m/amp/document/33803038/"
     },
     {
       "key": "opv_rate",
@@ -2433,17 +2416,17 @@
     },
     {
       "key": "opvr_rate",
-      "value": 3.5,
+      "value": 4.5,
       "unit": "percent",
       "law": "Социальный кодекс РК № 224-VII, ст. 251 п. 1 (1,5% с 2024 → 2,5% 2025 → 3,5% 2026 → 4,5% 2027 → 5% 2028)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "occasional",
       "aliases": [
         "opvr_rate",
         "opvr_employer_pension_rate"
       ],
       "status": "current",
-      "conflict": "Same ОПВР employer rate encoded as 3.5 (percent) in Rental/Salary/SalaryReverse vs 0.035 (decimal factor) in IPSimplified. Canonical = 3.5 (percent). Note: ОПВР is on a statutory ramp (1.5%→5% by 2028); 3.5% is the 2026 value.",
+      "conflict": "Same ОПВР employer rate encoded as 3.5 (percent) in Rental/Salary/SalaryReverse vs 0.035 (decimal factor) in IPSimplified. Canonical = 3.5 (percent). Note: ОПВР is on a statutory ramp (1.5%→5% by 2028); 4.5% is the 2027 value (3.5% in 2026).",
       "used_by": [
         "IPSimplifiedCalculator",
         "RentalIncomeTaxCalculator",
@@ -2453,11 +2436,12 @@
         "TaxRegimeComparisonCalculator"
       ],
       "audit_status": "representation_variants",
-      "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
-      "verify_note": "ОПВР работодателя = 3,5% с 01.01.2026 (фазовый рост: 1,5%/2024, 2,5%/2025, 3,5%/2026, 4,5%/2027, 5%/2028). 2026 значение верно. | Tier-2 2026-09-18 (сверка шапки llms.txt, old.adilet.zan.kz): ст. 251 п. 1 дословно: «с 1 января 2026 года – в размере 3,5 процента». Закон «О пенсионном обеспечении» утратил силу с 01.07.2023.",
-      "reverified": "2026-09-18",
-      "verified_date": "2026-09-18",
-      "verify_method": "tier2-primary-source"
+      "source_url": "https://old.adilet.zan.kz/rus/docs/K2300000224",
+      "verify_note": "rollover 2027-01-01: 3,5 → 4,5% (Соцкодекс ст. 251 п. 1 «с 1 января 2027 года – в размере 4,5 процента», old.adilet 02.12.2026); код: utils/salary2026 OPVR_RATE, utils/ipSelfPayments2026 OPVR_RATE (было OPVR_RATE_2026), SalaryReverse (импорт из salary2026), IPSimplified, RentalIncomeTax; тексты пересчитаны (пакет ИП 29 150 ₸, стоимость 1 МЗП 129 558 ₸, ×1,173) | ОПВР работодателя = 3,5% с 01.01.2026 (фазовый рост: 1,5%/2024, 2,5%/2025, 3,5%/2026, 4,5%/2027, 5%/2028). 2026 значение верно. | Tier-2 2026-09-18 (сверка шапки llms.txt, old.adilet.zan.kz): ст. 251 п. 1 дословно: «с 1 января 2026 года – в размере 3,5 процента». Закон «О пенсионном обеспечении» утратил силу с 01.07.2023.",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
+      "verify_method": "tier2-primary-source",
+      "changes_next_fy": "С 01.01.2028 — 5% (ст. 251 п. 1)."
     },
     {
       "key": "so_rate",
@@ -2703,10 +2687,10 @@
     },
     {
       "key": "pension_annuity_sufficient_amount_mrp",
-      "value": "достаточность = накоплений хватает на пожизненную выплату ≥ 70% ПМ (2026: 0,7 × 50 851 = 35 596 ₸/мес); сумму считает страховщик по тарифам",
+      "value": "достаточность = накоплений хватает на пожизненную выплату ≥ 70% ПМ (2027: 0,7 × 55 173 = 38 621,1 → минимальная базовая пенсия 38 622 ₸/мес); сумму считает страховщик по тарифам",
       "unit": "MRP",
       "law": "Социальный кодекс РК ст. 220 п. 1 пп. 4 (с 45 лет), ст. 225 п. 2 (выплата не ниже 70% ПМ)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "annual",
       "aliases": [
         "pension_annuity_sufficient_amount_mrp"
@@ -2719,8 +2703,8 @@
       "official_value": "достаточность = накоплений хватает на пожизненную выплату ≥ 70% ПМ (2026: 0,7 × 50 851 = 35 596 ₸/мес); сумму считает страховщик по тарифам",
       "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
       "verify_note": "calkcheck 2026-09-27 б5: с 27.06 калькулятор брал за порог аннуитета таблицу ПМД ЕНПФ (ПП № 422), но ПМД по ст. 220 п. 3 СК — порог для единовременных выплат на жильё/лечение. Женщине 55 лет требовалось 19,95 млн вместо ~7,45 млн. Теперь минимум = 0,7 × ПМ × аннуитетный фактор калькулятора (оценка).",
-      "reverified": "2026-09-27",
-      "verified_date": "2026-09-27",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
       "verify_method": "calkcheck-primary"
     },
     {
@@ -2865,7 +2849,7 @@
       "value": 50,
       "unit": "percent",
       "law": "Нормативы НБ РК (пост. № 52 от 25.08.2025 в ред. № 92 от 31.07.2026), п. 23, 26, 36",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "rare",
       "aliases": [
         "debt_burden_pdn_limit_pct"
@@ -2875,12 +2859,11 @@
         "DebtBurdenCalculator"
       ],
       "audit_status": "clean",
-      "verify_note": "calkcheck 2026-10-26: первоисточник V2500036722 (ред. № 92): раздельный по видам и совокупный расчёт с 01.07.2026 — это КДД (пп. 30-1–32, «в целях мониторинга», предела нет), а не КДН; КДН (п. 23) — одно отношение платежей по всем займам + просрочка + новый заём к среднему доходу за 6 мес (п. 26), предел 0,5 (п. 36). Прежняя запись calkcheck-secondary смешала КДН и КДД; «отмена 70%» в первоисточнике не найдена. | calkcheck 2026-09-27: предел КДН 0,5 сохранён; дифференциация 70% для залоговых отменена регуляторами 09.07.2026 (kursiv.media); с 18.08.2026 КДН считается по видам займов и совокупно (пост. Правления НБ РК от 31.07.2026, zakon.kz). Страница писала «с июля 2024 — 50% беззалоговые / 70% залоговые».",
-      "reverified": "2026-10-26",
-      "verified_date": "2026-10-26",
+      "verify_note": "rollover 2027-01-01: исключения п. 20 ч. 4 (автокредиты в залоге, займы ЖСС) — только для займов, выданных до 31.12.2026 (old.adilet 02.12.2026); предел 50% не меняется, FAQ debt-burden переписан | calkcheck 2026-10-26: первоисточник V2500036722 (ред. № 92): раздельный по видам и совокупный расчёт с 01.07.2026 — это КДД (пп. 30-1–32, «в целях мониторинга», предела нет), а не КДН; КДН (п. 23) — одно отношение платежей по всем займам + просрочка + новый заём к среднему доходу за 6 мес (п. 26), предел 0,5 (п. 36). Прежняя запись calkcheck-secondary смешала КДН и КДД; «отмена 70%» в первоисточнике не найдена. | calkcheck 2026-09-27: предел КДН 0,5 сохранён; дифференциация 70% для залоговых отменена регуляторами 09.07.2026 (kursiv.media); с 18.08.2026 КДН считается по видам займов и совокупно (пост. Правления НБ РК от 31.07.2026, zakon.kz). Страница писала «с июля 2024 — 50% беззалоговые / 70% залоговые».",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
       "verify_method": "calkcheck-primary",
-      "source_url": "https://adilet.zan.kz/rus/docs/V2500036722",
-      "changes_next_fy": "с 01.01.2027 заканчиваются исключения п. 20 ч. 4 (новые/подержанные авто в залоге, займы ЖСС)"
+      "source_url": "https://old.adilet.zan.kz/rus/docs/V2500036722"
     },
     {
       "key": "perdiem_domestic_capital_mrp",
@@ -3217,10 +3200,10 @@
     },
     {
       "key": "vosms_self_fixed_monthly",
-      "value": 5950,
+      "value": 7700,
       "unit": "KZT",
       "law": "Закон об ОСМС № 405-V, ст. 28 п. 3 ч. 1 (5 %) + п. 5 ч. 2 (1,4 МЗП)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "annual",
       "aliases": [
         "vosms_self_fixed_2026",
@@ -3234,8 +3217,9 @@
       ],
       "audit_status": "clean",
       "source_url": "https://adilet.zan.kz/rus/docs/Z1500000405",
-      "verify_note": "Tier-2 31.08.2026, сверено по adilet (закон № 405-V): ставка 5 % — ст. 28 п. 3 часть первая; объект 1,4 МЗП — ст. 28 п. 5 часть вторая; МЗП 2026 = 85 000 ₸ — Закон о республиканском бюджете от 08.12.2025 № 239-VIII ст. 7. Итого 5 % × 1,4 × 85 000 = 5 950 ₸/мес. ДУБЛЬ: ту же величину описывают vosms_self_fixed_monthly и ip_self_vosms_fixed_monthly — править ОБА.",
-      "reverified": "2026-08-31"
+      "verify_note": "rollover 2027-01-01: 5% × 1,4 МЗП = 5% × 1,4 × 110 000 = 7 700 ₸ (было 5 950 при МЗП 85 000) | Tier-2 31.08.2026, сверено по adilet (закон № 405-V): ставка 5 % — ст. 28 п. 3 часть первая; объект 1,4 МЗП — ст. 28 п. 5 часть вторая; МЗП 2026 = 85 000 ₸ — Закон о республиканском бюджете от 08.12.2025 № 239-VIII ст. 7. Итого 5 % × 1,4 × 85 000 = 5 950 ₸/мес. ДУБЛЬ: ту же величину описывают vosms_self_fixed_monthly и ip_self_vosms_fixed_monthly — править ОБА.",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02"
     },
     {
       "key": "teacher_standard_hours_per_week",
@@ -4008,10 +3992,10 @@
     },
     {
       "key": "kpn_rate_social",
-      "value": 5,
+      "value": 10,
       "unit": "percent",
-      "law": "новый НК РК с 01.01.2026 — отмена освобождения для организаций соцсферы",
-      "year": "2026",
+      "law": "НК РК 2026, ст. 357 п. 2 пп. 3 (организации социальной сферы, кроме применяющих ст. 330: 5% за 2026, 10% с 01.01.2027)",
+      "year": "2027",
       "change_frequency": "rare",
       "aliases": [
         "kpn_rate_social",
@@ -4024,9 +4008,11 @@
       ],
       "note_deep": "operative value per 2nd-pass diff-sweep; Line 32: operative rate 5% for 2026 (образование/здравоохранение/фин.лизинг); comment: 10% с 2027. ",
       "audit_status": "clean",
-      "source_url": "https://mybuh.kz/useful/nalogovyy-kodeks-2026-polnyy-razbor-izmeneniy-dlya-biznesa-rk-.html",
-      "verify_note": "Social-sphere organizations: 5% in 2026 (rises to 10% from 2027). Confirmed.",
-      "reverified": "2026-06-23"
+      "source_url": "https://old.adilet.zan.kz/rus/docs/K2500000214",
+      "verify_note": "rollover 2027-01-01: 5 → 10% (НК ст. 357 п. 2 пп. 3: 5% за налоговый период 2026, «с 1 января 2027 года – 10 процентов», old.adilet 02.12.2026); CorporateIncomeTaxCalculator rate 10, тексты/пример 20 млн → 2 000 000 | Social-sphere organizations: 5% in 2026 (rises to 10% from 2027). Confirmed.",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
+      "verify_method": "primary"
     },
     {
       "key": "kpn_withholding_rate_nonresident",
@@ -4826,20 +4812,39 @@
       "key": "mrp_2027",
       "value": 4693,
       "unit": "KZT",
-      "law": "Закон РК от 30.11.2026 «О республиканском бюджете на 2027–2029 годы» (подписан Главой государства 30.11.2026, вступает в силу 01.01.2027)",
+      "law": "Закон РК от 30.11.2026 № 14-I «О республиканском бюджете на 2027–2029 годы», ст. 8 пп. 4) (кроме случаев ст. 11)",
       "year": "2027",
       "change_frequency": "annual",
       "aliases": [],
       "status": "current",
       "used_by": [
+        "AlimonyCalculator",
+        "BankruptcyCalculator",
+        "BusinessROICalculator",
+        "BusinessTripCalculator",
+        "CarTransferCalculator",
+        "CasinoWinningsTaxCalculator",
+        "CourtFeeCalculator",
+        "DataFreshnessBadge",
+        "DividendTaxCalculator",
+        "DivorceCalculator",
+        "FancyPlatesCalculator",
+        "FarmLandTaxCalculator",
+        "FranchisePaybackCalculator",
+        "GONSCalculator",
+        "GphTaxCalculator",
+        "IPSimplifiedCalculator",
+        "IncomeTaxCalculator",
+        "MrpConverterCalculator",
+        "SelfEmployedCalculator",
         "VATThresholdCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://www.president.kz/ru/glavoy-gosudarstva-podpisan-zakon-respubliki-kazahstan-o-respublikanskom-byudzhete-na-2027-2029-gody-301022",
-      "verify_note": "2026-12-02: закон подписан 30.11.2026, МРП 2027 = 4 693 ₸ (informburo/ulysmedia по опубликованному тексту) — пометка «проект бюджета» в VATThresholdCalculator снята (DRAFT_MRP_YEARS = []); порог НДС 2027 = 46 930 000 ₸. Текст закона на adilet на дату сверки не найден — номер закона дописать после публикации | Phase-4 2026-09-09: применено к коду с явной пометкой «проект». VATThresholdCalculator.tsx: MRP_VALUES[2027] 4580 → 4693, на кнопке года бейдж «проект бюджета» и предупреждение под выбором (vat-threshold.mrpDraftBadge / mrpDraftNote, ru+kk). Порог НДС за 2027 год: 10 000 МРП × 4 693 = 46 930 000 ₸ (было 45 800 000 ₸). Прежние 4 580 ₸ не подтверждались ничем — в тексте Z2500000239 таких строк нет вовсе. Статус current относится к «величине, применённой на сайте с раскрытым источником», сам источник — проект, а не норма: перепроверить после подписания закона о бюджете, ~10.12.2026. Ключ удалён из scripts/ledger-consistency-baseline.json.",
+      "source_url": "https://prg.kz/m/amp/document/33803038/",
+      "verify_note": "rollover 2027-01-01: МРП 2027 = 4 693 ₸ — общий МРП сайта; код берёт его из src/data/budgetConstants.ts (MRP) | 2026-12-02: закон подписан 30.11.2026, МРП 2027 = 4 693 ₸ (informburo/ulysmedia по опубликованному тексту) — пометка «проект бюджета» в VATThresholdCalculator снята (DRAFT_MRP_YEARS = []); порог НДС 2027 = 46 930 000 ₸. Текст закона на adilet на дату сверки не найден — номер закона дописать после публикации | Phase-4 2026-09-09: применено к коду с явной пометкой «проект». VATThresholdCalculator.tsx: MRP_VALUES[2027] 4580 → 4693, на кнопке года бейдж «проект бюджета» и предупреждение под выбором (vat-threshold.mrpDraftBadge / mrpDraftNote, ru+kk). Порог НДС за 2027 год: 10 000 МРП × 4 693 = 46 930 000 ₸ (было 45 800 000 ₸). Прежние 4 580 ₸ не подтверждались ничем — в тексте Z2500000239 таких строк нет вовсе. Статус current относится к «величине, применённой на сайте с раскрытым источником», сам источник — проект, а не норма: перепроверить после подписания закона о бюджете, ~10.12.2026. Ключ удалён из scripts/ledger-consistency-baseline.json.",
       "reverified": "2026-12-02",
       "official_value": 4693,
-      "official_source": "https://www.president.kz/ru/glavoy-gosudarstva-podpisan-zakon-respubliki-kazahstan-o-respublikanskom-byudzhete-na-2027-2029-gody-301022",
+      "official_source": "https://prg.kz/m/amp/document/33803038/",
       "verified_date": "2026-12-02",
       "verify_method": "tier2-llm",
       "recheck_after": "2026-12-10"
@@ -4913,10 +4918,10 @@
     },
     {
       "key": "subsistence_minimum_pm",
-      "value": 50851,
+      "value": 55173,
       "unit": "KZT",
-      "law": "Закон РК от 08.12.2025 № 239-VIII «О республиканском бюджете на 2026–2028 годы», ст. 7 пп. 5)",
-      "year": "2026",
+      "law": "Закон РК от 30.11.2026 № 14-I «О республиканском бюджете на 2027–2029 годы», ст. 8 пп. 5) (кроме случаев ст. 11 пп. 2: для пособий по инвалидности, вредным условиям и потере кормильца — 50 851)",
+      "year": "2027",
       "change_frequency": "occasional",
       "aliases": [],
       "status": "current",
@@ -4924,13 +4929,13 @@
         "PensionCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://adilet.zan.kz/rus/docs/Z2500000239",
-      "official_value": "50851",
-      "verify_note": "2026-12-02: закон о бюджете на 2027–2029 подписан 30.11.2026 — changes_next_fy переписан с проекта на закон | calkcheck 2026-10-27: проект бюджета 2027: ПМ 55 173 ₸ → changes_next_fy (вторичный источник nur.kz 31.08.2026, перепроверить по закону) | Прожиточный минимум 2026 = 50 851 ₸ (закреплён в законе о бюджете на 2026-2028). Подтверждено. | Tier-2 2026-09-09: ст. 7 пп. 5): «Установить с 1 января 2026 года … 50851 тенге». Закон после 2026-07-08 не правился (маркеров редакции в тексте нет вовсе). Алерт монитора по этой странице — артефакт парсинга: в ст. 6 внутри числа «2 770 000 000 тысяч тенге» (гарантированный трансферт из Нацфонда) проходит граница тега, экстрактор выдаёт то 2770000000, то 770000000. Сумма не менялась.",
-      "reverified": "2026-10-27",
-      "verified_date": "2026-10-27",
-      "changes_next_fy": "С 01.01.2027 по Закону РК от 30.11.2026 «О республиканском бюджете на 2027–2029 годы» (подписан 30.11.2026, вступает в силу 01.01.2027): МРП 4 693 ₸, МЗП 110 000 ₸ (в проекте было 85 000 ₸ — изменено при принятии), прожиточный минимум 55 173 ₸. Обновить к 01.01.2027 used_by, MrpConverterCalculator (MRP_2026/HISTORY) и тексты, где МРП или МЗП переведены в тенге.",
-      "verify_method": "calkcheck-primary"
+      "source_url": "https://prg.kz/m/amp/document/33803038/",
+      "official_value": "55173",
+      "verify_note": "rollover 2027-01-01: ПМ 50 851 → 55 173 ₸; BENEFIT_PM = 50 851 для пособий ст. 11 | 2026-12-02: закон о бюджете на 2027–2029 подписан 30.11.2026 — changes_next_fy переписан с проекта на закон | calkcheck 2026-10-27: проект бюджета 2027: ПМ 55 173 ₸ → changes_next_fy (вторичный источник nur.kz 31.08.2026, перепроверить по закону) | Прожиточный минимум 2026 = 50 851 ₸ (закреплён в законе о бюджете на 2026-2028). Подтверждено. | Tier-2 2026-09-09: ст. 7 пп. 5): «Установить с 1 января 2026 года … 50851 тенге». Закон после 2026-07-08 не правился (маркеров редакции в тексте нет вовсе). Алерт монитора по этой странице — артефакт парсинга: в ст. 6 внутри числа «2 770 000 000 тысяч тенге» (гарантированный трансферт из Нацфонда) проходит граница тега, экстрактор выдаёт то 2770000000, то 770000000. Сумма не менялась.",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
+      "verify_method": "calkcheck-primary",
+      "official_source": "https://prg.kz/m/amp/document/33803038/"
     },
     {
       "key": "retirement_age_men",
@@ -5008,10 +5013,10 @@
     },
     {
       "key": "base_pension_rate_max_pct_of_pm",
-      "value": 118,
+      "value": 120,
       "unit": "% от ПМ",
       "law": "Социальный кодекс РК ст. 206",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "occasional",
       "aliases": [],
       "status": "current",
@@ -5020,11 +5025,10 @@
       ],
       "note_deep": "STALE EXTRACTION: first sweep lists 110, but code (line 77) uses Math.min(..., 118); file comment: потолок 118% достигается при стаже 34 год",
       "audit_status": "clean",
-      "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
-      "verify_note": "Максимальная базовая пенсия = 118% ПМ = 60 004 ₸ в 2026 (50 851 × 1,18 = 60 004,18) (повышена со 110% до 118%; достигается при стаже 34+ лет). Подтверждено. | calkcheck 2026-09-27: ст. 206 дословно — с 01.01.2026 70% ПМ при стаже ≤10 лет, +2% за год сверх 10, не более 118%; с 01.01.2027 — не более 120%. Методика pension писала «стаж/33 × 100%» — исправлено. | calkcheck 2026-10-06 б7: в примерах и комментарии стояло 60 005 — округление вверх; виджет считает 60 004.",
-      "reverified": "2026-10-06",
-      "changes_next_fy": "С 01.01.2027 максимум 120% ПМ (Социальный кодекс ст. 206, редакция «с 1 января 2027 года»).",
-      "verified_date": "2026-10-06",
+      "source_url": "https://old.adilet.zan.kz/rus/docs/K2300000224",
+      "verify_note": "rollover 2027-01-01: 118 → 120% ПМ (Соцкодекс ст. 206 п. 1 «с 1 января 2027 года … не более 120 процентов», old.adilet 02.12.2026); в PensionCalculator уже 120 (66 208 ₸ при ПМ 55 173), текст work-experience исправлен | Максимальная базовая пенсия = 118% ПМ = 60 004 ₸ в 2026 (50 851 × 1,18 = 60 004,18) (повышена со 110% до 118%; достигается при стаже 34+ лет). Подтверждено. | calkcheck 2026-09-27: ст. 206 дословно — с 01.01.2026 70% ПМ при стаже ≤10 лет, +2% за год сверх 10, не более 118%; с 01.01.2027 — не более 120%. Методика pension писала «стаж/33 × 100%» — исправлено. | calkcheck 2026-10-06 б7: в примерах и комментарии стояло 60 005 — округление вверх; виджет считает 60 004.",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
       "verify_method": "calkcheck-primary"
     },
     {
@@ -5046,10 +5050,10 @@
     },
     {
       "key": "unified_payment_rate",
-      "value": 24.8,
+      "value": 25.8,
       "unit": "%",
-      "law": "НК РК 2026, гл. 94, ст. 822 п. 1 (24,8% с 01.01.2026)",
-      "year": "2026",
+      "law": "НК РК 2026, гл. 94, ст. 822 п. 1 (24,8% с 01.01.2026, 25,8% с 01.01.2027, 26,3% с 01.01.2028)",
+      "year": "2027",
       "change_frequency": "occasional",
       "aliases": [],
       "status": "current",
@@ -5057,23 +5061,22 @@
         "UnifiedPaymentCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
-      "verify_note": "Ставка единого платежа (ЕП) с зарплаты = 24,8% с 01.01.2026 (повышена). Совпадает с ledger. | calkcheck 2026-10-06 б6: сверено дословно по ст. 820–822 НК-2026 (old.adilet). Тексты страницы ссылались на «ст. 776» и условия «до 25 работников и 70 000 МРП» — в НК-2026 их нет: ЕП доступен МСБ на упрощёнке (гл. 78), режиме КФХ (гл. 79), сельхозпроизводителям и кооперативам (ст. 820 п. 2).",
-      "reverified": "2026-10-06",
+      "source_url": "https://old.adilet.zan.kz/rus/docs/K2500000214",
+      "verify_note": "rollover 2027-01-01: 24,8 → 25,8% (НК ст. 822 п. 1, old.adilet 02.12.2026); UnifiedPaymentCalculator EP_RATE 0.258, тексты/примеры: ФОТ 300 000 → ЕП 77 400 | Ставка единого платежа (ЕП) с зарплаты = 24,8% с 01.01.2026 (повышена). Совпадает с ledger. | calkcheck 2026-10-06 б6: сверено дословно по ст. 820–822 НК-2026 (old.adilet). Тексты страницы ссылались на «ст. 776» и условия «до 25 работников и 70 000 МРП» — в НК-2026 их нет: ЕП доступен МСБ на упрощёнке (гл. 78), режиме КФХ (гл. 79), сельхозпроизводителям и кооперативам (ст. 820 п. 2).",
+      "reverified": "2026-12-02",
       "changes_next_fy": {
-        "2027-01-01": 25.8,
         "2028-01-01": 26.3,
-        "note": "ст. 822 п. 1 — ставка ЕП растёт; доли внутри ЕП (кроме ИПН) пересчитать при rollover"
+        "note": "ст. 822 п. 1; доли 2028: ИПН 6,9, ОПВ 38,0, ОПВР 19,0, СО 17,1, ВОСМС 7,6, ООСМС 11,4"
       },
-      "verified_date": "2026-10-06",
+      "verified_date": "2026-12-02",
       "verify_method": "calkcheck-primary"
     },
     {
       "key": "unified_payment_share_opv",
-      "value": 40.3,
+      "value": 38.8,
       "unit": "% от ЕП",
-      "law": "НК РК (распределение ЕП)",
-      "year": "2026",
+      "law": "Социальный кодекс, ст. 249 п. 2 (доля ОПВ в ставке ЕП: 40,3% 2026, 38,8% 2027, 38,0% 2028)",
+      "year": "2027",
       "change_frequency": "occasional",
       "aliases": [],
       "status": "current",
@@ -5081,16 +5084,20 @@
         "UnifiedPaymentCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://pro1c.kz/articles/trud-zarplata-kadry/pro-edinyy-platezh-s-zarabotnoy-platy/",
-      "verify_note": "Доля ОПВ в ЕП = 40,3% в 2026. Совпадает.",
-      "reverified": "2026-06-23"
+      "source_url": "https://old.adilet.zan.kz/rus/docs/K2300000224",
+      "verify_note": "rollover 2027-01-01: 40,3 → 38,8% (Соцкодекс ст. 249 п. 2, old.adilet 02.12.2026; сумма долей 2027 = 100,0); UnifiedPaymentCalculator и тексты | Доля ОПВ в ЕП = 40,3% в 2026. Совпадает.",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
+      "changes_next_fy": {
+        "2028-01-01": 38.0
+      }
     },
     {
       "key": "unified_payment_share_vosms",
-      "value": 8.1,
+      "value": 7.8,
       "unit": "% от ЕП",
-      "law": "НК РК (распределение ЕП)",
-      "year": "2026",
+      "law": "Закон РК «Об ОСМС», ст. 28 п. 1-1 (доля взносов в ставке ЕП: 8,1% 2026, 7,8% 2027, 7,6% 2028)",
+      "year": "2027",
       "change_frequency": "occasional",
       "aliases": [],
       "status": "current",
@@ -5098,16 +5105,20 @@
         "UnifiedPaymentCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://pro1c.kz/articles/trud-zarplata-kadry/pro-edinyy-platezh-s-zarabotnoy-platy/",
-      "verify_note": "Доля ВОСМС в ЕП = 8,1% в 2026. Совпадает.",
-      "reverified": "2026-06-23"
+      "source_url": "https://old.adilet.zan.kz/rus/docs/Z1500000405",
+      "verify_note": "rollover 2027-01-01: 8,1 → 7,8% (Закон об ОСМС ст. 28 п. 1-1, old.adilet 02.12.2026; сумма долей 2027 = 100,0); UnifiedPaymentCalculator и тексты | Доля ВОСМС в ЕП = 8,1% в 2026. Совпадает.",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
+      "changes_next_fy": {
+        "2028-01-01": 7.6
+      }
     },
     {
       "key": "unified_payment_share_ipn",
-      "value": 7.3,
+      "value": 7.0,
       "unit": "% от ЕП",
-      "law": "НК РК 2026, ст. 822 п. 2 (доля ИПН 7,3% с 01.01.2026)",
-      "year": "2026",
+      "law": "НК РК 2026, ст. 822 п. 2 (доля ИПН 7,3% с 2026, 7,0% с 2027, 6,9% с 2028)",
+      "year": "2027",
       "change_frequency": "occasional",
       "aliases": [],
       "status": "current",
@@ -5115,22 +5126,21 @@
         "UnifiedPaymentCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
-      "verify_note": "Доля ИПН в ЕП = 7,3% в 2026. Совпадает. | calkcheck 2026-10-06 б6: сверено дословно по ст. 820–822 НК-2026 (old.adilet). Тексты страницы ссылались на «ст. 776» и условия «до 25 работников и 70 000 МРП» — в НК-2026 их нет: ЕП доступен МСБ на упрощёнке (гл. 78), режиме КФХ (гл. 79), сельхозпроизводителям и кооперативам (ст. 820 п. 2).",
-      "reverified": "2026-10-06",
+      "source_url": "https://old.adilet.zan.kz/rus/docs/K2500000214",
+      "verify_note": "rollover 2027-01-01: 7,3 → 7,0% (НК ст. 822 п. 2, old.adilet 02.12.2026; сумма долей 2027 = 100,0); UnifiedPaymentCalculator и тексты | Доля ИПН в ЕП = 7,3% в 2026. Совпадает. | calkcheck 2026-10-06 б6: сверено дословно по ст. 820–822 НК-2026 (old.adilet). Тексты страницы ссылались на «ст. 776» и условия «до 25 работников и 70 000 МРП» — в НК-2026 их нет: ЕП доступен МСБ на упрощёнке (гл. 78), режиме КФХ (гл. 79), сельхозпроизводителям и кооперативам (ст. 820 п. 2).",
+      "reverified": "2026-12-02",
       "changes_next_fy": {
-        "2027-01-01": 7.0,
         "2028-01-01": 6.9
       },
-      "verified_date": "2026-10-06",
+      "verified_date": "2026-12-02",
       "verify_method": "calkcheck-primary"
     },
     {
       "key": "unified_payment_share_opvr",
-      "value": 14.1,
+      "value": 17.4,
       "unit": "% от ЕП",
-      "law": "НК РК (распределение ЕП)",
-      "year": "2026",
+      "law": "Социальный кодекс, ст. 251 п. 3 (доля ОПВР в ставке ЕП: 14,1% 2026, 17,4% 2027, 19,0% 2028)",
+      "year": "2027",
       "change_frequency": "occasional",
       "aliases": [],
       "status": "current",
@@ -5138,16 +5148,20 @@
         "UnifiedPaymentCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://pro1c.kz/articles/trud-zarplata-kadry/pro-edinyy-platezh-s-zarabotnoy-platy/",
-      "verify_note": "Доля ОПВР в ЕП = 14,1% в 2026. Совпадает.",
-      "reverified": "2026-06-23"
+      "source_url": "https://old.adilet.zan.kz/rus/docs/K2300000224",
+      "verify_note": "rollover 2027-01-01: 14,1 → 17,4% (Соцкодекс ст. 251 п. 3, old.adilet 02.12.2026; сумма долей 2027 = 100,0); UnifiedPaymentCalculator и тексты | Доля ОПВР в ЕП = 14,1% в 2026. Совпадает.",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
+      "changes_next_fy": {
+        "2028-01-01": 19.0
+      }
     },
     {
       "key": "unified_payment_share_oosms",
-      "value": 12.1,
+      "value": 11.6,
       "unit": "% от ЕП",
-      "law": "НК РК (распределение ЕП)",
-      "year": "2026",
+      "law": "Закон РК «Об ОСМС», ст. 27 п. 1-1 (доля отчислений в ставке ЕП: 12,1% 2026, 11,6% 2027, 11,4% 2028)",
+      "year": "2027",
       "change_frequency": "occasional",
       "aliases": [],
       "status": "current",
@@ -5155,16 +5169,20 @@
         "UnifiedPaymentCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://pro1c.kz/articles/trud-zarplata-kadry/pro-edinyy-platezh-s-zarabotnoy-platy/",
-      "verify_note": "Доля ООСМС (ОСМС работодателя) в ЕП = 12,1% в 2026. Совпадает.",
-      "reverified": "2026-06-23"
+      "source_url": "https://old.adilet.zan.kz/rus/docs/Z1500000405",
+      "verify_note": "rollover 2027-01-01: 12,1 → 11,6% (Закон об ОСМС ст. 27 п. 1-1, old.adilet 02.12.2026; сумма долей 2027 = 100,0); UnifiedPaymentCalculator и тексты | Доля ООСМС (ОСМС работодателя) в ЕП = 12,1% в 2026. Совпадает.",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
+      "changes_next_fy": {
+        "2028-01-01": 11.4
+      }
     },
     {
       "key": "unified_payment_share_so",
-      "value": 18.1,
+      "value": 17.4,
       "unit": "% от ЕП",
-      "law": "НК РК (распределение ЕП)",
-      "year": "2026",
+      "law": "Социальный кодекс, ст. 244 п. 3 (доля СО в ставке ЕП: 18,1% 2026, 17,4% 2027, 17,1% 2028)",
+      "year": "2027",
       "change_frequency": "occasional",
       "aliases": [],
       "status": "current",
@@ -5172,9 +5190,13 @@
         "UnifiedPaymentCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://pro1c.kz/articles/trud-zarplata-kadry/pro-edinyy-platezh-s-zarabotnoy-platy/",
-      "verify_note": "Доля СО в ЕП = 18,1% в 2026. Совпадает. (Сумма долей 40,3+18,1+14,1+12,1+8,1+7,3 = 100%.)",
-      "reverified": "2026-06-23"
+      "source_url": "https://old.adilet.zan.kz/rus/docs/K2300000224",
+      "verify_note": "rollover 2027-01-01: 18,1 → 17,4% (Соцкодекс ст. 244 п. 3, old.adilet 02.12.2026; сумма долей 2027 = 100,0); UnifiedPaymentCalculator и тексты | Доля СО в ЕП = 18,1% в 2026. Совпадает. (Сумма долей 40,3+18,1+14,1+12,1+8,1+7,3 = 100%.)",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
+      "changes_next_fy": {
+        "2028-01-01": 17.1
+      }
     },
     {
       "key": "universal_declaration_start_year_civil_servant",
@@ -5968,10 +5990,10 @@
     },
     {
       "key": "water_sewerage_rate_shymkent",
-      "value": 62.41,
+      "value": 73.25,
       "unit": "KZT/м³ с НДС 16%",
-      "law": "ТОО «Водные ресурсы – Маркетинг»: 01.07–31.12.2026, приказ ДКРЕМ г. Шымкента № 33 от 26.06.2026 (заменил № 26 от 26.05.2026); с 01.01.2027 — 106,87/63,15 без НДС — водоотведение",
-      "year": "2026",
+      "law": "ТОО «Водные ресурсы – Маркетинг»: приказ ДКРЕМ г. Шымкента № 75 от 02.10.2026, 01.01–30.06.2027 — водоотведение 63,15 без НДС / 73,25 с НДС",
+      "year": "2027",
       "change_frequency": "occasional",
       "aliases": [],
       "status": "current",
@@ -5980,13 +6002,13 @@
       ],
       "audit_status": "clean",
       "source_url": "https://www.wrm.kz/rus/tariff.html",
-      "official_value": 62.41,
+      "official_value": 73.25,
       "official_source": "https://www.wrm.kz/rus/tariff.html",
-      "reverified": "2026-10-26",
-      "verified_date": "2026-10-26",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
       "verify_method": "calkcheck-primary",
-      "verify_note": "calkcheck 2026-10-26: wrm.kz № 75: до 31.12.2026 — 62,41; без счётчика 303,73 ₸ на человека. | calkcheck 2026-09-24: обновлено до действующего тарифа.",
-      "changes_next_fy": "с 01.01.2027 — 73,25 ₸/м³"
+      "verify_note": "rollover 2027-01-01: 62,41 → 73,25 ₸/м³ с НДС (63,15 без НДС), без счётчика 303,73 → 356,50 ₸ на человека; wrm.kz, приказ ДКРЕМ № 75, 01.01–30.06.2027 | calkcheck 2026-10-26: wrm.kz № 75: до 31.12.2026 — 62,41; без счётчика 303,73 ₸ на человека. | calkcheck 2026-09-24: обновлено до действующего тарифа.",
+      "changes_next_fy": "Тариф 01.01–30.06.2027 — перепроверить с 01.07.2027."
     },
     {
       "key": "water_tariff_other_tier1_le_3m3",
@@ -8821,10 +8843,10 @@
     },
     {
       "key": "ip_self_vosms_fixed_monthly",
-      "value": 5950,
+      "value": 7700,
       "unit": "KZT",
       "law": "Закон об ОСМС № 405-V, ст. 28 п. 3 ч. 1 (5 %) + п. 5 ч. 2 (объект — 1,4 МЗП)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "annual",
       "aliases": [],
       "status": "current",
@@ -8834,17 +8856,17 @@
       ],
       "audit_status": "clean",
       "source_url": "https://adilet.zan.kz/rus/docs/Z1500000405",
-      "official_value": 5950,
-      "verify_note": "Tier-2 31.08.2026, сверено по adilet (закон № 405-V): ставка 5 % — ст. 28 п. 3 часть первая; объект 1,4 МЗП — ст. 28 п. 5 часть вторая; МЗП 2026 = 85 000 ₸ — Закон о республиканском бюджете от 08.12.2025 № 239-VIII ст. 7. Итого 5 % × 1,4 × 85 000 = 5 950 ₸/мес. ДУБЛЬ: ту же величину описывают vosms_self_fixed_monthly и ip_self_vosms_fixed_monthly — править ОБА. | Tier-2 2026-09-09: Подтверждено дословно: ставка «пяти процентов» (п. 3 ч. 1), объект «1,4-кратный минимальный размер заработной платы» (п. 5 ч. 2). 0,05 × 1,4 × 85 000 = 5 950 ₸. Нюанс для методички (не дефект): по п. 3 ч. 2 + п. 5 ч. 3 для лиц по пп. 3-1) п. 2 ст. 14 ставка 1 % от фактического дохода; по п. 6 у ИП, приостановивших отчётность или признанных бездействующими, объект — 1 МЗП, а не 1,4 МЗП. То есть 5 950 ₸ не универсален для всех ИП.",
-      "reverified": "2026-09-09",
-      "verified_date": "2026-09-09"
+      "official_value": 7700,
+      "verify_note": "rollover 2027-01-01: 5% × 1,4 МЗП = 5% × 1,4 × 110 000 = 7 700 ₸ (было 5 950 при МЗП 85 000) | Tier-2 31.08.2026, сверено по adilet (закон № 405-V): ставка 5 % — ст. 28 п. 3 часть первая; объект 1,4 МЗП — ст. 28 п. 5 часть вторая; МЗП 2026 = 85 000 ₸ — Закон о республиканском бюджете от 08.12.2025 № 239-VIII ст. 7. Итого 5 % × 1,4 × 85 000 = 5 950 ₸/мес. ДУБЛЬ: ту же величину описывают vosms_self_fixed_monthly и ip_self_vosms_fixed_monthly — править ОБА. | Tier-2 2026-09-09: Подтверждено дословно: ставка «пяти процентов» (п. 3 ч. 1), объект «1,4-кратный минимальный размер заработной платы» (п. 5 ч. 2). 0,05 × 1,4 × 85 000 = 5 950 ₸. Нюанс для методички (не дефект): по п. 3 ч. 2 + п. 5 ч. 3 для лиц по пп. 3-1) п. 2 ст. 14 ставка 1 % от фактического дохода; по п. 6 у ИП, приостановивших отчётность или признанных бездействующими, объект — 1 МЗП, а не 1,4 МЗП. То есть 5 950 ₸ не универсален для всех ИП.",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02"
     },
     {
       "key": "ip_self_min_package_monthly",
-      "value": 21675,
+      "value": 29150,
       "unit": "KZT",
-      "law": "Соцкодекс ст. 245–251 + Закон об ОСМС (при базе 1 МЗП)",
-      "year": "2026",
+      "law": "Соцкодекс ст. 244, 245, 248–249, 251 + Закон об ОСМС ст. 28 (при базе 1 МЗП)",
+      "year": "2027",
       "change_frequency": "annual",
       "aliases": [],
       "status": "current",
@@ -8853,12 +8875,12 @@
         "TaxRegimeComparisonCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://pro1c.kz/articles/trud-zarplata-kadry/platezhi-za-individualnogo-predprinimatelya-ip-za-sebya-kakie-vznosy-i-otchisleniya-nado-platit-kako/",
-      "official_value": "21675",
-      "verify_note": "Мин. пакет ИП за себя 2026: ОПВ 8 500 + ОПВР 2 975 + СО 4 250 + ВОСМС 5 950 = 21 675 ₸/мес (без ОПВР, рожд. до 1975 — 18 700). Производная от МЗП и ставки ОПВР — пересчитывать при rollover. | Tier-2 2026-09-21: Алерт монитора 21.09 ложный: «60 дней» — сроки ввода в действие в примечаниях ИЗПИ, снятые после внесения в текст Закона № 334-VIII (в силе с 07.09.2026: ст. 37 — лимит 50 % на передачу в УИП снят, новая ст. 37-1, ст. 1, 12, 18, 19, 40, 100, 103, 167). Ст. 243–252 в 2026 году не менялись. Пересчёт при МЗП 85 000: ОПВ 10 % 8 500 (ст. 249) + СО 5 % 4 250 (ст. 244, база ≥1 МЗП ст. 245 п. 2) + ОПВР 3,5 % 2 975 (ст. 251) + ВОСМС 5 950 = 21 675. FUTURE: ст. 251 п. 1 — ОПВР 4,5 % с 01.01.2027 (пакет пересчитать с МЗП 2027).",
-      "reverified": "2026-09-21",
-      "verified_date": "2026-09-21",
-      "recheck_after": "2027-01-01"
+      "source_url": "https://old.adilet.zan.kz/rus/docs/K2300000224",
+      "official_value": "29150",
+      "verify_note": "rollover 2027-01-01: 21 675 → 29 150 ₸ (МЗП 110 000: ОПВ 11 000 + ОПВР 4,5% 4 950 + СО 5 500 + ВОСМС 7 700; без ОПВР — 24 200) | Мин. пакет ИП за себя 2026: ОПВ 8 500 + ОПВР 2 975 + СО 4 250 + ВОСМС 5 950 = 21 675 ₸/мес (без ОПВР, рожд. до 1975 — 18 700). Производная от МЗП и ставки ОПВР — пересчитывать при rollover. | Tier-2 2026-09-21: Алерт монитора 21.09 ложный: «60 дней» — сроки ввода в действие в примечаниях ИЗПИ, снятые после внесения в текст Закона № 334-VIII (в силе с 07.09.2026: ст. 37 — лимит 50 % на передачу в УИП снят, новая ст. 37-1, ст. 1, 12, 18, 19, 40, 100, 103, 167). Ст. 243–252 в 2026 году не менялись. Пересчёт при МЗП 85 000: ОПВ 10 % 8 500 (ст. 249) + СО 5 % 4 250 (ст. 244, база ≥1 МЗП ст. 245 п. 2) + ОПВР 3,5 % 2 975 (ст. 251) + ВОСМС 5 950 = 21 675. FUTURE: ст. 251 п. 1 — ОПВР 4,5 % с 01.01.2027 (пакет пересчитать с МЗП 2027).",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
+      "changes_next_fy": "С 01.01.2028 ОПВР 5% (ст. 251 п. 1) — пакет пересчитать с МЗП 2028."
     },
     {
       "key": "kdif_guarantee_savings_kzt",
@@ -9036,10 +9058,10 @@
     },
     {
       "key": "cigarettes_min_retail_price",
-      "value": 1060,
+      "value": 1120,
       "unit": "KZT_per_pack",
-      "law": "Приказ МФ № 196 от 22.02.2022, п. 1 в ред. приказа № 499 от 22.08.2026",
-      "year": "2026",
+      "law": "Приказ МФ № 196 от 22.02.2022, п. 1 пп. 2 в ред. приказа № 499 от 22.08.2026 (1 120 ₸ с 01.01.2027)",
+      "year": "2027",
       "change_frequency": "yearly",
       "aliases": [
         "cigarettes_min_retail_price"
@@ -9049,13 +9071,12 @@
         "BadHabitsCostCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://www.adilet.zan.kz/rus/docs/V2200026923",
-      "verify_note": "calkcheck 2026-10-27: МРЦ 1 060 ₸ с 01.08.2026 по 31.12.2026 и 1 120 ₸ с 01.01.2027 — приказ МФ № 196, п. 1 в ред. приказа № 499 от 22.08.2026 (вводится с 01.08.2026), текст zakon.uchet.kz/old.adilet. Реестр держал 970 со статусом current до 27.10 — ledger lag. В калькуляторе дефолт 1 200 ₸ = средняя розница (Winston/Marlboro 1 190–1 265, 10.2026) | МРЦ пачки 20 шт с 01.01.2026 (2025: 920). ПРОЕКТ повышения до 1060 ₸ обсуждался до 20.07.2026 — проверить осенью. В калькуляторе дефолт 1100 ₸ = средняя фактическая.",
-      "reverified": "2026-10-27",
-      "changes_next_fy": "С 01.01.2027 МРЦ 1 120 ₸ за пачку 20 шт (п. 1 пп. 2 приказа № 196) — обновить value и тексты bad-habits-cost.",
-      "official_value": 1060,
-      "official_checked": "2026-10-27",
-      "verified_date": "2026-10-27",
+      "source_url": "https://old.adilet.zan.kz/rus/docs/V2200026923",
+      "verify_note": "rollover 2027-01-01: 1 060 → 1 120 ₸ (приказ МФ № 196 п. 1 пп. 2 в ред. № 499 от 22.08.2026, old.adilet 02.12.2026); дефолт калькулятора 1 200 ₸ (средняя розница) не менялся, тексты bad-habits-cost обновлены | calkcheck 2026-10-27: МРЦ 1 060 ₸ с 01.08.2026 по 31.12.2026 и 1 120 ₸ с 01.01.2027 — приказ МФ № 196, п. 1 в ред. приказа № 499 от 22.08.2026 (вводится с 01.08.2026), текст zakon.uchet.kz/old.adilet. Реестр держал 970 со статусом current до 27.10 — ledger lag. В калькуляторе дефолт 1 200 ₸ = средняя розница (Winston/Marlboro 1 190–1 265, 10.2026) | МРЦ пачки 20 шт с 01.01.2026 (2025: 920). ПРОЕКТ повышения до 1060 ₸ обсуждался до 20.07.2026 — проверить осенью. В калькуляторе дефолт 1100 ₸ = средняя фактическая.",
+      "reverified": "2026-12-02",
+      "official_value": 1120,
+      "official_checked": "2026-12-02",
+      "verified_date": "2026-12-02",
       "verify_method": "calkcheck-primary"
     },
     {
@@ -9159,9 +9180,9 @@
       ],
       "audit_status": "clean",
       "source_url": "https://krisha.kz/content/articles/2026/2026-ipoteka-na-vtorichku-2026-usloviya-vseh-bankov",
-      "verify_note": "Tier-2 2026-08-23: Изменений с прошлой сверки 17.08.2026 не найдено: тот же диапазон ГЭСВ 22,9–24,9%, дефолт 23,5% лежит внутри. Confidence = medium сознательно: это РЫНОЧНЫЙ ориентир, а не регуляторная константа — первоисточника уровня adilet/НБРК для него не существует, сайты банков за Cloudflare не долбил, опора на агрегаторы (krisha.kz, kn.kz). Стало быть stale_confirmed по такой константе в принципе не выносится — только «диапазон подтверждён/не подтверждён». Риск на горизонте: если 04.09.2026 НБРК снова снизит ставку, банки начнут двигать ГЭСВ вниз с лагом — перепроверять этот пункт стоит не раньше октября 2026. Также синхронизированы тексты: src/components/calculators/MortgageCompareCalculator.tsx:20,27 | Tier-2 2026-09-09: Диапазон рыночных ГЭСВ по вторичке на 09.09.2026 — 22,78–25,00 % (Halyk 22,78–25,00; BCC 23,6–24,8; ForteBank до 25,0; Altyn 24,9); дефолт 23,5 % внутри диапазона, ближе к нижней трети. Базовая ставка НБРК снижена до 16,25 % 04.09.2026, но ставки по ипотеке НЕ сдвинулись: ни один банк выборки о снижении не объявлял, лаг оценивается в 3–8 месяцев. Перепроверять после заседания НБРК 23.10.2026. РИСК НА 01.01.2027: предельный ГЭСВ становится двухуровневым по LTV — при LTV ≤ 0,7 максимум 20 %, при LTV > 0,7 — 25 %. Дефолт калькулятора (взнос 20 %, LTV 0,8) остаётся легальным, но при взносе ≥ 30 % ставка 23,5 % с 01.01.2027 превысит законный максимум для этого LTV — нужен кламп по LTV или предупреждение. Ловушка в источниках: широко тиражируется, что двухуровневый потолок введён с 01.07.2026 — это неверно, его перенесли на 01.01.2027. | Tier-2 2026-10-13 (календарь monthly): дефолт 23,5 % в рыночном диапазоне, значение не меняется. BCC «Ипотека» на bcc.kz — 20,55–21,85 % (ГЭСВ 23,6–24,8 %), как 09.09. Halyk: общая страница halykbank.kz/credit/ipoteka («Halyk ипотека», цели — готовое и строящееся жильё, ИЖС) теперь даёт с комиссией 17,5–20,5 % (ГЭСВ 19,2–25 %), без комиссии 18,5–21,5 % (ГЭСВ 19,5–25 %); нижняя граница по вторичке не расшифрована (17,5 %/19,2 % в феврале 2026 агрегаторы относили к партнёрской первичке BI Group), объявлений банка о снижении ставок нет. krisha.kz (без даты обновления): Halyk цифровая 23/24,4 %, Altyn 24,9 %, Нурбанк 22,9/24,6 %. Сайт Altyn рендерится JS — не прочитан. Следующая проверка — после решения НБРК 23.10.2026. Замечание по модели: MortgageCompareCalculator подаёт «Рыночную ставку (ГЭСВ)» в annuity() как номинальную — платёж рыночной ипотеки завышен относительно номинала ~21 % (госпрограммы считаются по номиналу 7 %). | Tier-2 2026-11-17 (календарь monthly): диапазон не сдвинулся, дефолт 23,5 % внутри. halykbank.kz/credit/ipoteka — как 13.10: с комиссией 17,5–20,5 % (ГЭСВ 19,2–25 %), без комиссии 18,5–21,5 % (ГЭСВ 19,5–25 %). krisha.kz: ГЭСВ 22,9–24,9 % (Нурбанк от 22,9, Halyk от 23/24,4, BCC 23,6, Altyn от 24,9) — те же цифры. Снижение базовой до 15,75 % 27.10.2026 банки в ипотеку не перенесли. Старый URL bcc.kz/personal/credits/ipoteka/ отдаёт 404.",
-      "reverified": "2026-11-17",
-      "verified_date": "2026-11-17"
+      "verify_note": "rollover 2027-01-01: двухуровневый предел ГЭСВ вступает в силу; в MortgageCompareCalculator введён кламп по взносу (≥30% → не выше 20%), дефолт 23,5% при взносе 20% в пределе 25% | Tier-2 2026-08-23: Изменений с прошлой сверки 17.08.2026 не найдено: тот же диапазон ГЭСВ 22,9–24,9%, дефолт 23,5% лежит внутри. Confidence = medium сознательно: это РЫНОЧНЫЙ ориентир, а не регуляторная константа — первоисточника уровня adilet/НБРК для него не существует, сайты банков за Cloudflare не долбил, опора на агрегаторы (krisha.kz, kn.kz). Стало быть stale_confirmed по такой константе в принципе не выносится — только «диапазон подтверждён/не подтверждён». Риск на горизонте: если 04.09.2026 НБРК снова снизит ставку, банки начнут двигать ГЭСВ вниз с лагом — перепроверять этот пункт стоит не раньше октября 2026. Также синхронизированы тексты: src/components/calculators/MortgageCompareCalculator.tsx:20,27 | Tier-2 2026-09-09: Диапазон рыночных ГЭСВ по вторичке на 09.09.2026 — 22,78–25,00 % (Halyk 22,78–25,00; BCC 23,6–24,8; ForteBank до 25,0; Altyn 24,9); дефолт 23,5 % внутри диапазона, ближе к нижней трети. Базовая ставка НБРК снижена до 16,25 % 04.09.2026, но ставки по ипотеке НЕ сдвинулись: ни один банк выборки о снижении не объявлял, лаг оценивается в 3–8 месяцев. Перепроверять после заседания НБРК 23.10.2026. РИСК НА 01.01.2027: предельный ГЭСВ становится двухуровневым по LTV — при LTV ≤ 0,7 максимум 20 %, при LTV > 0,7 — 25 %. Дефолт калькулятора (взнос 20 %, LTV 0,8) остаётся легальным, но при взносе ≥ 30 % ставка 23,5 % с 01.01.2027 превысит законный максимум для этого LTV — нужен кламп по LTV или предупреждение. Ловушка в источниках: широко тиражируется, что двухуровневый потолок введён с 01.07.2026 — это неверно, его перенесли на 01.01.2027. | Tier-2 2026-10-13 (календарь monthly): дефолт 23,5 % в рыночном диапазоне, значение не меняется. BCC «Ипотека» на bcc.kz — 20,55–21,85 % (ГЭСВ 23,6–24,8 %), как 09.09. Halyk: общая страница halykbank.kz/credit/ipoteka («Halyk ипотека», цели — готовое и строящееся жильё, ИЖС) теперь даёт с комиссией 17,5–20,5 % (ГЭСВ 19,2–25 %), без комиссии 18,5–21,5 % (ГЭСВ 19,5–25 %); нижняя граница по вторичке не расшифрована (17,5 %/19,2 % в феврале 2026 агрегаторы относили к партнёрской первичке BI Group), объявлений банка о снижении ставок нет. krisha.kz (без даты обновления): Halyk цифровая 23/24,4 %, Altyn 24,9 %, Нурбанк 22,9/24,6 %. Сайт Altyn рендерится JS — не прочитан. Следующая проверка — после решения НБРК 23.10.2026. Замечание по модели: MortgageCompareCalculator подаёт «Рыночную ставку (ГЭСВ)» в annuity() как номинальную — платёж рыночной ипотеки завышен относительно номинала ~21 % (госпрограммы считаются по номиналу 7 %). | Tier-2 2026-11-17 (календарь monthly): диапазон не сдвинулся, дефолт 23,5 % внутри. halykbank.kz/credit/ipoteka — как 13.10: с комиссией 17,5–20,5 % (ГЭСВ 19,2–25 %), без комиссии 18,5–21,5 % (ГЭСВ 19,5–25 %). krisha.kz: ГЭСВ 22,9–24,9 % (Нурбанк от 22,9, Halyk от 23/24,4, BCC 23,6, Altyn от 24,9) — те же цифры. Снижение базовой до 15,75 % 27.10.2026 банки в ипотеку не перенесли. Старый URL bcc.kz/personal/credits/ipoteka/ отдаёт 404.",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02"
     },
     {
       "key": "land_tax_farmland_rates_table",
@@ -9529,10 +9550,10 @@
     },
     {
       "key": "water_tariff_shymkent_flat",
-      "value": 111.44,
+      "value": 126.44,
       "unit": "KZT/м³ с НДС 16%",
-      "law": "ТОО «Водные ресурсы – Маркетинг»: 01.07–31.12.2026, приказ ДКРЕМ г. Шымкента № 33 от 26.06.2026 (заменил № 26 от 26.05.2026); с 01.01.2027 — 106,87/63,15 без НДС",
-      "year": "2026",
+      "law": "ТОО «Водные ресурсы – Маркетинг»: приказ ДКРЕМ г. Шымкента № 75 от 02.10.2026 (в ред. № 78 от 29.10.2026), 01.01–30.06.2027 — 109,00 без НДС / 126,44 с НДС",
+      "year": "2027",
       "change_frequency": "annual",
       "aliases": [],
       "status": "current",
@@ -9541,13 +9562,13 @@
       ],
       "audit_status": "clean",
       "source_url": "https://www.wrm.kz/rus/tariff.html",
-      "official_value": 111.44,
+      "official_value": 126.44,
       "official_source": "https://www.wrm.kz/rus/tariff.html",
-      "verify_note": "calkcheck 2026-10-26: wrm.kz: приказ ДКРЕМ по Шымкенту № 75 от 02.10.2026, 10.10–31.12.2026 — 111,44 (без изменений); без счётчика 542,38 ₸ на человека (4,867 м³). | calkcheck 2026-09-24: сверено агентом по сайту водоканала и приказам ДКРЕМ (1 группа, население).",
-      "reverified": "2026-10-26",
-      "verified_date": "2026-10-26",
+      "verify_note": "rollover 2027-01-01: 111,44 → 126,44 ₸/м³ с НДС (109,00 без НДС), без счётчика 542,38 → 615,36 ₸ на человека; wrm.kz, приказ ДКРЕМ № 75 от 02.10.2026, период 01.01–30.06.2027 (в реестре стояло «106,87 без НДС» — это прежний приказ, неверно) | calkcheck 2026-10-26: wrm.kz: приказ ДКРЕМ по Шымкенту № 75 от 02.10.2026, 10.10–31.12.2026 — 111,44 (без изменений); без счётчика 542,38 ₸ на человека (4,867 м³). | calkcheck 2026-09-24: сверено агентом по сайту водоканала и приказам ДКРЕМ (1 группа, население).",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
       "verify_method": "calkcheck-primary",
-      "changes_next_fy": "с 01.01.2027 — 126,44 ₸/м³, водоотведение 73,25 ₸/м³"
+      "changes_next_fy": "Тариф 01.01–30.06.2027 — перепроверить с 01.07.2027."
     },
     {
       "key": "ipn_declaration_deadline_fno270",
@@ -9701,10 +9722,10 @@
     },
     {
       "key": "vat_reduced_rate_medical_2026",
-      "value": 5,
+      "value": 10,
       "unit": "percent",
       "law": "НК РК (K2500000214) ст. 503 п. 2 — лекарства, медизделия, медуслуги",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "rare",
       "aliases": [],
       "status": "current",
@@ -9712,13 +9733,12 @@
         "VATCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
+      "source_url": "https://old.adilet.zan.kz/rus/docs/K2500000214",
       "official_source": "https://old.adilet.zan.kz/rus/docs/K2500000214",
-      "verify_note": "calkcheck 2026-09-27: ст. 503 п. 2 дословно — «с 1 января 2026 года – 5 процентов, с 1 января 2027 года – 10 процентов» для лекарств, медизделий и медуслуг; п. 3 — 10% для отечественной периодики; п. 4 — 0% по гл. 47 (экспорт). Страница vat писала «0% — медизделия, образование, соцуслуги».",
-      "reverified": "2026-09-27",
-      "verified_date": "2026-09-27",
-      "verify_method": "calkcheck-primary",
-      "changes_next_fy": "С 01.01.2027 — 10% (та же ст. 503 п. 2). Обновить vat QA, reference, FAQ."
+      "verify_note": "rollover 2027-01-01: 5 → 10% (НК ст. 503 п. 2, old.adilet 02.12.2026); в VATCalculator вариант 5% убран, 10% — лекарства/медизделия/медуслуги и отечественная периодика (п. 3) | calkcheck 2026-09-27: ст. 503 п. 2 дословно — «с 1 января 2026 года – 5 процентов, с 1 января 2027 года – 10 процентов» для лекарств, медизделий и медуслуг; п. 3 — 10% для отечественной периодики; п. 4 — 0% по гл. 47 (экспорт). Страница vat писала «0% — медизделия, образование, соцуслуги».",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
+      "verify_method": "calkcheck-primary"
     },
     {
       "key": "deposit_interest_ipn_exempt",
@@ -10139,10 +10159,10 @@
     },
     {
       "key": "mortgage_gesv_cap_pct",
-      "value": 25,
+      "value": "20 (КЗЗ ≤ 0,7) / 25 (КЗЗ > 0,7)",
       "unit": "percent",
-      "law": "Совместное пост. АРРФР № 84 и НБ РК № 51 от 28–29.04.2026, п. 1: предельная ГЭСВ по ипотечным жилищным займам — 25%",
-      "year": "2026",
+      "law": "Совместное пост. АРРФР № 84 и НБ РК № 51 от 28–29.04.2026, п. 1 в ред. с 01.01.2027 (п. 5 ч. 2, ред. № 101/79): ипотека — 20% при КЗЗ до 0,7 включительно, 25% при КЗЗ свыше 0,7",
+      "year": "2027",
       "change_frequency": "rare",
       "aliases": [],
       "status": "current",
@@ -10151,11 +10171,10 @@
         "RentOrBuyCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://adilet.zan.kz/rus/docs/V2600038605",
-      "changes_next_fy": "с 01.01.2027 (п. 5 в ред. № 101/79): 20% при КЗЗ (заём / стоимость залога) ≤ 0,7 и 25% при КЗЗ > 0,7 — ползунок рыночной ГЭСВ и тексты «предел 25%» пересмотреть",
-      "verify_note": "calkcheck 2026-10-26: ползунок рыночной ГЭСВ на mortgage-compare доходил до 30% — ограничен 25%.",
-      "reverified": "2026-10-26",
-      "verified_date": "2026-10-26",
+      "source_url": "https://old.adilet.zan.kz/rus/docs/V2600038605",
+      "verify_note": "rollover 2027-01-01: 25 → 20 при КЗЗ ≤ 0,7 / 25 при КЗЗ > 0,7 (совм. пост. АРРФР № 84 / НБ РК № 51, п. 5 ч. 2 в ред. № 101/79 от 30.06.2026, old.adilet 02.12.2026); MortgageCompareCalculator: рыночная ГЭСВ ограничивается пределом по взносу (≥30% → 20%) с пометкой gesvCapNote; RentOrBuy — дефолт 21% номинала в пределе, только комментарий | calkcheck 2026-10-26: ползунок рыночной ГЭСВ на mortgage-compare доходил до 30% — ограничен 25%.",
+      "reverified": "2026-12-02",
+      "verified_date": "2026-12-02",
       "verify_method": "calkcheck-primary"
     }
   ],

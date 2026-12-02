@@ -13,7 +13,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
-import { calculateSalary2026 } from '../../utils/salary2026';
+import { calculateSalary2026, OPVR_RATE } from '../../utils/salary2026';
 import { MZP, MRP } from '../../data/budgetConstants';
 
 export default function IPSimplifiedCalculator() {
@@ -168,7 +168,7 @@ export default function IPSimplifiedCalculator() {
     const monthlyDeclaredIncomeForSO = Math.min(declaredIncome, SO_MAX_BASE); // Ограничение для СО
 
     const opvSelf = monthlyDeclaredIncome * 0.10;
-    const opvrSelf = monthlyDeclaredIncome * 0.035; // ОПВР 3.5% с 2026
+    const opvrSelf = monthlyDeclaredIncome * OPVR_RATE; // ОПВР 4,5% с 01.01.2027 (Соцкодекс ст. 251 п. 1)
     const soSelf = monthlyDeclaredIncomeForSO * 0.05;
     const vosmsSelf = VOSMS_FIXED;
 

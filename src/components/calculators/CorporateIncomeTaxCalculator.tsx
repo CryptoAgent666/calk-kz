@@ -30,8 +30,8 @@ export default function CorporateIncomeTaxCalculator() {
     // С 01.01.2026 (новый НК РК): льготная ставка КПН для сельхозтоваропроизводителей снижена с 10% до 3%.
     { id: 'agricultural', labelKey: 'corporate-income-tax.activityAgricultural', rate: 3 },
     // С 01.01.2026 освобождение (0%) для организаций социальной сферы (НК ст. 15: медицина, образование, наука, спорт,
-    // культура и др. при доле таких доходов ≥ 90%) отменено: 5% в 2026, 10% с 2027 (ст. 357 п. 2 пп. 3).
-    { id: 'social', labelKey: 'corporate-income-tax.activitySocial', rate: 5 },
+    // культура и др. при доле таких доходов ≥ 90%) отменено: 5% за 2026 год, 10% с 01.01.2027 (ст. 357 п. 2 пп. 3).
+    { id: 'social', labelKey: 'corporate-income-tax.activitySocial', rate: 10 },
   ];
 
   const WITHHOLDING_RATE = 15; // у источника при выплате нерезиденту (ст. 357 п. 1, ст. 682 НК РК)

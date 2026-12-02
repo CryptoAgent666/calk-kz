@@ -124,7 +124,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'unified-payment',
         title: 'Единый платёж с ФОТ',
-        description: 'ЕП 24.8% — упрощённый налог с фонда оплаты труда',
+        description: 'ЕП 25,8% — упрощённый налог с фонда оплаты труда',
         category: 'tax',
         icon: 'Users',
         component: React.lazy(() => import('../components/calculators/UnifiedPaymentCalculator'))
@@ -164,7 +164,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'ip-payments',
         title: 'Платежи ИП «за себя»',
-        description: 'Сколько ИП платит за себя в месяц — ОПВ, ОПВР 3,5%, СО, ВОСМС и налог 4%',
+        description: 'Сколько ИП платит за себя в месяц — ОПВ, ОПВР 4,5%, СО, ВОСМС и налог 4%',
         category: 'tax',
         icon: 'Banknote',
         component: React.lazy(() => import('../components/calculators/IpPaymentsCalculator'))

@@ -10,7 +10,7 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ComparisonBarChart } from '../ui/ChartComponents';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
-import { calculateIpSelfPayments2026 } from '../../utils/ipSelfPayments2026';
+import { calculateIpSelfPayments } from '../../utils/ipSelfPayments2026';
 import { formatFixed } from '../../utils/localeFormat';
 import { MRP, MZP } from '../../data/budgetConstants';
 
@@ -52,12 +52,12 @@ export default function TaxRegimeComparisonCalculator() {
     const annualRevenue = revenue * 12;
 
     // ИП — соцплатежи «за себя» с минимальной базы 1 МЗП, тем же расчётом, что в ip-payments:
-    // при МЗП 2027 (110 000): ОПВ 10% 11 000 + ОПВР 3,5% 3 850 + СО 5% 5 500 + ВОСМС фикс 5% × 1,4 МЗП 7 700
-    // = 28 050 ₸/мес (ставка ОПВР с 2027 — 4,5%, ст. 251 п. 1; пока не применена, см. utils/ipSelfPayments2026).
+    // при МЗП 2027 (110 000): ОПВ 10% 11 000 + ОПВР 4,5% 4 950 (ст. 251 п. 1) + СО 5% 5 500
+    // + ВОСМС фикс 5% × 1,4 МЗП 7 700 = 29 150 ₸/мес.
     // ООСМС — отчисления работодателя за наёмных работников, «за себя» не платится.
     // ИП, родившиеся до 01.01.1975, ОПВР не платят (2027: 24 200 ₸) — это оговорено в infoNote.
-    const selfPayments = calculateIpSelfPayments2026(MZP);
-    const baseSocialMonthly = Math.round(selfPayments.total); // 2027: 28 050
+    const selfPayments = calculateIpSelfPayments(MZP);
+    const baseSocialMonthly = Math.round(selfPayments.total); // 2027: 29 150
     const staff = Math.max(0, Math.floor(parseFloat(employees) || 0));
     const simplifiedRate = (parseFloat(simplifiedRatePct) || 4) / 100;
 

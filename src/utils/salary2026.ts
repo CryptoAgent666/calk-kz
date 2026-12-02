@@ -1,4 +1,4 @@
-// Чистый расчёт зарплаты работника по нормам 2026 года (НК РК, Социальный кодекс,
+// Чистый расчёт зарплаты работника по действующим нормам (НК РК, Социальный кодекс,
 // Закон об ОСМС). Вынесен из SalaryCalculator, чтобы одна и та же функция считала
 // и одиночный расчёт, и таблицу по списку сотрудников. Констант и формул не менять
 // без сверки с реестром констант (scripts/stale-values.json).
@@ -18,7 +18,7 @@ export const IPN_ANNUAL_THRESHOLD = 8500 * MRP; // 2027: 39 890 500 ₸/год
 export const IPN_MONTHLY_THRESHOLD = IPN_ANNUAL_THRESHOLD / 12; // 2027: ~3 324 208 ₸/мес
 export const SO_RATE = 0.05;
 export const OOSMS_RATE = 0.03;
-export const OPVR_RATE = 0.035;
+export const OPVR_RATE = 0.045; // Соцкодекс ст. 251 п. 1: 4,5% с 01.01.2027 (5% с 2028)
 export const SN_RATE = 0.06; // СН с 2026: 6%, взаимозачёт с СО отменён (новый НК РК)
 export const SN_MIN_BASE = 14 * MRP; // минимальный объект СН = 14 МРП
 export const STANDARD_DEDUCTION = 30 * MRP;
