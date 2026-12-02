@@ -9,9 +9,16 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { BUDGET_YEAR } from '../../data/budgetConstants';
 
 type Status = 'civilServant' | 'quasiGov' | 'founder' | 'lawyer' | 'regular';
-type ReportYear = 2024 | 2025 | 2026;
+// 2024 убран: за 2024 год подавали все граждане (4-й этап, до 15.09.2025), а расчёт для «обычного
+// гражданина» отвечал «не нужно». Отчётный год по умолчанию — прошлый: в 2027 году подают за 2026-й.
+type ReportYear = 2025 | 2026;
+const REPORT_YEARS: ReportYear[] = [2025, 2026];
+const DEFAULT_REPORT_YEAR: ReportYear = REPORT_YEARS.includes((BUDGET_YEAR - 1) as ReportYear)
+  ? (BUDGET_YEAR - 1) as ReportYear
+  : REPORT_YEARS[REPORT_YEARS.length - 1];
 
 interface DeclarationResult {
   mustDeclare: boolean;
@@ -25,7 +32,7 @@ export default function UniversalDeclarationCalculator() {
   const { t } = useTranslation('calculators');
 
   const [status, setStatus] = useState<Status>('regular');
-  const [reportYear, setReportYear] = useState<ReportYear>(2025);
+  const [reportYear, setReportYear] = useState<ReportYear>(DEFAULT_REPORT_YEAR);
   const [firstDeclaration, setFirstDeclaration] = useState<boolean>(true);
   const [hasForeignProperty, setHasForeignProperty] = useState<boolean>(false);
   const [hasForeignAccounts, setHasForeignAccounts] = useState<boolean>(false);
@@ -59,7 +66,7 @@ export default function UniversalDeclarationCalculator() {
     // иностранных банках > 1000 МРП; имущество за рубежом; доход > 8500 МРП и др. ФНО 250 — при
     // зарубежных активах (ст. 422 п. 2 пп. 2). Госслужащие, квазигоссектор, учредители — как раньше.
     // Порог 8 500 МРП — по МРП «на 31 декабря отчётного налогового периода» (ст. 417 п. 1 пп. 8).
-    const MRP_DEC31: Record<ReportYear, number> = { 2024: 3692, 2025: 3932, 2026: 4325 };
+    const MRP_DEC31: Record<ReportYear, number> = { 2025: 3932, 2026: 4325 };
     const mrp = MRP_DEC31[reportYear];
     const isOfficial = status === 'civilServant' || status === 'quasiGov' || status === 'founder';
     const incomeNum = parseFloat(income) || 0;
@@ -201,7 +208,7 @@ export default function UniversalDeclarationCalculator() {
                 {t('universal-declaration.reportYear')}
               </label>
               <div className="flex gap-2">
-                {([2024, 2025, 2026] as ReportYear[]).map((y) => (
+                {REPORT_YEARS.map((y) => (
                   <button
                     key={y}
                     onClick={() => setReportYear(y)}

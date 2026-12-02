@@ -29,6 +29,10 @@ export default function CryptoTaxCalculator() {
   const [buyPrice, setBuyPrice] = useState<string>('1000000');
   const [sellPrice, setSellPrice] = useState<string>('1500000');
   const [transactions, setTransactions] = useState<string>('1');
+  // Базовый вычет физлица (до 360 МРП/год) — в декларации 270.00, если работодатель его не применял
+  // (НК ст. 401 п. 2 пп. 2, ст. 403, ст. 409 п. 2, ст. 411 п. 1).
+  const [selfBaseDeduction, setSelfBaseDeduction] = useState<boolean>(false);
+  const SELF_BASE_DEDUCTION_ANNUAL = 360 * MRP;
 
   const computeResults = () => {
     // Майнинг разрешён только ИП и юрлицам (Закон о цифровых активах, ст. 1 пп. 7, ст. 8 п. 5) —
@@ -46,12 +50,14 @@ export default function CryptoTaxCalculator() {
     // Ставка: физлицо — 10% ИПН с прироста, с части годового дохода свыше 8 500 МРП —
     // 15% (ст. 363 пп. 1 НК РК: имущественный доход из шкалы не выведен); ИП на
     // упрощёнке — 4% с оборота; ТОО — 20% КПН с прироста
-    const taxRate = payer === 'too' ? 20 : payer === 'ip' ? 4 : 10;
     const totalRevenue = Math.max(0, sell * txCount);
-    const taxBase = payer === 'ip' ? totalRevenue : totalGain;
+    const baseDeduction = payer === 'individual' && selfBaseDeduction ? Math.min(SELF_BASE_DEDUCTION_ANNUAL, totalGain) : 0;
+    const taxBase = payer === 'ip' ? totalRevenue : totalGain - baseDeduction;
+    // Подпись ставки: у физлица с части свыше 8 500 МРП — 15% (раньше всегда «10%»)
+    const taxRate = payer === 'too' ? '20' : payer === 'ip' ? '4' : taxBase > IPN_THRESHOLD ? '10/15' : '10';
     const taxAmount = payer === 'individual'
       ? Math.round(Math.min(taxBase, IPN_THRESHOLD) * 0.10 + Math.max(0, taxBase - IPN_THRESHOLD) * 0.15)
-      : Math.round((taxBase * taxRate) / 100);
+      : Math.round((taxBase * Number(taxRate)) / 100);
     const netProfit = totalGain - taxAmount;
     const effectiveRate = totalGain > 0 ? (taxAmount / totalGain) * 100 : 0;
 
@@ -71,7 +77,7 @@ export default function CryptoTaxCalculator() {
   const results = useMemo(
     computeResults,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [operation, payer, buyPrice, sellPrice, transactions]
+    [operation, payer, buyPrice, sellPrice, transactions, selfBaseDeduction]
   );
 
   const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
@@ -186,6 +192,20 @@ export default function CryptoTaxCalculator() {
                   </button>
                 ))}
               </div>
+              {payer === 'individual' && (
+                <div className="mt-3">
+                  <label className="flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selfBaseDeduction}
+                      onChange={(e) => setSelfBaseDeduction(e.target.checked)}
+                      className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500"
+                    />
+                    <span className="ml-2 text-sm text-gray-700">{t('rental-income-tax.selfBaseDeduction')}</span>
+                  </label>
+                  <p className="text-xs text-gray-500 mt-1">{t('rental-income-tax.selfBaseDeductionHint', { amount: formatCurrency(SELF_BASE_DEDUCTION_ANNUAL) })}</p>
+                </div>
+              )}
             </div>
 
             {(operation === 'trade' || operation === 'swap') && (

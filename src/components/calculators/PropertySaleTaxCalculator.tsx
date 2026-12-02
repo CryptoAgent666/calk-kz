@@ -54,6 +54,10 @@ export default function PropertySaleTaxCalculator() {
   const [isInherited, setIsInherited] = useState<boolean>(false);
   // Право собственности зарегистрировано до 01.01.2026 → переходный срок 1 год (ст. 842 НК).
   const [registeredBefore2026, setRegisteredBefore2026] = useState<boolean>(false);
+  // Базовый вычет 30 МРП/мес (до 360 МРП/год) — в декларации 270.00, если работодатель его не применял
+  // (НК ст. 401 п. 2 пп. 2, ст. 403, ст. 409 п. 2, ст. 411 п. 1). Раньше налог брался со всего прироста.
+  const [selfBaseDeduction, setSelfBaseDeduction] = useState<boolean>(false);
+  const SELF_BASE_DEDUCTION_ANNUAL = 360 * MRP;
 
   // Срок декларации о доходах и имуществе (ФНО 270.00) — 15 сентября следующего года
   // (ст. 418 п. 1 НК РК); ФНО 240.00 с 01.01.2025 упразднена. Текстом, а не «15.09.{год+1}»
@@ -122,8 +126,10 @@ export default function PropertySaleTaxCalculator() {
     // рыночная стоимость по оценке на дату возникновения права (ст. 383 п. 5 пп. 2, п. 9 пп. 1).
     // Раньше галочка выводила причину «Освобождение: наследство».
 
+    const baseDeduction = isTaxable && selfBaseDeduction ? Math.min(SELF_BASE_DEDUCTION_ANNUAL, gain) : 0;
+    const taxBase = isTaxable ? gain - baseDeduction : 0;
     const tax = isTaxable
-      ? Math.round(Math.min(gain, IPN_THRESHOLD) * TAX_RATE + Math.max(0, gain - IPN_THRESHOLD) * TAX_RATE_HIGH)
+      ? Math.round(Math.min(taxBase, IPN_THRESHOLD) * TAX_RATE + Math.max(0, taxBase - IPN_THRESHOLD) * TAX_RATE_HIGH)
       : 0;
     const netProfit = sale - purchase - tax;
     const effectiveRate = sale > 0 ? (tax / sale) * 100 : 0;
@@ -133,6 +139,8 @@ export default function PropertySaleTaxCalculator() {
       isTaxable,
       reasonKey,
       tax,
+      baseDeduction: Math.round(baseDeduction),
+      taxBase: Math.round(taxBase),
       netProfit: Math.round(netProfit),
       effectiveRate: Number(effectiveRate.toFixed(2)),
       declarationDeadline: getDeclarationDeadline(),
@@ -145,7 +153,7 @@ export default function PropertySaleTaxCalculator() {
   const results = useMemo(
     computeResults,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectedType, salePrice, purchasePrice, ownershipYears, ownershipMonths, isInherited, registeredBefore2026]
+    [selectedType, salePrice, purchasePrice, ownershipYears, ownershipMonths, isInherited, registeredBefore2026, selfBaseDeduction]
   );
 
   const formatCurrency = (num: number) => {
@@ -350,6 +358,16 @@ calk.kz`;
                 <span className="text-sm text-gray-700">{t('property-sale-tax.registeredBefore2026')}</span>
               </label>
               <p className="text-xs text-gray-500 pl-8">{t('property-sale-tax.registeredBefore2026Hint')}</p>
+              <label className="flex items-center space-x-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={selfBaseDeduction}
+                  onChange={(e) => setSelfBaseDeduction(e.target.checked)}
+                  className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                />
+                <span className="text-sm text-gray-700">{t('rental-income-tax.selfBaseDeduction')}</span>
+              </label>
+              <p className="text-xs text-gray-500 pl-8">{t('rental-income-tax.selfBaseDeductionHint', { amount: formatCurrency(SELF_BASE_DEDUCTION_ANNUAL) })}</p>
             </div>
           </div>
         </div>
@@ -395,7 +413,9 @@ calk.kz`;
                     <span className="text-2xl font-bold text-yellow-700">{formatCurrency(results.tax)}</span>
                   </div>
                   <div className="text-xs text-gray-500 mt-1">
-                    10% × {formatCurrency(results.gain)}
+                    {results.baseDeduction > 0
+                      ? `10% × (${formatCurrency(results.gain)} − ${formatCurrency(results.baseDeduction)})`
+                      : `10% × ${formatCurrency(results.gain)}`}
                   </div>
                 </div>
               </div>

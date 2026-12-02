@@ -48,7 +48,9 @@ export default function SalaryReverseCalculator() {
 
     const standardDeduction = (isResident && isPrimaryJob) ? STANDARD_DEDUCTION : 0;
 
-    let taxableIncome = gross - opv - vosms - standardDeduction;
+    // Нерезидент: ИПН со всей суммы «без осуществления налоговых вычетов» (НК ст. 692 п. 3) —
+    // ни ОПВ/ВОСМС, ни базового вычета (как в utils/salary2026.ts). Раньше ОПВ и ВОСМС вычитались.
+    let taxableIncome = isResident ? gross - opv - vosms - standardDeduction : gross;
     taxableIncome = Math.max(0, taxableIncome);
 
     let incomeTax: number;
@@ -79,7 +81,9 @@ export default function SalaryReverseCalculator() {
 
     const standardDeduction = (isResident && isPrimaryJob) ? STANDARD_DEDUCTION : 0;
 
-    let taxableIncome = gross - opv - vosms - standardDeduction;
+    // Нерезидент: ИПН со всей суммы «без осуществления налоговых вычетов» (НК ст. 692 п. 3) —
+    // ни ОПВ/ВОСМС, ни базового вычета (как в utils/salary2026.ts). Раньше ОПВ и ВОСМС вычитались.
+    let taxableIncome = isResident ? gross - opv - vosms - standardDeduction : gross;
     taxableIncome = Math.max(0, taxableIncome);
 
     let incomeTax: number;

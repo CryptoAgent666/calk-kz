@@ -10,52 +10,36 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { CALENDAR_YEARS, isNonWorkingHolidayIso, parseIsoDate } from '../../utils/workingTime';
+import { BUDGET_YEAR } from '../../data/budgetConstants';
 
 /**
- * Производственный календарь РК 2026: рабочие дни/часы между датами + норма.
+ * Производственный календарь РК: рабочие дни/часы между датами + годовая норма.
  *
- * Нерабочие даты 2026 = выходные (сб/вс) + праздники ТК РК с переносами
- * (переносы — уполномоченный орган по труду, ТК ст. 85 п. 3). Набор HOLIDAYS_2026 даёт 247 рабочих
- * дней / 1976 ч при 5-дневке 40 ч: с 01.07.2026 30 августа не праздник (Закон № 306-VIII, ст. 1 п. 26),
- * поэтому 31.08.2026 — рабочий день. Баланс Минтруда (246 / 1968) был составлен до этой поправки.
- * Праздники без переноса (даже на выходной): 7 января и 1-й день Курбан-айта.
- * ⚠️ Rollover: на 2027 обновить HOLIDAYS_2027 и переносы.
+ * Нерабочие даты = выходные (сб/вс) + праздники и переносы из utils/workingTime.ts
+ * (HOLIDAYS_2026/2027 — один набор на весь сайт). До 02.12.2026 здесь была своя копия только
+ * на 2026 год, а поля дат не давали выбрать 2027. Норма года считается тем же подсчётом:
+ * 2026 и 2027 — по 247 рабочих дней (1 976 ч при 40 ч, 1 778,4 ч при 36 ч).
+ * 7 января и 1-й день Курбан-айта — выходные дни без переноса (ТК ст. 84 п. 5), не праздники.
+ * ⚠️ Rollover: новый год — добавить его наборы в workingTime.ts и в CALENDAR_YEARS.
  */
-const HOLIDAYS_2026 = new Set([
-  '2026-01-01', '2026-01-02', '2026-01-07',
-  '2026-03-08', '2026-03-09',                                  // 8 марта + перенос
-  '2026-03-21', '2026-03-22', '2026-03-23', '2026-03-24', '2026-03-25', // Наурыз + переносы
-  '2026-05-01', '2026-05-07', '2026-05-09', '2026-05-11',      // 9 мая + перенос
-  '2026-05-27',                                                // Курбан-айт
-  '2026-07-06',                                                // День столицы
-  '2026-10-25', '2026-10-26',                                  // Республика + перенос
-  '2026-12-16',                                                // Независимость
-]);
+const HOURS_PER_DAY = { '5x40': 8, '5x36': 7.2 } as const;
 
-// Норма 2026. Только 5-дневка: набор HOLIDAYS_2026 и переносы заданы для пятидневки и дают
-// 247 дней (баланс Минтруда 246 — до отмены праздника 30 августа).
-// 6-дневка не поддержана — у неё суббота = короткий рабочий день
-// и другая схема переносов; между-датный подсчёт был бы неточным.
-const YEAR_NORM = {
-  '5x40': { days: 247, hours: 1976 },
-  '5x36': { days: 247, hours: 1778.4 },
-} as const;
-
-type WorkMode = keyof typeof YEAR_NORM;
+type WorkMode = keyof typeof HOURS_PER_DAY;
 
 function iso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 /** Считает рабочие/календарные/нерабочие дни в диапазоне [from, to] включительно. */
-function countDays(from: Date, to: Date, sixDay: boolean) {
+function countDays(from: Date, to: Date) {
   let calendar = 0, working = 0, weekend = 0, holiday = 0;
   const cur = new Date(from);
   while (cur <= to) {
     calendar++;
     const dow = cur.getDay(); // 0=вс, 6=сб
-    const isHoliday = HOLIDAYS_2026.has(iso(cur));
-    const isWeekend = sixDay ? dow === 0 : (dow === 0 || dow === 6);
+    const isHoliday = isNonWorkingHolidayIso(iso(cur));
+    const isWeekend = dow === 0 || dow === 6;
     if (isHoliday) holiday++;
     else if (isWeekend) weekend++;
     else working++;
@@ -64,10 +48,14 @@ function countDays(from: Date, to: Date, sixDay: boolean) {
   return { calendar, working, weekend, holiday };
 }
 
+const FIRST_YEAR = CALENDAR_YEARS[0];
+const LAST_YEAR = CALENDAR_YEARS[CALENDAR_YEARS.length - 1];
+const DEFAULT_YEAR = Math.min(Math.max(BUDGET_YEAR, FIRST_YEAR), LAST_YEAR);
+
 export default function ProductionCalendarCalculator() {
   const { t, i18n } = useTranslation('calculators');
-  const [startDate, setStartDate] = useState('2026-01-01');
-  const [endDate, setEndDate] = useState('2026-12-31');
+  const [startDate, setStartDate] = useState(`${DEFAULT_YEAR}-01-01`);
+  const [endDate, setEndDate] = useState(`${DEFAULT_YEAR}-12-31`);
   const [mode, setMode] = useState<WorkMode>('5x40');
 
   // Результаты считаются СИНХРОННО (useMemo ниже), а не через
@@ -76,16 +64,14 @@ export default function ProductionCalendarCalculator() {
   const EMPTY_RESULTS = { calendar: 0, working: 0, weekend: 0, holiday: 0, hours: 0 };
 
   const results = useMemo(() => {
-    const from = new Date(startDate);
-    const to = new Date(endDate);
-    if (isNaN(from.getTime()) || isNaN(to.getTime()) || from > to) {
+    // parseIsoDate — локальная полночь; new Date('YYYY-MM-DD') — полночь UTC, западнее Гринвича день сдвигался
+    const from = parseIsoDate(startDate);
+    const to = parseIsoDate(endDate);
+    if (!from || !to || from > to || from.getFullYear() < FIRST_YEAR || to.getFullYear() > LAST_YEAR) {
       return EMPTY_RESULTS;
     }
-    const c = countDays(from, to, false);
-    // средняя длина рабочего дня: год-норма часов / год-норма дней
-    const norm = YEAR_NORM[mode];
-    const hoursPerDay = norm.hours / norm.days;
-    return { ...c, hours: Math.round(c.working * hoursPerDay * 10) / 10 };
+    const c = countDays(from, to);
+    return { ...c, hours: Math.round(c.working * HOURS_PER_DAY[mode] * 10) / 10 };
   },
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [startDate, endDate, mode]);
@@ -106,7 +92,10 @@ ${t('production-calendar.results')}:
 - ${t('production-calendar.holiday')}: ${nf(results.holiday)}`;
   };
 
-  const yearNorm = YEAR_NORM[mode];
+  // Норма года, в котором начинается период
+  const normYear = Math.min(Math.max(parseIsoDate(startDate)?.getFullYear() ?? DEFAULT_YEAR, FIRST_YEAR), LAST_YEAR);
+  const normDays = countDays(new Date(normYear, 0, 1), new Date(normYear, 11, 31)).working;
+  const yearNorm = { days: normDays, hours: Math.round(normDays * HOURS_PER_DAY[mode] * 10) / 10 };
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -116,7 +105,7 @@ ${t('production-calendar.results')}:
             <CalendarDays className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('production-calendar.heading')}</h1>
+            <h1 className="text-2xl font-bold text-gray-900">{t('production-calendar.heading', { year: DEFAULT_YEAR })}</h1>
             <p className="text-gray-600">{t('production-calendar.subtitle')}</p>
           </div>
         </div>
@@ -133,8 +122,8 @@ ${t('production-calendar.results')}:
                 <input
                   type="date"
                   value={startDate}
-                  min="2026-01-01"
-                  max="2026-12-31"
+                  min={`${FIRST_YEAR}-01-01`}
+                  max={`${LAST_YEAR}-12-31`}
                   onChange={(e) => setStartDate(e.target.value)}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
                 />
@@ -144,8 +133,8 @@ ${t('production-calendar.results')}:
                 <input
                   type="date"
                   value={endDate}
-                  min="2026-01-01"
-                  max="2026-12-31"
+                  min={`${FIRST_YEAR}-01-01`}
+                  max={`${LAST_YEAR}-12-31`}
                   onChange={(e) => setEndDate(e.target.value)}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
                 />
@@ -173,7 +162,7 @@ ${t('production-calendar.results')}:
               <div className="flex items-start space-x-2">
                 <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                 <p className="text-blue-800 text-sm">
-                  {t('production-calendar.yearNorm', { days: yearNorm.days, hours: nf(yearNorm.hours) })}
+                  {t('production-calendar.yearNorm', { year: normYear, days: yearNorm.days, hours: nf(yearNorm.hours) })}
                 </p>
               </div>
             </div>
@@ -218,7 +207,7 @@ ${t('production-calendar.results')}:
         <div className="mt-8">
           <SharePrintButtons
             title={t('production-calendar.exportTitle')}
-            description={t('production-calendar.exportDescription')}
+            description={t('production-calendar.exportDescription', { year: normYear })}
             results={generateExportData()}
             disabled={!generateExportData()}
           />
@@ -229,7 +218,7 @@ ${t('production-calendar.results')}:
         <div className="mt-8">
           <ExportButtons
             data={{
-              title: t('production-calendar.export.title'),
+              title: t('production-calendar.export.title', { year: normYear }),
               subtitle: `${nf(results.working)} ${t('production-calendar.export.daysLabel')}`,
               sections: [
                 {
@@ -244,7 +233,7 @@ ${t('production-calendar.results')}:
                   ],
                 },
               ],
-              footer: t('production-calendar.export.footer'),
+              footer: t('production-calendar.export.footer', { year: normYear }),
             }}
             filename="production-calendar"
           />

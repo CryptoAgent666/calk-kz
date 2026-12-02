@@ -50,13 +50,18 @@ export default function RentalIncomeTaxCalculator() {
   const [rentalMonths, setRentalMonths] = useState<string>('12');
   const [utilitiesIncluded, setUtilitiesIncluded] = useState<boolean>(false);
   const [utilitiesAmount, setUtilitiesAmount] = useState<string>('25000');
+  // Базовый вычет 30 МРП/мес (до 360 МРП/год) физлицо применяет само в декларации 270.00,
+  // если его не применял работодатель (НК ст. 401 п. 2 пп. 2, ст. 403, ст. 409 п. 2, ст. 411 п. 1).
+  const [selfBaseDeduction, setSelfBaseDeduction] = useState<boolean>(false);
+  const SELF_BASE_DEDUCTION_ANNUAL = 360 * MRP;
 
 
 
   const calculateForRegime = (
     regime: TaxRegime,
     taxableIncome: number,
-    months: number
+    months: number,
+    ipnDeduction = 0
   ): RegimeResult => {
     let incomeTax = 0;
     let socialPayments = 0;
@@ -65,9 +70,10 @@ export default function RentalIncomeTaxCalculator() {
       // ИПН декларанта по ст. 363 пп. 1 НК: 10% с годового облагаемого дохода до 8 500 МРП
       // (2027: 39 890 500 ₸) и 15% с превышения. Раньше — плоские 10% с любой суммы (calkcheck 06.10.2026).
       const IPN_THRESHOLD = 8500 * MRP;
-      incomeTax = taxableIncome <= IPN_THRESHOLD
-        ? taxableIncome * 0.10
-        : IPN_THRESHOLD * 0.10 + (taxableIncome - IPN_THRESHOLD) * 0.15;
+      const ipnBase = Math.max(0, taxableIncome - ipnDeduction);
+      incomeTax = ipnBase <= IPN_THRESHOLD
+        ? ipnBase * 0.10
+        : IPN_THRESHOLD * 0.10 + (ipnBase - IPN_THRESHOLD) * 0.15;
       socialPayments = 0;
     } else if (regime === 'patent') {
       // Патентный СНР упразднён с 01.01.2026 → режим для самозанятых.
@@ -128,9 +134,10 @@ export default function RentalIncomeTaxCalculator() {
     // когда это облагаемая арендная плата.
     const utilityDeduction = utilitiesIncluded && propertyType === 'residential' ? util * months : 0;
     const individualTaxable = Math.max(0, yearlyIncome - utilityDeduction);
-    const taxableIncome = selectedRegime === 'individual' ? individualTaxable : yearlyIncome;
+    const baseDeduction = selfBaseDeduction ? Math.min(SELF_BASE_DEDUCTION_ANNUAL, individualTaxable) : 0;
+    const taxableIncome = selectedRegime === 'individual' ? individualTaxable - baseDeduction : yearlyIncome;
 
-    const individual = calculateForRegime('individual', individualTaxable, months);
+    const individual = calculateForRegime('individual', individualTaxable, months, baseDeduction);
     const patent = calculateForRegime('patent', yearlyIncome, months);
     const simplified = calculateForRegime('simplified', yearlyIncome, months);
 
@@ -158,7 +165,7 @@ export default function RentalIncomeTaxCalculator() {
   const { results, comparison } = useMemo(
     computeAll,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [monthlyRent, rentalMonths, utilitiesIncluded, utilitiesAmount, selectedRegime, propertyType]
+    [monthlyRent, rentalMonths, utilitiesIncluded, utilitiesAmount, selectedRegime, propertyType, selfBaseDeduction]
   );
 
   const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
@@ -362,6 +369,22 @@ calk.kz`;
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* Базовый вычет, если работодатель его не применял */}
+            <div className="bg-gray-50 rounded-lg p-4">
+              <label className="flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={selfBaseDeduction}
+                  onChange={(e) => setSelfBaseDeduction(e.target.checked)}
+                  className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                />
+                <span className="ml-2 text-sm font-medium text-gray-700">
+                  {t('rental-income-tax.selfBaseDeduction')}
+                </span>
+              </label>
+              <p className="text-xs text-gray-500 mt-2">{t('rental-income-tax.selfBaseDeductionHint', { amount: formatCurrency(SELF_BASE_DEDUCTION_ANNUAL) })}</p>
             </div>
           </div>
         </div>
