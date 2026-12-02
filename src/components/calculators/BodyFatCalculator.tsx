@@ -70,7 +70,8 @@ export default function BodyFatCalculator() {
 
     const fatMass = (bf / 100) * w;
     const leanMass = w - fatMass;
-    const category = getCategory(bf, gender);
+    // Категория — по тому же округлённому до 0,1 значению, что видит пользователь: 13,96% показывались как «14,0%» со «спортсменами».
+    const category = getCategory(Math.round(bf * 10) / 10, gender);
 
     return {
       bf: formatFixed(bf, 1),

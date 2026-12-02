@@ -207,11 +207,15 @@ export default function BrickCalculator() {
             <div className="space-y-2">
               {(Object.keys(BRICKS) as BrickType[]).map(b => {
                 const s = sizedSpec(b, wallMm[MASONRY[b]]);
+                // Штук на 1 м³ — в той стене, что выбрана для этого вида кладки: в стене в 1 кирпич
+                // одинарного выходит ≈ 400, а не табличные 384 (там шов заложен и по толщине).
+                const bw = WALLS[MASONRY[b]].find(o => o.mm === wallMm[MASONRY[b]]) ?? WALLS[MASONRY[b]][0];
+                const n = Math.round(perSquareMeter(s, bw) / (bw.mm / 1000));
                 return (
                   <button key={b} onClick={() => setBrickType(b)}
                     className={`w-full p-3 rounded-lg border text-left text-sm ${brickType === b ? 'bg-orange-50 border-orange-500' : 'bg-white border-gray-300'}`}>
                     <div className="font-medium">{t(`brick.types.${b}`)}</div>
-                    <div className="text-xs text-gray-500">{s.length}×{s.width}×{s.height} мм • {s.perM3} шт/м³ • {s.price} ₸/шт</div>
+                    <div className="text-xs text-gray-500">{t('brick.specLine', { l: s.length, w: s.width, h: s.height, n, price: s.price })}</div>
                   </button>
                 );
               })}

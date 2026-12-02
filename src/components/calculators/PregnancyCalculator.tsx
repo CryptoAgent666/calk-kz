@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Baby, Calendar, Heart, Info, AlertTriangle, Star, Clock, Target, BarChart3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -16,6 +16,14 @@ import { NUMBER_LOCALE } from '../../utils/localeFormat';
 export default function PregnancyCalculator() {
   const { t, i18n } = useTranslation('calculators');
   const [lastPeriodDate, setLastPeriodDate] = useState<string>('');
+  // Границы поля даты: не в будущем и не раньше ~43 недель назад. Ставятся после монтирования —
+  // дата сборки пререндера и дата у пользователя разные.
+  const [dateBounds, setDateBounds] = useState<{ min: string; max: string }>();
+  useEffect(() => {
+    const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const now = new Date();
+    setDateBounds({ min: iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 300)), max: iso(now) });
+  }, []);
 
   // Результаты считаются СИНХРОННО (useMemo ниже), а не через
   // useState(нули) + useEffect: пререндер сохраняет страницу уже с числами, и
@@ -34,7 +42,8 @@ export default function PregnancyCalculator() {
       developments: [] as string[],
       recommendations: [] as string[]
     },
-    progressPercentage: 0
+    progressPercentage: 0,
+    error: '' as '' | 'future' | 'tooOld'
   };
 
   // Информация о развитии плода по неделям
@@ -203,6 +212,9 @@ export default function PregnancyCalculator() {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const DAY = 1000 * 60 * 60 * 24;
+    // Дата в будущем давала «0 недель» и ПДР через 40+ недель, дата год назад — «52 недели»: такие даты не считаем.
+    if (lmpDate.getTime() > today.getTime()) return { ...EMPTY_RESULTS, error: 'future' as const };
+    if ((today.getTime() - lmpDate.getTime()) / DAY > 300) return { ...EMPTY_RESULTS, error: 'tooOld' as const };
 
     // ПДР = ЛПМ + 280 дней. Прежняя запись «−3 месяца + 7 дней» не прибавляла год
     // (ЛПМ 01.09.2026 → 08.06.2026) и переполняла месяц для 29–31 чисел.
@@ -258,7 +270,8 @@ export default function PregnancyCalculator() {
       daysRemaining,
       trimester,
       weekInfo,
-      progressPercentage: Number(progressPercentage.toFixed(1))
+      progressPercentage: Number(progressPercentage.toFixed(1)),
+      error: '' as const
     };
   };
 
@@ -350,8 +363,13 @@ export default function PregnancyCalculator() {
                 id="lastPeriodDate"
                 value={lastPeriodDate}
                 onChange={(e) => setLastPeriodDate(e.target.value)}
+                min={dateBounds?.min}
+                max={dateBounds?.max}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-colors"
               />
+              {results.error && (
+                <p className="text-sm text-red-600 mt-1" role="alert">{t(`pregnancy.dateError.${results.error}`)}</p>
+              )}
               <p className="text-xs text-gray-500 mt-1">
                 {t('pregnancy.lastPeriodHint')}
               </p>
@@ -437,7 +455,7 @@ export default function PregnancyCalculator() {
                 <div className="flex justify-between items-center py-2">
                   <span className="text-gray-600">{t('pregnancy.trimesterLabel')}</span>
                   <span className={`font-semibold text-${trimesterInfo.color}-600`}>
-                    {results.trimester}-{t('pregnancy.trimesterSuffix')} ({trimesterInfo.name})
+                    {trimesterInfo.name}
                   </span>
                 </div>
               </div>

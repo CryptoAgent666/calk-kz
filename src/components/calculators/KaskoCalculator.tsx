@@ -99,8 +99,14 @@ export default function KaskoCalculator() {
 
   const computeResults = () => {
     const value = parseFloat(carValue) || 0;
-    const age = parseInt(driverAge) || 0;
-    const exp = parseInt(drivingExperience) || 0;
+    // Пустой возраст давал 0 → коэффициент «моложе 25» (×1,5); стаж больше «возраст − 18» — невозможен.
+    // Считаем по ближайшему допустимому значению и показываем подсказку у поля.
+    const ageRaw = parseInt(driverAge);
+    const ageError = !(ageRaw >= 18 && ageRaw <= 80);
+    const age = Math.min(80, Math.max(18, ageRaw || 18));
+    const expRaw = Math.max(0, parseInt(drivingExperience) || 0);
+    const expError = expRaw > age - 18;
+    const exp = Math.min(expRaw, age - 18);
     const vAge = parseInt(carAge) || 0;
 
     const selectedRegion = regionOptions.find((r) => r.id === region)!;
@@ -136,6 +142,9 @@ export default function KaskoCalculator() {
       carAgeCoeff,
       coverageCoeff: selectedCoverage.coeff,
       deductibleCoeff: selectedDeductible.coeff,
+      ageError,
+      expError,
+      maxExperience: age - 18,
       finalPremium: Math.round(finalPremium),
       monthlyPremium: Math.round(monthlyPremium),
       percentOfValue: Number(percentOfValue.toFixed(2)),
@@ -268,6 +277,7 @@ export default function KaskoCalculator() {
                 max="80"
                 className="w-full mt-3 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
               />
+              {results.ageError && <p className="text-sm text-red-600 mt-1" role="alert">{t('kasko.ageError')}</p>}
             </div>
 
             {/* Driving experience */}
@@ -293,6 +303,7 @@ export default function KaskoCalculator() {
                 max="60"
                 className="w-full mt-3 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
               />
+              {results.expError && <p className="text-sm text-red-600 mt-1" role="alert">{t('kasko.expError', { max: results.maxExperience })}</p>}
             </div>
 
             {/* Region */}

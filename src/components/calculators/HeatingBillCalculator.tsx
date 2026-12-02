@@ -51,7 +51,8 @@ export default function HeatingBillCalculator() {
     fixedPerM2: undefined as number | undefined,
     heatingSeasonMonths: 7,
     averageMonthlyRate: 0,
-    recommendationKey: ''
+    recommendationKey: '',
+    normRatio: 0
   };
 
   // Тарифы на тепловую энергию для населения, ВСЕ с НДС 16%.
@@ -208,15 +209,16 @@ export default function HeatingBillCalculator() {
 
     const averageMonthlyRate = monthlyAmount / area;
 
+    // Оценка — только по показаниям счётчика и относительно норматива ЭТОГО месяца. Раньше норматив сам
+    // по себе сравнивался с порогами 0,012/0,020/0,025: январь Алматы (0,0359) по умолчанию получал совет
+    // «проблемы с теплоизоляцией», хотя человек ничего не вводил, а октябрь — «отличная энергоэффективность».
+    const normRatio = reading > 0 && monthData.norm > 0 ? norm / monthData.norm : 0;
     let recommendationKey = '';
-    if (norm > 0.025) {
-      recommendationKey = 'calculators:heating.recommendationVeryHigh';
-    } else if (norm > 0.020) {
-      recommendationKey = 'calculators:heating.recommendationHigh';
-    } else if (norm < 0.012) {
-      recommendationKey = 'calculators:heating.recommendationLow';
-    } else {
-      recommendationKey = 'calculators:heating.recommendationNormal';
+    if (normRatio > 0) {
+      if (normRatio > 1.25) recommendationKey = 'calculators:heating.recommendationVeryHigh';
+      else if (normRatio > 1.05) recommendationKey = 'calculators:heating.recommendationHigh';
+      else if (normRatio < 0.7) recommendationKey = 'calculators:heating.recommendationLow';
+      else recommendationKey = 'calculators:heating.recommendationNormal';
     }
 
     return {
@@ -229,7 +231,8 @@ export default function HeatingBillCalculator() {
       fixedPerM2,
       heatingSeasonMonths: selectedCity.monthlyNorms.length,
       averageMonthlyRate: Number(averageMonthlyRate.toFixed(2)),
-      recommendationKey
+      recommendationKey,
+      normRatio
     };
   };
 
@@ -246,7 +249,7 @@ export default function HeatingBillCalculator() {
   };
 
   const formatTariff = (tariff: number) => {
-    return tariff.toLocaleString('ru-KZ') + ' ₸/Гкал';
+    return tariff.toLocaleString('ru-KZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₸/Гкал';
   };
 
   const formatNorm = (norm: number) => {
@@ -459,31 +462,31 @@ export default function HeatingBillCalculator() {
 
             {results.recommendationKey && (
               <div className={`rounded-lg p-4 ${
-                results.norm > 0.025 ? 'bg-red-50 border border-red-200' :
-                results.norm > 0.020 ? 'bg-amber-50 border border-amber-200' :
-                results.norm < 0.012 ? 'bg-green-50 border border-green-200' :
+                results.normRatio > 1.25 ? 'bg-red-50 border border-red-200' :
+                results.normRatio > 1.05 ? 'bg-amber-50 border border-amber-200' :
+                results.normRatio < 0.7 ? 'bg-green-50 border border-green-200' :
                 'bg-blue-50 border border-blue-200'
               }`}>
                 <div className="flex items-start space-x-2">
                   <TrendingUp className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
-                    results.norm > 0.025 ? 'text-red-600' :
-                    results.norm > 0.020 ? 'text-amber-600' :
-                    results.norm < 0.012 ? 'text-green-600' :
+                    results.normRatio > 1.25 ? 'text-red-600' :
+                    results.normRatio > 1.05 ? 'text-amber-600' :
+                    results.normRatio < 0.7 ? 'text-green-600' :
                     'text-blue-600'
                   }`} />
                   <div>
                     <h3 className={`font-medium mb-1 ${
-                      results.norm > 0.025 ? 'text-red-900' :
-                      results.norm > 0.020 ? 'text-amber-900' :
-                      results.norm < 0.012 ? 'text-green-900' :
+                      results.normRatio > 1.25 ? 'text-red-900' :
+                      results.normRatio > 1.05 ? 'text-amber-900' :
+                      results.normRatio < 0.7 ? 'text-green-900' :
                       'text-blue-900'
                     }`}>
                       {t('heating.heatConsumptionAssessment')}
                     </h3>
                     <p className={`text-sm ${
-                      results.norm > 0.025 ? 'text-red-800' :
-                      results.norm > 0.020 ? 'text-amber-800' :
-                      results.norm < 0.012 ? 'text-green-800' :
+                      results.normRatio > 1.25 ? 'text-red-800' :
+                      results.normRatio > 1.05 ? 'text-amber-800' :
+                      results.normRatio < 0.7 ? 'text-green-800' :
                       'text-blue-800'
                     }`}>
                       {t(results.recommendationKey)}
@@ -569,7 +572,7 @@ export default function HeatingBillCalculator() {
       )}
 
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('heating.tariffComparison')} ({t('heating.year2026')})</h2>
+        <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('heating.tariffComparison')} ({t('heating.year2026')}, {t('heating.noOdpu')})</h2>
 
        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           <table className="w-full">
@@ -584,11 +587,13 @@ export default function HeatingBillCalculator() {
             </thead>
             <tbody>
               {cityHeatingData.filter(city => city.id !== 'other').map((cityData) => {
-                const avgCostPerSqm = cityData.tariffPerGcal * cityData.averageNorm;
+                // Стоимость м² — для дома БЕЗ ОДПУ: нормативы выше действуют именно без прибора учёта, поэтому
+                // берём тариф без ОДПУ (а в Караганде — фиксированную плату 195 ₸/м²), а не средний тариф.
+                const avgCostPerSqm = cityData.perM2NoOdpu ?? (cityData.tariffNoOdpu ?? cityData.tariffPerGcal) * cityData.averageNorm;
                 return (
                   <tr key={cityData.id} className="border-b border-gray-100">
                     <td className="py-3 px-4 font-medium text-gray-900">{t(cityData.nameKey)}</td>
-                    <td className="py-3 px-4 text-center text-sm">{formatTariff(cityData.tariffPerGcal)}</td>
+                    <td className="py-3 px-4 text-center text-sm">{cityData.perM2NoOdpu ? '—' : formatTariff(cityData.tariffNoOdpu ?? cityData.tariffPerGcal)}</td>
                     <td className="py-3 px-4 text-center text-sm">{formatNorm(cityData.averageNorm)}</td>
                     <td className="py-3 px-4 text-center text-sm font-semibold text-red-600">
                       {formatNumber(avgCostPerSqm)}/м²

@@ -112,6 +112,13 @@ export default function CaloriesCalculator() {
 
     const recommendations = [];
 
+    // Ниже 1 200 ккал (женщины) / 1 500 ккал (мужчины) без врача не советуют (NHLBI) — у невысоких
+    // и немолодых людей −18% от нормы может туда опуститься.
+    const minSafe = gender === 'male' ? 1500 : 1200;
+    if (goal === 'lose' && targetCalories < minSafe) {
+      recommendations.push(t('calories.recommendations.lowCalorieWarning', { min: minSafe.toLocaleString(NUMBER_LOCALE) }));
+    }
+
     if (goal === 'lose') {
       recommendations.push(t('calories.recommendations.loseCalorieDeficit'));
       recommendations.push(t('calories.recommendations.loseProtein'));
@@ -636,11 +643,11 @@ export default function CaloriesCalculator() {
               : 'J Acad Nutr Diet. Рецензируемое подтверждение точности уравнения Миффлина-Сан Жеора для здоровых взрослых нормального и избыточного веса.',
           },
           {
-            title: 'USDA — Dietary Guidelines for Americans 2020-2025',
-            url: 'https://www.dietaryguidelines.gov/sites/default/files/2021-03/Dietary_Guidelines_for_Americans-2020-2025.pdf',
+            title: 'USDA / HHS — Dietary Guidelines for Americans 2025–2030',
+            url: 'https://www.dietaryguidelines.gov/',
             description: i18n.language === 'kk'
-              ? 'АҚШ Ауыл шаруашылығы министрлігі. Тәуліктік энергия тұтыну мен макронутриенттерді (ақуыз, май, көмірсу) бөлу бойынша ұсынымдар.'
-              : 'Министерство сельского хозяйства США. Рекомендации по суточному потреблению энергии и распределению макронутриентов (белки, жиры, углеводы).',
+              ? 'АҚШ Ауыл шаруашылығы және Денсаулық сақтау министрліктері. 2025–2030 жылдарға арналған қолданыстағы тамақтану ұсынымдары (2026 жылғы қаңтарда шыққан).'
+              : 'Министерства сельского хозяйства и здравоохранения США. Действующие рекомендации по питанию на 2025–2030 годы (выпущены в январе 2026).',
           },
           {
             title: 'WHO — Healthy diet fact sheet',
@@ -673,7 +680,7 @@ export default function CaloriesCalculator() {
         sources={[
           { title: 'Mifflin-St Jeor (1990) PubMed', url: 'https://pubmed.ncbi.nlm.nih.gov/2305711/' },
           { title: 'WHO — Healthy diet', url: 'https://www.who.int/news-room/fact-sheets/detail/healthy-diet' },
-          { title: 'USDA Dietary Guidelines 2020-2025', url: 'https://www.dietaryguidelines.gov/' },
+          { title: 'USDA Dietary Guidelines 2025–2030', url: 'https://www.dietaryguidelines.gov/' },
         ]}
       />
 
