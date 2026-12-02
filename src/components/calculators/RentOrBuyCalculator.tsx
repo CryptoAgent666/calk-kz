@@ -93,9 +93,10 @@ export default function RentOrBuyCalculator() {
 
     const monthlyRate = mortgageRateDecimal / 12;
     const numberOfPayments = termYears * 12;
-    const monthlyMortgagePayment = loanAmount > 0 ?
-      loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) /
-      (Math.pow(1 + monthlyRate, numberOfPayments) - 1) : 0;
+    const monthlyMortgagePayment = loanAmount <= 0 ? 0
+      : monthlyRate === 0 ? loanAmount / numberOfPayments // ставка 0: без ветки 0/0 = NaN
+      : loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) /
+        (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
 
     const monthsInAnalysis = Math.min(years * 12, numberOfPayments);
     const totalMortgagePayments = monthlyMortgagePayment * monthsInAnalysis;
@@ -122,7 +123,37 @@ export default function RentOrBuyCalculator() {
     // а арендатор держит их на вкладе. До 26.10.2026 доход прибавлялся к стоимости аренды, и чем выше
     // доходность, тем «выгоднее» выглядела покупка: по умолчанию «покупка выгоднее на 4,3 млн» вместо
     // «аренда выгоднее на 22,7 млн».
-    const opportunityCostOfDownPayment = downPay * Math.pow(1 + opportunityRate, years) - downPay;
+    // С 02.12.2026 арендатор кладёт на вклад не только взнос, но и каждый месяц разницу «платёж по ипотеке
+    // + налог/страховка/обслуживание − аренда» (если аренда дороже — снимает). Упущенный доход покупателя —
+    // проценты на весь этот поток. Раньше учитывался только взнос: по умолчанию 23,5 млн дохода за 10 лет
+    // выпадали, и при росте цен 10% вывод «покупка выгоднее на 8,5 млн» был перевёрнут.
+    const horizon = Math.max(years, 15);
+    const monthlyOppRate = Math.pow(1 + opportunityRate, 1 / 12) - 1;
+    const monthlyExtras = (annualTax + annualIns + annualMaint) / 12;
+    const opportunityByYear: number[] = [0];
+    {
+      let fund = downPay;
+      let contributed = downPay;
+      let bal = loanAmount;
+      let rentNow = rent;
+      for (let y = 1; y <= horizon; y++) {
+        for (let m = 1; m <= 12; m++) {
+          let payment = 0;
+          if (bal > 0) {
+            const interest = bal * monthlyRate;
+            const principal = Math.min(monthlyMortgagePayment - interest, bal);
+            payment = interest + principal;
+            bal -= principal;
+          }
+          const delta = payment + monthlyExtras - rentNow;
+          fund = fund * (1 + monthlyOppRate) + delta;
+          contributed += delta;
+        }
+        opportunityByYear.push(fund - contributed);
+        rentNow *= 1 + rentIncreaseRate;
+      }
+    }
+    const opportunityCostOfDownPayment = opportunityByYear[years];
     const netOwnershipCost = totalOwnershipCosts + opportunityCostOfDownPayment - (propertyValueAtEnd - remainingBalance);
 
     let totalRentPaid = 0;
@@ -169,7 +200,7 @@ export default function RentOrBuyCalculator() {
 
       const equityThisYear = propertyValueThisYear - Math.max(0, loanAmount - (loanAmount - currentBalance));
 
-      const opportunityCostThisYear = downPay * Math.pow(1 + opportunityRate, year) - downPay;
+      const opportunityCostThisYear = opportunityByYear[year];
       const netOwnershipCostThisYear = cumulativeOwnership + opportunityCostThisYear - equityThisYear;
       const totalRentingCostThisYear = cumulativeRenting;
 
@@ -928,7 +959,7 @@ export default function RentOrBuyCalculator() {
                   data: [
                     { label: `${t('rent-vs-buy.financialSummary.buyingScenario')}: ${t('rent-vs-buy.financialSummary.netCost')}`, value: `${results.netOwnershipCost.toLocaleString(NUMBER_LOCALE)} ₸` },
                     { label: `${t('rent-vs-buy.financialSummary.rentingScenario')}: ${t('rent-vs-buy.financialSummary.totalCost')}`, value: `${results.totalRentingCost.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('rent-vs-buy.recommendation.savings'), value: `${results.difference.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('rent-vs-buy.recommendation.savings'), value: `${Math.round(Math.abs(results.difference)).toLocaleString(NUMBER_LOCALE)} ₸` },
                   ]
                 }
               ],

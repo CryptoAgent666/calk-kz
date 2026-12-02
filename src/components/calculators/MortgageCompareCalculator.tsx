@@ -14,6 +14,7 @@ import { CalculatorExamples } from '../ui/CalculatorExamples';
 import LocalizedLink from '../LocalizedLink';
 import { pluralize } from '../../utils/pluralize';
 import { otbasyTwoStage, OTBASY_MIN_TERM_YEARS, OTBASY_STAGE1_YEARS } from '../../utils/otbasyTwoStage';
+import { decimalComma } from '../../utils/localeFormat';
 
 /**
  * Сравнитель госипотек 07.2026: 7-20-25 (7%, ≤25 лет, лимит цены 30/25/20 млн
@@ -95,13 +96,16 @@ export default function MortgageCompareCalculator() {
       mk('72025', 7, 25,
         p <= CAP_72025[city] && dp >= 20,
         p > CAP_72025[city] ? 'mortgage-compare.reasonPriceCap' : dp < 20 ? 'mortgage-compare.reasonDown20' : undefined),
+      // «Наурыз»: взнос от 20% суммы займа; 10% — только за первичку в чистовой отделке (hcsbk.kz).
+      // До 02.12.2026 программа проходила при 10% без этого условия.
       mkOtbasy('nauryz',
-        loan <= CAP_OTBASY[city] && dp >= 10,
-        loan > CAP_OTBASY[city] ? 'mortgage-compare.reasonLoanCap' : dp < 10 ? 'mortgage-compare.reasonDown10' : undefined),
+        loan <= CAP_OTBASY[city] && dp >= 20,
+        loan > CAP_OTBASY[city] ? 'mortgage-compare.reasonLoanCap' : dp < 20 ? 'mortgage-compare.reasonDown10' : undefined),
       mkOtbasy('otau',
         loan <= CAP_OTBASY[city] && dp >= 20,
         loan > CAP_OTBASY[city] ? 'mortgage-compare.reasonLoanCap' : dp < 20 ? 'mortgage-compare.reasonDown20' : undefined),
-      mk('market', mkt, 25, true, undefined, gesvToNominalPct(mkt)),
+      // Банки требуют взнос от 20% (bcc.kz); раньше рынок «проходил» и при нулевом взносе.
+      mk('market', mkt, 25, dp >= 20, dp < 20 ? 'mortgage-compare.reasonDown20' : undefined, gesvToNominalPct(mkt)),
     ];
   };
 
@@ -114,7 +118,7 @@ export default function MortgageCompareCalculator() {
   );
 
   const fmt = (n: number) => n.toLocaleString('ru-KZ') + ' ₸';
-  const rateText = (pr: ProgramResult) => `${pr.rate}%${pr.id === 'market' ? ` ${t('mortgage-compare.gesvShort')}` : ''}`;
+  const rateText = (pr: ProgramResult) => `${decimalComma(String(pr.rate))}%${pr.id === 'market' ? ` ${t('mortgage-compare.gesvShort')}` : ''}`;
   const loan = Math.round((parseFloat(price) || 0) * (1 - (Math.min(90, Math.max(0, parseFloat(downPercent) || 0))) / 100));
   const eligible = programs.filter((pr) => pr.eligible);
   // «Выгоднее» — по переплате: у Наурыз/Отау первые 8 лет платёж выше, зато потом в разы ниже.

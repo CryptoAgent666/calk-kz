@@ -14,7 +14,7 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart, TrendLineChart } from '../ui/ChartComponents';
 import { ScenarioComparison } from '../ui/ScenarioComparison';
-import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
+import { NUMBER_LOCALE, formatFixed, decimalComma } from '../../utils/localeFormat';
 
 // МРП 2026 (Закон о республиканском бюджете). Лимиты микрофинансирования
 // заданы в МРП, поэтому держим множитель, а не плоские тенге.
@@ -161,7 +161,7 @@ ${t('microloan.export.loanType')}: ${t(currentLoanType.name)}
 
 ${t('microloan.export.parameters')}:
 - ${t('microloan.export.loanAmount')}: ${formatNumber(parseFloat(amount) || 0)}
-- ${t('microloan.export.interestRate')}: ${rate}${t(currentLoanType.rateLabel)}
+- ${t('microloan.export.interestRate')}: ${decimalComma(rate)}${t(currentLoanType.rateLabel)}
 - ${t('microloan.export.term')}: ${term} ${termLabel}
 - ${t('microloan.export.commission')}: ${formatNumber(parseFloat(commission) || 0)}
 
@@ -344,7 +344,7 @@ ${t('microloan.export.calculator')}: Calk.kz`;
               <div className="font-semibold text-gray-900">{t(LOAN_TYPES[type].name)}</div>
               <div className="text-sm text-gray-600 mt-1">{t(LOAN_TYPES[type].description)}</div>
               <div className="text-xs text-orange-600 mt-2">
-                {t('microloan.rate')}: {LOAN_TYPES[type].typicalRate.min}-{LOAN_TYPES[type].typicalRate.max}{t(LOAN_TYPES[type].rateLabel)}
+                {t('microloan.rate')}: {decimalComma(`${LOAN_TYPES[type].typicalRate.min}–${LOAN_TYPES[type].typicalRate.max}`)}{t(LOAN_TYPES[type].rateLabel)}
               </div>
             </button>
           ))}
@@ -384,11 +384,11 @@ ${t('microloan.export.calculator')}: Calk.kz`;
               value={rate}
               onChange={setRate}
               type="number"
-              placeholder={`${currentLoanType.typicalRate.min}-${currentLoanType.typicalRate.max}`}
+              placeholder={decimalComma(`${currentLoanType.typicalRate.min}–${currentLoanType.typicalRate.max}`)}
               step="0.1"
               suffix={currentLoanType.termUnit === 'days' ? t('microloan.perDay') : t('microloan.perYear')}
               validation={validateRate}
-              hint={`${t('microloan.typicalRate')}: ${currentLoanType.typicalRate.min}-${currentLoanType.typicalRate.max}${t(currentLoanType.rateLabel)}`}
+              hint={`${t('microloan.typicalRate')}: ${decimalComma(`${currentLoanType.typicalRate.min}–${currentLoanType.typicalRate.max}`)}${t(currentLoanType.rateLabel)}`}
             />
 
             <InputField
@@ -496,15 +496,15 @@ ${t('microloan.export.calculator')}: Calk.kz`;
                       title: t('microloan.export.parameters'),
                       data: [
                         { label: t('microloan.export.loanAmount'), value: `${parseFloat(amount).toLocaleString(NUMBER_LOCALE)} ₸` },
-                        { label: t('microloan.export.interestRate'), value: `${rate}%` },
+                        { label: t('microloan.export.interestRate'), value: `${decimalComma(rate)}${t(currentLoanType.rateLabel)}` },
                         { label: t('microloan.export.term'), value: `${term} ${currentLoanType.termUnit === 'days' ? t('microloan.units.days') : t('microloan.units.monthsShort')}` },
                       ]
                     },
                     {
                       title: t('microloan.export.results'),
                       data: [
-                        { label: t('microloan.export.totalPayment'), value: `${results.totalPayment.toLocaleString(NUMBER_LOCALE)} ₸` },
-                        { label: t('microloan.export.overpayment'), value: `${results.totalInterest.toLocaleString(NUMBER_LOCALE)} ₸` },
+                        { label: t('microloan.export.totalPayment'), value: `${Math.round(results.totalPayment).toLocaleString(NUMBER_LOCALE)} ₸` },
+                        { label: t('microloan.export.overpayment'), value: `${Math.round(results.totalInterest).toLocaleString(NUMBER_LOCALE)} ₸` },
                         { label: t('microloan.export.effectiveRate'), value: `${formatFixed(results.effectiveRate, 1)}%` },
                       ]
                     }

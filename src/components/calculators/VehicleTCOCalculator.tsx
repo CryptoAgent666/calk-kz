@@ -160,8 +160,11 @@ export default function VehicleTCOCalculator() {
       return 0.05;
     };
 
-    // 6. Амортизация — экспоненциальная ~15% в год
-    const depreciationRate = 0.15;
+    // 6. Амортизация — по той же кривой, что и калькулятор рыночной стоимости на сайте: 1-й год −20%,
+    // 2–5-й — −10%, дальше −7% в год от текущей цены. До 02.12.2026 стояли постоянные 15% независимо от
+    // возраста: трёхлетняя машина теряла столько же, сколько новая, и совет «берите с пробегом 3–5 лет»
+    // в расчёте не проявлялся.
+    const depreciationRateForAge = (ageAtYearEnd: number) => (ageAtYearEnd <= 1 ? 0.20 : ageAtYearEnd <= 5 ? 0.10 : 0.07);
 
     // Расчёт по годам
     const yearlyData: YearlyBreakdown[] = [];
@@ -179,7 +182,9 @@ export default function VehicleTCOCalculator() {
       const yFuel = yearlyFuel;
       const yKasko = includeKasko ? currentValue * 0.05 : 0;
       const yInsurance = ogpoForAge(ageThisYear) + yKasko;
-      const yMaintenance = currentValue * maintenanceRate(currentAge);
+      // Доля от цены покупки, а не от уценённой стоимости: иначе «растущие с возрастом» расходы на ТО
+      // в тенге падали (325 000 → 283 000 → 247 300 ₸).
+      const yMaintenance = price * maintenanceRate(currentAge);
       const yTires = y % 4 === 0 ? 180000 : 45000;
 
       totalFuel += yFuel;
@@ -197,7 +202,7 @@ export default function VehicleTCOCalculator() {
         total: Math.round(yFuel + yInsurance + yearlyTax + yMaintenance + yTires),
       });
 
-      currentValue = currentValue * (1 - depreciationRate);
+      currentValue = currentValue * (1 - depreciationRateForAge(currentAge));
     }
 
     const residualValue = currentValue;

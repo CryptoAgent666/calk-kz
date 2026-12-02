@@ -180,7 +180,7 @@ ${t('debt-burden.calculatedOn')} calk.kz`;
               </label>
               <RangeSlider
                 ariaLabel={t('debt-burden.incomeLabel')}
-                value={parseFloat(income) || 300000}
+                value={parseFloat(income) || 0}
                 onChange={(val) => setIncome(String(val))}
                 min={100000}
                 max={2000000}

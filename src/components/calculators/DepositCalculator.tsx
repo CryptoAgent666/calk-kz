@@ -59,7 +59,16 @@ export default function DepositCalculator() {
     const simpleInterestAmount = principal * (1 + annualRate * termInYears);
     const simpleInterestEarnings = simpleInterestAmount - principal;
 
-    const compoundAmount = principal * Math.pow(1 + annualRate / periodsPerYear, periodsPerYear * termInYears);
+    // Множитель роста за `months` месяцев: проценты капитализируются только в конце полного периода,
+    // внутри неполного начисляются простые. До 02.12.2026 стояло (1 + r/n)^(n·t) с дробной степенью —
+    // 1 млн на 6 мес под 14% с ежегодной капитализацией давал 67 708 ₸ вместо 70 000.
+    const growth = (months: number) => {
+      const periods = (periodsPerYear * months) / 12;
+      const whole = Math.floor(periods + 1e-9);
+      const rest = Math.max(0, periods - whole);
+      return Math.pow(1 + annualRate / periodsPerYear, whole) * (1 + (annualRate / periodsPerYear) * rest);
+    };
+    const compoundAmount = principal * growth(termInMonths);
     const compoundEarnings = compoundAmount - principal;
 
     const effectiveRate = Math.pow(1 + annualRate / periodsPerYear, periodsPerYear) - 1;
@@ -70,10 +79,8 @@ export default function DepositCalculator() {
     if (contribution > 0) {
       for (let month = 1; month <= termInMonths; month++) {
         const remainingMonths = termInMonths - month;
-        const remainingYears = remainingMonths / 12;
-
-        if (remainingYears > 0) {
-          const contributionWithInterest = contribution * Math.pow(1 + annualRate / periodsPerYear, periodsPerYear * remainingYears);
+        if (remainingMonths > 0) {
+          const contributionWithInterest = contribution * growth(remainingMonths);
           finalAmountWithContributions += contributionWithInterest;
         } else {
           finalAmountWithContributions += contribution;

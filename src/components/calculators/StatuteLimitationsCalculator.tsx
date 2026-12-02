@@ -10,7 +10,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { formatLongDate, toUiLang } from '../../utils/localeFormat';
-import { isWorkingDay, parseIsoDate } from '../../utils/workingTime';
+import { isWorkingDay, parseIsoDate, toIsoDateLocal } from '../../utils/workingTime';
 
 /**
  * Согласование числительного с существительным.
@@ -64,7 +64,7 @@ const RULES: Record<Category, Rule> = {
  * Окончание срока по ГК ст. 174–175: срок в годах/месяцах истекает в соответствующее число последнего
  * месяца; если такого числа нет — в последний день месяца (31.10 + 1 мес = 30.11, а не 01.12, как давал
  * setMonth); если последний день нерабочий — в ближайший рабочий день. Праздники в isWorkingDay — по
- * календарю 2026 года, для других лет учитываются только выходные.
+ * календарю 2026–2027 годов, с 2028 — праздники с постоянной датой и их переносы (ст. 5 Закона о праздниках).
  */
 function addYearsAndMonths(date: Date, years: number, months: number, days: number = 0): Date {
   const total = date.getMonth() + months;
@@ -81,7 +81,7 @@ export default function StatuteLimitationsCalculator() {
   const { t, i18n } = useTranslation('calculators');
   const lang = toUiLang(i18n.language);
   const [category, setCategory] = useState<Category>('general');
-  const [eventDate, setEventDate] = useState<string>(new Date().toISOString().slice(0, 10));
+  const [eventDate, setEventDate] = useState<string>(toIsoDateLocal());
 
   const results = useMemo(() => {
     if (!eventDate) return null;
