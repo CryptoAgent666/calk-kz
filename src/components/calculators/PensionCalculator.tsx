@@ -14,6 +14,7 @@ import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { NUMBER_LOCALE, decimalComma } from '../../utils/localeFormat';
 import { pluralizeRu } from '../../utils/pluralize';
+import { PM, MRP, BUDGET_YEAR, MIN_PENSION, MIN_BASE_PENSION } from '../../data/budgetConstants';
 
 export default function PensionCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -44,15 +45,15 @@ export default function PensionCalculator() {
     estimatedAccumulationsAtRetirement: 0
   };
 
-  // Константы на 2026 год
-  const PM = 50851; // Прожиточный минимум
-  const MIN_PENSION = 69049; // минимальная пенсия 2026 — Закон о респ. бюджете № 239-VIII, ст. 7
-  const SOLIDARITY_INCOME_CAP = 55 * 4325; // 237 875 ₸ — потолок дохода для солидарной пенсии (ст. 211 п. 2)
+  // ПМ, МРП и минимальная пенсия — из закона о бюджете текущего года (data/budgetConstants)
+  const SOLIDARITY_INCOME_CAP = 55 * MRP; // 2027: 258 115 ₸ — потолок дохода для солидарной пенсии (ст. 211 п. 2)
+  // Потолок базовой пенсии в % ПМ (ст. 206 п. 1): 118 % в 2026, «с 1 января 2027 года» — 120 %.
+  const BASE_PENSION_MAX_PCT_OF_PM = 120;
   // График выплат ЕНПФ (ПП РК от 30.06.2023 № 521, Методика п. 4–6, приложение): в первый год —
   // 6,5 % накоплений в год, далее +5 % ежегодно, до исчерпания счёта; не менее 70 % ПМ; при
   // накоплениях ≤ 12 минимальных пенсий — единовременно. Никаких «19 лет» в правилах нет.
   const ENPF_PAYOUT_RATE_FIRST_YEAR = 0.065;
-  const CURRENT_YEAR = 2026;
+  const CURRENT_YEAR = BUDGET_YEAR;
   const AVERAGE_RETURN_RATE = 0.06; // 6% годовых доходность ЕНПФ
   const MONTHLY_CONTRIBUTION_RATE = 0.10; // 10% ОПВ
   const AVERAGE_MONTHLY_INCOME = 250000; // Средний доход для прогноза
@@ -81,11 +82,13 @@ export default function PensionCalculator() {
     const retirementAgeWomen = [61, 61.5, 62, 62.5, 63].find(a => womenAgeInYear(year + Math.floor(a)) <= a) ?? 63;
 
     // 1. Базовая государственная пенсия (ст. 206 п. 1): при стаже 10 лет и меньше или без стажа —
-    // 70% ПМ, +2% за каждый полный год сверх 10, максимум 118% ПМ (60 004 ₸ при ПМ 50 851 ₸).
+    // 70% ПМ, +2% за каждый полный год сверх 10, максимум 120% ПМ с 2027 (66 208 ₸ при ПМ 55 173 ₸;
+    // в 2026 было 118%).
     // Раньше при стаже меньше 10 лет базовая пенсия выходила 0.
     const additionalYears = Math.max(0, Math.floor(totalWorkExperience - 10));
-    const baseRate = Math.min(70 + additionalYears * 2, 118);
-    const basePension = (PM * baseRate) / 100;
+    const baseRate = Math.min(70 + additionalYears * 2, BASE_PENSION_MAX_PCT_OF_PM);
+    // Не ниже минимальной базовой пенсии из закона о бюджете (2027: 38 622 ₸ — 70 % ПМ с округлением вверх).
+    const basePension = Math.max((PM * baseRate) / 100, MIN_BASE_PENSION);
 
     // 2. Солидарная пенсия (Соцкодекс ст. 210–211): доход — среднемесячный за любые 3 года подряд
     // с 1998 года, не выше 55 МРП; полная = 60% дохода + 1% за каждый год стажа до 1998 сверх нормы
@@ -120,7 +123,7 @@ export default function PensionCalculator() {
     }
 
     // Ежемесячная выплата из ЕНПФ по графику первого года (Методика к ПП № 521). Накопления не больше
-    // 12 минимальных пенсий (828 588 ₸) выплачиваются единовременно — в месячную пенсию они не входят.
+    // 12 минимальных пенсий (2027: 899 028 ₸) выплачиваются единовременно — в месячную пенсию они не входят.
     // Раньше сумма ÷ 12 шла в пенсию: 800 000 ₸ давали 66 667 ₸ в месяц, а 900 000 ₸ — 35 596 ₸.
     const enpfLumpSum = estimatedAccumulationsAtRetirement > 0 && estimatedAccumulationsAtRetirement <= 12 * MIN_PENSION
       ? estimatedAccumulationsAtRetirement

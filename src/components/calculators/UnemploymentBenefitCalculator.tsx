@@ -11,13 +11,15 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { QuickAnswer } from '../ui/QuickAnswer';
+// МЗП текущего года (закон о бюджете) — из одного места, budgetConstants: при смене года
+// предел дохода и максимум выплаты не останутся на прошлогоднем уровне.
+import { MZP } from '../../data/budgetConstants';
 
-/** МЗП 2026 (закон о республиканском бюджете). Именованной константой, а не
- *  литералом в выражении: при смене МЗП поиск по MZP_2026 обязан находить
- *  ВСЕ места, иначе предел дохода тихо останется на прошлогоднем уровне. */
-const MZP_2026 = 85_000;
 /** Объект исчисления соц. отчислений ограничен 7 МЗП. */
 const SO_INCOME_CAP_MZP = 7;
+/** С 01.01.2027 выплата не выше 45% от 7 МЗП на дату возникновения права
+ *  (СК ст. 118 п. 2 ч. 2 в ред. Закона № 306-VIII от 11.06.2026). 2027: 346 500 ₸. */
+const MAX_BENEFIT = 0.45 * SO_INCOME_CAP_MZP * MZP;
 
 export default function UnemploymentBenefitCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -37,6 +39,7 @@ export default function UnemploymentBenefitCalculator() {
     paymentPeriodMonths: 0,
     totalBenefit: 0,
     netTotal: 0,
+    isCapped: false,
     isEligible: false,
     minRequiredExperience: 6
   };
@@ -59,15 +62,15 @@ export default function UnemploymentBenefitCalculator() {
     return Math.min(1.3, 1.0 + 0.02 * Math.floor((months - 60) / 12));
   };
 
-  // Срок выплаты (ГФСС, 2026): от 6 мес стажа — 1 месяц ... 5+ лет — 6 месяцев
+  // Срок выплаты с 01.01.2027 — не более 3 месяцев (СК ст. 118 в ред. Закона № 306-VIII от 11.06.2026,
+  // ст. 1 п. 9 пп. 32): 6–12 мес стажа → 1, 12–24 → 2, 24 и более → 3. До 2027 было до 6 месяцев
+  // (3–4 года → 4, 4–5 → 5, 5+ → 6); тем, кто получает выплату на 31.12.2026, её платят до конца
+  // назначенного срока (ст. 262 п. 10) — калькулятор считает новое назначение.
   const getPaymentPeriod = (months: number) => {
     if (months < 6) return 0;
     if (months < 12) return 1;
     if (months < 24) return 2;
-    if (months < 36) return 3;
-    if (months < 48) return 4;
-    if (months < 60) return 5;
-    return 6;
+    return 3;
   };
 
   const normalizeNumberInput = (value: string) => {
@@ -101,15 +104,18 @@ export default function UnemploymentBenefitCalculator() {
       return EMPTY_RESULTS;
     }
 
-    // Средний доход восстанавливается из соц. отчислений (СО — 5% от дохода в 2026),
-    // объект исчисления ограничен 7 МЗП (595 000 ₸ в 2026)
-    const averageMonthlyIncome = Math.min(SO_INCOME_CAP_MZP * MZP_2026, contributions / 24 / 0.05);
+    // Средний доход восстанавливается из соц. отчислений (СО — 5% от дохода с 2025),
+    // объект исчисления ограничен 7 МЗП (2027: 770 000 ₸)
+    const averageMonthlyIncome = Math.min(SO_INCOME_CAP_MZP * MZP, contributions / 24 / 0.05);
 
     const incomeReplacementCoef = 0.45; // коэффициент замещения дохода ГФСС — 45% (Правила V2300032881, ст.118 Соц. кодекса)
     const experienceCoef = getExperienceCoefficient(experienceMonths);
     const paymentPeriodMonths = getPaymentPeriod(experienceMonths);
 
-    const monthlyBenefit = averageMonthlyIncome * incomeReplacementCoef * experienceCoef;
+    // При КСУ > 1 произведение может превысить 45% от 7 МЗП — с 2027 выплата ограничена этим максимумом.
+    const uncappedBenefit = averageMonthlyIncome * incomeReplacementCoef * experienceCoef;
+    const isCapped = uncappedBenefit > MAX_BENEFIT;
+    const monthlyBenefit = Math.min(uncappedBenefit, MAX_BENEFIT);
 
     const totalBenefit = monthlyBenefit * paymentPeriodMonths;
     // СК ст. 117 п. 1: из выплаты удерживаются ОПВ 10% — на руки 90% начисленного.
@@ -126,6 +132,7 @@ export default function UnemploymentBenefitCalculator() {
       paymentPeriodMonths,
       totalBenefit: Math.round(totalBenefit),
       netTotal: Math.round(netMonthly) * paymentPeriodMonths,
+      isCapped,
       isEligible: true,
       minRequiredExperience: 6
     };
@@ -235,7 +242,6 @@ export default function UnemploymentBenefitCalculator() {
               <p className="text-xs text-gray-500 mt-1">
                 {t('unemployment.includesContributions')}
               </p>
-              <p className="text-xs text-gray-500 mt-1">{t('unemployment.so2024Hint')}</p>
             </div>
 
             <div className="bg-blue-50 rounded-lg p-4">
@@ -281,6 +287,11 @@ export default function UnemploymentBenefitCalculator() {
                     <div>{t('unemployment.averageMonthlyIncome')}: {formatNumber(results.averageMonthlyIncome)}</div>
                     <div>{t('unemployment.replacementCoefficient')}: {results.incomeReplacementCoef.toLocaleString(NUMBER_LOCALE)} (45%)</div>
                     <div>{t('unemployment.experienceCoefficient')}: {results.experienceCoef.toLocaleString(NUMBER_LOCALE)}</div>
+                    {results.isCapped && (
+                      <div>
+                        {t('unemployment.maxBenefitCap')}: {formatNumber(MAX_BENEFIT)}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -365,10 +376,7 @@ export default function UnemploymentBenefitCalculator() {
               {[
                 ['sixMonthsToYear', 'oneMonth'],
                 ['oneToTwoYears', 'twoMonths'],
-                ['twoToThreeYears', 'threeMonths'],
-                ['threeToFourYears', 'fourMonths'],
-                ['fourToFiveYears', 'fiveMonths'],
-                ['fivePlusYears', 'sixMonths'],
+                ['twoPlusYears', 'threeMonths'],
               ].map(([k, v], i, arr) => (
                 <div key={k} className={`flex justify-between text-sm py-2 px-3 rounded ${i === arr.length - 1 ? 'bg-green-50 border border-green-200' : 'bg-gray-50'}`}>
                   <span className={i === arr.length - 1 ? 'text-green-800' : 'text-gray-700'}>{t(`unemployment.${k}`)}</span>

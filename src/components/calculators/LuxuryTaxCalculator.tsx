@@ -12,6 +12,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart, ComparisonBarChart } from '../ui/ChartComponents';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
+import { MRP } from '../../data/budgetConstants';
 
 export default function LuxuryTaxCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -33,18 +34,18 @@ export default function LuxuryTaxCalculator() {
     description: ''
   };
 
-  const MRP_2026 = 4325;
+  // МРП на 1 января текущего года — из закона о бюджете (data/budgetConstants)
 
   const PROPERTY_THRESHOLD = 450000000;
   const PROPERTY_BASE_TAX = 2946600;
   const PROPERTY_EXCESS_RATE = 0.02;
 
   const VEHICLE_THRESHOLD_MRP = 18000;
-  const VEHICLE_THRESHOLD = VEHICLE_THRESHOLD_MRP * MRP_2026;
+  const VEHICLE_THRESHOLD = VEHICLE_THRESHOLD_MRP * MRP;
   const VEHICLE_LUXURY_RATE = 0.10;
 
   const YACHT_AIRCRAFT_THRESHOLD_MRP = 24000;
-  const YACHT_AIRCRAFT_THRESHOLD = YACHT_AIRCRAFT_THRESHOLD_MRP * MRP_2026;
+  const YACHT_AIRCRAFT_THRESHOLD = YACHT_AIRCRAFT_THRESHOLD_MRP * MRP;
   const YACHT_AIRCRAFT_LUXURY_RATE = 0.10;
 
   const assetTypes = [
@@ -200,7 +201,7 @@ export default function LuxuryTaxCalculator() {
   );
 
   const formatMRP = (mrpAmount: number) => {
-    return `${mrpAmount.toLocaleString(NUMBER_LOCALE)} ${t('luxury-tax.mrp')} (${formatNumber(mrpAmount * MRP_2026)})`;
+    return `${mrpAmount.toLocaleString(NUMBER_LOCALE)} ${t('luxury-tax.mrp')} (${formatNumber(mrpAmount * MRP)})`;
   };
 
   const selectedAssetType = assetTypes.find(type => type.id === assetType);
@@ -322,7 +323,7 @@ export default function LuxuryTaxCalculator() {
                 <li>• {t('luxury-tax.assetTypes.property.name')}: {formatNumber(PROPERTY_THRESHOLD)}</li>
                 <li>• {t('luxury-tax.assetTypes.vehicle.name')}: {formatMRP(VEHICLE_THRESHOLD_MRP)}</li>
                 <li>• {t('luxury-tax.yachtsAircraft')}: {formatMRP(YACHT_AIRCRAFT_THRESHOLD_MRP)}</li>
-                <li>• {t('luxury-tax.mrp2026')}: {formatNumber(MRP_2026)}</li>
+                <li>• {t('luxury-tax.mrp2026')}: {formatNumber(MRP)}</li>
               </ul>
             </div>
           </div>
@@ -583,20 +584,21 @@ export default function LuxuryTaxCalculator() {
               <div>
                 <div className="font-medium text-gray-700">{t('luxury-tax.examples.sourceData')}:</div>
                 <div>{t('luxury-tax.examples.example2.vehicle')}: Porsche 911</div>
-                <div>{t('luxury-tax.examples.example2.value')}: 80 {t('luxury-tax.examples.millionTenge')}</div>
+                {/* 2027: порог 18 000 МРП = 84 474 000 ₸, прежние 80 млн оказались бы ниже порога. */}
+                <div>{t('luxury-tax.examples.example2.value')}: 90 {t('luxury-tax.examples.millionTenge')}</div>
                 <div>{t('luxury-tax.examples.threshold')}: {formatMRP(VEHICLE_THRESHOLD_MRP)}</div>
               </div>
               <div>
                 <div className="font-medium text-gray-700">{t('luxury-tax.examples.calculation')}:</div>
                 <div>{t('luxury-tax.examples.example2.exceedsThreshold')}</div>
                 <div>{t('luxury-tax.examples.example2.exciseRate')}: 10%</div>
-                <div>80 000 000 × 10% = 8 000 000 ₸</div>
+                <div>90 000 000 × 10% = 9 000 000 ₸</div>
               </div>
               <div>
                 <div className="font-medium text-blue-700">{t('luxury-tax.examples.toPay')}:</div>
-                <div>{t('luxury-tax.examples.example2.luxuryExcise')}: 8 000 000 ₸</div>
+                <div>{t('luxury-tax.examples.example2.luxuryExcise')}: 9 000 000 ₸</div>
                 <div>+ {t('luxury-tax.examples.example2.regularTransportTax')}</div>
-                <div className="text-lg font-bold text-blue-600">{t('luxury-tax.examples.example2.excise')}: 8 000 000 ₸</div>
+                <div className="text-lg font-bold text-blue-600">{t('luxury-tax.examples.example2.excise')}: 9 000 000 ₸</div>
               </div>
             </div>
           </div>

@@ -13,9 +13,10 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP, MZP } from '../../data/budgetConstants';
 
 /**
- * Налоги по договору ГПХ 2026 (физлицо-исполнитель без ИП).
+ * Налоги по договору ГПХ (физлицо-исполнитель без ИП); МРП и МЗП — из budgetConstants.
  * Заказчик — налоговый агент, все платежи удерживаются из дохода:
  *  - ОПВ 10% (база ≤ 50 МЗП/мес — ст. 249 Соцкодекса);
  *  - ВОСМС 2% (база ≤ 20 МЗП/мес — предел повышен с 10 до 20 МЗП с 01.01.2026);
@@ -24,18 +25,16 @@ import { NUMBER_LOCALE } from '../../utils/localeFormat';
  *  - ИПН 10% × (доход − ОПВ − ВОСМС − СО − вычет 30 МРП, если заявлен);
  *    свыше 8 500 МРП/год — 15% с превышения (ст. 363 НК; здесь помесячно 10%).
  * ОПВР по ГПХ НЕ уплачивается (только за работников).
- * Контрольный пример: 500 000 ₸ (с вычетом) → на руки 388 725 ₸.
+ * Контрольный пример: 500 000 ₸ (с вычетом) → на руки 389 829 ₸ (МРП/МЗП 2027; в 2026 было 388 725 ₸).
  */
-const MRP_2026 = 4325;
-const MZP_2026 = 85000;
 const OPV_RATE = 0.10;
-const OPV_BASE_CAP = 50 * MZP_2026; // 4 250 000
+const OPV_BASE_CAP = 50 * MZP; // 5 500 000 в 2027
 const VOSMS_RATE = 0.02;
-const VOSMS_BASE_CAP = 20 * MZP_2026; // 1 700 000
+const VOSMS_BASE_CAP = 20 * MZP; // 2 200 000 в 2027
 const SO_RATE = 0.05;
-const SO_BASE_CAP = 7 * MZP_2026; // 595 000
+const SO_BASE_CAP = 7 * MZP; // 770 000 в 2027
 const IPN_RATE = 0.10;
-const DEDUCTION_30MRP = 30 * MRP_2026; // 129 750
+const DEDUCTION_30MRP = 30 * MRP; // 140 790 в 2027
 
 export default function GphTaxCalculator() {
   const { t, i18n } = useTranslation('calculators');

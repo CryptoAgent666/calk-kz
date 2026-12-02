@@ -12,13 +12,14 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart, TrendLineChart } from '../ui/ChartComponents';
 import { ScenarioComparison } from '../ui/ScenarioComparison';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
+import { MRP, BUDGET_YEAR } from '../../data/budgetConstants';
 
 // Та же модель, что и у основного расчёта ниже: вознаграждение банка на среднегодовой остаток,
 // госпремия = ставка × фактический остаток вклада (взносы, вознаграждение банка и прошлые
 // премии — ст. 12 п. 2–3 закона), но не более 100 МРП за год.
 // Используется для примеров, чтобы их цифры не расходились с калькулятором.
 function simulateGONS(initial: number, monthly: number, years: number, bankRatePct: number, premiumRate: number) {
-  const maxPremium = 100 * 4325;
+  const maxPremium = 100 * MRP;
   let balance = initial;
   let contributions = initial;
   let bank = 0;
@@ -82,17 +83,15 @@ export default function GONSCalculator() {
     }>
   };
 
-  // Константы на 2026 год
-  const MRP_2026 = 4325;
   // Минимум первого взноса 3 МРП и срок 3–20 лет исключены законом от 10.01.2025 № 153-VIII
   // (с марта 2025): взнос устанавливает банк, срок договора — по соглашению, госпремия —
   // при накоплении не менее 1 года и не более 20 лет (ст. 7 п. 2, ст. 8 п. 1, ст. 12 п. 1–2).
   const MAX_PREMIUM_YEARS = 20;
-  // 100 МРП/год — ПОТОЛОК самой госпремии (макс. выплата государства = 432 500 ₸/год),
+  // 100 МРП/год — ПОТОЛОК самой госпремии (макс. выплата государства = 469 300 ₸/год при МРП 2027),
   // а НЕ лимит базы начисления. Правило (egov.kz/cms/ru/articles/nakop_sistema):
   // госпремия = ставка × сумма вклада с учётом вознаграждения банка, но не более
   // 100 МРП в год. Сверено wf-сверкой 2026-07-19.
-  const MAX_STATE_PREMIUM_YEARLY = 100 * MRP_2026; // 432 500 тенге в год
+  const MAX_STATE_PREMIUM_YEARLY = 100 * MRP; // 469 300 ₸ в год при МРП 2027
   const REGULAR_PREMIUM_RATE = 0.05; // 5% для обычных категорий
   const PRIORITY_PREMIUM_RATE = 0.07; // 7% для льготных категорий
 
@@ -176,7 +175,7 @@ export default function GONSCalculator() {
   };
 
   const formatMRP = (mrpAmount: number) => {
-    return `${mrpAmount.toLocaleString(NUMBER_LOCALE)} ${t('gons.mrp')} (${formatNumber(mrpAmount * MRP_2026)})`;
+    return `${mrpAmount.toLocaleString(NUMBER_LOCALE)} ${t('gons.mrp')} (${formatNumber(mrpAmount * MRP)})`;
   };
 
   const formatPercent = (num: number) => {
@@ -694,7 +693,7 @@ export default function GONSCalculator() {
               <p className="text-green-800 text-sm">
                 {t('gons.taxBenefitsDescription')}
                 <br />
-                <strong>{t('gons.mrpFor2026')}:</strong> {formatNumber(MRP_2026)}
+                <strong>{t('gons.mrpFor2026', { year: BUDGET_YEAR })}:</strong> {formatNumber(MRP)}
               </p>
             </div>
           </div>

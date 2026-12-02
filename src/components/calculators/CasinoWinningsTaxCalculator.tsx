@@ -15,6 +15,7 @@ import { QuickAnswer } from '../ui/QuickAnswer';
 import { getSources } from '../../data/calculatorSources';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { toIsoDateLocal } from '../../utils/workingTime';
+import { MRP } from '../../data/budgetConstants';
 
 interface WinningEntry {
   id: string;
@@ -35,16 +36,15 @@ export default function CasinoWinningsTaxCalculator() {
     { id: '1', amount: '', stake: '', date: '' }
   ]);
 
-  const MRP_2026 = 4325;
-  // НК РК 2026: у казино и букмекеров необлагаемого минимума нет (6 МРП — только для лотерей, ст. 436 пп. 12).
+  // НК РК: у казино и букмекеров необлагаемого минимума нет (6 МРП — только для лотерей, ст. 436 пп. 12).
   // База — чистый выигрыш (выигрыш − сумма ставки), ст. 21 пп. 17, ст. 379.
   const TAX_FREE_THRESHOLD = 0;
   const TAX_RATE = 0.10;
   // Ст. 363 пп. 1: прогрессивная шкала для резидента — 10% с годового облагаемого дохода
-  // до 8 500 МРП (36 762 500 ₸) и 15% с превышения. Налоговый агент применяет её при выплате
+  // до 8 500 МРП (39 890 500 ₸ при МРП 2027) и 15% с превышения. Налоговый агент применяет её при выплате
   // (ст. 440 п. 2). Раньше калькулятор брал плоские 10% с любой суммы (письмо пользователя, 06.10.2026).
   // Нерезиденту — плоские 10% по азартным играм и пари (ст. 682 пп. 9).
-  const PROGRESSIVE_THRESHOLD = 8500 * MRP_2026;
+  const PROGRESSIVE_THRESHOLD = 8500 * MRP;
   const HIGH_RATE = 0.15;
   const ipnOnWinnings = (base: number) =>
     !isResident || base <= PROGRESSIVE_THRESHOLD

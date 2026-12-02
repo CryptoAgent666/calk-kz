@@ -12,14 +12,17 @@
 // Минимальный пакет при заявляемом доходе 1 МЗП: 21 675 ₸/мес
 // (8 500 + 2 975 + 4 250 + 5 950); без ОПВР (род. до 1975) — 18 700 ₸/мес.
 
-export const MZP_2026 = 85000;
+import { MZP } from '../data/budgetConstants';
+
+// МЗП текущего года (закон о бюджете); экспорт оставлен для ip-payments и tax-regime-comparison.
+export { MZP };
 const OPV_RATE = 0.10;
 const OPVR_RATE_2026 = 0.035;
 const SO_RATE = 0.05;
-const VOSMS_FIXED = Math.round(0.05 * 1.4 * MZP_2026); // 5 950
-const BASE_MIN = MZP_2026;            // 85 000
-const BASE_MAX_OPV = 50 * MZP_2026;   // 4 250 000
-const BASE_MAX_SO = 7 * MZP_2026;     // 595 000
+const VOSMS_FIXED = Math.round(0.05 * 1.4 * MZP); // 2027: 7 700
+const BASE_MIN = MZP;            // 2027: 110 000
+const BASE_MAX_OPV = 50 * MZP;   // 2027: 5 500 000
+const BASE_MAX_SO = 7 * MZP;     // 2027: 770 000
 
 export interface IpSelfPayments {
   opv: number;

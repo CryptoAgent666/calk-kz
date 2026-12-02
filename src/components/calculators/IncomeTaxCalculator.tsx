@@ -15,6 +15,7 @@ import { ScenarioComparison } from '../ui/ScenarioComparison';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { SOCIAL_DEDUCTION_ANNUAL, type SocialDeduction } from '../../utils/salary2026';
 import { formatFixed, NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MZP, MRP } from '../../data/budgetConstants';
 
 export default function IncomeTaxCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -27,14 +28,12 @@ export default function IncomeTaxCalculator() {
   const [socialDeduction, setSocialDeduction] = useState<SocialDeduction>('none');
   const [showCharts, setShowCharts] = useState<boolean>(true);
 
-  const MZP = 85000;
-  const MRP = 4325;
   const OPV_RATE = 0.10;
   const VOSMS_RATE = 0.02;
   const IPN_RATE_BASE = 0.10;
   const IPN_RATE_HIGH = 0.15;
-  const IPN_ANNUAL_THRESHOLD = 8500 * MRP; // 36,762,500 тенге/год
-  const IPN_MONTHLY_THRESHOLD = IPN_ANNUAL_THRESHOLD / 12; // ~3,063,542 тенге/мес
+  const IPN_ANNUAL_THRESHOLD = 8500 * MRP; // 2027: 39 890 500 тенге/год
+  const IPN_MONTHLY_THRESHOLD = IPN_ANNUAL_THRESHOLD / 12; // 2027: ~3 324 208 тенге/мес
   const STANDARD_DEDUCTION = 30 * MRP;
   const OPV_MAX_BASE = 50 * MZP;
   const VOSMS_MAX_BASE = 20 * MZP; // С 2026: макс. база ВОСМС = 20 МЗП

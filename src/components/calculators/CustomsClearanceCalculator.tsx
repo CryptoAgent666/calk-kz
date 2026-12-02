@@ -12,6 +12,7 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP, BUDGET_YEAR } from '../../data/budgetConstants';
 
 // Единые ставки для легковых авто — товаров для личного пользования (ПТД, ТК ЕАЭС ст. 260, 266):
 // Решение Совета ЕЭК от 20.12.2017 № 107, прил. 2, табл. 2, п. 3 (ред. 24.02.2026 № 35). Единый платёж
@@ -61,10 +62,8 @@ export default function CustomsClearanceCalculator() {
 
   // НК РК / ПП РК от 05.04.2018 № 171 (ред. ПП № 631 от 02.08.2023): таможенный сбор
   // за таможенное декларирование товаров — ФИКСИРОВАННЫЙ 6 МРП за декларацию,
-  // не зависит от таможенной стоимости. МРП на 2026 = 4325 ₸ (Закон № 239-VIII
-  // от 08.12.2025). Итого 6 × 4325 = 25 950 ₸.
+  // не зависит от таможенной стоимости. МРП — из budgetConstants: в 2027 году 6 × 4 693 = 28 158 ₸.
   // Источник: https://adilet.zan.kz/rus/docs/P1800000171
-  const MRP_2026 = 4325;
   const CUSTOMS_FEE_MRP = 6;
   // Акциз на легковые авто — НК РК ст. 537: строка 21 — свыше 3 000 см³, 100 ₸ за 1 см³; строка 24 —
   // стоимость от 18 000 МРП (на 1 января), 10 % стоимости; при ввозе база — таможенная стоимость.
@@ -76,7 +75,7 @@ export default function CustomsClearanceCalculator() {
   const calculateCustomsPayments = () => {
     const value = parseFloat(customsValue) || 0;
     const volume = parseInt(engineVolume) || 0;
-    const year = parseInt(manufactureYear) || new Date().getFullYear();
+    const year = parseInt(manufactureYear) || BUDGET_YEAR;
     const rate = parseFloat(exchangeRate) || 451;
     const eur = parseFloat(eurRate) || 523;
 
@@ -86,7 +85,8 @@ export default function CustomsClearanceCalculator() {
 
     const customsValueKZT = currency === 'USD' ? value * rate : value;
 
-    const currentYear = new Date().getFullYear();
+    // Текущий год — из budgetConstants, не из часов клиента: пререндер и первый рендер должны совпадать.
+    const currentYear = BUDGET_YEAR;
     const vehicleAge = Math.max(0, currentYear - year);
     const isOldVehicle = vehicleAge > 7;
 
@@ -145,13 +145,13 @@ export default function CustomsClearanceCalculator() {
 
     // Акциз (НК РК ст. 537): объём свыше 3 000 см³ и/или стоимость от 18 000 МРП.
     const excise = (!isElectric && volume > 3000 ? volume * EXCISE_OVER_3000_KZT_PER_CC : 0)
-      + (customsValueKZT >= EXCISE_LUXURY_THRESHOLD_MRP * MRP_2026 ? customsValueKZT * EXCISE_LUXURY_RATE : 0);
+      + (customsValueKZT >= EXCISE_LUXURY_THRESHOLD_MRP * MRP ? customsValueKZT * EXCISE_LUXURY_RATE : 0);
 
     // Фиксированный таможенный сбор за декларирование: 6 МРП за декларацию
     // (не процент от стоимости). Сбор входит в базу импортного НДС: НК ст. 466 п. 1 включает
     // «суммы налогов и таможенных платежей», а таможенные платежи — это и сборы (Кодекс о таможенном
     // регулировании ст. 3 пп. 26). С 13.09 по 04.11.2026 сбор из базы был ошибочно исключён.
-    const customsFee = CUSTOMS_FEE_MRP * MRP_2026;
+    const customsFee = CUSTOMS_FEE_MRP * MRP;
 
     const taxBase = customsValueKZT + customsDuty + excise + customsFee;
     const vat = taxBase * vatRate;
@@ -198,7 +198,7 @@ export default function CustomsClearanceCalculator() {
     return '$' + num.toLocaleString('en-US');
   };
 
-  const currentYear = new Date().getFullYear();
+  const currentYear = BUDGET_YEAR;
 
   return (
     <div className="max-w-6xl mx-auto">

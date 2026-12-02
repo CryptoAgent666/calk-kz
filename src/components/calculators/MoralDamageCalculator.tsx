@@ -10,8 +10,15 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { RangeSlider } from '../ui/RangeSlider';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { MRP, MRP_BY_YEAR } from '../../data/budgetConstants';
 
-const MRP_2026 = 4325;
+// Ориентиры ниже откалиброваны в тенге по решениям 2023–2026 гг. и записаны в МРП 2026 года.
+// Суммы в тенге держим от МРП калибровки, а не от текущего: иначе с ростом МРП
+// ориентиры молча «растут» без новых решений и расходятся с текстом (faq.a2). МРП-эквивалент
+// на экране — сумма ÷ МРП текущего года. Госпошлина (0,5 МРП) — от МРП текущего года.
+const CALIBRATION_MRP = MRP_BY_YEAR[2026];
+const rangeKzt = (mrpAtCalibration: number) => mrpAtCalibration * CALIBRATION_MRP;
+const kztToMrp = (kzt: number) => Math.round(kzt / MRP);
 
 // Ориентиры компенсации морального вреда в РК (ст. 951–952 ГК РК) по категориям, в МРП.
 // Закон и НП ВС РК № 7 сумм не устанавливают — только разумность и справедливость (п. 7–8).
@@ -31,7 +38,7 @@ type Category =
   | 'adminArrest'  // незаконный административный арест (сутки)
   | 'illegalArrest'; // незаконное уголовное преследование, содержание под стражей
 
-// Границы в МРП совпадают с ориентирами в тексте страницы (faq.a2). До 26.10.2026 верх расходился с текстом:
+// Границы в МРП 2026 года совпадают с ориентирами в тексте страницы (faq.a2). До 26.10.2026 верх расходился с текстом:
 // «смерть близкого» до 5 000 МРП = 21,6 млн при «3–12 млн», честь — до 648 тыс. при «20–200 тыс.» и т. п.
 const CATEGORY_RANGES: Record<Category, { min: number; max: number; avg: number }> = {
   lightInjury:   { min: 25,  max: 115,  avg: 70 },   // 100–500 тыс ₸
@@ -88,12 +95,12 @@ export default function MoralDamageCalculator() {
     // Не выше верхней границы наблюдаемой практики
     baseMRP = Math.min(baseMRP, range.max);
 
-    const amountKZT = baseMRP * MRP_2026;
+    const amountKZT = baseMRP * CALIBRATION_MRP;
 
     const feeRule = COURT_FEE_RULE[category];
     const courtFee = feeRule === 'exempt' ? 0
       : feeRule === 'percentOfClaim' ? amountKZT * 0.01
-      : 0.5 * MRP_2026;
+      : 0.5 * MRP;
 
     // Гонорар юриста — обычно 10-20% от суммы удовлетворённого иска или фикс
     // Верх не ниже фиксированного минимума: у малых категорий 20 % суммы меньше 100 000 ₸.
@@ -104,7 +111,7 @@ export default function MoralDamageCalculator() {
     const lawyerFeeMax = Math.max(300000, Math.round(amountKZT * 0.2));
 
     return {
-      estimatedMRP: Math.round(baseMRP),
+      estimatedMRP: kztToMrp(amountKZT),
       estimatedKZT: Math.round(amountKZT),
       rangeMin: range.min,
       rangeMax: range.max,
@@ -148,7 +155,7 @@ export default function MoralDamageCalculator() {
                   className={`p-3 rounded-lg border text-left ${category === c ? 'bg-violet-50 border-violet-500' : 'bg-white border-gray-300'}`}>
                   <div className="text-sm font-medium">{t(`moral-damage.categories.${c}`)}</div>
                   <div className="text-xs text-gray-500">
-                    {CATEGORY_RANGES[c].min}-{CATEGORY_RANGES[c].max} {mrpUnit} ({formatNumber(CATEGORY_RANGES[c].avg * MRP_2026)} {isKk ? 'орт.' : 'ср.'})
+                    {kztToMrp(rangeKzt(CATEGORY_RANGES[c].min))}-{kztToMrp(rangeKzt(CATEGORY_RANGES[c].max))} {mrpUnit} ({formatNumber(rangeKzt(CATEGORY_RANGES[c].avg))} {isKk ? 'орт.' : 'ср.'})
                   </div>
                 </button>
               ))}
@@ -196,9 +203,9 @@ export default function MoralDamageCalculator() {
 
           <div className="bg-gray-50 rounded-lg p-4 text-sm space-y-1">
             <div className="font-medium mb-1">{t('moral-damage.rangeInfo')}</div>
-            <div>{t('moral-damage.min')}: {formatNumber(results.rangeMin * MRP_2026)} ({results.rangeMin} {mrpUnit})</div>
-            <div>{t('moral-damage.avg')}: {formatNumber(results.rangeAvg * MRP_2026)} ({results.rangeAvg} {mrpUnit})</div>
-            <div>{t('moral-damage.max')}: {formatNumber(results.rangeMax * MRP_2026)} ({results.rangeMax} {mrpUnit})</div>
+            <div>{t('moral-damage.min')}: {formatNumber(rangeKzt(results.rangeMin))} ({kztToMrp(rangeKzt(results.rangeMin))} {mrpUnit})</div>
+            <div>{t('moral-damage.avg')}: {formatNumber(rangeKzt(results.rangeAvg))} ({kztToMrp(rangeKzt(results.rangeAvg))} {mrpUnit})</div>
+            <div>{t('moral-damage.max')}: {formatNumber(rangeKzt(results.rangeMax))} ({kztToMrp(rangeKzt(results.rangeMax))} {mrpUnit})</div>
           </div>
 
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">

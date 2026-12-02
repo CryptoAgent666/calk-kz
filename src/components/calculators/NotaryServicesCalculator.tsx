@@ -11,6 +11,7 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP } from '../../data/budgetConstants';
 
 export default function NotaryServicesCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -36,10 +37,10 @@ export default function NotaryServicesCalculator() {
     percentageRate: 0
   };
 
-  const MRP_2026 = 4325;
+  // МРП текущего года — из закона о бюджете (data/budgetConstants)
 
   // Тариф удостоверения отчуждения НЕДВИЖИМОСТИ (в МРП), Приказ МЮ РК №533, с 01.01.2026.
-  // Порог стоимости — 30 МРП (= 129 750 ₸). В ГОРОДЕ ставка для физлиц зависит от стоимости
+  // Порог стоимости — 30 МРП (2027: 140 790 ₸). В ГОРОДЕ ставка для физлиц зависит от стоимости
   // (≤30 / >30 МРП); для юрлица — флэт 17. В СЕЛЕ все ставки флэтовые (тиров по стоимости нет):
   // родственники 1.5, прочие физлица 2.7, юрлицо 3. Сверено по notariat.kz + Нотар. палата Астаны.
   const REAL_ESTATE_VALUE_THRESHOLD_MRP = 30;
@@ -154,14 +155,14 @@ export default function NotaryServicesCalculator() {
         rateMrp = pickRate(REAL_ESTATE_TARIFF_MRP.rural);
       } else {
         const value = parseFloat(propertyValue) || 0;
-        const cityTier = value <= REAL_ESTATE_VALUE_THRESHOLD_MRP * MRP_2026
+        const cityTier = value <= REAL_ESTATE_VALUE_THRESHOLD_MRP * MRP
           ? REAL_ESTATE_TARIFF_MRP.city.upTo30
           : REAL_ESTATE_TARIFF_MRP.city.over30;
         rateMrp = pickRate(cityTier);
         if (isMortgage) rateMrp = Math.min(rateMrp, MORTGAGE_CITY_MRP);
       }
 
-      const fee = Math.round(rateMrp * MRP_2026);
+      const fee = Math.round(rateMrp * MRP);
       return {
         stateFee: fee,
         technicalServiceFee: 0,
@@ -179,7 +180,7 @@ export default function NotaryServicesCalculator() {
       : partyTypes === 'both-legal' ? 'legal'
       : 'mixed';
 
-    // Единый тариф 2026. Для близких родственников применяется отдельная фиксированная
+    // Единый тариф (приказ № 533, с 2026 года). Для близких родственников применяется отдельная фиксированная
     // ставка (если она предусмотрена для данного действия), а не процентная скидка.
     const relatedFee = (service as { relatedFee?: number }).relatedFee;
     const stateFeeRate =
@@ -188,8 +189,8 @@ export default function NotaryServicesCalculator() {
         : service.stateFee[partyKey];
     const technicalFeeRate = service.technicalFee[partyKey];
 
-    const stateFee = stateFeeRate * MRP_2026;
-    const technicalServiceFee = technicalFeeRate * MRP_2026;
+    const stateFee = stateFeeRate * MRP;
+    const technicalServiceFee = technicalFeeRate * MRP;
 
     const totalCost = stateFee + technicalServiceFee;
 
@@ -217,7 +218,7 @@ export default function NotaryServicesCalculator() {
   };
 
   const formatMRP = (mrpAmount: number) => {
-    return `${mrpAmount.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: 2 })} ${i18n.language === 'kk' ? 'АЕК' : 'МРП'} (${formatNumber(mrpAmount * MRP_2026)})`;
+    return `${mrpAmount.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: 2 })} ${i18n.language === 'kk' ? 'АЕК' : 'МРП'} (${formatNumber(mrpAmount * MRP)})`;
   };
 
   return (
@@ -497,7 +498,7 @@ export default function NotaryServicesCalculator() {
                   <span className="text-xs text-gray-500">{t('notary.cityIndividualsNotRelated')}</span>
                 </td>
                 <td className="py-3 px-4 text-center text-sm">{formatMRP(12)}</td>
-                <td className="py-3 px-4 text-right font-semibold">{formatNumber(12 * MRP_2026)}</td>
+                <td className="py-3 px-4 text-right font-semibold">{formatNumber(12 * MRP)}</td>
               </tr>
               <tr className="border-b border-gray-100">
                 <td className="py-3 px-4 text-sm text-gray-900">
@@ -505,22 +506,22 @@ export default function NotaryServicesCalculator() {
                   <span className="text-xs text-gray-500">{t('notary.individualsNotRelated')}</span>
                 </td>
                 <td className="py-3 px-4 text-center text-sm">{formatMRP(10)}</td>
-                <td className="py-3 px-4 text-right font-semibold">{formatNumber(10 * MRP_2026)}</td>
+                <td className="py-3 px-4 text-right font-semibold">{formatNumber(10 * MRP)}</td>
               </tr>
               <tr className="border-b border-gray-100">
                 <td className="py-3 px-4 text-sm text-gray-900">{t('notary.willExample')}</td>
                 <td className="py-3 px-4 text-center text-sm">{formatMRP(3)}</td>
-                <td className="py-3 px-4 text-right font-semibold">{formatNumber(3 * MRP_2026)}</td>
+                <td className="py-3 px-4 text-right font-semibold">{formatNumber(3 * MRP)}</td>
               </tr>
               <tr className="border-b border-gray-100">
                 <td className="py-3 px-4 text-sm text-gray-900">{t('notary.powerOfAttorneyExample')}</td>
                 <td className="py-3 px-4 text-center text-sm">{formatMRP(2.5)}</td>
-                <td className="py-3 px-4 text-right font-semibold">{formatNumber(2.5 * MRP_2026)}</td>
+                <td className="py-3 px-4 text-right font-semibold">{formatNumber(2.5 * MRP)}</td>
               </tr>
               <tr className="border-b border-gray-100">
                 <td className="py-3 px-4 text-sm text-gray-900">{t('notary.copyExample')}</td>
                 <td className="py-3 px-4 text-center text-sm">{formatMRP(0.1)}</td>
-                <td className="py-3 px-4 text-right font-semibold">{formatNumber(0.1 * MRP_2026)}</td>
+                <td className="py-3 px-4 text-right font-semibold">{formatNumber(0.1 * MRP)}</td>
               </tr>
             </tbody>
           </table>
@@ -538,7 +539,7 @@ export default function NotaryServicesCalculator() {
                 <p>• {t('notary.feature2')}</p>
                 <p>• {t('notary.feature3')}</p>
                 <p>• {t('notary.feature4')}</p>
-                <p><strong>{t('notary.mrp2026')}</strong> {formatNumber(MRP_2026)}</p>
+                <p><strong>{t('notary.mrp2026')}</strong> {formatNumber(MRP)}</p>
               </div>
             </div>
           </div>

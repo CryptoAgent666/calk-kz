@@ -12,13 +12,13 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { RangeSlider } from '../ui/RangeSlider';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { MRP } from '../../data/budgetConstants';
 
 type TripType = 'domestic' | 'foreign';
 type DomesticCity = 'capital' | 'regional' | 'other' | 'rural';
 type ForeignRegion = 'cis' | 'china' | 'eu' | 'uae';
 type Currency = 'USD' | 'EUR';
 
-const MRP_2026 = 4325;
 // Курсы НБРК на 24.09.2026: 445,65 ₸/$ и 508,71 ₸/€ — поле редактируемое.
 const USD_KZT_DEFAULT = 446;
 const EUR_KZT_DEFAULT = 509;
@@ -94,8 +94,8 @@ export default function BusinessTripCalculator() {
 
     if (tripType === 'domestic') {
       dailyPerDay = budgetFunded
-        ? BUDGET_DOMESTIC_PERDIEM_MRP * MRP_2026
-        : (parseFloat(customPerDiemMrp) || 0) * MRP_2026;
+        ? BUDGET_DOMESTIC_PERDIEM_MRP * MRP
+        : (parseFloat(customPerDiemMrp) || 0) * MRP;
     } else {
       const rate = foreignNorm.currency === 'EUR'
         ? parseFloat(eurRate) || EUR_KZT_DEFAULT
@@ -108,7 +108,7 @@ export default function BusinessTripCalculator() {
     // итог шла полная стоимость гостиницы.
     const accPerDay = parseFloat(accommodation) || 0;
     const housingCapPerDay = budgetFunded && tripType === 'domestic'
-      ? BUDGET_HOUSING_CAP_MRP[domesticCity] * MRP_2026
+      ? BUDGET_HOUSING_CAP_MRP[domesticCity] * MRP
       : null;
     const housingOverCap = housingCapPerDay === null
       ? 0
@@ -123,13 +123,13 @@ export default function BusinessTripCalculator() {
     // зарплата за дни командировки идёт в обычный срок выплаты.
     const advance = dailyTotal + accTotal + transTotal;
 
-    // Налогообложение сверхнормативных сумм (НК РК 2026, ст. 366 пп. 2): не являются доходом
+    // Налогообложение сверхнормативных сумм (НК РК, ст. 366 пп. 2): не являются доходом
     // суточные в пределах 6 МРП/сутки по РК и 8 МРП/сутки за рубежом — и только за первые
     // 40 календарных дней командировки; сверх лимита и после 40-го дня — доход работника.
     // Проживание и проезд по подтверждающим документам лимитом в МРП не ограничены.
     const dailyTaxFreeLimit = (tripType === 'domestic'
       ? PERDIEM_TAX_FREE_MRP.domestic
-      : PERDIEM_TAX_FREE_MRP.foreign) * MRP_2026; // per day
+      : PERDIEM_TAX_FREE_MRP.foreign) * MRP; // per day
     const taxFreeDays = Math.min(n, PERDIEM_TAX_FREE_MAX_DAYS);
     // Госучреждение за рубежом платит по нормам ПП № 256 — такие компенсации доходом не являются
     // (ст. 366 пп. 3), лимит 8 МРП и 40 дней к ним не применяется. Раньше их облагали как у частной
@@ -213,7 +213,7 @@ export default function BusinessTripCalculator() {
                 ? (budgetFunded
                   ? t('business-trip.budgetPerDiemHint', {
                       mrp: BUDGET_DOMESTIC_PERDIEM_MRP,
-                      sum: formatNumber(BUDGET_DOMESTIC_PERDIEM_MRP * MRP_2026),
+                      sum: formatNumber(BUDGET_DOMESTIC_PERDIEM_MRP * MRP),
                     })
                   : t('business-trip.privatePerDiemHint', { mrp: PERDIEM_TAX_FREE_MRP.domestic }))
                 : (budgetFunded
@@ -246,7 +246,7 @@ export default function BusinessTripCalculator() {
                         <div className="text-xs text-gray-500">
                           {t('business-trip.housingCapHint', {
                             mrp: BUDGET_HOUSING_CAP_MRP[c],
-                            sum: formatNumber(BUDGET_HOUSING_CAP_MRP[c] * MRP_2026),
+                            sum: formatNumber(BUDGET_HOUSING_CAP_MRP[c] * MRP),
                           })}
                         </div>
                       </button>
@@ -275,7 +275,7 @@ export default function BusinessTripCalculator() {
                 <p className="mt-2 text-xs text-gray-500">
                   {t('business-trip.foreignNormHint', {
                     mrp: PERDIEM_TAX_FREE_MRP.foreign,
-                    sum: formatNumber(PERDIEM_TAX_FREE_MRP.foreign * MRP_2026),
+                    sum: formatNumber(PERDIEM_TAX_FREE_MRP.foreign * MRP),
                   })}
                 </p>
               </div>

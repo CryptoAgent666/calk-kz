@@ -12,6 +12,7 @@ import { TaxPieChart } from '../ui/ChartComponents';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP, BUDGET_YEAR } from '../../data/budgetConstants';
 
 export default function CourtFeeCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -29,9 +30,8 @@ export default function CourtFeeCalculator() {
     notApplicable: false
   };
 
-  const MRP_2026 = 4325;
-  const MAX_FEE_INDIVIDUAL = 10000 * MRP_2026;
-  const MAX_FEE_LEGAL = 20000 * MRP_2026;
+  const MAX_FEE_INDIVIDUAL = 10000 * MRP;
+  const MAX_FEE_LEGAL = 20000 * MRP;
 
   const nonPropertyFees = {
     divorce: { individual: 0.3, legal: 0 },
@@ -104,7 +104,7 @@ export default function CourtFeeCalculator() {
         };
       } else {
         return {
-          feeAmount: Math.round(feeInMRP * MRP_2026),
+          feeAmount: Math.round(feeInMRP * MRP),
           feeRate: 0,
           maxAmount: 0,
           isMaxReached: false,
@@ -129,7 +129,7 @@ export default function CourtFeeCalculator() {
   };
 
   const formatMRP = (mrpAmount: number) => {
-    return `${mrpAmount.toLocaleString(NUMBER_LOCALE)} ${i18n.language === 'kk' ? 'АЕК' : 'МРП'} (${formatNumber(mrpAmount * MRP_2026)})`;
+    return `${mrpAmount.toLocaleString(NUMBER_LOCALE)} ${i18n.language === 'kk' ? 'АЕК' : 'МРП'} (${formatNumber(mrpAmount * MRP)})`;
   };
 
   return (
@@ -267,7 +267,7 @@ export default function CourtFeeCalculator() {
             )}
 
             <div className="bg-blue-50 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-blue-900 mb-2">{t('court-fee.feeRates2025')}</h3>
+              <h3 className="text-sm font-medium text-blue-900 mb-2">{t('court-fee.feeRates2025', { year: BUDGET_YEAR })}</h3>
               <div className="text-xs text-blue-800 space-y-1">
                 <div><strong>{t('court-fee.propertyClaims')}</strong></div>
                 <div>• {t('court-fee.individualRate')} {formatMRP(10000)}</div>
@@ -400,7 +400,7 @@ export default function CourtFeeCalculator() {
           <p className="text-sm text-blue-800">
             <strong>{t('court-fee.importantNote')}</strong> {t('court-fee.importantText')}
             <br />
-            <strong>{t('court-fee.mrp2025')}</strong> {formatNumber(MRP_2026)}
+            <strong>{t('court-fee.mrp2025', { year: BUDGET_YEAR })}</strong> {formatNumber(MRP)}
           </p>
         </div>
       </div>

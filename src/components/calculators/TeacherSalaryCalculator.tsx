@@ -11,11 +11,12 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { formatFixed } from '../../utils/localeFormat';
+import { MRP, MZP } from '../../data/budgetConstants';
 
-// БДО (базовый должностной оклад) 2026 = 17 697 ₸ (Постановление Правительства РК № 1193 от 31.12.2015; не индексировался с 2016)
-const BDO_2026 = 17_697;
-const MRP_2026 = 4_325;
-const MZP_2026 = 85_000;
+// БДО (базовый должностной оклад) = 17 697 ₸ (Постановление Правительства РК № 1193 от 31.12.2015; не индексировался
+// с 2016; сверено на 2026, на 2027 изменений БДО не найдено — перепроверить после 01.01.2027).
+// МРП и МЗП для удержаний — текущего года (budgetConstants).
+const BDO = 17_697;
 
 // Поправочный коэффициент для педагогов — 2,0, применяется с 01.01.2023 (ПП РК № 1193)
 const TEACHER_FACTOR = 2.0;
@@ -133,7 +134,7 @@ export default function TeacherSalaryCalculator() {
     const tier = TIER_BY_QUAL[qualCategory];
 
     // Должностной оклад = БДО × коэффициент(ступень, стажевая полоса) × 2,0
-    const baseOklad = Math.round(BDO_2026 * coeff * TEACHER_FACTOR);
+    const baseOklad = Math.round(BDO * coeff * TEACHER_FACTOR);
 
     // Пропорционально нагрузке
     const loadFactor = hours / standardHours;
@@ -150,16 +151,16 @@ export default function TeacherSalaryCalculator() {
 
     const bonusAmount = Object.entries(bonusSpecsFor(schoolLevel)).reduce(
       (sum, [key, spec]) =>
-        bonuses[key as keyof typeof bonuses] ? sum + bonusAmountFor(spec, BDO_2026, loadFactor) : sum,
+        bonuses[key as keyof typeof bonuses] ? sum + bonusAmountFor(spec, BDO, loadFactor) : sum,
       0
     );
 
     const grossSalary = okladByLoad + pedCategoryBonus + ruralBonus + bonusAmount;
 
     // Удержания
-    const opv = Math.round(Math.min(grossSalary, 50 * MZP_2026) * 0.10);
-    const vosms = Math.round(Math.min(grossSalary, 20 * MZP_2026) * 0.02);
-    const standardDeduction = 30 * MRP_2026;
+    const opv = Math.round(Math.min(grossSalary, 50 * MZP) * 0.10);
+    const vosms = Math.round(Math.min(grossSalary, 20 * MZP) * 0.02);
+    const standardDeduction = 30 * MRP;
     const taxableIncome = Math.max(0, grossSalary - opv - vosms - standardDeduction);
     const ipn = Math.round(taxableIncome * 0.10);
     const totalDeductions = opv + vosms + ipn;
@@ -411,7 +412,7 @@ export default function TeacherSalaryCalculator() {
                   <span className="text-sm text-gray-700">
                     {t(`teacher-salary.bonus.${key}`)} ({Math.round(spec.value * 100)}% {t('teacher-salary.bdoShort')}
                     {' = '}
-                    {formatCurrency(bonusAmountFor(spec, BDO_2026, results.loadFactor))})
+                    {formatCurrency(bonusAmountFor(spec, BDO, results.loadFactor))})
                   </span>
                 </label>
               ))}

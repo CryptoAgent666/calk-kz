@@ -12,6 +12,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP, MRP_BY_YEAR, BUDGET_YEAR } from '../../data/budgetConstants';
 
 type ActivityType = 'standard' | 'agricultural' | 'social';
 
@@ -34,14 +35,14 @@ export default function CorporateIncomeTaxCalculator() {
   ];
 
   const WITHHOLDING_RATE = 15; // у источника при выплате нерезиденту (ст. 357 п. 1, ст. 682 НК РК)
-  const MRP_2026 = 4325;
   const DIVIDEND_THRESHOLD_MRP = 230000; // порог шкалы для владельца ≥ 25% (ст. 682 п. 1 пп. 6), МРП на 1 января
   // Авансовые платежи не платят компании с совокупным годовым доходом за позапрошлый год
   // не больше 600 000 МРП (ст. 348 п. 1 пп. 1 НК РК 2026); порог «КПН > 100 МРП» — из старого НК.
-  // МРП берётся тоже позапрошлого года: для авансов 2026 — 3 692 ₸ (2024), порог 2 215 200 000 ₸.
+  // МРП берётся тоже позапрошлого года: для авансов 2026 — 3 692 ₸ (2024), порог 2 215 200 000 ₸;
+  // для авансов 2027 — 3 932 ₸ (2025), порог 2 359 200 000 ₸.
   // До 20.10.2026 стоял МРП 2026 — порог 2,595 млрд, и компании с доходом 2,2–2,6 млрд выпадали из авансов.
   const ADVANCE_EXEMPT_INCOME_MRP = 600000;
-  const MRP_ADVANCE_BASE_YEAR = 3692;
+  const MRP_ADVANCE_BASE_YEAR = MRP_BY_YEAR[BUDGET_YEAR - 2];
 
   const [activity, setActivity] = useState<ActivityType>('standard');
   const [grossIncome, setGrossIncome] = useState<string>('50000000');
@@ -71,7 +72,7 @@ export default function CorporateIncomeTaxCalculator() {
 
     const taxableIncome = Math.max(0, income - deduct - losses);
     const mainTax = Math.round((taxableIncome * rate) / 100);
-    const divThreshold = DIVIDEND_THRESHOLD_MRP * MRP_2026;
+    const divThreshold = DIVIDEND_THRESHOLD_MRP * MRP;
     const dividendTax = owns25
       ? Math.min(divs, divThreshold) * 0.05 + Math.max(0, divs - divThreshold) * 0.15
       : (divs * WITHHOLDING_RATE) / 100;

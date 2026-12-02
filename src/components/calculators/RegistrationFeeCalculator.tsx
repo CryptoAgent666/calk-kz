@@ -11,6 +11,7 @@ import { TaxPieChart } from '../ui/ChartComponents';
 import { RangeSlider } from '../ui/RangeSlider';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP, BUDGET_YEAR } from '../../data/budgetConstants';
 
 export default function RegistrationFeeCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -31,18 +32,19 @@ export default function RegistrationFeeCalculator() {
     warning: ''
   };
 
-  // Константы на 2026 год
-  const MRP_2026 = 4325;
-  const CURRENT_YEAR = 2026;
+  // МРП и календарный год — из закона о бюджете текущего года (budgetConstants): сбор платят
+  // при регистрации, по МРП на дату уплаты. BUDGET_YEAR — «текущий год» для возраста ТС
+  // (константа, а не new Date(): пререндер и гидратация должны совпасть).
+  const CURRENT_YEAR = BUDGET_YEAR;
 
   // Ставки сбора за первичную регистрацию (в МРП), НК РК ст. 615 п. 3, строки 4.1–4.4 таблицы:
   // 4.1 — М1 с электродвигателем: 0,25 / 25 / 250; 4.2 — прочие М1: 0,25 / 50 / 500;
   // 4.3 — М2, М3, N1–N3 (автобусы и грузовые, кроме седельных тягачей): 0,25 / 240 / 350 / 2 500;
   // 4.4 — N3 седельные тягачи: 0,25 / 240 / 350 (от 3 до 7 лет) / 2 500 (от 7 лет). Раньше тягачи
   // считались по строке 4.3: тягач 2021 г.в. — 2 500 МРП вместо 350.
-  // Возраст — разница лет (2026 − год выпуска): 0–1 → «до 2 лет», 2 → «от 2 до 3», 3+ → «от 3 лет»
-  // (в 2026 году 2023 г.в. и старше — 500 МРП; так считают ЦОН и КГД). Раньше группа «2–3 года»
-  // захватывала разницу 3, и авто 2023 г.в. считалось по 50 МРП вместо 500 (216 250 ₸ вместо 2 162 500).
+  // Возраст — разница лет (текущий год − год выпуска): 0–1 → «до 2 лет», 2 → «от 2 до 3», 3+ → «от 3 лет»
+  // (в 2027 году 2024 г.в. и старше — 500 МРП; так считают ЦОН и КГД). Раньше группа «2–3 года»
+  // захватывала разницу 3, и в 2026 году авто 2023 г.в. считалось по 50 МРП вместо 500.
   const ratesByType: Record<'car' | 'electric' | 'truck' | 'tractor' | 'bus', { maxAge: number; rate: number; description: string }[]> = {
     car: [
       { maxAge: 1, rate: 0.25, description: t('registration-fee.upTo2Years') },
@@ -105,9 +107,9 @@ export default function RegistrationFeeCalculator() {
     const actualRegistrationRate = registrationRateMRP;
 
     // Расчет сборов
-    const registrationFee = actualRegistrationRate * MRP_2026;
-    const certificateFee = CERTIFICATE_FEE_MRP * MRP_2026;
-    const platesFee = PLATES_FEE_MRP * MRP_2026;
+    const registrationFee = actualRegistrationRate * MRP;
+    const certificateFee = CERTIFICATE_FEE_MRP * MRP;
+    const platesFee = PLATES_FEE_MRP * MRP;
     const totalFee = registrationFee + certificateFee + platesFee;
 
     // Определение высокого сбора и предупреждений
@@ -118,8 +120,8 @@ export default function RegistrationFeeCalculator() {
     if (vehicleType === 'car' && vehicleAge >= 2) {
       if (vehicleAge === 2) {
         warning = t('registration-fee.warning2Years', {
-          currentFee: formatNumber(50 * MRP_2026),
-          futureFee: formatNumber(500 * MRP_2026)
+          currentFee: formatNumber(50 * MRP),
+          futureFee: formatNumber(500 * MRP)
         });
       } else {
         warning = t('registration-fee.warningOver3Years');
@@ -153,7 +155,7 @@ export default function RegistrationFeeCalculator() {
   );
 
   const formatMRP = (mrpAmount: number) => {
-    return `${mrpAmount.toLocaleString(NUMBER_LOCALE)} ${t('registration-fee.mrp')} (${formatNumber(mrpAmount * MRP_2026)})`;
+    return `${mrpAmount.toLocaleString(NUMBER_LOCALE)} ${t('registration-fee.mrp')} (${formatNumber(mrpAmount * MRP)})`;
   };
 
   const selectedVehicleType = vehicleTypes.find(type => type.id === vehicleType);
@@ -232,9 +234,9 @@ export default function RegistrationFeeCalculator() {
             <div className="bg-blue-50 rounded-lg p-4">
               <h3 className="text-sm font-medium text-blue-900 mb-2">{t('registration-fee.basicRates2025')}</h3>
               <ul className="text-sm text-blue-800 space-y-1">
-                <li>{t('registration-fee.rateUpTo2Years', { amount: formatNumber(0.25 * MRP_2026) })}</li>
-                <li>{t('registration-fee.rateFrom2To3Years', { amount: formatNumber(50 * MRP_2026) })}</li>
-                <li>{t('registration-fee.rateOver3Years', { amount: formatNumber(500 * MRP_2026) })}</li>
+                <li>{t('registration-fee.rateUpTo2Years', { amount: formatNumber(0.25 * MRP) })}</li>
+                <li>{t('registration-fee.rateFrom2To3Years', { amount: formatNumber(50 * MRP) })}</li>
+                <li>{t('registration-fee.rateOver3Years', { amount: formatNumber(500 * MRP) })}</li>
               </ul>
             </div>
           </div>
@@ -370,7 +372,7 @@ export default function RegistrationFeeCalculator() {
 
         <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg">
           <p className="text-sm text-red-800">
-            <strong>{t('registration-fee.important')}:</strong> {t('registration-fee.importantNote', { difference: formatNumber((500 - 50) * MRP_2026) })}
+            <strong>{t('registration-fee.important')}:</strong> {t('registration-fee.importantNote', { difference: formatNumber((500 - 50) * MRP) })}
           </p>
         </div>
       </div>

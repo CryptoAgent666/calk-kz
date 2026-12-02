@@ -14,6 +14,7 @@ import { TaxPieChart, TrendLineChart, ProgressBar } from '../ui/ChartComponents'
 import { ScenarioComparison } from '../ui/ScenarioComparison';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP, MRP_BY_YEAR, BUDGET_YEAR } from '../../data/budgetConstants';
 
 interface MonthlyTurnover {
   month: string;
@@ -25,7 +26,7 @@ interface MonthlyTurnover {
 
 export default function VATThresholdCalculator() {
   const { t, i18n } = useTranslation('calculators');
-  const [calculationYear, setCalculationYear] = useState<number>(2026);
+  const [calculationYear, setCalculationYear] = useState<number>(BUDGET_YEAR);
   const [monthlyTurnovers, setMonthlyTurnovers] = useState<{ [key: string]: string }>({
     january: '',
     february: '',
@@ -41,25 +42,18 @@ export default function VATThresholdCalculator() {
     december: ''
   });
 
-  // МРП по годам. 2024–2026 установлены законами о республиканском бюджете, 2027 —
-  // Законом о республиканском бюджете на 2027–2029 годы, подписанным 30.11.2026
-  // (до подписания год помечался в интерфейсе как проект). Закон о бюджете на 2026–2028
-  // МРП на 2027 год не устанавливает вовсе — прежние 4580 ₸ не подтверждались ничем.
-  // 2028 из выбора убран: ни закона, ни проекта с величиной на 2028 год не опубликовано,
-  // а прежние 4938 ₸ были интерполяцией и подавались пользователю как норма.
-  const MRP_VALUES: Record<number, number> = {
-    2024: 3692,
-    2025: 3932,
-    2026: 4325,
-    2027: 4693
-  };
+  // МРП по годам — из законов о республиканском бюджете (src/data/budgetConstants.ts, MRP_BY_YEAR);
+  // 2027 — Закон о республиканском бюджете на 2027–2029 годы, подписанный 30.11.2026.
+  // По умолчанию выбран текущий год (BUDGET_YEAR). 2028 в выборе нет: ни закона, ни проекта
+  // с величиной на 2028 год не опубликовано, а прежние 4938 ₸ были интерполяцией.
+  const MRP_VALUES = MRP_BY_YEAR;
 
   const AVAILABLE_YEARS = [2024, 2025, 2026, 2027];
   // Годы, для которых МРП взят из проекта бюджета, а не из подписанного закона.
   // Пусто с 02.12.2026: МРП 2027 утверждён законом. Новый год из проекта — добавить сюда.
   const DRAFT_MRP_YEARS: number[] = [];
-  // Последний УТВЕРЖДЁННЫЙ законом МРП — фолбэк, если год почему-то вне таблицы.
-  const LAST_ENACTED_MRP = MRP_VALUES[2026];
+  // Последний УТВЕРЖДЁННЫЙ законом МРП (текущего года) — фолбэк, если год почему-то вне таблицы.
+  const LAST_ENACTED_MRP = MRP;
 
   // Порог обязательной постановки на учёт по НДС, в МРП.
   // С 2026 (новый НК РК K2500000214) снижен с 20 000 до 10 000 МРП.

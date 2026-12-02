@@ -10,8 +10,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { RangeSlider } from '../ui/RangeSlider';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
-
-const MRP_2026 = 4325;
+import { MRP } from '../../data/budgetConstants';
 
 export default function PropertyDivisionCalculator() {
   const { t } = useTranslation('calculators');
@@ -74,11 +73,11 @@ export default function PropertyDivisionCalculator() {
     // то есть доли истца, а не всего общего имущества: раньше здесь брался 1% от всех
     // совместных активов, и пошлина выходила вдвое больше.
     const claimedShare = assetsMarriage * Math.max(husbandShare, wifeShare);
-    const courtFee = Math.min(claimedShare * 0.01, 10000 * MRP_2026);
+    const courtFee = Math.min(claimedShare * 0.01, 10000 * MRP);
 
     // Юр. услуги — ориентировочно
     const lawyerFee = Math.min(Math.max(assetsMarriage * 0.02, 100000), 500000);
-    const notaryFee = 10 * MRP_2026;
+    const notaryFee = 10 * MRP;
 
     return {
       assetsMarriage,

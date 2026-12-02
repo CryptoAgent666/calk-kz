@@ -10,10 +10,9 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ComparisonBarChart } from '../ui/ChartComponents';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
-import { MZP_2026, calculateIpSelfPayments2026 } from '../../utils/ipSelfPayments2026';
+import { calculateIpSelfPayments2026 } from '../../utils/ipSelfPayments2026';
 import { formatFixed } from '../../utils/localeFormat';
-
-const MRP = 4_325;
+import { MRP, MZP } from '../../data/budgetConstants';
 
 // Упрощёнка — 4% от дохода (ИПН/КПН) с 2026; социальный налог отменён, маслихат вправе изменить ставку ±50% (2–6%)
 // ОУР — ИПН 10%/15% от прибыли; все соцплатежи отдельно
@@ -53,16 +52,17 @@ export default function TaxRegimeComparisonCalculator() {
     const annualRevenue = revenue * 12;
 
     // ИП — соцплатежи «за себя» с минимальной базы 1 МЗП, тем же расчётом, что в ip-payments:
-    // ОПВ 10% 8 500 + ОПВР 3,5% 2 975 + СО 5% 4 250 + ВОСМС фикс 5% × 1,4 МЗП 5 950 = 21 675 ₸/мес.
+    // при МЗП 2027 (110 000): ОПВ 10% 11 000 + ОПВР 3,5% 3 850 + СО 5% 5 500 + ВОСМС фикс 5% × 1,4 МЗП 7 700
+    // = 28 050 ₸/мес (ставка ОПВР с 2027 — 4,5%, ст. 251 п. 1; пока не применена, см. utils/ipSelfPayments2026).
     // ООСМС — отчисления работодателя за наёмных работников, «за себя» не платится.
-    // ИП, родившиеся до 01.01.1975, ОПВР не платят (18 700 ₸) — это оговорено в infoNote.
-    const selfPayments = calculateIpSelfPayments2026(MZP_2026);
-    const baseSocialMonthly = Math.round(selfPayments.total); // 21 675
+    // ИП, родившиеся до 01.01.1975, ОПВР не платят (2027: 24 200 ₸) — это оговорено в infoNote.
+    const selfPayments = calculateIpSelfPayments2026(MZP);
+    const baseSocialMonthly = Math.round(selfPayments.total); // 2027: 28 050
     const staff = Math.max(0, Math.floor(parseFloat(employees) || 0));
     const simplifiedRate = (parseFloat(simplifiedRatePct) || 4) / 100;
 
     // 1. Упрощёнка (СНР на основе упрощённой декларации)
-    const simplifiedLimit = 600_000 * MRP; // 600 000 МРП/год = ~2.595 млрд ₸ — годовой лимит дохода упрощёнки (НК РК 2026, № 214-VIII); налоговый период — полугодие
+    const simplifiedLimit = 600_000 * MRP; // 600 000 МРП/год = 2027: ~2.816 млрд ₸ — годовой лимит дохода упрощёнки (НК РК 2026, № 214-VIII); налоговый период — полугодие
     const simplifiedAvailable = annualRevenue <= simplifiedLimit;
     const simplifiedTax = Math.round(revenue * simplifiedRate); // 4% от дохода (2–6% по решению маслихата), соцналога нет (ст. 555 п. 2)
     const simplifiedSocial = baseSocialMonthly;

@@ -14,6 +14,7 @@ import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { pluralize } from '../../utils/pluralize';
+import { MRP, MZP, BUDGET_YEAR } from '../../data/budgetConstants';
 
 export default function AlimonyCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -25,14 +26,12 @@ export default function AlimonyCalculator() {
   // Инвалидность плательщика: g3 — III группа, g12 — I–II на срок, g12perm — I–II бессрочно.
   const [disability, setDisability] = useState<'none' | 'g3' | 'g12' | 'g12perm'>('none');
 
-  const MZP = 85000;
-  const MRP = 4325;
   const OPV_RATE = 0.10;
   const VOSMS_RATE = 0.02;
   const IPN_RATE_BASE = 0.10;
   const IPN_RATE_HIGH = 0.15;
-  const IPN_ANNUAL_THRESHOLD = 8500 * MRP; // 36,762,500 тенге/год
-  const IPN_MONTHLY_THRESHOLD = IPN_ANNUAL_THRESHOLD / 12; // ~3,063,542 тенге/мес
+  const IPN_ANNUAL_THRESHOLD = 8500 * MRP; // 39 890 500 ₸/год при МРП 2027
+  const IPN_MONTHLY_THRESHOLD = IPN_ANNUAL_THRESHOLD / 12; // ≈ 3 324 208 ₸/мес
   const STANDARD_DEDUCTION = 30 * MRP;
   const OPV_MAX_BASE = 50 * MZP;
   const VOSMS_MAX_BASE = 20 * MZP; // С 2026: макс. база ВОСМС = 20 МЗП
@@ -436,69 +435,47 @@ ${t('alimony.exportAlimonyCalc')}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('alimony.examplesTitle')}</h2>
 
+        {/* Примеры считаются от констант (резидент, основное место работы, без вычетов по инвалидности):
+            до 2027 года здесь стояли готовые суммы со стандартным вычетом 30 МРП 2026. */}
         <div className="space-y-6">
-          <div className="border border-gray-200 rounded-lg p-4">
-            <h3 className="font-semibold text-gray-900 mb-3">{t('alimony.example1Title')}</h3>
-            <div className="grid md:grid-cols-3 gap-4 text-sm">
-              <div>
-                <div className="font-medium text-gray-700">{t('alimony.deductions')}</div>
-                <div>{t('alimony.opv')}: 25 000 ₸</div>
-                <div>{t('alimony.vosms')}: 5 000 ₸</div>
-                <div>{t('alimony.ipn')}: ≈ 9 025 ₸</div>
-                <div className="font-semibold">{t('alimony.total')} ≈ 39 025 ₸</div>
+          {([
+            { gross: 250000, rate: 0.25, label: '25%', titleKey: 'alimony.example1Title', accent: 'pink' },
+            { gross: 400000, rate: 1 / 3, label: '33,33%', titleKey: 'alimony.example2Title', accent: 'teal' },
+            { gross: 150000, rate: 0.5, label: '50%', titleKey: 'alimony.example3Title', accent: 'orange' },
+          ] as const).map((ex) => {
+            const opv = Math.round(ex.gross * OPV_RATE);
+            const vosms = Math.round(ex.gross * VOSMS_RATE);
+            const ipn = Math.round(Math.max(0, ex.gross - opv - vosms - STANDARD_DEDUCTION) * IPN_RATE_BASE);
+            const total = opv + vosms + ipn;
+            const net = ex.gross - total;
+            const accent = {
+              pink: ['text-pink-700', 'text-pink-600'],
+              teal: ['text-teal-700', 'text-teal-600'],
+              orange: ['text-orange-700', 'text-orange-600'],
+            }[ex.accent];
+            return (
+              <div key={ex.titleKey} className="border border-gray-200 rounded-lg p-4">
+                <h3 className="font-semibold text-gray-900 mb-3">{t(ex.titleKey)}</h3>
+                <div className="grid md:grid-cols-3 gap-4 text-sm">
+                  <div>
+                    <div className="font-medium text-gray-700">{t('alimony.deductions')}</div>
+                    <div>{t('alimony.opv')}: {formatNumber(opv)}</div>
+                    <div>{t('alimony.vosms')}: {formatNumber(vosms)}</div>
+                    <div>{t('alimony.ipn')}: ≈ {formatNumber(ipn)}</div>
+                    <div className="font-semibold">{t('alimony.total')} ≈ {formatNumber(total)}</div>
+                  </div>
+                  <div>
+                    <div className="font-medium text-gray-700">{t('alimony.netIncomeLabel')}</div>
+                    <div>{ex.gross.toLocaleString('ru-KZ')} - {total.toLocaleString('ru-KZ')} = {formatNumber(net)}</div>
+                  </div>
+                  <div>
+                    <div className={`font-medium ${accent[0]}`}>{t('alimony.alimonyPercentage')} ({ex.label}):</div>
+                    <div className={`text-lg font-bold ${accent[1]}`}>≈ {formatNumber(Math.round(net * ex.rate))}</div>
+                  </div>
+                </div>
               </div>
-              <div>
-                <div className="font-medium text-gray-700">{t('alimony.netIncomeLabel')}</div>
-                <div>250 000 - 39 025 = 210 975 ₸</div>
-              </div>
-              <div>
-                <div className="font-medium text-pink-700">{t('alimony.alimonyPercentage')} (25%):</div>
-                <div className="text-lg font-bold text-pink-600">≈ 52 744 ₸</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="border border-gray-200 rounded-lg p-4">
-            <h3 className="font-semibold text-gray-900 mb-3">{t('alimony.example2Title')}</h3>
-            <div className="grid md:grid-cols-3 gap-4 text-sm">
-              <div>
-                <div className="font-medium text-gray-700">{t('alimony.deductions')}</div>
-                <div>{t('alimony.opv')}: 40 000 ₸</div>
-                <div>{t('alimony.vosms')}: 8 000 ₸</div>
-                <div>{t('alimony.ipn')}: ≈ 22 225 ₸</div>
-                <div className="font-semibold">{t('alimony.total')} ≈ 70 225 ₸</div>
-              </div>
-              <div>
-                <div className="font-medium text-gray-700">{t('alimony.netIncomeLabel')}</div>
-                <div>400 000 - 70 225 = 329 775 ₸</div>
-              </div>
-              <div>
-                <div className="font-medium text-teal-700">{t('alimony.alimonyPercentage')} (33,33%):</div>
-                <div className="text-lg font-bold text-teal-600">≈ 109 925 ₸</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="border border-gray-200 rounded-lg p-4">
-            <h3 className="font-semibold text-gray-900 mb-3">{t('alimony.example3Title')}</h3>
-            <div className="grid md:grid-cols-3 gap-4 text-sm">
-              <div>
-                <div className="font-medium text-gray-700">{t('alimony.deductions')}</div>
-                <div>{t('alimony.opv')}: 15 000 ₸</div>
-                <div>{t('alimony.vosms')}: 3 000 ₸</div>
-                <div>{t('alimony.ipn')}: ≈ 225 ₸</div>
-                <div className="font-semibold">{t('alimony.total')} ≈ 18 225 ₸</div>
-              </div>
-              <div>
-                <div className="font-medium text-gray-700">{t('alimony.netIncomeLabel')}</div>
-                <div>150 000 - 18 225 = 131 775 ₸</div>
-              </div>
-              <div>
-                <div className="font-medium text-orange-700">{t('alimony.alimonyPercentage')} (50%):</div>
-                <div className="text-lg font-bold text-orange-600">≈ 65 888 ₸</div>
-              </div>
-            </div>
-          </div>
+            );
+          })}
         </div>
       </div>
 
@@ -534,7 +511,7 @@ ${t('alimony.exportAlimonyCalc')}
           <p className="text-sm text-blue-800">
             <strong>{t('alimony.importantNote')}</strong> {t('alimony.calculatorNote')}
             <br />
-            <strong>{t('alimony.mrpFor2025')}</strong> {formatNumber(MRP)} • <strong>{t('alimony.mzpFor2025')}</strong> {formatNumber(MZP)}
+            <strong>{t('alimony.mrpFor2025', { year: BUDGET_YEAR })}</strong> {formatNumber(MRP)} • <strong>{t('alimony.mzpFor2025', { year: BUDGET_YEAR })}</strong> {formatNumber(MZP)}
           </p>
         </div>
       </div>

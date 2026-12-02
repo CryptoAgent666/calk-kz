@@ -13,13 +13,13 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { getSources } from '../../data/calculatorSources';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP } from '../../data/budgetConstants';
 
 type OperationType = 'trade' | 'mining' | 'staking' | 'swap';
 type PayerType = 'individual' | 'ip' | 'too';
 
-const MRP_2026 = 4325;
 /** Порог прогрессивной шкалы ИПН: 8 500 МРП совокупного годового дохода (ст. 363 пп. 1 НК РК). */
-const IPN_THRESHOLD = 8500 * MRP_2026; // 36 762 500 ₸
+const IPN_THRESHOLD = 8500 * MRP; // 39 890 500 ₸ при МРП 2027
 
 export default function CryptoTaxCalculator() {
   const { t } = useTranslation('calculators');

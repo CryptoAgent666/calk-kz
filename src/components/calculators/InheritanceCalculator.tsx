@@ -12,8 +12,7 @@ import { TaxPieChart } from '../ui/ChartComponents';
 import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { pluralizeRu } from '../../utils/pluralize';
-
-const MRP_2026 = 4_325;
+import { MRP } from '../../data/budgetConstants';
 
 // Очереди наследников по ГК РК (статьи 1061-1064)
 // Очередь 1: дети, супруг, родители
@@ -115,7 +114,7 @@ export default function InheritanceCalculator() {
     // наследство — 4 МРП каждому (п. 2 пп. 10); при совместно нажитом имуществе пережившему супругу ещё
     // свидетельство о праве на долю в общем имуществе — 5 МРП (п. 2 пп. 11), раньше его не было в сумме.
     // У государственного нотариуса — госпошлина 1 МРП за свидетельство (НК ст. 667 п. 1 пп. 7).
-    const notaryCost = Math.round(MRP_2026 * (4 * totalHeirs + (spouseMaritalShare > 0 ? 5 : 0)));
+    const notaryCost = Math.round(MRP * (4 * totalHeirs + (spouseMaritalShare > 0 ? 5 : 0)));
 
     return { estate, spouseMaritalShare, inheritableEstate, shares, activeQueue, totalHeirs, notaryCost };
   }, [estateValue, isMaritalProperty, heirCounts]);

@@ -21,6 +21,7 @@ import {
   ogpoTerritoryCoeff
 } from '../../data/ogpoCoefficients';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP, BUDGET_YEAR } from '../../data/budgetConstants';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { pluralize } from '../../utils/pluralize';
 
@@ -62,10 +63,9 @@ export default function InsuranceCalculator() {
     worstDriver: null as { age: number; experience: number } | null
   };
 
-  // Константы на 2026 год
-  const MRP_2026 = 4325;
+  // МРП — из закона о бюджете текущего года (data/budgetConstants); год — для возраста ТС
   const BASE_PREMIUM_MRP = OGPO_BASE_PREMIUM_MRP;
-  const CURRENT_YEAR = 2026;
+  const CURRENT_YEAR = BUDGET_YEAR;
 
   // Территориальная часть премии — ДВА сомножителя (ст. 19 п. 3 и п. 3-1
   // Закона № 446-II): коэффициент по территории регистрации из самого Закона
@@ -124,7 +124,7 @@ export default function InsuranceCalculator() {
       return EMPTY_RESULTS;
     }
 
-    const basePremium = BASE_PREMIUM_MRP * MRP_2026;
+    const basePremium = BASE_PREMIUM_MRP * MRP;
 
     // Территория: коэффициент регистрации (п. 3) × поправочный АРРФР (п. 3-1).
     const registrationCoeff = selectedRegion.registrationCoeff;

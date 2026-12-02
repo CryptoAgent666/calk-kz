@@ -13,6 +13,7 @@ import { TaxPieChart } from '../ui/ChartComponents';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { pluralize } from '../../utils/pluralize';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP } from '../../data/budgetConstants';
 import {
   OGPO_BASE_PREMIUM_MRP,
   OGPO_EXPLOITATION_OVER_7Y_COEFF,
@@ -47,7 +48,7 @@ interface YearlyBreakdown {
   total: number;
 }
 
-const MRP_2026 = 4325;
+// МРП текущего года (budgetConstants): калькулятор считает расходы владения с текущего года вперёд.
 
 // Налог на ТС по объёму двигателя (в МРП)
 const CAR_TAX_RATES = [
@@ -130,21 +131,21 @@ export default function VehicleTCOCalculator() {
     let baseTax = 0;
     if (!isElectric) {
       const rateInfo = CAR_TAX_RATES.find(r => volume >= r.min && volume <= r.max);
-      baseTax = rateInfo ? rateInfo.rate * MRP_2026 : 0;
+      baseTax = rateInfo ? rateInfo.rate * MRP : 0;
       if (rateInfo && volume > 1500) {
         baseTax += (volume - rateInfo.min + 1) * 7;
       }
     }
     // Поправка по сроку эксплуатации (ст. 565 п. 8): «свыше 10 до 20 лет» — 0,7, «свыше 20» — 0,5.
     // Считаем по возрасту в каждом году владения; раньше коэффициент брался по возрасту на старте
-    // и применялся уже к авто ровно 10 лет (11 533 ₸ вместо 16 475 ₸ при 2000 см³).
+    // и применялся уже к авто ровно 10 лет (при МРП 2026: 11 533 ₸ вместо 16 475 ₸ при 2000 см³).
     const taxForAge = (a: number) => (a > 20 ? baseTax * 0.5 : a > 10 ? baseTax * 0.7 : baseTax);
 
     // 2. ОГПО по ст. 19 Закона № 446-II: 1,9 МРП × территория × тип «B» 2,09 × срок эксплуатации
     // (свыше 7 лет — 1,1, п. 9); водитель старше 25 лет со стажем от 2 лет, класс 3 — коэффициенты 1,0.
     // От объёма двигателя премия по закону не зависит.
     const regionData = regions.find(r => r.id === region) ?? regions[0];
-    const ogpoForAge = (a: number) => Math.round(OGPO_BASE_PREMIUM_MRP * MRP_2026 * regionData.ogpoMultiplier * 2.09
+    const ogpoForAge = (a: number) => Math.round(OGPO_BASE_PREMIUM_MRP * MRP * regionData.ogpoMultiplier * 2.09
       * (a > OGPO_EXPLOITATION_THRESHOLD_YEARS ? OGPO_EXPLOITATION_OVER_7Y_COEFF : 1));
 
     // 3. КАСКО (~5% от стоимости, падает вместе с амортизацией)
@@ -204,9 +205,9 @@ export default function VehicleTCOCalculator() {
     const depreciation = price - residualValue;
 
     // Госпошлина при регистрации — разово в 1-й год: свидетельство о регистрации 1,25 МРП +
-    // номерной знак 2,8 МРП (ст. 667 п. 3 пп. 7 НК) = 4,05 МРП ≈ 17 516 ₸. Раньше сумма входила
+    // номерной знак 2,8 МРП (ст. 667 п. 3 пп. 7 НК) = 4,05 МРП (2027: ≈ 19 007 ₸). Раньше сумма входила
     // в итог, но не показывалась в структуре расходов, и ссылка была на ст. 615.
-    const regFee = Math.round((1.25 + 2.8) * MRP_2026);
+    const regFee = Math.round((1.25 + 2.8) * MRP);
     const totalFees = regFee;
 
     const totalTCO = totalFuel + totalInsurance + totalTax + totalMaintenance + totalTires + depreciation + totalFees;

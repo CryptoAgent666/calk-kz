@@ -14,6 +14,7 @@ import { TaxPieChart } from '../ui/ChartComponents';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { calculateSalary2026 } from '../../utils/salary2026';
+import { MZP, MRP } from '../../data/budgetConstants';
 
 export default function IPSimplifiedCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -24,7 +25,7 @@ export default function IPSimplifiedCalculator() {
   const [hasEmployees, setHasEmployees] = useState<boolean>(false);
   const [numberOfEmployees, setNumberOfEmployees] = useState<string>('1');
   const [totalEmployeeSalaries, setTotalEmployeeSalaries] = useState<string>('');
-  const [declaredIncome, setDeclaredIncome] = useState<number>(85000); // Минимум 1 МЗП
+  const [declaredIncome, setDeclaredIncome] = useState<number>(MZP); // Минимум 1 МЗП
 
   // Платежи за сотрудников — за месяц, по всем сотрудникам вместе
   const EMPTY_EMPLOYEES = {
@@ -78,13 +79,11 @@ export default function IPSimplifiedCalculator() {
     effectiveMonthlyBurden: 0
   };
 
-  // Константы на 2026 год
-  const MZP = 85000; // МЗП
-  const MRP = 4325; // МРП 2026
-  const OPV_MAX_BASE = 50 * MZP; // 4,250,000 тенге
-  const SO_MAX_BASE = 7 * MZP; // 595,000 тенге
-  const VOSMS_FIXED = 5950; // Фиксированная сумма
-  const EMPLOYEE_REDUCTION_THRESHOLD = 24_000 * MRP; // 103 800 000 ₸ — с этого дохода с начала года налог уменьшается на ФОТ (ст. 724 п. 1)
+  // МЗП и МРП — из закона о бюджете текущего года (data/budgetConstants)
+  const OPV_MAX_BASE = 50 * MZP; // 2027: 5 500 000 тенге
+  const SO_MAX_BASE = 7 * MZP; // 2027: 770 000 тенге
+  const VOSMS_FIXED = Math.round(0.05 * 1.4 * MZP); // 5% от 1,4 МЗП; 2027: 7 700 ₸
+  const EMPLOYEE_REDUCTION_THRESHOLD = 24_000 * MRP; // 2027: 112 632 000 ₸ — с этого дохода с начала года налог уменьшается на ФОТ (ст. 724 п. 1)
   const SIMPLIFIED_LIMIT_YEAR = 600_000 * MRP; // 600 000 МРП/год — годовой лимит дохода упрощёнки (НК РК 2026, № 214-VIII); налоговый период — полугодие
 
   // Платежи за сотрудников. Из зарплаты ИП удерживает ИПН, ОПВ и ВОСМС, за свой
@@ -148,7 +147,7 @@ export default function IPSimplifiedCalculator() {
     // 1. Расчет налога с дохода (раз в полгода).
     // С 2026 ставка 4% от дохода — это ИПН; социальный налог упрощенцы не платят (ст. 722 п. 4).
     // НК ст. 724 п. 1 ч. 2: объект уменьшается на расходы по доходам работников начиная с месяца, в котором доход
-    // с начала года нарастающим итогом превысил 24 000 МРП (103 800 000 ₸). Доход по месяцам считаем равномерным,
+    // с начала года нарастающим итогом превысил 24 000 МРП (в 2027 году — 112 632 000 ₸). Доход по месяцам считаем равномерным,
     // второе полугодие — с тем же доходом. Раньше налог всегда был «доход × 4%», при любом ФОТ.
     const rate = (parseFloat(taxRatePct) || 4) / 100;
     const employeeCount = Math.floor(parseFloat(numberOfEmployees) || 0);

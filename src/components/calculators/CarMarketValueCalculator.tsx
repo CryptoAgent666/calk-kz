@@ -10,6 +10,7 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { BUDGET_YEAR } from '../../data/budgetConstants';
 
 interface CarPreset { id: string; labelKey: string; price: number; }
 type ConditionKey = 'excellent' | 'good' | 'average' | 'poor';
@@ -17,7 +18,8 @@ type RegionKey = 'almaty-astana' | 'shymkent-karaganda' | 'other';
 type BodyKey = 'sedan' | 'suv' | 'hatchback' | 'wagon' | 'pickup';
 type DocsKey = 'original' | 'duplicate';
 
-const CURRENT_YEAR = 2026;
+// Текущий год — для возраста машины; берётся из бюджетного модуля, чтобы менялся вместе с МРП.
+const CURRENT_YEAR = BUDGET_YEAR;
 const NORMAL_KM_PER_YEAR = 15000;
 const MIN_VALUE_RATIO = 0.15;
 

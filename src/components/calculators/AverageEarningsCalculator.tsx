@@ -13,6 +13,7 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { formatFixed } from '../../utils/localeFormat';
+import { MZP, BUDGET_YEAR } from '../../data/budgetConstants';
 
 // Командировки здесь нет: за дни командировки сохраняется зарплата за рабочие
 // дни (ТК ст. 127 п. 1), а не средний заработок.
@@ -37,8 +38,6 @@ export default function AverageEarningsCalculator() {
   const [totalPayments, setTotalPayments] = useState<string>('3600000');
   const [workedDays, setWorkedDays] = useState<string>('247');
   const [workedHours, setWorkedHours] = useState<string>('1976');
-
-  const MZP_2026 = 85000;
 
   const results = useMemo(() => {
     const months = Math.min(parseFloat(workMonths) || 0, PERIOD_MONTHS);
@@ -65,9 +64,9 @@ export default function AverageEarningsCalculator() {
 
     // Декретные (ГФСС): доход за последние 12 месяцев делится на 12 независимо от перерывов (п. 40 правил
     // ГФСС) и не выше 7 МЗП (п. 47). Раньше цель расчёта на число не влияла: 6 месяцев по 300 000 ₸ давали
-    // 300 000 вместо 150 000, а 1 млн в месяц — 1 млн вместо предела 595 000.
+    // 300 000 вместо 150 000, а 1 млн в месяц — 1 млн вместо предела 7 МЗП (595 000 ₸ в 2026, 770 000 ₸ в 2027).
     const avgMonth = purpose === 'maternity'
-      ? Math.min(totalPay / PERIOD_MONTHS, 7 * MZP_2026)
+      ? Math.min(totalPay / PERIOD_MONTHS, 7 * MZP)
       : (months > 0 ? totalPay / months : 0);
     const avgDay = days > 0 ? totalPay / days : 0;
     const avgHour = hours > 0 ? totalPay / hours : 0;
@@ -83,7 +82,7 @@ export default function AverageEarningsCalculator() {
       totalPay: Math.round(totalPay),
       months,
       days,
-      vsMzp: avgMonth > 0 ? formatFixed(avgMonth / MZP_2026, 1) : '0',
+      vsMzp: avgMonth > 0 ? formatFixed(avgMonth / MZP, 1) : '0',
     };
   }, [purpose, mode, monthlySalary, workMonths, yearlyBonus, allowances, totalPayments, workedDays, workedHours]);
 
@@ -146,7 +145,7 @@ export default function AverageEarningsCalculator() {
           {mode === 'simple' ? (
             <>
               <RangeSlider label={t('average-earnings.monthlySalary')} value={parseFloat(monthlySalary) || 0}
-                onChange={v => setMonthlySalary(String(v))} min={85000} max={5000000} step={5000} formatValue={formatNumber} />
+                onChange={v => setMonthlySalary(String(v))} min={MZP} max={5000000} step={5000} formatValue={formatNumber} />
               <RangeSlider label={t('average-earnings.yearlyBonus')} value={parseFloat(yearlyBonus) || 0}
                 onChange={v => setYearlyBonus(String(v))} min={0} max={2000000} step={10000} formatValue={formatNumber} />
               <RangeSlider label={t('average-earnings.allowances')} value={parseFloat(allowances) || 0}
@@ -176,7 +175,7 @@ export default function AverageEarningsCalculator() {
           <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 border border-blue-200">
             <div className="text-sm text-gray-600 mb-1">{t('average-earnings.avgMonth')}</div>
             <div className="text-3xl font-bold text-blue-700">{formatNumber(results.avgMonth)}</div>
-            <div className="text-xs text-gray-500 mt-1">≈ {results.vsMzp} × {i18n.language === 'kk' ? 'ЕТЖ' : 'МЗП'} (2026)</div>
+            <div className="text-xs text-gray-500 mt-1">≈ {results.vsMzp} × {i18n.language === 'kk' ? 'ЕТЖ' : 'МЗП'} ({BUDGET_YEAR})</div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">

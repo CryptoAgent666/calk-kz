@@ -20,6 +20,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { RangeSlider } from '../ui/RangeSlider';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { MRP, BUDGET_YEAR } from '../../data/budgetConstants';
 
 type Region =
   | 'kyzylorda-region' | 'zhambyl-region' | 'turkestan-region' | 'shymkent-city'
@@ -32,10 +33,8 @@ type NotaryParty = 'egov' | 'relatives' | 'others' | 'legal';
 export default function CarTransferCalculator() {
   const { t, i18n } = useTranslation('calculators');
 
-  // Константы 2026
-  const MRP_2026 = 4325;
-  // Год расчёта: возраст авто для ОГПО (ст. 19 п. 9). Обновлять вместе с МРП при переходе на 2027.
-  const CURRENT_YEAR = 2026;
+  // Год расчёта: возраст авто для ОГПО (ст. 19 п. 9) — из бюджетного модуля, вместе с МРП.
+  const CURRENT_YEAR = BUDGET_YEAR;
   const REGISTRATION_FEE_MRP = 0.25;
   const CERTIFICATE_FEE_MRP = 1.25;
   const PLATES_FEE_MRP = 2.8;
@@ -85,17 +84,17 @@ export default function CarTransferCalculator() {
     const experience = Number.isNaN(parseInt(buyerExperience)) ? 2 : parseInt(buyerExperience);
 
     // Регистрационные расходы
-    const registrationFee = Math.round(REGISTRATION_FEE_MRP * MRP_2026);
-    const certificateFee = Math.round(CERTIFICATE_FEE_MRP * MRP_2026);
+    const registrationFee = Math.round(REGISTRATION_FEE_MRP * MRP);
+    const certificateFee = Math.round(CERTIFICATE_FEE_MRP * MRP);
     // Номера: покупателю-не родственнику старые знаки не передают (Правила, п. 30) — он получает новые за 2,8 МРП;
     // близкий родственник может оставить старые по заявлению продавца, но платит пошлину за дубликат — те же
     // 2,8 МРП (п. 29–30). Продавец свои знаки может сдать на хранение до 30 дней и бесплатно поставить на новую
     // машину (п. 27–28). Раньше флажок «сохранить номера» обнулял эту строку, а подсказка обещала «~10 МРП».
-    const platesFee = Math.round(PLATES_FEE_MRP * MRP_2026);
+    const platesFee = Math.round(PLATES_FEE_MRP * MRP);
 
     // Нотариус — зависит от сторон сделки (родственники/прочие/юрлицо), не от цены авто
     const notaryMRP = NOTARY_MRP[notaryParty];
-    const notaryFee = Math.round(notaryMRP * MRP_2026);
+    const notaryFee = Math.round(notaryMRP * MRP);
 
     // ОГПО: базовая 1,9 МРП × территориальный (п. 3 × п. 3-1) × тип ТС × возраст/стаж.
     // Возраст и стаж — ОДНА комбинированная таблица п. 7, а не два множителя;
@@ -109,7 +108,7 @@ export default function CarTransferCalculator() {
     const carAge = Math.max(0, CURRENT_YEAR - (parseInt(carYear) || CURRENT_YEAR));
     const exploitationCoef = carAge > OGPO_EXPLOITATION_THRESHOLD_YEARS ? OGPO_EXPLOITATION_OVER_7Y_COEFF : 1;
     const ogpoFee = Math.round(
-      OGPO_BASE_PREMIUM_MRP * MRP_2026 * regionCoef(region) * vehicleTypeCoef * ageExpCoef * exploitationCoef
+      OGPO_BASE_PREMIUM_MRP * MRP * regionCoef(region) * vehicleTypeCoef * ageExpCoef * exploitationCoef
     );
 
     // Техосмотр
@@ -346,7 +345,7 @@ export default function CarTransferCalculator() {
                   id="carTransferYear"
                   type="number"
                   min={1980}
-                  max={2026}
+                  max={CURRENT_YEAR}
                   value={carYear}
                   onChange={(e) => setCarYear(e.target.value)}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"

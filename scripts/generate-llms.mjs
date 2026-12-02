@@ -15,7 +15,7 @@ const DATA = path.join(__dirname, '..', 'src', 'data', 'calculators.ts');
 const LEDGER = path.join(__dirname, '..', 'src', 'data', 'regulatory-constants.canonical.json');
 const OUT = path.join(__dirname, '..', 'public', 'llms.txt');
 
-const YEAR = 2026;
+const YEAR = 2027;
 
 /**
  * Константы шапки берутся из реестра, а не хардкодом: реестр сверяется с

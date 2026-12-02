@@ -13,6 +13,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
+import { MRP, MZP } from '../../data/budgetConstants';
 
 export default function SeverancePayCalculator() {
   const { t } = useTranslation('calculators');
@@ -43,13 +44,12 @@ export default function SeverancePayCalculator() {
     netTotal: 0
   };
 
-  const MRP = 4325;
-  const MZP = 85000;
+  // МРП и МЗП — текущего года (budgetConstants): выплата при увольнении облагается в месяце выплаты.
   const OPV_RATE = 0.10;
   const VOSMS_RATE = 0.02;
   const IPN_RATE_BASE = 0.10;
   const IPN_RATE_HIGH = 0.15;
-  const IPN_ANNUAL_THRESHOLD = 8500 * MRP; // 36 762 500 ₸/год (новый НК РК 2026)
+  const IPN_ANNUAL_THRESHOLD = 8500 * MRP; // 2027: 39 890 500 ₸/год (ст. 363 НК РК)
   const STANDARD_DEDUCTION = 30 * MRP;
   const ANNUAL_VACATION_DAYS = 24;
   // Средний дневной заработок — по РАБОЧИМ дням (Единые правила, приказ № 908
@@ -97,7 +97,7 @@ export default function SeverancePayCalculator() {
     const opvBase = Math.min(grossTotal, 50 * MZP);
     const opv = opvBase * OPV_RATE;
 
-    const vosmsBase = Math.min(grossTotal, 20 * MZP); // 2026: ВОСМС лимит 20 МЗП
+    const vosmsBase = Math.min(grossTotal, 20 * MZP); // ВОСМС: база не выше 20 МЗП
     const vosms = vosmsBase * VOSMS_RATE;
 
     const standardDeduction = (isResident && isPrimaryJob) ? Math.min(STANDARD_DEDUCTION, Math.max(0, grossTotal - opv - vosms)) : 0;

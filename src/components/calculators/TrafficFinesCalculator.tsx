@@ -8,8 +8,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
-
-const MRP_2026 = 4_325;
+// Штраф — по МРП закона, действующего на момент возбуждения дела (КоАП ст. 44 ч. 1): берём МРП текущего года.
+import { MRP } from '../../data/budgetConstants';
 
 interface Violation {
   id: string;
@@ -79,7 +79,7 @@ export default function TrafficFinesCalculator() {
     return selected.firstMRP;
   }, [selected, isRepeat]);
 
-  const fineAmount = fineInMRP * MRP_2026;
+  const fineAmount = fineInMRP * MRP;
   const discountedAmount = Math.round(fineAmount * 0.5);
 
   // Non-monetary penalty text (arrest / licence deprivation) for the selected
@@ -248,7 +248,7 @@ export default function TrafficFinesCalculator() {
                   <div className="bg-orange-50 rounded-lg p-4 flex justify-between items-center">
                     <div>
                       <div className="text-sm text-orange-600">{t('traffic-fines.fineInMRP')}</div>
-                      <div className="text-xs text-orange-500">{`1 ${mrpUnit} = `}{formatCurrency(MRP_2026)}</div>
+                      <div className="text-xs text-orange-500">{`1 ${mrpUnit} = `}{formatCurrency(MRP)}</div>
                     </div>
                     <span className="text-2xl font-bold text-orange-700">{fineInMRP} {mrpUnit}</span>
                   </div>
@@ -356,7 +356,7 @@ export default function TrafficFinesCalculator() {
                     {v.noMonetaryFine ? '—' : v.repeatMRP !== null ? `${v.repeatMRP} ${mrpUnit}` : '—'}
                   </td>
                   <td className="py-2 px-2 text-right text-gray-600">
-                    {v.noMonetaryFine ? '—' : formatCurrency(v.firstMRP * MRP_2026)}
+                    {v.noMonetaryFine ? '—' : formatCurrency(v.firstMRP * MRP)}
                   </td>
                 </tr>
               ))}

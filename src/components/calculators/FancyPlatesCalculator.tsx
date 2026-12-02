@@ -10,8 +10,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
-
-const MRP_2026 = 4_325;
+import { MRP } from '../../data/budgetConstants';
 
 // Госпошлина за выдачу ГРНЗ — НК РК 2026, ст. 667 п. 3 пп. 7 (не «ст. 605» и не постановление
 // Правительства: G24C0000516 — приказ МВД о платных дубликатах). Обычный номер — 2,8 МРП за комплект
@@ -52,7 +51,7 @@ export default function FancyPlatesCalculator() {
   const results = useMemo(() => {
     if (!selected) return null;
     const qty = Math.max(1, parseInt(quantity) || 1);
-    const pricePerPlate = selected.mrp * MRP_2026;
+    const pricePerPlate = selected.mrp * MRP;
     const total = pricePerPlate * qty;
     return { pricePerPlate, total, mrp: selected.mrp, qty };
   }, [selected, quantity]);
@@ -167,7 +166,7 @@ export default function FancyPlatesCalculator() {
               <div className="bg-amber-50 rounded-lg p-4 flex justify-between items-center">
                 <div>
                   <div className="text-sm text-amber-600">{t('fancy-plates.feeInMRP')}</div>
-                  <div className="text-xs text-amber-500">{`1 ${mrpUnit} = `}{formatCurrency(MRP_2026)}</div>
+                  <div className="text-xs text-amber-500">{`1 ${mrpUnit} = `}{formatCurrency(MRP)}</div>
                 </div>
                 <span className="text-2xl font-bold text-amber-700">{results.mrp.toLocaleString(NUMBER_LOCALE)} {mrpUnit}</span>
               </div>
@@ -224,7 +223,7 @@ export default function FancyPlatesCalculator() {
                   <td className="py-2 px-2">{t(cat.labelKey)}</td>
                   <td className="py-2 px-2 font-mono text-gray-500">{cat.example}</td>
                   <td className="py-2 px-2 text-right font-medium">{cat.mrp.toLocaleString(NUMBER_LOCALE)}</td>
-                  <td className="py-2 px-2 text-right">{formatCurrency(cat.mrp * MRP_2026)}</td>
+                  <td className="py-2 px-2 text-right">{formatCurrency(cat.mrp * MRP)}</td>
                 </tr>
               ))}
             </tbody>

@@ -11,6 +11,14 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP_BY_YEAR, PREV_YEAR } from '../../data/budgetConstants';
+
+// Налоговый период — ПРОШЛЫЙ год, как в калькуляторе транспортного налога. Налог за 2026 год
+// платят до 1 октября 2027 (НК ст. 603 п. 7, тексты faq.a3 об этом же), и стоимость считается
+// на 1 января налогового периода: К изм.мрп = МРП 2026 / МРП 2025 (ст. 600 п. 7), возраст
+// дома — на 2026 год. Налог за 2027 год платят только в 2028, а МРП 2027 / МРП 2026 он получит
+// тогда. После 1 октября 2027 перевести на BUDGET_YEAR вместе с текстом faq.a3.
+const TAX_YEAR = PREV_YEAR;
 
 export default function PropertyTaxCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -53,8 +61,7 @@ export default function PropertyTaxCalculator() {
     finalAmount: 0
   };
 
-  const CURRENT_YEAR = 2026;
-  const MRP_2026 = 4325;
+  const CURRENT_YEAR = TAX_YEAR; // год налогового периода — для возраста дома
 
   // Нормы амортизации по группам капитальности — НК РК ст. 600 п. 4.
   // Прежняя двухматериальная шкала (1 %/год для каменных, 2 % для иных) покрывала
@@ -103,20 +110,21 @@ export default function PropertyTaxCalculator() {
   // города респ. значения (Алматы/Астана/Шымкент) = 60 000 ₸/м²; областные центры = 36 000 ₸/м².
   // Коэффициент зонирования (Кзон) утверждается местными исполнительными органами (акиматами)
   // и различается по районам — здесь нейтральный дефолт 1.0, точное значение задаётся вручную.
-  // К изм.мрп = МРП текущего года / МРП предыдущего (п. 7): 4 325 / 3 932 ≈ 1,0999 для 2026.
-  const MRP_CHANGE_2026 = 4325 / 3932;
+  // К изм.мрп = МРП налогового периода / МРП предыдущего (п. 7): за 2026 год — 1,0999
+  // (МРП 2026 / МРП 2025); за 2027 год будет 4 693 / МРП 2026 ≈ 1,0851.
+  const MRP_CHANGE = MRP_BY_YEAR[TAX_YEAR] / MRP_BY_YEAR[TAX_YEAR - 1];
   // 36 000 ₸ — только 17 городов из таблицы п. 2; прочие населённые пункты дешевле (раньше «Другой город» = 36 000).
   const cities = [
-    { id: 'almaty', nameKey: 'calculators:property-tax.city_almaty', baseCost: 60000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE_2026 },
-    { id: 'astana', nameKey: 'calculators:property-tax.city_astana', baseCost: 60000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE_2026 },
-    { id: 'shymkent', nameKey: 'calculators:property-tax.city_shymkent', baseCost: 60000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE_2026 },
-    { id: 'karaganda', nameKey: 'calculators:property-tax.city_karaganda', baseCost: 36000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE_2026 },
-    { id: 'aktobe', nameKey: 'calculators:property-tax.city_aktobe', baseCost: 36000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE_2026 },
-    { id: 'other', nameKey: 'calculators:property-tax.city_other', baseCost: 36000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE_2026 },
-    { id: 'oblastTown', nameKey: 'calculators:property-tax.city_oblastTown', baseCost: 12000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE_2026 },
-    { id: 'districtTown', nameKey: 'calculators:property-tax.city_districtTown', baseCost: 6000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE_2026 },
-    { id: 'settlement', nameKey: 'calculators:property-tax.city_settlement', baseCost: 4200, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE_2026 },
-    { id: 'village', nameKey: 'calculators:property-tax.city_village', baseCost: 2700, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE_2026 }
+    { id: 'almaty', nameKey: 'calculators:property-tax.city_almaty', baseCost: 60000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE },
+    { id: 'astana', nameKey: 'calculators:property-tax.city_astana', baseCost: 60000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE },
+    { id: 'shymkent', nameKey: 'calculators:property-tax.city_shymkent', baseCost: 60000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE },
+    { id: 'karaganda', nameKey: 'calculators:property-tax.city_karaganda', baseCost: 36000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE },
+    { id: 'aktobe', nameKey: 'calculators:property-tax.city_aktobe', baseCost: 36000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE },
+    { id: 'other', nameKey: 'calculators:property-tax.city_other', baseCost: 36000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE },
+    { id: 'oblastTown', nameKey: 'calculators:property-tax.city_oblastTown', baseCost: 12000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE },
+    { id: 'districtTown', nameKey: 'calculators:property-tax.city_districtTown', baseCost: 6000, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE },
+    { id: 'settlement', nameKey: 'calculators:property-tax.city_settlement', baseCost: 4200, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE },
+    { id: 'village', nameKey: 'calculators:property-tax.city_village', baseCost: 2700, zoneCoeff: 1.0, mrpCoeff: MRP_CHANGE }
   ];
 
   // Прогрессивная (маржинальная) шкала налога на имущество физлиц — ст. 602 НК РК (новый НК K2500000214, 2026).
@@ -545,6 +553,11 @@ export default function PropertyTaxCalculator() {
                 <span className="text-xl font-bold text-orange-700">{formatNumber(results.finalAmount)}</span>
               </div>
             </div>
+            <p className="text-xs text-gray-500 -mt-2">
+              {i18n.language === 'kk'
+                ? `${TAX_YEAR} жылғы салық — ${TAX_YEAR + 1} жылғы 1 қазанға дейін төленеді (ҚР СК 603-бабы 7-т.)`
+                : `Налог за ${TAX_YEAR} год — уплатить до 1 октября ${TAX_YEAR + 1} года (ст. 603 п. 7 НК РК)`}
+            </p>
 
             {results.exemptionAmount > 0 && (
               <div className="bg-green-50 rounded-lg p-4">

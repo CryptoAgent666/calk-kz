@@ -12,6 +12,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { formatFixed } from '../../utils/localeFormat';
+import { MRP, MZP } from '../../data/budgetConstants';
 
 // other882 — родители/опекуны/усыновители ребёнка с инвалидностью, приёмные родители, участники ВОВ
 // и приравненные, ветераны боевых действий: вычет 882 МРП есть, а освобождения от взносов нет.
@@ -24,21 +25,19 @@ export default function TaxDeductionsCalculator() {
   const [socialCategory, setSocialCategory] = useState<SocialCategory>('none');
   const [applyBaseDeduction, setApplyBaseDeduction] = useState<boolean>(true);
 
-  // Параметры 2026 (НК РК K2500000214)
-  const MRP = 4325;
-  const MZP = 85000;
+  // Параметры НК РК K2500000214; МРП и МЗП — текущего года (budgetConstants), суммы в комментариях — 2027
   const OPV_RATE = 0.10;
   const VOSMS_RATE = 0.02;
-  const OPV_MAX_BASE = 50 * MZP; // 4 250 000 ₸/мес
-  const VOSMS_MAX_BASE = 20 * MZP; // 1 700 000 ₸/мес
-  const BASE_DEDUCTION = 30 * MRP; // 129 750 ₸/мес (ст. 403)
-  const BASE_DEDUCTION_ANNUAL = 360 * MRP; // 1 557 000 ₸/год
-  const GROUP3_ANNUAL = 882 * MRP; // 3 814 650 ₸/год (ст. 404)
-  const GROUP12_ANNUAL = 5000 * MRP; // 21 625 000 ₸/год (ст. 404)
+  const OPV_MAX_BASE = 50 * MZP; // 5 500 000 ₸/мес
+  const VOSMS_MAX_BASE = 20 * MZP; // 2 200 000 ₸/мес
+  const BASE_DEDUCTION = 30 * MRP; // 140 790 ₸/мес (ст. 403)
+  const BASE_DEDUCTION_ANNUAL = 360 * MRP; // 1 689 480 ₸/год
+  const GROUP3_ANNUAL = 882 * MRP; // 4 139 226 ₸/год (ст. 404)
+  const GROUP12_ANNUAL = 5000 * MRP; // 23 465 000 ₸/год (ст. 404)
   const IPN_RATE_BASE = 0.10;
   const IPN_RATE_HIGH = 0.15;
-  const IPN_ANNUAL_THRESHOLD = 8500 * MRP; // 36 762 500 ₸/год
-  const IPN_MONTHLY_THRESHOLD = IPN_ANNUAL_THRESHOLD / 12; // ~3 063 542 ₸/мес
+  const IPN_ANNUAL_THRESHOLD = 8500 * MRP; // 39 890 500 ₸/год
+  const IPN_MONTHLY_THRESHOLD = IPN_ANNUAL_THRESHOLD / 12; // ~3 324 208 ₸/мес
 
   const calcIPN = (base: number) => {
     if (base <= 0) return 0;
@@ -175,7 +174,7 @@ export default function TaxDeductionsCalculator() {
               <RangeSlider
                 value={monthlyIncome}
                 onChange={setMonthlyIncome}
-                min={85000}
+                min={MZP}
                 max={5000000}
                 step={5000}
                 label={t('tax-deductions.inputSection.monthlyIncome.label')}

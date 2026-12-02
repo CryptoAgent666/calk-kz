@@ -13,9 +13,10 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
+import { MRP } from '../../data/budgetConstants';
 
 /**
- * ИПН с дивидендов 2026 (новый НК РК от 18.07.2025 № 214-VIII).
+ * ИПН с дивидендов (новый НК РК от 18.07.2025 № 214-VIII, с 01.01.2026).
  *
  * Резидент (ст. 363 пп. 3: порог за календарный год нарастающим итогом; удержание — ст. 440):
  *   до 230 000 МРП — 5%; свыше — 5% с порога + 15% с превышения.
@@ -25,9 +26,8 @@ import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
  * следующего месяца (ф. 200.00). Начисленные в 2025 — по старым правилам
  * (10% + льгота 30 000 МРП) — определяет дата начисления (разъяснение КГД 02.03.2026).
  */
-const MRP_2026 = 4325;
 const THRESHOLD_MRP = 230000;
-const THRESHOLD_KZT = THRESHOLD_MRP * MRP_2026; // 994 750 000 ₸
+const THRESHOLD_KZT = THRESHOLD_MRP * MRP; // 1 079 390 000 ₸ при МРП 2027 (в 2026 — 994 750 000)
 const RATE_LOW = 0.05;
 const RATE_HIGH = 0.15;
 const RATE_NONRESIDENT = 0.15;

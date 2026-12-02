@@ -13,6 +13,7 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP, MZP, BUDGET_YEAR } from '../../data/budgetConstants';
 
 export default function VacationPayCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -46,8 +47,7 @@ export default function VacationPayCalculator() {
     effectiveRate: 0
   };
 
-  const MRP = 4325;
-  const MZP = 85000;
+  // МРП и МЗП — текущего года (budgetConstants)
   const OPV_RATE = 0.10;
   const VOSMS_RATE = 0.02;
   const IPN_RATE = 0.10;
@@ -224,8 +224,8 @@ export default function VacationPayCalculator() {
                 type="date"
                 value={vacationStart}
                 onChange={(e) => setVacationStart(e.target.value)}
-                min="2026-01-01"
-                max="2026-12-31"
+                min={`${BUDGET_YEAR}-01-01`}
+                max={`${BUDGET_YEAR}-12-31`}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-colors"
               />
               <p className="text-xs text-gray-500 mt-1">
@@ -270,8 +270,8 @@ export default function VacationPayCalculator() {
                 <div>• {t('vacation-pay.vosmsRate')}: 2% ({t('vacation-pay.maxBase')} 20 {mzp})</div>
                 <div>• {t('vacation-pay.ipnRate')}: 10%</div>
                 <div>• {t('vacation-pay.standardDeductionInfo')}: 30 {mrp} ({formatNumber(STANDARD_DEDUCTION)})</div>
-                <div>• {mrp} 2026: {formatNumber(MRP)}</div>
-                <div>• {mzp} 2026: {formatNumber(MZP)}</div>
+                <div>• {mrp} {BUDGET_YEAR}: {formatNumber(MRP)}</div>
+                <div>• {mzp} {BUDGET_YEAR}: {formatNumber(MZP)}</div>
               </div>
             </div>
           </div>

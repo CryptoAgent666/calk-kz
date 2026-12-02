@@ -9,6 +9,7 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import LocalizedLink from '../LocalizedLink';
+import { MZP } from '../../data/budgetConstants';
 
 /**
  * Чекер критериев КГД по мобильным переводам (приказ МФ РК от 12.11.2025
@@ -17,20 +18,22 @@ import LocalizedLink from '../LocalizedLink';
  * Признак предпринимательства — ВСЕ условия одновременно:
  *  1) поступления от 100 и более разных отправителей,
  *  2) в КАЖДОМ из трёх последовательных месяцев,
- *  3) сумма за эти 3 месяца свыше 12 МЗП (12 × 85 000 = 1 020 000 ₸),
+ *  3) сумма за эти 3 месяца свыше 12 МЗП (2027: 12 × 110 000 = 1 320 000 ₸),
  *  4) на личный счёт (не для предпринимательской деятельности).
  * Это критерий камерального контроля (банки отчитываются ежеквартально),
  * НЕ автоматический налог: письмо → уведомление (30 раб. дней) → доначисления;
  * деятельность без регистрации — ст. 463 КоАП (физлицо 15 МРП, повторно 30).
  */
-const MZP_2026 = 85000;
-const SUM_THRESHOLD = 12 * MZP_2026; // 1 020 000 ₸ за 3 месяца
+// МЗП текущего года — из закона о бюджете (data/budgetConstants)
+const SUM_THRESHOLD = 12 * MZP; // 2027: 1 320 000 ₸ за 3 месяца
 const SENDERS_THRESHOLD = 100;
 
 export default function MobileTransfersCalculator() {
   const { t, i18n } = useTranslation('calculators');
   const [senders, setSenders] = useState<string[]>(['110', '95', '120']);
-  const [amounts, setAmounts] = useState<string[]>(['400000', '350000', '420000']);
+  // Пример по умолчанию: сумма выше порога 12 МЗП, но во 2-м месяце меньше 100 отправителей.
+  // С 2027 порог 1 320 000 ₸ — прежние 1 170 000 ₸ (400+350+420 тыс.) оказались бы ниже него.
+  const [amounts, setAmounts] = useState<string[]>(['450000', '420000', '480000']);
 
   const computeResults = () => {
     const s = senders.map((v) => parseInt(v) || 0);

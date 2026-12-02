@@ -11,8 +11,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { RangeSlider } from '../ui/RangeSlider';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
-
-const MRP_2026 = 4325;
+import { MRP, MZP } from '../../data/budgetConstants';
 
 // Закон о банкротстве физлиц (введён с 03.03.2023)
 // 3 процедуры:
@@ -22,8 +21,6 @@ const MRP_2026 = 4325;
 // Последствия: 5 лет нельзя брать кредиты, 7 лет запись в КИП
 
 type Procedure = 'extraJudicial' | 'judicial' | 'restructuring' | 'none' | 'notYet';
-
-const MZP_2026 = 85000;
 
 export default function BankruptcyCalculator() {
   const { t } = useTranslation('calculators');
@@ -48,7 +45,7 @@ export default function BankruptcyCalculator() {
     let procedure: Procedure = 'none';
     let reason = '';
 
-    const EXTRA_JUDICIAL_LIMIT = 1600 * MRP_2026; // 6 920 000 ₸
+    const EXTRA_JUDICIAL_LIMIT = 1600 * MRP; // 7 508 800 ₸ при МРП 2027
 
     // Закон № 178-VII: внесудебное — долг ≤ 1600 МРП, никакого имущества в собственности, 12 месяцев
     // без погашения (ст. 5); условия по доходу в законе нет. Судебное — долг > 1600 МРП либо есть
@@ -77,8 +74,8 @@ export default function BankruptcyCalculator() {
     // процедура до 6 месяцев (ст. 37 п. 1) + госпошлина 0,3 МРП (НК ст. 665). Раньше стояло «~300 000».
     const costs: Record<Procedure, number> = {
       extraJudicial: 0, // бесплатно через ЦОН / eGov
-      judicial: Math.round(6 * MZP_2026 + 0.3 * MRP_2026),
-      restructuring: Math.round(0.3 * MRP_2026),
+      judicial: Math.round(6 * MZP + 0.3 * MRP),
+      restructuring: Math.round(0.3 * MRP),
       none: 0,
       notYet: 0,
     };

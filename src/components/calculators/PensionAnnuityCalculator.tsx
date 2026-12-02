@@ -14,6 +14,7 @@ import { TaxPieChart, TrendLineChart, ComparisonBarChart } from '../ui/ChartComp
 import { ScenarioComparison } from '../ui/ScenarioComparison';
 import { pluralize } from '../../utils/pluralize';
 import { decimalComma, NUMBER_LOCALE } from '../../utils/localeFormat';
+import { PM, BUDGET_YEAR, MIN_PENSION } from '../../data/budgetConstants';
 
 export default function PensionAnnuityCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -54,8 +55,7 @@ export default function PensionAnnuityCalculator() {
     annuityFactor: 0
   };
 
-  // Константы на 2026 год
-  const MRP_2026 = 4325;
+  // ПМ, минимальная пенсия и год — из закона о бюджете текущего года (data/budgetConstants)
   // Условие аннуитета — СК РК ст. 220 п. 1 пп. 4 (с 45 лет) и ст. 225 п. 2: накоплений
   // должно хватить на пожизненную выплату не ниже 70 % прожиточного минимума на 1 января.
   // Точную сумму считает страховщик по своим тарифам; здесь — оценка тем же аннуитетным
@@ -63,9 +63,7 @@ export default function PensionAnnuityCalculator() {
   // по ст. 220 п. 3 — порог для единовременных выплат на жильё и лечение, а не для
   // аннуитета: женщине 55 лет калькулятор требовал 19,95 млн вместо ~7,5 млн.
   const MIN_ANNUITY_PAYMENT_SHARE_OF_PM = 0.7;
-  const CURRENT_YEAR = 2026;
-  const PM_2026 = 50851;      // прожиточный минимум
-  const MIN_PENSION_2026 = 69049; // Закон о респ. бюджете № 239-VIII, ст. 7
+  const CURRENT_YEAR = BUDGET_YEAR;
   // График выплат ЕНПФ (ПП РК от 30.06.2023 № 521, Методика п. 4–6, приложение): первый год —
   // 6,5 % накоплений, далее +5 % ежегодно, до исчерпания счёта (не менее 70 % ПМ). Срок выплат
   // не задан правилами — он зависит от доходности счёта; для ориентира считаем при 6 % годовых
@@ -76,10 +74,10 @@ export default function PensionAnnuityCalculator() {
 
   /** Симуляция графика ЕНПФ: годы до исчерпания и сумма выплат. */
   const simulateEnpf = (accumulations: number) => {
-    if (accumulations <= 12 * MIN_PENSION_2026) {
+    if (accumulations <= 12 * MIN_PENSION) {
       return { monthlyFirstYear: accumulations / 12, years: 1, total: accumulations };
     }
-    const monthlyFirstYear = Math.max(accumulations * ENPF_PAYOUT_RATE_FIRST_YEAR / 12, 0.7 * PM_2026);
+    const monthlyFirstYear = Math.max(accumulations * ENPF_PAYOUT_RATE_FIRST_YEAR / 12, 0.7 * PM);
     let balance = accumulations;
     let total = 0;
     let years = 0;
@@ -90,7 +88,7 @@ export default function PensionAnnuityCalculator() {
       balance = (balance - yearly) * (1 + ENPF_ASSUMED_RETURN);
       years += 1;
       monthly *= 1 + ENPF_INDEXATION;
-      if (balance < 0.7 * PM_2026) { total += balance; balance = 0; }
+      if (balance < 0.7 * PM) { total += balance; balance = 0; }
     }
     return { monthlyFirstYear, years, total };
   };
@@ -209,7 +207,7 @@ export default function PensionAnnuityCalculator() {
 
     // Проверка достаточности: выплата не ниже 70 % ПМ (СК ст. 225 п. 2) и возраст от 45 лет (ст. 220 п. 1 пп. 4)
     const isAgeEligible = currentAge >= ANNUITY_MIN_CONTRACT_AGE;
-    const sufficientAmount = Math.round(MIN_ANNUITY_PAYMENT_SHARE_OF_PM * PM_2026 * annuityFactor);
+    const sufficientAmount = Math.round(MIN_ANNUITY_PAYMENT_SHARE_OF_PM * PM * annuityFactor);
     const isSufficientForAnnuity = isAgeEligible && accumulations >= sufficientAmount;
     const shortfall = Math.max(0, sufficientAmount - accumulations);
 

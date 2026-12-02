@@ -11,6 +11,7 @@ import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart, ComparisonBarChart } from '../ui/ChartComponents';
+import { MRP } from '../../data/budgetConstants';
 
 type Band = { max: number; k1: number; k2: number; description: string };
 
@@ -27,9 +28,9 @@ export default function RecyclingFeeCalculator() {
   // в редакции приказа МЭПР РК от 20.03.2026 № 54 — действует с 07.05.2026. По = базовая ставка ×
   // коэффициент 1 (произведено в РК или ввезено не из России и Беларуси) либо × коэффициент 2
   // (ввоз из России или Беларуси). Сверено дословно с adilet.zan.kz/rus/docs/V2100025100 13.09.2026.
-  const MRP_2026 = 4325;
+  // Базовая ставка — 50 МРП, установленного законом о бюджете на текущий год (budgetConstants).
   const BASE_RATE_MRP = 50;
-  const BASE_RATE_KZT = BASE_RATE_MRP * MRP_2026; // 216 250 ₸
+  const BASE_RATE_KZT = BASE_RATE_MRP * MRP; // 2027: 234 650 ₸
 
   // «С электродвигателями, за исключением ТС с гибридной силовой установкой» — одинаково в п. 1–3
   const ELECTRIC = { k1: 0, k2: 60 };

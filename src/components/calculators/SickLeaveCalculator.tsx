@@ -13,6 +13,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
+import { MRP, BUDGET_YEAR } from '../../data/budgetConstants';
 import {
   AVG_WORKING_DAYS_PER_MONTH,
   MAX_WORKING_DAYS_IN_MONTH,
@@ -32,7 +33,7 @@ export default function SickLeaveCalculator() {
   // и лимит 25 МРП считается по каждому месяцу точно, а не по оценке.
   const [startDate, setStartDate] = useState<string>('');
 
-  const MRP = 4325;
+  // МРП текущего года (budgetConstants): лимит 25 МРП — 2027: 117 325 ₸ в месяц.
   const MAX_BENEFIT_MRP = 25;
   const MONTHLY_LIMIT = MAX_BENEFIT_MRP * MRP;
   const OPV_RATE = 0.10;
@@ -81,7 +82,7 @@ export default function SickLeaveCalculator() {
     let grossBenefit = averageDailyIncome * days;
 
     // Лимит 25 МРП — на пособие за КАЖДЫЙ календарный месяц, а не пропорция по дням
-    // (раньше 25 МРП ÷ 30 × дни резали 5-дневный больничный до 18 021 ₸).
+    // (раньше 25 МРП ÷ 30 × дни резали 5-дневный больничный до 18 021 ₸ при МРП 2026).
     const start = parseIsoDate(startDate);
     const perMonth = start ? splitWorkingDaysByMonth(start, days) : [];
 
@@ -322,8 +323,8 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  min="2026-01-01"
-                  max="2026-12-31"
+                  min={`${BUDGET_YEAR}-01-01`}
+                  max={`${BUDGET_YEAR}-12-31`}
                   className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all"
                 />
                 <p className="text-xs text-gray-500 mt-1">{t('sick-leave.startDateHint')}</p>

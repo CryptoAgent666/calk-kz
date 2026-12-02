@@ -11,6 +11,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart, ProgressBar } from '../ui/ChartComponents';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP } from '../../data/budgetConstants';
 
 // Ориентир по умолчанию: 70% среднего по РК прожиточного минимума за II квартал 2026
 // (67 618 ₸, Бюро национальной статистики) ≈ 47 333 ₸. Официальная черта в регионе — у акимата.
@@ -37,10 +38,9 @@ export default function SocialAssistanceCalculator() {
     incomeShortfall: 0
   };
 
-  // Константы на 2026 год
-  const MRP_2026 = 4325;
+  // Надбавка на ребёнка — по МРП текущего года (budgetConstants)
   const CHILD_BONUS_MRP = 1.5; // 1.5 МРП на ребенка 1-6 лет
-  const CHILD_BONUS_KZT = CHILD_BONUS_MRP * MRP_2026; // 6 487,5 тенге
+  const CHILD_BONUS_KZT = CHILD_BONUS_MRP * MRP; // 2027: 7 039,5 тенге
 
   const calculateASP = () => {
     const totalIncome = parseFloat(quarterlyIncome) || 0;
@@ -107,7 +107,7 @@ export default function SocialAssistanceCalculator() {
   };
 
   const formatMRP = (mrpAmount: number) => {
-    return `${mrpAmount.toLocaleString(NUMBER_LOCALE)} ${t('social-assistance.mrp')} (${formatNumber(mrpAmount * MRP_2026)})`;
+    return `${mrpAmount.toLocaleString(NUMBER_LOCALE)} ${t('social-assistance.mrp')} (${formatNumber(mrpAmount * MRP)})`;
   };
 
 
@@ -223,7 +223,7 @@ export default function SocialAssistanceCalculator() {
                 <li>{t('social-assistance.criterion1')}</li>
                 <li>{t('social-assistance.criterion2', { amount: formatNumber(DEFAULT_POVERTY_LINE) })}</li>
                 <li>{t('social-assistance.criterion3', { amount: formatMRP(CHILD_BONUS_MRP) })}</li>
-                <li>{t('social-assistance.criterion4', { amount: formatNumber(MRP_2026) })}</li>
+                <li>{t('social-assistance.criterion4', { amount: formatNumber(MRP) })}</li>
               </ul>
             </div>
           </div>

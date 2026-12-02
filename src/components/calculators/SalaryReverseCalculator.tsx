@@ -11,6 +11,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP, MZP } from '../../data/budgetConstants';
 
 export default function SalaryReverseCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -18,9 +19,7 @@ export default function SalaryReverseCalculator() {
   const [isResident, setIsResident] = useState<boolean>(true);
   const [isPrimaryJob, setIsPrimaryJob] = useState<boolean>(true);
 
-  // 2026 constants
-  const MZP = 85000;
-  const MRP = 4325;
+  // МРП и МЗП — текущего года (budgetConstants); ставки — НК/Соцкодекс 2026
   const OPV_RATE = 0.10;
   const VOSMS_RATE = 0.02;
   const IPN_RATE_BASE = 0.10;

@@ -15,10 +15,9 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart, TrendLineChart } from '../ui/ChartComponents';
 import { ScenarioComparison } from '../ui/ScenarioComparison';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
-
-// МРП 2026 (Закон о республиканском бюджете). Лимиты микрофинансирования
+// МРП текущего года (закон о бюджете, data/budgetConstants). Лимиты микрофинансирования
 // заданы в МРП, поэтому держим множитель, а не плоские тенге.
-const MRP_2026 = 4325;
+import { MRP } from '../../data/budgetConstants';
 
 /** Потолок регулярного микрокредита с рассрочкой: 1100 МРП.
  *  Требования к осуществлению микрофинансовой деятельности, пост. Правления
@@ -77,7 +76,7 @@ const LOAN_TYPES = {
   online: {
     name: 'microloan.loanTypes.online.name',
     description: 'microloan.loanTypes.online.description',
-    maxAmount: 194625, // 45 МРП — лимит PDL с 2026
+    maxAmount: PDL_CAP_MAX_AMOUNT_MRP * MRP, // 45 МРП — лимит PDL; 2027: 211 185 ₸
     maxTerm: 45,
     termUnit: 'days' as TermUnit,
     typicalRate: { min: 0.1, max: 0.29 }, // менее 0,3% в день и ГЭСВ ≤ 179%
@@ -86,7 +85,7 @@ const LOAN_TYPES = {
   installment: {
     name: 'microloan.loanTypes.installment.name',
     description: 'microloan.loanTypes.installment.description',
-    maxAmount: INSTALLMENT_MAX_MRP * MRP_2026, // 1100 МРП = 4 757 500 ₸
+    maxAmount: INSTALLMENT_MAX_MRP * MRP, // 1100 МРП; 2027: 5 162 300 ₸
     maxTerm: 36,
     termUnit: 'months' as TermUnit,
     typicalRate: { min: 15, max: 38 }, // номинал 38,4% при ежемесячном платеже = ГЭСВ 46%
@@ -202,7 +201,7 @@ ${t('microloan.export.calculator')}: Calk.kz`;
         // прил. 5 п. 3 пп. 2). Кэп накрывает вознаграждение ВМЕСТЕ с комиссиями,
         // поэтому вычитаем комиссию из доступного лимита.
         const capApplies = loanTerm <= PDL_CAP_MAX_TERM_DAYS
-          && loanAmount <= PDL_CAP_MAX_AMOUNT_MRP * MRP_2026;
+          && loanAmount <= PDL_CAP_MAX_AMOUNT_MRP * MRP;
         if (capApplies) {
           const maxExtraPayments = loanAmount * PDL_OVERPAYMENT_CAP_FACTOR;
           totalInterest = Math.min(totalInterest, Math.max(0, maxExtraPayments - loanCommission));

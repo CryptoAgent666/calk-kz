@@ -7,14 +7,15 @@
 // 882 МРП/год — III группа, дети с инвалидностью, участники ВОВ, родители и опекуны детей с инвалидностью.
 export type SocialDeduction = 'none' | '882' | '5000';
 
-export const MZP = 85000;
-export const MRP = 4325;
+// МЗП и МРП — из закона о бюджете текущего года (src/data/budgetConstants.ts).
+import { MZP, MRP } from '../data/budgetConstants';
+export { MZP, MRP };
 export const OPV_RATE = 0.10;
 export const VOSMS_RATE = 0.02;
 export const IPN_RATE_BASE = 0.10;
 export const IPN_RATE_HIGH = 0.15;
-export const IPN_ANNUAL_THRESHOLD = 8500 * MRP; // 36,762,500 тенге/год
-export const IPN_MONTHLY_THRESHOLD = IPN_ANNUAL_THRESHOLD / 12; // ~3,063,542 тенге/мес
+export const IPN_ANNUAL_THRESHOLD = 8500 * MRP; // 2027: 39 890 500 ₸/год
+export const IPN_MONTHLY_THRESHOLD = IPN_ANNUAL_THRESHOLD / 12; // 2027: ~3 324 208 ₸/мес
 export const SO_RATE = 0.05;
 export const OOSMS_RATE = 0.03;
 export const OPVR_RATE = 0.035;

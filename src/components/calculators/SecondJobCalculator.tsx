@@ -11,24 +11,24 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { formatFixed } from '../../utils/localeFormat';
+import { MRP, MZP } from '../../data/budgetConstants';
 
-const MRP_2026 = 4325;
-const MZP_2026 = 85000;
-const STANDARD_DEDUCTION = 30 * MRP_2026; // 129 750 ₸
-const OPV_MAX_BASE = 50 * MZP_2026;
-const VOSMS_MAX_BASE = 20 * MZP_2026;
+// МРП и МЗП — текущего года (budgetConstants).
+const STANDARD_DEDUCTION = 30 * MRP; // 2027: 140 790 ₸
+const OPV_MAX_BASE = 50 * MZP;
+const VOSMS_MAX_BASE = 20 * MZP;
 // Норма ежедневной работы (ТК РК ст. 71 п. 4) — 8 часов; ст. 68 п. 3 разрешает
 // превысить её по совместительству не более чем на 4 часа. Итого 12 часов в сутки.
 const DAILY_NORM_HOURS = 8;
 const DAILY_HOURS_LIMIT = DAILY_NORM_HOURS + 4;
 
 // ИПН здесь — плоские 10%. Ставка 15% применяется к облагаемому доходу свыше
-// 8500 МРП/год (36 762 500 ₸, ~3.06 млн ₸/мес) у одного налогового агента.
+// 8500 МРП/год (2027: 39 890 500 ₸, ~3.32 млн ₸/мес) у одного налогового агента.
 // Ввод ограничен слайдерами (3 млн и 2 млн ₸/мес): облагаемая база каждой
 // работы после ОПВ/ВОСМС/вычета всегда ниже порога, поэтому для внешнего
 // совместительства (разные агенты) 10% точны на всём диапазоне. Для
 // внутреннего порог считается по суммарному доходу у работодателя и достижим
-// только у верхних границ обоих слайдеров одновременно (от ~3.7 млн ₸/мес
+// только у верхних границ обоих слайдеров одновременно (2027: от ~3.9 млн ₸/мес
 // суммарно) — там ИПН занижается на 5% от превышения.
 function calcPrimary(gross: number) {
   const opvBase = Math.min(gross, OPV_MAX_BASE);
@@ -107,7 +107,7 @@ export default function SecondJobCalculator() {
           <h2 className="text-xl font-semibold">{t('second-job.parameters')}</h2>
 
           <RangeSlider label={t('second-job.primarySalary')} value={parseFloat(primary) || 0}
-            onChange={v => setPrimary(String(v))} min={85000} max={3000000} step={5000} formatValue={formatNumber} />
+            onChange={v => setPrimary(String(v))} min={MZP} max={3000000} step={5000} formatValue={formatNumber} />
 
           <RangeSlider label={t('second-job.secondarySalary')} value={parseFloat(secondary) || 0}
             onChange={v => setSecondary(String(v))} min={0} max={2000000} step={5000} formatValue={formatNumber} />

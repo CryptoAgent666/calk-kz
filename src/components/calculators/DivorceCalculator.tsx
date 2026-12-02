@@ -11,14 +11,14 @@ import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { ExportButtons } from '../ui/ExportButtons';
 import { RangeSlider } from '../ui/RangeSlider';
 import { getSources } from '../../data/calculatorSources';
+import { MRP } from '../../data/budgetConstants';
 
-const MRP_2026 = 4325;
 /**
  * Регистрация развода в ЗАГС по взаимному согласию — не госпошлина (в перечне
  * ст. 664 НК-2026 актов гражданского состояния нет), а плата за услугу:
  * 6 900 ₸ без НДС по приказу МЦРИАП от 09.06.2023 № 175/НҚ в ред. от 17.02.2026 № 78/НҚ.
  * Услугу оказывает Госкорпорация, от НДС она не освобождена: при 12 % брали 7 728 ₸,
- * при 16 % к оплате 8 004 ₸. Прежние «2 МРП = 8 650 ₸» ни на чём не основаны.
+ * при 16 % к оплате 8 004 ₸. Прежние «2 МРП» (8 650 ₸ при МРП 2026) ни на чём не основаны.
  */
 const ZAGS_DIVORCE_FEE_NET = 6900;
 const VAT_RATE = 0.16;
@@ -28,7 +28,7 @@ const ZAGS_DIVORCE_FEE = Math.round(ZAGS_DIVORCE_FEE_NET * (1 + VAT_RATE));
  *  (КоБС ст. 17 п. 2) — 345 ₸ без НДС по тому же приказу № 175/НҚ (п. 3 пп. 2), с НДС 16% — 400 ₸. */
 const ZAGS_DIVORCE_FEE_ONE_SPOUSE = Math.round(345 * (1 + VAT_RATE));
 /** Госпошлина с имущественного иска физлица — 1% цены иска, не более 10 000 МРП (ст. 665 п. 1 пп. 1). */
-const PROPERTY_FEE_CAP = 10000 * MRP_2026;
+const PROPERTY_FEE_CAP = 10000 * MRP;
 
 type Mode = 'zags' | 'court';
 
@@ -60,12 +60,12 @@ export default function DivorceCalculator() {
 
   const results = useMemo(() => {
     // ЗАГС — плата за регистрацию 8 004 ₸ с НДС (см. ZAGS_DIVORCE_FEE)
-    // Госпошлина за иск о расторжении брака в суде — 0.3 МРП = 1 297,5 ₸ (ст. 665 п. 1 пп. 5 НК РК)
+    // Госпошлина за иск о расторжении брака в суде — 0.3 МРП (1 407,9 ₸ при МРП 2027) (ст. 665 п. 1 пп. 5 НК РК)
     // Госпошлина за раздел имущества — 1% от цены иска, не более 10 000 МРП; минимума
     // в ст. 665 нет (прежний «мин 0,5 МРП» был выдуман)
     // Нотариус (по желанию) — 5-10 МРП
     // Юрист (по желанию) — от 100 000 ₸
-    const divorceFee = mode === 'zags' ? (spouseSpecialCase ? ZAGS_DIVORCE_FEE_ONE_SPOUSE : ZAGS_DIVORCE_FEE) : 0.3 * MRP_2026;
+    const divorceFee = mode === 'zags' ? (spouseSpecialCase ? ZAGS_DIVORCE_FEE_ONE_SPOUSE : ZAGS_DIVORCE_FEE) : 0.3 * MRP;
     const propValue = parseFloat(propertyValue) || 0;
     const propertyFee = hasPropertyDispute ? Math.min(propValue * 0.01, PROPERTY_FEE_CAP) : 0;
     // Истец по иску о взыскании алиментов ОСВОБОЖДЁН от госпошлины (пп.4 ст.616 НК РК);

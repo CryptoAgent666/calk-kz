@@ -14,6 +14,7 @@ import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import LocalizedLink from '../LocalizedLink';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP, MZP } from '../../data/budgetConstants';
 
 /**
  * СНР для самозанятых 2026 (гл. 77, ст. 718–721 нового НК РК, с 01.01.2026).
@@ -27,15 +28,15 @@ import { NUMBER_LOCALE } from '../../utils/localeFormat';
  * База 4% при платформенной занятости: НПА прямо не уточняют «до или после
  * комиссии» — расчёт от суммы, начисленной исполнителю (см. сноску в UI).
  */
-const MRP_2026 = 4325;
+// МРП и МЗП — текущего года (budgetConstants): лимит и потолок СО считаются по МРП/МЗП
+// месяца получения дохода.
 const LIMIT_MRP = 300;
-const LIMIT_KZT = LIMIT_MRP * MRP_2026; // 1 297 500 ₸/мес
+const LIMIT_KZT = LIMIT_MRP * MRP; // 2027: 1 407 900 ₸/мес
 // Разбивка 4% по компонентам (по 1%)
 const COMPONENTS = ['opv', 'opvr', 'so', 'vosms'] as const;
 // База СО самозанятого — не выше 7 МЗП в месяц (Соцкодекс ст. 101-1 п. 3; для платформ —
 // ст. 102-1 п. 2). ОПВ, ОПВР и ВОСМС ограничены только порогом режима (300 МРП).
-const MZP_2026 = 85000;
-const SO_BASE_CAP = 7 * MZP_2026; // 595 000 ₸
+const SO_BASE_CAP = 7 * MZP; // 2027: 770 000 ₸
 
 type WorkMode = 'direct' | 'platform';
 

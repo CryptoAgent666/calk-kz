@@ -11,6 +11,7 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
+import { MRP_BY_YEAR } from '../../data/budgetConstants';
 
 // Накопленный ИПЦ (база 2015 = 100) по ОФИЦИАЛЬНЫМ СРЕДНЕГОДОВЫМ индексам БНС
 // (stat.gov.kz, таблица «ИПЦ по основным группам», ряд «янв–дек к янв–дек пред. года»):
@@ -33,25 +34,22 @@ const CPI_DATA: Record<number, number> = {
   2026: 277.9
 };
 
-// MRP values by year (tenge)
-const MRP_DATA: Record<number, string> = {
-  2015: '1 982',
-  2016: '2 121',
-  2017: '2 269',
-  2018: '2 405',
-  2019: '2 525',
-  2020: '2 651 / 2 778',
-  2021: '2 917',
-  2022: '3 063 / 3 180',
-  2023: '3 450',
-  2024: '3 692',
-  2025: '3 932',
-  2026: '4 325'
+// МРП по годам — из закона о бюджете (data/budgetConstants). В 2020 и 2022 МРП меняли
+// в середине года (поправки к бюджету), в таблице показываем оба значения.
+const MRP_MIDYEAR: Record<number, number> = { 2020: 2778, 2022: 3180 };
+const formatMrpCell = (year: number): string => {
+  const base = MRP_BY_YEAR[year];
+  if (base == null) return '—';
+  const fmt = (v: number) => v.toLocaleString(NUMBER_LOCALE);
+  return MRP_MIDYEAR[year] ? `${fmt(base)} / ${fmt(MRP_MIDYEAR[year])}` : fmt(base);
 };
 
 const YEARS = Object.keys(CPI_DATA).map(Number);
 const MIN_YEAR = YEARS[0];
 const MAX_YEAR = YEARS[YEARS.length - 1];
+// Таблица МРП идёт дальше ряда ИПЦ: МРП на следующий год известен из закона о бюджете,
+// а ИПЦ за него ещё нет (в ячейке ИПЦ — прочерк).
+const MRP_TABLE_YEARS = Object.keys(MRP_BY_YEAR).map(Number).filter((y) => y >= MIN_YEAR).sort((a, b) => a - b);
 
 export default function InflationCalculator() {
   const { t } = useTranslation('calculators');
@@ -59,7 +57,7 @@ export default function InflationCalculator() {
 
   const [amount, setAmount] = useState<number>(100000);
   const [yearFrom, setYearFrom] = useState<number>(2015);
-  const [yearTo, setYearTo] = useState<number>(2026);
+  const [yearTo, setYearTo] = useState<number>(MAX_YEAR); // последний год ряда ИПЦ (2026; за 2027 данных ещё нет)
   const [showMrpTable, setShowMrpTable] = useState<boolean>(false);
 
   // Результаты считаются СИНХРОННО (useMemo ниже), а не через useState+useEffect:
@@ -359,11 +357,11 @@ export default function InflationCalculator() {
                   </tr>
                 </thead>
                 <tbody>
-                  {YEARS.map((year) => (
+                  {MRP_TABLE_YEARS.map((year) => (
                     <tr key={year} className="border-b border-gray-100 hover:bg-gray-50">
                       <td className="py-2 pr-4 font-medium text-gray-900">{year}</td>
-                      <td className="py-2 pr-4 text-right text-gray-700">{MRP_DATA[year]} \u20B8</td>
-                      <td className="py-2 text-right text-gray-700">{formatFixed(CPI_DATA[year], 1)}</td>
+                      <td className="py-2 pr-4 text-right text-gray-700">{formatMrpCell(year)} \u20B8</td>
+                      <td className="py-2 text-right text-gray-700">{CPI_DATA[year] != null ? formatFixed(CPI_DATA[year], 1) : '—'}</td>
                     </tr>
                   ))}
                 </tbody>
