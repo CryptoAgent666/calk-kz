@@ -26,7 +26,7 @@ const UNITS: Record<Category, { units: UnitMap; base: string }> = {
   },
   volume: {
     base: 'liter',
-    units: { milliliter: 0.001, liter: 1, cubicmeter: 1000, gallon: 3.785411784, cup: 0.24, fluidounce: 0.0295735295625 }
+    units: { milliliter: 0.001, liter: 1, cubicmeter: 1000, gallon: 3.785411784, cup: 0.2365882365, fluidounce: 0.0295735295625 }
   },
   temperature: {
     base: 'celsius',
@@ -105,7 +105,8 @@ export default function UnitConverterCalculator() {
       const [m, e] = r.toExponential(4).split('e');
       return `${Number(m).toLocaleString(NUMBER_LOCALE)} × 10^${Number(e)}`;
     }
-    if (Math.abs(r) < 0.0001) return r.toLocaleString(NUMBER_LOCALE, { maximumSignificantDigits: 6 });
+    // Меньше 1 — значащими цифрами: 1 фут = 0,0003048 км (было 0,000305)
+    if (Math.abs(r) < 1) return r.toLocaleString(NUMBER_LOCALE, { maximumSignificantDigits: 6 });
     return r.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: 6 });
   };
   const inputNumber = parseFloat(value.replace(',', '.'));

@@ -270,7 +270,8 @@ export default function TimeToWordsCalculator() {
       const ampm = hours < 12 ? 'AM' : 'PM';
       const minutesSpoken = minutes === 0 ? '' : ` ${minutes < 10 ? 'oh ' : ''}${minutesWord}`;
       // 24 часа — как в армии и авиации: «zero nine fifteen», «zero one hundred»
-      const hours24Spoken = hours === 0 ? 'zero' : hours < 10 ? `zero ${dict.hours[hours]}` : dict.hours[hours];
+      // Пары цифр: 00:30 — «zero zero thirty», полночь — «zero hundred»
+      const hours24Spoken = hours === 0 ? (minutes === 0 ? 'zero' : 'zero zero') : hours < 10 ? `zero ${dict.hours[hours]}` : dict.hours[hours];
       formal = is12h
         ? `${dict.hours[hour12]}${minutesSpoken} ${ampm}`
         : `${hours24Spoken}${minutes === 0 ? ' hundred' : minutesSpoken}`;
@@ -702,15 +703,10 @@ export default function TimeToWordsCalculator() {
                               otherLangResult += ` ${minutesWord} ${dict.forms.minute}`;
                             }
                           } else {
-                            const hoursWord = dict.hours[hours];
+                            // Как в основном результате: «fourteen thirty», «zero nine oh five», «fourteen hundred»
                             const minutesWord = convertMinutesToWords(minutes, lang.id as 'ru' | 'kz' | 'en');
-                            const hoursForm = getWordFormEn(hours, dict.forms.hour);
-                            const minutesForm = getWordFormEn(minutes, dict.forms.minute);
-
-                            otherLangResult = `${hoursWord} ${hoursForm}`;
-                            if (minutes > 0) {
-                              otherLangResult += ` ${minutesWord} ${minutesForm}`;
-                            }
+                            const h24 = hours === 0 ? (minutes === 0 ? 'zero' : 'zero zero') : hours < 10 ? `zero ${dict.hours[hours]}` : dict.hours[hours];
+                            otherLangResult = minutes === 0 ? `${h24} hundred` : `${h24} ${minutes < 10 ? 'oh ' : ''}${minutesWord}`;
                           }
                         } catch (error) {
                           otherLangResult = t('time-to-words.conversionError');

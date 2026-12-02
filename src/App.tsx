@@ -179,7 +179,9 @@ function App() {
   const searchParams = new URLSearchParams(location.search);
   const searchTerm = searchParams.get('q') || '';
 
-  if (location.pathname.startsWith('/embed/')) {
+  // С префиксом языка тоже: /__kk/embed/<id>/ пререндерится как embed, а без
+  // stripLocalePrefix клиент рисовал на нём Layout с 404 (#418 ×8, до 02.12.2026).
+  if (stripLocalePrefix(normalizePathname(location.pathname)).startsWith('/embed/')) {
     return <EmbedPage />;
   }
 

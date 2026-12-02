@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { calculatorCategories } from '../data/calculators';
+import { useLazyWithoutSuspense } from '../utils/lazyReady';
 
 const parseBooleanParam = (value: string | null, fallback: boolean) => {
   if (value === null) return fallback;
@@ -26,6 +27,13 @@ export default function EmbedPage() {
   const searchParams = new URLSearchParams(location.search);
   const theme = searchParams.get('theme') === 'dark' ? 'dark' : 'light';
   const showHeader = parseBooleanParam(searchParams.get('header'), true);
+  const lazyComponent = calculatorCategories
+    .flatMap(cat => cat.calculators)
+    .find(calc => calc.id === calculatorId)?.component;
+  // Хук — до ранних return. Без обёртки Suspense, если main.tsx уже прогрел чанк:
+  // в пререндеренном снимке нет SSR-маркеров, и любой <Suspense> ломал гидратацию
+  // всех /embed/* (#418/#423 на каждой загрузке, до 02.12.2026).
+  const skipSuspense = useLazyWithoutSuspense(lazyComponent, calculatorId);
 
   if (!calculatorId) {
     return (
@@ -70,6 +78,9 @@ export default function EmbedPage() {
       )}
 
       <main className="px-4 py-4 sm:py-6">
+        {skipSuspense ? (
+          <CalculatorComponent />
+        ) : (
         <Suspense
           fallback={
             <div className="space-y-4 animate-pulse">
@@ -81,6 +92,7 @@ export default function EmbedPage() {
         >
           <CalculatorComponent />
         </Suspense>
+        )}
       </main>
     </div>
   );

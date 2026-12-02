@@ -49,9 +49,11 @@ function catAge(years: number): number {
 
 // Стадия жизни — по возрасту питомца относительно ожидаемой продолжительности жизни (AAHA:
 // пожилой — последние 25% жизни).
-function getLifeStage(years: number, lifespan: number): 'puppy' | 'junior' | 'adult' | 'mature' | 'senior' {
+// Кошки — по AAFP-AAHA Feline Life Stage Guidelines 2021: зрелая 7–10 лет, пожилая старше 10.
+function getLifeStage(years: number, lifespan: number, type: 'dog' | 'cat'): 'puppy' | 'junior' | 'adult' | 'mature' | 'senior' {
   if (years < 1) return 'puppy';
   if (years < 2) return 'junior';
+  if (type === 'cat') return years < 7 ? 'adult' : years <= 10 ? 'mature' : 'senior';
   if (years < lifespan * 0.5) return 'adult';
   if (years < lifespan * 0.75) return 'mature';
   return 'senior';
@@ -77,7 +79,7 @@ export default function PetAgeCalculator() {
 
     const humanAge = type === 'dog' ? dogAge(totalYears, size) : catAge(totalYears);
     const lifespan = lifeExpectancy(type, type === 'dog' ? size : undefined);
-    const stage = getLifeStage(totalYears, lifespan);
+    const stage = getLifeStage(totalYears, lifespan, type);
     const humanLifespan = type === 'dog' ? dogAge(lifespan, size) : catAge(lifespan);
     const progress = Math.min((totalYears / lifespan) * 100, 100);
 
@@ -87,6 +89,8 @@ export default function PetAgeCalculator() {
       lifespan,
       humanLifespan: Math.round(humanLifespan),
       progress: progress.toFixed(1).replace('.', ','),
+      // Ширина полосы — числом: «38,5%» с запятой браузер отбрасывал, полоса была всегда 100%.
+      progressNum: progress,
       totalYears: totalYears.toFixed(1).replace('.', ','),
       totalYearsNum: totalYears,
     };
@@ -164,11 +168,11 @@ export default function PetAgeCalculator() {
                 <span className="text-sm font-semibold">{results.progress}%</span>
               </div>
               <div className="w-full bg-white rounded-full h-3">
-                <div className="bg-amber-500 h-3 rounded-full" style={{ width: `${results.progress}%` }} />
+                <div className="bg-amber-500 h-3 rounded-full" style={{ width: `${results.progressNum}%` }} />
               </div>
             </div>
             <div className="bg-blue-50 rounded-lg p-4 text-sm text-blue-900">
-              💡 {t('pet-age.lifespanNote', { lifespan: results.lifespan, humanLifespan: results.humanLifespan })}
+              💡 {t('pet-age.lifespanNote', { lifespan: results.lifespan, humanLifespan: results.humanLifespan, humanYearsWord: pluralize(i18n.language, results.humanLifespan, 'человеческий год', 'человеческих года', 'человеческих лет') })}
             </div>
           </div>
         )}

@@ -55,7 +55,21 @@ function gradeToLetter(score: number): string {
 }
 
 // GPA в другие системы (США 4.0, традиционная 5-балльная, Великобритания)
-function gpaToUS(gpa: number): string { return formatFixed(gpa, 2); } // US 4.0
+// US 4.0 считается по предметам, а не копирует GPA РК: в США A- = 3,7, B+ = 3,3…,
+// а любой неуд (FX и F) = 0 — у нас FX = 0,5 (приказ № 152).
+function scoreToUSPoints(score: number): number {
+  if (score >= 95) return 4.0;
+  if (score >= 90) return 3.7;
+  if (score >= 85) return 3.3;
+  if (score >= 80) return 3.0;
+  if (score >= 75) return 2.7;
+  if (score >= 70) return 2.3;
+  if (score >= 65) return 2.0;
+  if (score >= 60) return 1.7;
+  if (score >= 55) return 1.3;
+  if (score >= 50) return 1.0;
+  return 0;
+}
 function gpaToRussia5(gpa: number): string {
   // По границам традиционных оценок приказа № 152: A- 3,67 — «5», C+ 2,33 — «4», D 1,0 — «3»
   if (gpa >= 3.67) return '5';
@@ -100,6 +114,7 @@ export default function GPACalculator() {
     let totalPoints = 0;
     let totalCredits = 0;
     let totalScore = 0;
+    let totalUS = 0;
     const valid = subjects.filter(s => s.grade && s.credits);
     valid.forEach(s => {
       const score = Math.min(100, Math.max(0, parseFloat(s.grade) || 0));
@@ -108,6 +123,7 @@ export default function GPACalculator() {
       totalPoints += gpa * credits;
       totalCredits += credits;
       totalScore += score * credits;
+      totalUS += scoreToUSPoints(score) * credits;
     });
 
     if (totalCredits === 0) return null;
@@ -124,6 +140,7 @@ export default function GPACalculator() {
       classification: gpaToClassification(weightedGPA),
       letter: gradeToLetter(avgScore),
       russia5: gpaToRussia5(weightedGPA),
+      us: formatFixed(totalUS / totalCredits, 2),
       uk: gpaToUK(weightedGPA),
     };
   }, [subjects]);
@@ -192,10 +209,10 @@ export default function GPACalculator() {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               <div className="bg-gray-50 rounded-lg p-3 text-center">
                 <div className="text-xs text-gray-600">🇺🇸 US GPA (4,0)</div>
-                <div className="text-xl font-bold">{gpaToUS(results.weightedGPANum)}</div>
+                <div className="text-xl font-bold">{results.us}</div>
               </div>
               <div className="bg-gray-50 rounded-lg p-3 text-center">
-                <div className="text-xs text-gray-600">🇷🇺 {t('gpa.russia5')}</div>
+                <div className="text-xs text-gray-600">🇰🇿 {t('gpa.russia5')}</div>
                 <div className="text-xl font-bold">{results.russia5}</div>
               </div>
               <div className="bg-gray-50 rounded-lg p-3 text-center">

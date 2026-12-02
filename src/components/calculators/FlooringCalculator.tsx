@@ -30,6 +30,27 @@ const MATERIALS: Record<Material, MaterialSpec> = {
 
 type LayingMethod = 'straight' | 'diagonal';
 
+// Линолеум продают рулонами шириной 1,5–5 м с шагом 0,5 м и режут по длине. Отрез = ширина
+// рулона × (длина комнаты + припуск): покупают не «площадь + 5%», а целый кусок, который
+// закрывает комнату с припуском ~5 см с каждой стороны. До 02.12.2026 считалось площадь + 5%
+// (5 × 3,2 м → 16,8 м² вместо отреза 3,5 × 5,1 = 17,85 м²).
+const ROLL_WIDTHS = [1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+const LINO_ALLOWANCE = 0.1; // м на размер (по 5 см с каждой стороны)
+function linoleumCut(l: number, w: number): { rollWidth: number; cutLength: number; strips: number; area: number } {
+  let best: { rollWidth: number; cutLength: number; strips: number; area: number } | null = null;
+  for (const [across, along] of [[w, l], [l, w]]) {
+    for (const rw of ROLL_WIDTHS) {
+      const strips = Math.ceil((across + LINO_ALLOWANCE) / rw - 1e-9);
+      const cutLength = along + LINO_ALLOWANCE;
+      const area = strips * rw * cutLength;
+      // Цельное полотно без стыков важнее небольшой экономии
+      const better = !best || (strips === 1 && best.strips > 1) || (strips <= best.strips && area < best.area - 1e-9) || (strips === best.strips && Math.abs(area - best.area) < 1e-9 && rw > best.rollWidth);
+      if (better) best = { rollWidth: rw, cutLength, strips, area };
+    }
+  }
+  return best!;
+}
+
 export default function FlooringCalculator() {
   const { t } = useTranslation('calculators');
   const [material, setMaterial] = useState<Material>('laminate');
@@ -51,7 +72,8 @@ export default function FlooringCalculator() {
     const methodReserve = method === 'diagonal' && material !== 'linoleum' ? 10 : 0;
     const totalReserve = baseReserve + methodReserve;
 
-    const withReserve = area * (1 + totalReserve / 100);
+    const lino = material === 'linoleum' ? linoleumCut(l, w) : null;
+    const withReserve = lino ? lino.area : area * (1 + totalReserve / 100);
 
     const packArea = parseFloat(customPackArea) || spec.areaPerPack;
     const price = parseFloat(customPrice) || spec.pricePerM2;
@@ -77,6 +99,7 @@ export default function FlooringCalculator() {
       totalReserve,
       packs,
       actualArea: formatFixed(actualArea, 2),
+      lino: lino ? { rollWidth: formatFixed(lino.rollWidth, 1), cutLength: lino.cutLength.toLocaleString('ru-KZ', { maximumFractionDigits: 2 }), strips: lino.strips } : null,
       totalCost: Math.round(totalCost),
       needsUnderlay,
       underlayArea: formatFixed(underlayArea, 2),
@@ -166,6 +189,14 @@ export default function FlooringCalculator() {
               </div>
 
               <div className="space-y-2 text-sm">
+                {results.lino && (
+                  <div className="flex justify-between text-sm">
+                    <span>📏 {t('flooring.rollCut')}</span>
+                    <span className="font-semibold">
+                      {results.lino.strips > 1 ? `${results.lino.strips} × ` : ''}{results.lino.rollWidth} × {results.lino.cutLength} м
+                    </span>
+                  </div>
+                )}
                 {results.packs > 0 && (
                   <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
                     <span>📦 {t('flooring.packs')}</span>
@@ -206,7 +237,9 @@ export default function FlooringCalculator() {
               subtitle: t(`flooring.materials.${material}`),
               sections: [{ title: t('flooring.resultsTitle'), data: [
                 { label: t('flooring.area'), value: `${results.actualArea} м²` },
-                { label: t('flooring.packs'), value: `${results.packs} ${t('flooring.pcs')}` },
+                ...(results.lino
+                  ? [{ label: t('flooring.rollCut'), value: `${results.lino.strips > 1 ? `${results.lino.strips} × ` : ''}${results.lino.rollWidth} × ${results.lino.cutLength} м` }]
+                  : [{ label: t('flooring.packs'), value: `${results.packs} ${t('flooring.pcs')}` }]),
                 { label: t('flooring.materialCost'), value: `${results.totalCost.toLocaleString(NUMBER_LOCALE)} ₸` },
                 { label: t('flooring.grandTotal'), value: `${results.grandTotal.toLocaleString(NUMBER_LOCALE)} ₸` },
               ]}],
