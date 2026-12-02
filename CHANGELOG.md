@@ -15,6 +15,7 @@
 - `bmi`: перевод м ↔ см, у детей нет взрослой шкалы, kk ДСИ; `water-intake`: норма = все напитки; `insulation`: регионы, «уже по норме», 2–12 лет; `alcohol-blood`: ограничения ввода.
 - `concrete-volume`, `currency-converter`, `break-even`, `fair-rental-price`, `sleep`, `zakat`: тексты, QuickAnswer, примеры.
 - LastUpdated 2026-12-02 у 20 калькуляторов; запись на странице «Обновления» (IRR, НДС, кассовый разрыв, хадж 2027).
+Коммит 264c9f8, выложено 02.12.2026 бандлом 20261202073841 (сайт + OTA, deploy-fast через SOCKS-туннель ovh-datahub): 570 страниц, `index-DbLl0PV1.js`, 302/302 URL из sitemap отдают 200, check:ota ok.
 
 ## [2026-12-02] CalkCheck б27: финансы, кредиты, авто и право
 
