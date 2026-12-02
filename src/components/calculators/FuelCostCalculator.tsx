@@ -122,7 +122,7 @@ ${t('fuel-cost.resultsTitle')}:
 ${t('fuel-cost.fuelNeeded')}: ${results.fuelNeeded.toLocaleString(NUMBER_LOCALE)} ${t('fuel-cost.liters')}
 ${t('fuel-cost.tripCost')}: ${formatCurrency(results.tripCost)}
 ${t('fuel-cost.costPerKm')}: ${results.costPerKm.toLocaleString('ru-KZ')} ₸/${t('fuel-cost.km')}
-${t('fuel-cost.monthlyCost')} (22 ${t('fuel-cost.workDays')}): ${formatCurrency(results.monthlyCost)}
+${t('fuel-cost.monthlyCost')}: ${formatCurrency(results.monthlyCost)}
 ${t('fuel-cost.yearlyCost')}: ${formatCurrency(results.yearlyCost)}
 ─────────────────────────────
 calk.kz`;

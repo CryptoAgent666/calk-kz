@@ -99,7 +99,32 @@ function iso(d: Date): string {
 export function isWorkingDay(d: Date): boolean {
   const dow = d.getDay(); // 0=вс, 6=сб
   if (dow === 0 || dow === 6) return false;
+  if (d.getFullYear() >= 2028) return !fixedHolidaysOf(d.getFullYear()).has(iso(d));
   return !NON_WORKING_DAYS.has(iso(d));
+}
+
+/** Праздники с постоянной датой (Закон «О праздниках» в ред. № 306-VIII) — для лет, на которые
+ *  календаря ещё нет: 3-летняя давность почти всегда кончается в 2029+ и без них не переносилась
+ *  с праздника (08.03.2029 — четверг). Праздник на выходном → следующий рабочий день (ст. 5),
+ *  кроме 7 января. Не учтены Курбан-айт (лунный) и переносы постановлением Правительства. */
+const FIXED_HOLIDAYS_MD = ['01-01', '01-02', '01-07', '03-08', '03-15', '03-21', '03-22', '03-23',
+  '05-01', '05-07', '05-09', '07-06', '10-25', '12-16'];
+const fixedHolidayCache = new Map<number, Set<string>>();
+function fixedHolidaysOf(year: number): Set<string> {
+  const cached = fixedHolidayCache.get(year);
+  if (cached) return cached;
+  const off = new Set(FIXED_HOLIDAYS_MD.map(md => `${year}-${md}`));
+  for (const md of FIXED_HOLIDAYS_MD) {
+    if (md === '01-07') continue;
+    const h = new Date(year, +md.slice(0, 2) - 1, +md.slice(3));
+    if (h.getDay() !== 0 && h.getDay() !== 6) continue;
+    const c = new Date(h);
+    do c.setDate(c.getDate() + 1);
+    while (c.getDay() === 0 || c.getDay() === 6 || off.has(iso(c)));
+    off.add(iso(c));
+  }
+  fixedHolidayCache.set(year, off);
+  return off;
 }
 
 /** Рабочие дни в диапазоне [from, to] включительно. */

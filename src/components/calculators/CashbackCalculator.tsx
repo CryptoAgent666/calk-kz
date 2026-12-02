@@ -17,14 +17,23 @@ interface Card {
   annualFee: number;
   cashback: { grocery: number; restaurant: number; fuel: number; online: number; other: number };
   maxMonthly: number; // лимит кэшбека в месяц
+  /** Повышенный процент только в N категориях на выбор клиента — считаем по самым выгодным N. */
+  pickCategories?: number;
+  /** Лимит кэшбэка на одну категорию в месяц. */
+  perCategoryMax?: number;
   bonusNoteKey?: string;
 }
 
+type CategoryKey = keyof Card['cashback'];
+const CATEGORY_KEYS: CategoryKey[] = ['grocery', 'restaurant', 'fuel', 'online', 'other'];
+
 // Ориентиры по обзору BES.media от 24.08.2026 (сверка 26.10.2026): у Kaspi постоянной ставки нет;
-// Halyk Bonus — до 1% на POS Halyk (у партнёров Halyk Club — до 30%), лимит от 30 000;
+// Halyk Bonus — до 1% на POS Halyk (у партнёров Halyk Club — до 30%), по Visa Signature лимит 20 000;
 // Forte — повышенный кэшбэк только в 2 выбранных категориях из 10, всего до 30 000 в месяц
 // (было 100 000 — это лимит ForteSolo); БЦК #bccpay — до 10% в выбранных категориях, лимит 20 000
-// (было 50 000). Jusan Bank в 2025 году переименован в Alatau City Bank, условий «Jusan Bonus» нет — карта убрана.
+// (было 50 000). С 02.12.2026 у Forte и БЦК повышенный процент идёт только в 2 категориях (bank.forte.kz/ru/black:
+// «Рыночный Клиент – 2 категории из 10», 20 000 на категорию; правила #bccpay п. 5.3 — «2 (две) категории
+// из 7»), базового кэшбэка на прочие траты нет; раньше ставки начислялись на все пять категорий сразу. Jusan Bank в 2025 году переименован в Alatau City Bank, условий «Jusan Bonus» нет — карта убрана.
 const CARDS: Card[] = [
   { id: 'kaspiGold', name: 'Kaspi Gold', annualFee: 0,
     cashback: { grocery: 0, restaurant: 0, fuel: 0, online: 0, other: 0 },
@@ -34,13 +43,13 @@ const CARDS: Card[] = [
     maxMonthly: 0, bonusNoteKey: 'cashback.bonusNotes.kaspiRed' },
   { id: 'halykBank', name: 'Halyk Bonus', annualFee: 3000,
     cashback: { grocery: 1, restaurant: 1, fuel: 1, online: 1, other: 1 },
-    maxMonthly: 30000, bonusNoteKey: 'cashback.bonusNotes.halyk' },
-  { id: 'forteBank', name: 'ForteBank Platinum', annualFee: 18000,
-    cashback: { grocery: 5, restaurant: 10, fuel: 5, online: 5, other: 2 },
-    maxMonthly: 30000, bonusNoteKey: 'cashback.bonusNotes.forte' },
-  { id: 'bankCC', name: 'БЦК / BCC Visa Platinum', annualFee: 15000,
-    cashback: { grocery: 4, restaurant: 8, fuel: 3, online: 4, other: 1 },
-    maxMonthly: 20000, bonusNoteKey: 'cashback.bonusNotes.bcc' },
+    maxMonthly: 20000, bonusNoteKey: 'cashback.bonusNotes.halyk' },
+  { id: 'forteBank', name: 'ForteBlack', annualFee: 2000,
+    cashback: { grocery: 5, restaurant: 10, fuel: 5, online: 5, other: 0 },
+    maxMonthly: 30000, pickCategories: 2, perCategoryMax: 20000, bonusNoteKey: 'cashback.bonusNotes.forte' },
+  { id: 'bankCC', name: 'БЦК #bccpay', annualFee: 0,
+    cashback: { grocery: 4, restaurant: 8, fuel: 3, online: 4, other: 0 },
+    maxMonthly: 20000, pickCategories: 2, bonusNoteKey: 'cashback.bonusNotes.bcc' },
 ];
 
 export default function CashbackCalculator() {
@@ -59,19 +68,21 @@ export default function CashbackCalculator() {
     const ot = parseFloat(other) || 0;
     const totalSpending = g + r + f + o + ot;
 
+    const spend: Record<CategoryKey, number> = { grocery: g, restaurant: r, fuel: f, online: o, other: ot };
     const cardResults = CARDS.map(card => {
-      const monthlyCashback =
-        g * card.cashback.grocery / 100 +
-        r * card.cashback.restaurant / 100 +
-        f * card.cashback.fuel / 100 +
-        o * card.cashback.online / 100 +
-        ot * card.cashback.other / 100;
+      const byCategory = CATEGORY_KEYS
+        .map(key => ({ key, amount: Math.min(spend[key] * card.cashback[key] / 100, card.perCategoryMax ?? Infinity) }))
+        .filter(c => c.amount > 0)
+        .sort((a, b) => b.amount - a.amount);
+      const counted = card.pickCategories ? byCategory.slice(0, card.pickCategories) : byCategory;
+      const monthlyCashback = counted.reduce((s, c) => s + c.amount, 0);
 
       const cappedCashback = card.maxMonthly > 0 ? Math.min(monthlyCashback, card.maxMonthly) : monthlyCashback;
       const yearlyCashback = cappedCashback * 12 - card.annualFee;
       return {
         ...card,
         monthlyCashback: Math.round(cappedCashback),
+        picked: card.pickCategories ? counted.map(c => c.key) : [],
         yearlyCashback: Math.round(yearlyCashback),
       };
     }).sort((a, b) => b.yearlyCashback - a.yearlyCashback);
@@ -139,6 +150,7 @@ export default function CashbackCalculator() {
               <div className="text-xs text-gray-600 space-y-0.5">
                 <div>{t('cashback.monthly')}: {formatNumber(card.monthlyCashback)}</div>
                 {card.annualFee > 0 && <div>{t('cashback.fee')}: {formatNumber(card.annualFee)}{t('cashback.perYear')}</div>}
+                {card.picked.length > 0 && <div>{t('cashback.pickedLabel')}: {card.picked.map(k => t(`cashback.${k}`).toLowerCase()).join(', ')}</div>}
                 {card.bonusNoteKey && <div className="italic">ℹ️ {t(card.bonusNoteKey)}</div>}
               </div>
             </div>

@@ -143,7 +143,7 @@ export default function MortgageCalculator() {
       id: 'bcc-standard',
       nameKey: 'calculators:mortgage.program_bcc_name',
       descriptionKey: 'calculators:mortgage.program_bcc_desc',
-      nominalRate: 20.5,
+      nominalRate: 20.55, // bcc.kz 02.12.2026: 20,55–21,85%, ГЭСВ 23,6–24,8%
       minDownPaymentPercent: 20,
       maxTermYears: 15,
       maxLoanAmount: {
@@ -233,8 +233,11 @@ export default function MortgageCalculator() {
 
     const monthlyRate = nominalRate / 100 / 12;
     const numberOfPayments = termYears * 12;
-    const monthlyPayment = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) /
-                          (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
+    // Ставка 0 (свои условия) — без этой ветки 0/0 давало «NaN ₸».
+    const monthlyPayment = monthlyRate === 0
+      ? loanAmount / numberOfPayments
+      : loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) /
+        (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
 
     const totalPayment = monthlyPayment * numberOfPayments;
     const totalInterest = totalPayment - loanAmount;
@@ -415,11 +418,12 @@ export default function MortgageCalculator() {
                   </div>
                   <p className="text-gray-600 text-sm mb-2">{t(program.descriptionKey)}</p>
                   <div className="flex flex-wrap gap-4 text-xs text-gray-500">
-                    <span>• {t('mortgage.downPaymentFrom')} {program.minDownPaymentPercent}%</span>
-                    <span>• {t('mortgage.termUpTo')} {program.maxTermYears} {t('mortgage.years')}</span>
+                    {/* Целые фразы с плейсхолдерами: склейка по русскому порядку слов давала в kk «Мерзімі дейін 25 жыл». */}
+                    <span>• {t('mortgage.cardDownPayment', { p: program.minDownPaymentPercent })}</span>
+                    <span>• {t('mortgage.cardTerm', { n: program.maxTermYears })}</span>
                     {program.maxPropertyPrice
-                      ? <span>• {t('mortgage.priceUpTo')} {formatNumber(program.maxPropertyPrice.almaty)} {t('mortgage.inAlmaty')}</span>
-                      : <span>• {t('mortgage.upTo')} {formatNumber(program.maxLoanAmount.almaty)} {t('mortgage.inAlmaty')}</span>}
+                      ? <span>• {t('mortgage.cardPriceUpTo', { sum: formatNumber(program.maxPropertyPrice.almaty) })}</span>
+                      : <span>• {t('mortgage.cardLoanUpTo', { sum: formatNumber(program.maxLoanAmount.almaty) })}</span>}
                   </div>
                   {program.restrictionsKey && (
                     <div className="mt-2 text-xs text-amber-600 bg-amber-50 p-2 rounded">

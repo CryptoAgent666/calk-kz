@@ -11,6 +11,7 @@ import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
+import { formatFixed } from '../../utils/localeFormat';
 
 interface Preset {
   key: string;
@@ -51,6 +52,7 @@ export default function AutoLeasingCalculator() {
     creditTotal: 0,
     diff: 0,
     leasingBetter: true,
+    vatOnReward: 0,
   };
 
   const computeResults = () => {
@@ -81,10 +83,12 @@ export default function AutoLeasingCalculator() {
     const principal = financed - residualPV;
 
     // Аннуитетный платёж
-    const monthlyPayment =
-      (r > 0
-        ? (principal * r) / (1 - Math.pow(1 + r, -n))
-        : principal / n) + kaskoMonthly;
+    const basePayment = r > 0 ? (principal * r) / (1 - Math.pow(1 + r, -n)) : principal / n;
+    // Освобождение вознаграждения от НДС — только для финансового лизинга на 3 года и больше
+    // (НК ст. 478 п. 1, ст. 213 п. 2). Короче — НДС 16% с вознаграждения ложится в платёж.
+    const reward = basePayment * n + residualAmount - financed;
+    const vatOnReward = n < 36 ? Math.max(0, reward) * 0.16 : 0;
+    const monthlyPayment = basePayment + vatOnReward / n + kaskoMonthly;
 
     const totalPayments = downPaymentAmount + monthlyPayment * n + residualAmount;
     const overpayment = totalPayments - price;
@@ -99,8 +103,19 @@ export default function AutoLeasingCalculator() {
         : creditPrincipal / n) + kaskoMonthly;
     const creditTotal = downPaymentAmount + creditMonthly * n;
 
-    const diff = Math.abs(totalPayments - creditTotal);
-    const leasingBetter = totalPayments < creditTotal;
+    // Сравниваем в сегодняшних деньгах — дисконтируем оба потока по ставке автокредита. Сумма выплат по
+    // лизингу всегда больше из-за выкупа в конце срока; до 02.12.2026 вердикт шёл по этой сумме, и лизинг
+    // под 16% против кредита под 18% выходил «дороже на 373 804 ₸», хотя он дешевле.
+    const disc = (m: number) => (rc > 0 ? Math.pow(1 + rc, -m) : 1);
+    let pvLease = downPaymentAmount + residualAmount * disc(n);
+    let pvCredit = downPaymentAmount;
+    for (let m = 1; m <= n; m++) {
+      pvLease += monthlyPayment * disc(m);
+      pvCredit += creditMonthly * disc(m);
+    }
+    const pvDiff = Math.abs(pvLease - pvCredit) < 1000 ? 0 : Math.abs(pvLease - pvCredit);
+    const diff = pvDiff;
+    const leasingBetter = pvLease < pvCredit;
 
     return {
       downPaymentAmount: Math.round(downPaymentAmount),
@@ -113,6 +128,7 @@ export default function AutoLeasingCalculator() {
       creditTotal: Math.round(creditTotal),
       diff: Math.round(diff),
       leasingBetter,
+      vatOnReward: Math.round(vatOnReward),
     };
   };
 
@@ -154,7 +170,7 @@ export default function AutoLeasingCalculator() {
           { label: t('auto-leasing.monthlyPayment'), value: formatCurrency(results.monthlyPayment) },
           { label: t('auto-leasing.totalPayments'), value: formatCurrency(results.totalPayments) },
           { label: t('auto-leasing.overpayment'), value: formatCurrency(results.overpayment) },
-          { label: t('auto-leasing.effectiveRate'), value: `${results.effectiveRate.toLocaleString('ru-KZ')}%` },
+          { label: t('auto-leasing.effectiveRate'), value: `${formatFixed(results.effectiveRate, 2)}%` },
         ],
       },
       {
@@ -165,7 +181,7 @@ export default function AutoLeasingCalculator() {
         ],
       },
     ],
-    footer: 'calk.kz',
+    footer: t('common:buttons.calculatedOn'),
   });
 
   return (
@@ -467,8 +483,12 @@ export default function AutoLeasingCalculator() {
                       ? `${t('auto-leasing.leasingBetter')}: ${formatCurrency(results.diff)}`
                       : `${t('auto-leasing.creditBetter')}: ${formatCurrency(results.diff)}`}
                 </div>
+                <p className="text-xs text-gray-500">{t('auto-leasing.pvNote')}</p>
                 {annualRate === creditRate && residualPct > 0 && (
                   <p className="text-xs text-gray-500">{t('auto-leasing.sameRateNote')}</p>
+                )}
+                {results.vatOnReward > 0 && (
+                  <p className="text-xs text-amber-700">{t('auto-leasing.vatShortTerm', { sum: formatCurrency(results.vatOnReward) })}</p>
                 )}
               </div>
             </div>

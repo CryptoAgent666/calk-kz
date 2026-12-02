@@ -10170,7 +10170,8 @@
       "status": "current",
       "used_by": [
         "MortgageCompareCalculator",
-        "RentOrBuyCalculator"
+        "RentOrBuyCalculator",
+        "CreditCalculator"
       ],
       "audit_status": "clean",
       "source_url": "https://old.adilet.zan.kz/rus/docs/V2600038605",

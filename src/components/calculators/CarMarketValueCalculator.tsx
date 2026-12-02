@@ -34,7 +34,7 @@ export default function CarMarketValueCalculator() {
 
   const carPresets: CarPreset[] = [
     { id: 'hyundai-tucson', labelKey: 'car-market-value.carHyundaiTucson', price: 18000000 },
-    { id: 'toyota-camry', labelKey: 'car-market-value.carToyotaCamry', price: 22000000 },
+    { id: 'toyota-camry', labelKey: 'car-market-value.carToyotaCamry', price: 18500000 }, // toyotakz.com 02.12.2026: 16,69–20,79 млн, было 22 млн
     { id: 'kia-sportage', labelKey: 'car-market-value.carKiaSportage', price: 17500000 },
     { id: 'vw-polo', labelKey: 'car-market-value.carVwPolo', price: 12000000 },
     { id: 'lada-vesta', labelKey: 'car-market-value.carLadaVesta', price: 8500000 },
@@ -78,6 +78,9 @@ export default function CarMarketValueCalculator() {
       const rate = i === 1 ? 0.20 : i <= 5 ? 0.10 : 0.07;
       depreciated *= (1 - rate);
     }
+    // Машина текущего года тоже уже не новая: в среднем ей полгода — половина нормы 1-го года. Раньше
+    // возраст 0 не давал уценки вовсе, и авто, купленное в январе, в декабре стоило 100% цены нового.
+    if (age === 0) depreciated *= 0.9;
     const minValue = basePrice * MIN_VALUE_RATIO;
     if (depreciated < minValue) depreciated = minValue;
 

@@ -33,9 +33,11 @@ interface CalculationResults {
 export default function RefinancingCalculator() {
   const { t, i18n } = useTranslation('calculators');
   const [remainingBalance, setRemainingBalance] = useState<string>('5000000');
-  const [currentRate, setCurrentRate] = useState<string>('18');
+  const [currentRate, setCurrentRate] = useState<string>('25');
   const [remainingTerm, setRemainingTerm] = useState<string>('60');
-  const [newRate, setNewRate] = useState<string>('12');
+  // Дефолт как в примере «потребкредит 25% → 18%»: до 02.12.2026 стояло 18% → 12%, ниже всех
+  // предложений банков на этой же странице (Halyk от 17,5%, Forte от 17%).
+  const [newRate, setNewRate] = useState<string>('18');
   const [newTerm, setNewTerm] = useState<string>('60');
   const [refinancingCosts, setRefinancingCosts] = useState<string>('0');
 
@@ -578,19 +580,19 @@ ${t('refinancing.export.calculator')}: Calk.kz`;
                 {
                   title: t('refinancing.chart.currentLoan'),
                   data: [
-                    { label: t('refinancing.chart.monthlyPayment'), value: `${results.currentMonthlyPayment.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('refinancing.chart.totalInterest'), value: `${results.currentTotalInterest.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('refinancing.chart.monthlyPayment'), value: `${Math.round(results.currentMonthlyPayment).toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('refinancing.chart.totalInterest'), value: `${Math.round(results.currentTotalInterest).toLocaleString(NUMBER_LOCALE)} ₸` },
                   ]
                 },
                 {
                   title: t('refinancing.chart.refinancing'),
                   data: [
-                    { label: t('refinancing.chart.newPayment'), value: `${results.newMonthlyPayment.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('refinancing.chart.savings'), value: `${results.totalSavings.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('refinancing.chart.newPayment'), value: `${Math.round(results.newMonthlyPayment).toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('refinancing.chart.savings'), value: `${Math.round(results.totalSavings).toLocaleString(NUMBER_LOCALE)} ₸` },
                   ]
                 }
               ],
-              footer: 'calk.kz'
+              footer: t('common:buttons.calculatedOn')
             }}
             filename="refinancing-calculation"
           />

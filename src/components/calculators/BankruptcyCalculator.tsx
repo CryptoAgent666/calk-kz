@@ -53,15 +53,26 @@ export default function BankruptcyCalculator() {
     // План восстановления — не дольше 5 лет (ст. 29 п. 1), поэтому «можно погасить» = за 60 месяцев.
     // Без 12 месяцев подряд без погашения банкротство недоступно (ст. 5 п. 1 пп. 2, ст. 6 п. 2 пп. 3) —
     // раньше такой случай уходил в «Судебное», и для двух исходов на экран выводился сырой ключ перевода.
-    if (debt > 0 && overdue >= 12 && debt <= EXTRA_JUDICIAL_LIMIT && !hasProperty) {
+    // Просрочка свыше 5 лет — внесудебное «несмотря на положения пункта 1» (ст. 5 п. 3): ни сумма долга,
+    // ни имущество не мешают; 1 месяц при долге ≤ 1 600 МРП, иначе обычные 6 (ст. 17 п. 1). До 02.12.2026
+    // ползунок кончался на 60 мес., и эта ветка была недостижима.
+    if (debt > 0 && overdue > 60) {
       procedure = 'extraJudicial';
-      reason = t(overdue > 60 ? 'bankruptcy.reasons.extraJudicialLong' : 'bankruptcy.reasons.extraJudicial');
+      reason = t(debt <= EXTRA_JUDICIAL_LIMIT ? 'bankruptcy.reasons.extraJudicialLong' : 'bankruptcy.reasons.extraJudicialLong6');
+    } else if (debt > 0 && overdue >= 12 && debt <= EXTRA_JUDICIAL_LIMIT && !hasProperty) {
+      procedure = 'extraJudicial';
+      reason = t('bankruptcy.reasons.extraJudicial');
     } else if (debt > 0 && disposableIncome >= debt / 12) {
       procedure = 'none';
       reason = t('bankruptcy.reasons.none');
     } else if (debt > 0 && disposableIncome >= debt / 60) {
       procedure = 'restructuring';
       reason = t('bankruptcy.reasons.restructuring');
+    } else if (debt > 0 && propVal > debt) {
+      // Имущество дороже всех обязательств — основание для восстановления (ст. 6 п. 1); раньше стоимость
+      // имущества вводилась, но в расчёт не шла.
+      procedure = 'restructuring';
+      reason = t('bankruptcy.reasons.restructuringProperty');
     } else if (debt > 0 && overdue >= 12) {
       procedure = 'judicial';
       reason = t('bankruptcy.reasons.judicial');
@@ -75,7 +86,8 @@ export default function BankruptcyCalculator() {
     const costs: Record<Procedure, number> = {
       extraJudicial: 0, // бесплатно через ЦОН / eGov
       judicial: Math.round(6 * MZP + 0.3 * MRP),
-      restructuring: Math.round(0.3 * MRP),
+      // Управляющий работает, пока не утверждён план: план — в течение 2 месяцев (ст. 28 п. 2, ст. 31).
+      restructuring: Math.round(2 * MZP + 0.3 * MRP),
       none: 0,
       notYet: 0,
     };
@@ -118,7 +130,7 @@ export default function BankruptcyCalculator() {
           <RangeSlider label={t('bankruptcy.monthlyExpenses')} value={parseFloat(monthlyExpenses) || 0}
             onChange={v => setMonthlyExpenses(String(v))} min={0} max={2000000} step={10000} formatValue={formatNumber} />
           <RangeSlider label={t('bankruptcy.overdueMonths')} value={parseFloat(overdueMonths) || 0}
-            onChange={v => setOverdueMonths(String(v))} min={0} max={60} step={1} formatValue={v => `${v} ${t('common:exportDoc.monthsShort')}`} />
+            onChange={v => setOverdueMonths(String(v))} min={0} max={120} step={1} formatValue={v => `${v} ${t('common:exportDoc.monthsShort')}`} />
 
           <label className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg cursor-pointer">
             <input type="checkbox" checked={hasProperty} onChange={e => setHasProperty(e.target.checked)} className="h-4 w-4" />
@@ -176,7 +188,7 @@ export default function BankruptcyCalculator() {
           {results.cost > 0 && (
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
               <div className="text-sm text-amber-900">{t('bankruptcy.procedureCost')}</div>
-              <div className="text-2xl font-bold text-amber-700">{results.procedure === 'judicial' ? `${t('bankruptcy.costFrom')} ` : ''}{formatNumber(results.cost)}</div>
+              <div className="text-2xl font-bold text-amber-700">{results.procedure === 'judicial' || results.procedure === 'restructuring' ? `${t('bankruptcy.costFrom')} ` : ''}{formatNumber(results.cost)}</div>
               <div className="text-xs text-amber-800 mt-1">{t(results.procedure === 'judicial' ? 'bankruptcy.costJudicialHint' : 'bankruptcy.costRestructuringHint')}</div>
             </div>
           )}
