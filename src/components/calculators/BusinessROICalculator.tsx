@@ -32,6 +32,8 @@ export default function BusinessROICalculator() {
   // дохода (НК ст. 715, таблица). До 27.10.2026 здесь стоял 0 — соцплатежи терялись (по умолчанию
   // −120 000 ₸ в месяц, ROI 980% вместо 894%). Режим — без работников и до 300 МРП в месяц (ст. 718).
   const SELF_EMPLOYED_INCOME_CAP = 300 * 4325;
+  // Порог обязательной постановки на учёт по НДС — 10 000 МРП за год (НК ст. 99 п. 4 пп. 2), ставка 16%.
+  const VAT_THRESHOLD = 10_000 * 4325;
   const taxOptions: TaxOption[] = [
     { id: 'self-employed', labelKey: 'business-roi.taxSelfEmployed', rate: 0.04 },
     { id: 'simplified', labelKey: 'business-roi.taxSimplified', rate: 0.04 },
@@ -49,6 +51,21 @@ export default function BusinessROICalculator() {
   // Ставка дисконтирования ~ базовая ставка НБРК 15,75% + премия за риск (FAQ: +5–10 п.п.).
   const [discountRate, setDiscountRate] = useState<string>('20');
 
+  // IRR при постоянной годовой прибыли: NPV(r) = −inv + yearly × Σ 1/(1+r)^k = 0, деление пополам.
+  const irrAnnual = (inv: number, yearly: number, years: number) => {
+    const npvAt = (r: number) => {
+      let v = -inv;
+      for (let k = 1; k <= years; k++) v += yearly / Math.pow(1 + r, k);
+      return v;
+    };
+    let lo = -0.99, hi = 100;
+    for (let i = 0; i < 200; i++) {
+      const mid = (lo + hi) / 2;
+      if (npvAt(mid) > 0) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+
   const computeResults = () => {
     const inv = parseFloat(investments) || 0;
     const check = parseFloat(avgCheck) || 0;
@@ -62,9 +79,15 @@ export default function BusinessROICalculator() {
     const grossProfit = monthlyRevenue - expenses;
 
     // Налог: упрощёнка — от выручки (4%); самозанятые — соцплатежи 4% с дохода; ОУР (КПН 20%) — от прибыли
+    // ОУР выше порога: НДС 16% к уплате оцениваем снизу — 16/116 от разницы выручки и расходов, как если бы
+    // все расходы были с входящим НДС (зарплата и прочие расходы без НДС налог только увеличат).
+    // Без этого ОУР с выручкой от 3,6 млн ₸ в месяц выглядел выгоднее упрощёнки.
+    const vatRequired = taxRegime === 'general' && monthlyRevenue * 12 > VAT_THRESHOLD;
+    const vatMin = vatRequired ? Math.max(0, grossProfit) * 16 / 116 : 0;
     let taxAmount = 0;
     if (taxRegime === 'general') {
-      taxAmount = grossProfit > 0 ? grossProfit * taxRate : 0;
+      const kpnBase = grossProfit - vatMin;
+      taxAmount = vatMin + (kpnBase > 0 ? kpnBase * taxRate : 0);
     } else {
       taxAmount = monthlyRevenue * taxRate;
     }
@@ -88,8 +111,7 @@ export default function BusinessROICalculator() {
     }
 
     // Точка безубыточности (клиентов/мес): (расходы + налог_на_выручку) / чек
-    // Для упрощённой/самозанятых: break = expenses / (check × (1 − taxRate))
-    //   (у самозанятых taxRate = 0, поэтому break = expenses / check)
+    // Для упрощённой и самозанятых (4% с дохода): break = expenses / (check × (1 − taxRate))
     // Для ОУР: break = expenses / check (налог берётся с прибыли)
     let breakEvenClients = 0;
     if (check > 0) {
@@ -114,6 +136,9 @@ export default function BusinessROICalculator() {
       monthlyRevenue: Math.round(monthlyRevenue),
       grossProfit: Math.round(grossProfit),
       taxAmount: Math.round(taxAmount),
+      vatRequired,
+      vatMin: Math.round(vatMin),
+      yearlyRevenue: Math.round(monthlyRevenue * 12),
       netMonthlyProfit: Math.round(netMonthlyProfit),
       yearlyProfit: Math.round(yearlyProfit),
       periodProfit: Math.round(periodProfit),
@@ -121,9 +146,11 @@ export default function BusinessROICalculator() {
       roiPercent: Number(roiPercent.toFixed(1)),
       npv: Math.round(npv),
       breakEvenClients: Math.ceil(breakEvenClients),
-      // Годовой эквивалент ROI за период — его сравнивают с годовыми порогами и ставкой вклада.
-      roiAnnual: period > 0 && periodProfit > 0 && inv > 0
-        ? Number(((Math.pow(periodProfit / inv, 1 / period) - 1) * 100).toFixed(1)) : 0,
+      // Годовая доходность — IRR потока «−инвестиции сейчас, +годовая прибыль в конце каждого года».
+      // Её сравнивают с годовыми порогами и ставкой вклада. До 02.12.2026 стояло
+      // (Σприбыль / инв)^(1/n) − 1 — как будто вся прибыль приходит в конце срока: 6,3% вместо 9,7%
+      // в примере «10 млн, 4 млн в год, 3 года», и «0% в год» при убытке.
+      roiAnnual: period > 0 && yearlyProfit > 0 && inv > 0 ? Number((irrAnnual(inv, yearlyProfit, period) * 100).toFixed(1)) : null,
       overSelfEmployedCap: taxRegime === 'self-employed' && monthlyRevenue > SELF_EMPLOYED_INCOME_CAP,
       rating,
     };
@@ -146,8 +173,11 @@ export default function BusinessROICalculator() {
 
   const formatPayback = (months: number) => {
     if (months <= 0) return '—';
-    const years = Math.floor(months / 12);
-    const restMonths = Math.round(months - years * 12);
+    // Сначала округляем до целых месяцев, потом делим на годы: иначе 11,6 мес. → «12 месяцев»,
+    // 23,8 мес. → «1 год 12 месяцев».
+    const totalMonths = Math.max(1, Math.round(months));
+    const years = Math.floor(totalMonths / 12);
+    const restMonths = totalMonths % 12;
     const monthWord = i18n.language === 'kk' ? 'ай' : pluralize(i18n.language, restMonths, 'месяц', 'месяца', 'месяцев');
     const yearWord = i18n.language === 'kk' ? 'жыл' : pluralize(i18n.language, years, 'год', 'года', 'лет');
     if (years === 0) return `${restMonths} ${monthWord}`;
@@ -417,8 +447,8 @@ calk.kz`;
                   {t('business-roi.roi')} ({period} {yearsLabel(period)})
                 </div>
                 <div className="text-2xl font-bold text-blue-700">{results.roiPercent.toLocaleString(NUMBER_LOCALE)}%</div>
-                {period > 1 && (
-                  <div className="text-xs text-blue-600 mt-1">{t('business-roi.roiAnnual', { rate: String(results.roiAnnual).replace('.', ',') })}</div>
+                {period > 1 && results.roiAnnual !== null && (
+                  <div className="text-xs text-blue-600 mt-1">{t('business-roi.roiAnnual', { rate: String(results.roiAnnual).replace('.', ',').replace('-', '−') })}</div>
                 )}
               </div>
               <TrendingUp className="w-8 h-8 text-blue-400" />
@@ -444,6 +474,11 @@ calk.kz`;
                   −{formatCurrency(results.taxAmount)}
                 </span>
               </div>
+              {results.vatRequired && (
+                <div className="text-xs text-amber-800 bg-amber-50 rounded p-2">
+                  {t('business-roi.vatWarning', { revenue: formatCurrency(results.yearlyRevenue), vat: formatCurrency(results.vatMin) })}
+                </div>
+              )}
               <div className="flex justify-between pt-2 border-t border-gray-200">
                 <span className="text-sm font-medium text-gray-900">
                   {t('business-roi.netProfit')}

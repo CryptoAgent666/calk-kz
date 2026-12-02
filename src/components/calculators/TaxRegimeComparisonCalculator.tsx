@@ -131,7 +131,7 @@ export default function TaxRegimeComparisonCalculator() {
   const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
 
   const chartData = useMemo(() => {
-    return results.map((r) => ({
+    return results.filter((r) => r.regimeKey !== 'retail').map((r) => ({
       name: t(`tax-regime.regimes.${r.regimeKey}`),
       value: r.total,
     }));

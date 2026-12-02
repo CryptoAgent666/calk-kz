@@ -1160,7 +1160,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'fair-rental-price',
         title: 'Справедливая цена аренды квартиры',
-        description: 'Рассчёт справедливой месячной и посуточной аренды для 7 городов РК',
+        description: 'Расчёт справедливой месячной и посуточной аренды для 6 городов РК',
         category: 'real-estate',
         icon: 'Key',
         component: React.lazy(() => import('../components/calculators/FairRentalPriceCalculator'))

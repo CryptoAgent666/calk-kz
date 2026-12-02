@@ -550,9 +550,9 @@ export default function RamadanSadaqahCalculator() {
               </div>
               <div>
                 <div className="font-medium text-gray-700">{t('ramadan-sadaqah.calculation')}</div>
-                <div>{t('ramadan-sadaqah.example2Fitr')}</div>
-                <div>{t('ramadan-sadaqah.example2Fidya')}</div>
-                <div>{t('ramadan-sadaqah.example2Total')}</div>
+                <div>{t('ramadan-sadaqah.example2Fitr')}: 4 × {formatNumber(DUMK_FITR_RATE_2026)} = {formatNumber(4 * DUMK_FITR_RATE_2026)}</div>
+                <div>{t('ramadan-sadaqah.example2Fidya')}: 10 × {formatNumber(DUMK_FIDYA_RATE_2026)} = {formatNumber(10 * DUMK_FIDYA_RATE_2026)}</div>
+                <div>{t('ramadan-sadaqah.example2Total')}: {formatNumber(4 * DUMK_FITR_RATE_2026)} + {formatNumber(10 * DUMK_FIDYA_RATE_2026)}</div>
               </div>
               <div>
                 <div className="font-medium text-teal-700">{t('ramadan-sadaqah.toPay')}</div>

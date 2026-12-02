@@ -78,6 +78,7 @@ export default function FIRECalculator() {
         m++;
       }
       return {
+        achieved: b >= fireNumber,
         monthlySaving: Math.round(save * mult),
         years: Number((m / 12).toFixed(1)),
         ageAtFIRE: Number((age + m / 12).toFixed(1)),
@@ -134,7 +135,8 @@ export default function FIRECalculator() {
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">{t('fire.type')}</label>
             <div className="space-y-2">
-              {(['lean', 'regular', 'fat'] as FIREType[]).map(f => (
+              {/* Lean и Regular считались одинаково (4%) — переключатель ничего не менял; выбор теперь по ставке снятия. */}
+              {(['regular', 'fat'] as FIREType[]).map(f => (
                 <button key={f} onClick={() => setFireType(f)}
                   className={`w-full p-3 rounded-lg border text-left ${fireType === f ? 'bg-red-50 border-red-500' : 'bg-white border-gray-300'}`}>
                   <div className="text-sm font-medium">{t(`fire.types.${f}`)}</div>
@@ -195,7 +197,9 @@ export default function FIRECalculator() {
                   {results.scenarios.map((s, idx) => (
                     <div key={idx} className="bg-gray-50 rounded p-2 flex justify-between">
                       <span>{t('fire.saving')}: {formatNumber(s.monthlySaving)}</span>
-                      <span className="font-semibold">{formatFixed(s.years, 1)} {yWord(s.years)} ({formatFixed(s.ageAtFIRE, 1)} {ageWord(s.ageAtFIRE)})</span>
+                      <span className="font-semibold">{s.achieved
+                        ? <>{formatFixed(s.years, 1)} {yWord(s.years)} ({formatFixed(s.ageAtFIRE, 1)} {ageWord(s.ageAtFIRE)})</>
+                        : t('fire.notAchievedShort')}</span>
                     </div>
                   ))}
                 </div>

@@ -49,8 +49,8 @@ export default function AlcoholBloodCalculator() {
     const w = parseFloat(weight) || 0;
     const h = Math.max(0, parseFloat(hours) || 0);
     const grams = drinks.reduce((sum, d) => {
-      const v = parseFloat(d.volume) || 0;
-      const a = parseFloat(d.abv) || 0;
+      const v = Math.max(0, parseFloat(d.volume) || 0);
+      const a = Math.min(100, Math.max(0, parseFloat(d.abv) || 0));
       return sum + v * (a / 100) * ETHANOL_DENSITY;
     }, 0);
     if (w <= 0 || grams <= 0) {

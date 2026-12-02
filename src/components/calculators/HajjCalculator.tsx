@@ -15,10 +15,12 @@ import { QuickAnswer } from '../ui/QuickAnswer';
 type TripType = 'hajj' | 'umra';
 type Package = 'economy' | 'standard' | 'premium';
 
-// Стоимость туров из Казахстана (2026, USD)
+// Стоимость туров из Казахстана (USD). Хадж — сезон 2027: самый дешёвый тур от $6 500, средний $7 500, премиум
+// до $30 000 (informburo.kz 12.11.2026, опрос всех 4 допущенных ДУМК туроператоров). Умра — 2026.
+const KURBAN_USD = 190; // Курбан в Мекке: ~720 SAR (Adahi, вторичные данные 2026)
 const PRICES: Record<TripType, Record<Package, number>> = {
   hajj: {
-    economy: 5500,   // Хадж эконом (15-20 дней, отель 3*)
+    economy: 6500,   // Хадж эконом (15-20 дней, отель 3*)
     standard: 7500,  // Стандарт (отель 4*, ближе к Харам)
     premium: 12000,  // VIP (отель 5*, вид на Каабу)
   },
@@ -34,18 +36,18 @@ export default function HajjCalculator() {
   const [tripType, setTripType] = useState<TripType>('umra');
   const [pkg, setPkg] = useState<Package>('standard');
   const [persons, setPersons] = useState<string>('1');
-  // Курс НБРК на 24.09.2026 — 445,65 ₸/$; поле редактируемое.
-  const [usdRate, setUsdRate] = useState<string>('451'); // курс НБРК на 27.10.2026 — 451,05 ₸
+  // Курс НБРК на 02.12.2026 — 455,58 ₸/$; поле редактируемое.
+  const [usdRate, setUsdRate] = useState<string>('456');
   const [addKurban, setAddKurban] = useState<boolean>(true);
   const [addSouvenirs, setAddSouvenirs] = useState<string>('300'); // USD на сувениры/еду
 
   const results = useMemo(() => {
     const p = parseFloat(persons) || 1;
-    const rate = parseFloat(usdRate) || 451;
+    const rate = parseFloat(usdRate) || 456;
     const basePriceUSD = PRICES[tripType][pkg];
 
     // Дополнительно
-    const kurbanUSD = tripType === 'hajj' && addKurban ? 190 : 0; // Курбан в Мекке: ~720 SAR (Adahi, вторичные данные 2026)
+    const kurbanUSD = tripType === 'hajj' && addKurban ? KURBAN_USD : 0;
     const souvenirsUSD = parseFloat(addSouvenirs) || 0;
     // Виза включена в тур (для КЗ граждан Саудия упростила)
     // Страховка ≈ $30
@@ -55,7 +57,7 @@ export default function HajjCalculator() {
     const totalUSD = perPersonUSD * p;
     const totalKZT = totalUSD * rate;
 
-    // Хадж — по квоте ДУМК (2026: 4000 мест, распределяют туроператоры); умра — круглый год, кроме сезона хаджа
+    // Хадж — по квоте (2027: 4300 мест, 4 туроператора, допущенных ДУМК); умра — круглый год, кроме сезона хаджа
     const waitYears = tripType === 'hajj' ? t('hajj.waitHajjValue') : t('hajj.waitUmraValue');
     // Длительность поездки
     const duration = tripType === 'hajj' ? t('hajj.durationHajjValue') : t('hajj.durationUmraValue');
@@ -140,7 +142,7 @@ export default function HajjCalculator() {
           {tripType === 'hajj' && (
             <label className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg cursor-pointer">
               <input type="checkbox" checked={addKurban} onChange={e => setAddKurban(e.target.checked)} className="h-4 w-4" />
-              <span className="text-sm">{t('hajj.kurbanInMecca')} (+$150)</span>
+              <span className="text-sm">{t('hajj.kurbanInMecca')} (+${KURBAN_USD})</span>
             </label>
           )}
 

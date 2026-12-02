@@ -74,7 +74,7 @@ export default function BMICalculator() {
     if (results.bmi === 0) return null;
 
     return `${t('bmi.yourData')}:
-- ${t('bmi.height')}: ${height} ${heightUnit}
+- ${t('bmi.height')}: ${height} ${heightUnit === 'cm' ? t('bmi.heightUnitCm') : t('bmi.heightUnitM')}
 - ${t('bmi.weight')}: ${weight} ${t('bmi.weightUnit')}
 - ${t('bmi.age')}: ${age} ${t('bmi.ageUnit')}
 - ${t('bmi.gender')}: ${gender === 'male' ? t('bmi.male') : t('bmi.female')}
@@ -202,6 +202,8 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
 
   // Синхронный расчёт: значения готовы уже на ПЕРВОМ рендере, поэтому
   // клиентская разметка совпадает с пререндеренной и гидратация проходит.
+  const isChild = parseInt(age) > 0 && parseInt(age) < 18;
+
   const { results, errors } = useMemo(
     computeBMI,
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -257,7 +259,11 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
                 </label>
                 <div className="flex border border-gray-300 rounded-lg ml-2">
                   <button
-                    onClick={() => setHeightUnit('cm')}
+                    onClick={() => {
+                      // Переводим введённое значение: раньше 175 в режиме «м» давало ошибку и пустой результат.
+                      if (heightUnit === 'm') { const h = parseFloat(height); if (h > 0) setHeight(String(Math.round(h * 100))); }
+                      setHeightUnit('cm');
+                    }}
                     className={`px-3 py-2 text-sm font-medium transition-colors ${
                       heightUnit === 'cm'
                         ? 'bg-blue-500 text-white'
@@ -267,7 +273,10 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
                     {t('bmi.heightUnitCm')}
                   </button>
                   <button
-                    onClick={() => setHeightUnit('m')}
+                    onClick={() => {
+                      if (heightUnit === 'cm') { const h = parseFloat(height); if (h > 0) setHeight(String(Math.round(h) / 100)); }
+                      setHeightUnit('m');
+                    }}
                     className={`px-3 py-2 text-sm font-medium transition-colors ${
                       heightUnit === 'm'
                         ? 'bg-blue-500 text-white'
@@ -285,7 +294,7 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
                 min={heightUnit === 'cm' ? 100 : 1.0}
                 max={heightUnit === 'cm' ? 220 : 2.2}
                 step={heightUnit === 'cm' ? 1 : 0.01}
-                formatValue={(v) => `${v} ${heightUnit}`}
+                formatValue={(v) => `${v} ${heightUnit === 'cm' ? t('bmi.heightUnitCm') : t('bmi.heightUnitM')}`}
                 color="#3b82f6"
               />
               <InputField
@@ -295,7 +304,7 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
                 type="number"
                 placeholder={heightUnit === 'cm' ? t('bmi.heightPlaceholderCm') : t('bmi.heightPlaceholderM')}
                 step={heightUnit === 'cm' ? '1' : '0.01'}
-                suffix={heightUnit}
+                suffix={heightUnit === 'cm' ? t('bmi.heightUnitCm') : t('bmi.heightUnitM')}
                 validation={validateHeight}
               />
             </div>
@@ -407,6 +416,8 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
                 />
               )}
               <div className="space-y-4">
+                {/* До 18 лет взрослая шкала не применяется: категорию, диапазон веса и советы «сбросить N кг» не показываем. */}
+                {!isChild && (
                 <div className="border border-gray-200 rounded-lg p-4">
                   <h3 className="font-semibold text-gray-900 mb-2">{t('bmi.whoClassification')}</h3>
                   <div className={`text-lg font-bold ${getBMIColor(results.bmi)} mb-1`}>
@@ -416,25 +427,15 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
                   <div className="text-sm text-gray-700">{results.healthRisk}</div>
                   <div className="text-xs text-gray-500 mt-2">{t('bmi.asianNote')}</div>
                 </div>
+                )}
 
-                {parseInt(age) > 0 && parseInt(age) < 18 && (
+                {isChild && (
                   <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">
                     {t('bmi.childNote')}
                   </div>
                 )}
 
-                {parseInt(age) > 65 && results.ageAdjustedCategory !== results.category && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <div className="flex items-start space-x-2">
-                      <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                      <div>
-                        <h3 className="font-medium text-blue-900">{t('bmi.ageAdjusted')}</h3>
-                        <p className="text-blue-800 text-sm">{results.ageAdjustedCategory}</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
+                {!isChild && (
                 <div className="bg-green-50 border border-green-200 rounded-lg p-4">
                   <h3 className="font-semibold text-green-900 mb-2">{t('bmi.normalWeightRange')}</h3>
                   <div className="text-green-800">
@@ -453,8 +454,10 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
                     </div>
                   )}
                 </div>
+                )}
               </div>
 
+              {!isChild && (
               <div className="bg-white border border-gray-200 rounded-lg p-4">
                 <h3 className="font-semibold text-gray-900 mb-4">{t('bmi.recommendations')}</h3>
                 <div className="space-y-2">
@@ -466,6 +469,7 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
                   ))}
                 </div>
               </div>
+              )}
             </div>
           ) : (
             <div className="text-center py-6 sm:py-8 text-gray-500">
@@ -575,14 +579,14 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
             title: 'WHO — Obesity and overweight (fact sheet)',
             url: 'https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight',
             description: i18n.language === 'kk'
-              ? 'Дүниежүзілік денсаулық сақтау ұйымы. Ересектердегі салмақ тапшылығын, қалыпты салмақты, артық салмақты және семіздікті жіктеуге арналған ресми ДМИ ауқымдары.'
+              ? 'Дүниежүзілік денсаулық сақтау ұйымы. Ересектердегі салмақ тапшылығын, қалыпты салмақты, артық салмақты және семіздікті жіктеуге арналған ресми ДСИ ауқымдары.'
               : 'World Health Organization. Официальные диапазоны ИМТ для классификации недостатка веса, нормы, избыточного веса и ожирения у взрослых.',
           },
           {
             title: 'CDC — About Adult BMI',
             url: 'https://www.cdc.gov/bmi/adult-calculator/index.html',
             description: i18n.language === 'kk'
-              ? 'Centers for Disease Control and Prevention. 20 жастан асқан ересектер үшін ДМИ есептеу әдістемесі және нәтижелерді түсіндіру.'
+              ? 'Centers for Disease Control and Prevention. 20 жастан асқан ересектер үшін ДСИ есептеу әдістемесі және нәтижелерді түсіндіру.'
               : 'Centers for Disease Control and Prevention. Методология расчёта ИМТ и интерпретация результатов для взрослых старше 20 лет.',
           },
           {
@@ -596,7 +600,7 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
             title: 'NIH NLM — Body mass index: Considerations for practitioners',
             url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10484485/',
             description: i18n.language === 'kk'
-              ? 'Дене массасы индексінің (ДМИ) көрсеткіш ретінде қолданылуы мен шектеулері туралы рецензияланған мақала (бұлшықет пен май, спортшылар, егде адамдар, жүкті әйелдер).'
+              ? 'Дене салмағының индексінің (ДСИ) көрсеткіш ретінде қолданылуы мен шектеулері туралы рецензияланған мақала (бұлшықет пен май, спортшылар, егде адамдар, жүкті әйелдер).'
               : 'Рецензируемая статья о применимости и ограничениях ИМТ как метрики (мышцы vs жир, спортсмены, пожилые, беременные).',
           },
         ]}

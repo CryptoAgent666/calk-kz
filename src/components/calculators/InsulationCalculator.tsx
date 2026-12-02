@@ -159,7 +159,10 @@ export default function InsulationCalculator() {
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
           <h2 className="text-xl font-semibold">{t('insulation.resultsTitle')}</h2>
 
-          {results && (
+          {results && results.thicknessCm === 0 && (
+            <div className="bg-green-50 border border-green-200 rounded-lg p-5 text-green-800">{t('insulation.alreadyOk')}</div>
+          )}
+          {results && results.thicknessCm > 0 && (
             <>
               <div className="bg-gradient-to-r from-cyan-50 to-teal-50 rounded-lg p-6 border border-cyan-200">
                 <div className="text-sm text-gray-600">{t('insulation.thickness')}</div>
@@ -194,7 +197,7 @@ export default function InsulationCalculator() {
                 <div className="text-sm text-green-800">({results.savingsPercent}% {t('insulation.less')})</div>
                 <div className="mt-3 pt-3 border-t border-green-300">
                   <div className="text-sm text-green-900">{t('insulation.payback')}:</div>
-                  <div className="text-2xl font-bold text-green-700">{formatFixed(results.payback, 1)} {t('insulation.years')}</div>
+                  <div className="text-2xl font-bold text-green-700">{formatFixed(results.payback, 1)} {pluralize(i18n.language, results.payback, 'год', 'года', 'лет')}</div>
                 </div>
               </div>
             </>

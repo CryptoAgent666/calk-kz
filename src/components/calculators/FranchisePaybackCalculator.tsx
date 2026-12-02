@@ -97,8 +97,13 @@ export default function FranchisePaybackCalculator() {
     const marketingAmount = (rev * mkt) / 100;
     const feesTotal = royaltyAmount + marketingAmount;
     const grossProfit = rev - op - feesTotal;
-    // Упрощёнка 4% с оборота; ОУР — ТОО, КПН 20% с прибыли (упрощённо)
-    const taxAmount = taxMode === 'simple' ? rev * 0.04 : Math.max(0, grossProfit) * 0.2;
+    // Упрощёнка 4% с оборота (плательщиком НДС не является — НК ст. 99 п. 3 пп. 4); ОУР — ТОО, КПН 20% с прибыли.
+    // ОУР выше порога НДС: НДС 16% к уплате оцениваем снизу — 16/116 от разницы выручки и расходов (как если бы
+    // все расходы, включая роялти, были с входящим НДС). До 02.12.2026 НДС не вычитался вовсе, и все четыре
+    // пресета (84–144 млн ₸ в год) на ОУР окупались быстрее, чем на упрощёнке.
+    const vatRequired = taxMode === 'general' && rev * 12 > VAT_THRESHOLD;
+    const vatMin = vatRequired ? Math.max(0, grossProfit) * 16 / 116 : 0;
+    const taxAmount = taxMode === 'simple' ? rev * 0.04 : vatMin + Math.max(0, grossProfit - vatMin) * 0.2;
     const monthlyProfit = grossProfit - taxAmount;
     const yearlyProfit = monthlyProfit * 12;
     const paybackMonths = monthlyProfit > 0 ? startup / monthlyProfit : 0;
@@ -118,7 +123,8 @@ export default function FranchisePaybackCalculator() {
       roi: Number(roi.toFixed(1)),
       margin: Number(margin.toFixed(1)),
       depositYearly: Math.round(depositYearly),
-      vatRequired: taxMode === 'general' && rev * 12 > VAT_THRESHOLD,
+      vatRequired,
+      vatMin: Math.round(vatMin),
       yearlyRevenue: Math.round(rev * 12),
     };
   };
@@ -176,7 +182,7 @@ export default function FranchisePaybackCalculator() {
             { label: t('franchise-payback.monthlyProfit'), value: formatCurrency(results.monthlyProfit) },
             { label: t('franchise-payback.yearlyProfit'), value: formatCurrency(results.yearlyProfit) },
             { label: t('franchise-payback.paybackMonths'), value: `${dec(results.paybackMonths)} ${t('franchise-payback.months')} (~${paybackYears} ${t('franchise-payback.years')})` },
-            { label: 'ROI', value: `${dec(results.roi)}%` },
+            { label: t('franchise-payback.roiLabel'), value: `${dec(results.roi)}%` },
             { label: t('franchise-payback.margin'), value: `${dec(results.margin)}%` },
             { label: t('franchise-payback.depositCompare'), value: `${formatCurrency(results.depositYearly)} (${DEPOSIT_RATE}%)` },
           ],
@@ -373,11 +379,11 @@ export default function FranchisePaybackCalculator() {
             {/* Royalty + marketing fees */}
             <div className="bg-gray-50 rounded-lg p-4">
               <div className="flex justify-between items-center mb-1">
-                <div className="text-sm text-gray-600">{t('franchise-payback.royalty')}</div>
+                <div className="text-sm text-gray-600">{t('franchise-payback.monthlyRoyalty')}</div>
                 <div className="text-sm font-semibold text-gray-900">{formatCurrency(results.royaltyAmount)}</div>
               </div>
               <div className="flex justify-between items-center mb-1">
-                <div className="text-sm text-gray-600">{t('franchise-payback.marketingFee')}</div>
+                <div className="text-sm text-gray-600">{t('franchise-payback.monthlyMarketing')}</div>
                 <div className="text-sm font-semibold text-gray-900">{formatCurrency(results.marketingAmount)}</div>
               </div>
               <div className="flex justify-between items-center pt-2 border-t border-gray-200">
@@ -399,7 +405,7 @@ export default function FranchisePaybackCalculator() {
             {results.vatRequired && (
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800 flex gap-2">
                 <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                <span>{t('franchise-payback.vatWarning', { revenue: formatCurrency(results.yearlyRevenue) })}</span>
+                <span>{t('franchise-payback.vatWarning', { revenue: formatCurrency(results.yearlyRevenue), vat: formatCurrency(results.vatMin) })}</span>
               </div>
             )}
 
@@ -419,7 +425,7 @@ export default function FranchisePaybackCalculator() {
                 <span className="text-xl font-bold text-green-700">{formatCurrency(results.yearlyProfit)}</span>
               </div>
               <div className="flex justify-between items-center text-sm">
-                <span className="text-green-700">ROI</span>
+                <span className="text-green-700">{t('franchise-payback.roiLabel')}</span>
                 <span className="font-bold text-green-800">{dec(results.roi)}%</span>
               </div>
             </div>
