@@ -19,23 +19,23 @@ const MRP_2026 = 4_325;
 // Очередь 1: дети, супруг, родители
 // Очередь 2: братья/сёстры, бабушки/дедушки
 // Очередь 3: дяди/тёти
-// Обязательная доля — не менее 1/2 от законной доли (ст. 1069)
+// Калькулятор делит по закону. Обязательная доля (ст. 1069) возникает только при завещании —
+// о ней предупреждает текст под результатом; поле hasMandatoryShare и состояние hasWill не использовались.
 
 interface Heir {
   id: string;
   labelKey: string;
   queue: number;
-  hasMandatoryShare: boolean; // имеет право на обязательную долю
 }
 
 const heirTypes: Heir[] = [
-  { id: 'spouse', labelKey: 'inheritance.heirs.spouse', queue: 1, hasMandatoryShare: true },
-  { id: 'children', labelKey: 'inheritance.heirs.children', queue: 1, hasMandatoryShare: false },
-  { id: 'minorChildren', labelKey: 'inheritance.heirs.minorChildren', queue: 1, hasMandatoryShare: true },
-  { id: 'parents', labelKey: 'inheritance.heirs.parents', queue: 1, hasMandatoryShare: true },
-  { id: 'siblings', labelKey: 'inheritance.heirs.siblings', queue: 2, hasMandatoryShare: false },
-  { id: 'grandparents', labelKey: 'inheritance.heirs.grandparents', queue: 2, hasMandatoryShare: false },
-  { id: 'unclesAunts', labelKey: 'inheritance.heirs.unclesAunts', queue: 3, hasMandatoryShare: false },
+  { id: 'spouse', labelKey: 'inheritance.heirs.spouse', queue: 1 },
+  { id: 'children', labelKey: 'inheritance.heirs.children', queue: 1 },
+  { id: 'minorChildren', labelKey: 'inheritance.heirs.minorChildren', queue: 1 },
+  { id: 'parents', labelKey: 'inheritance.heirs.parents', queue: 1 },
+  { id: 'siblings', labelKey: 'inheritance.heirs.siblings', queue: 2 },
+  { id: 'grandparents', labelKey: 'inheritance.heirs.grandparents', queue: 2 },
+  { id: 'unclesAunts', labelKey: 'inheritance.heirs.unclesAunts', queue: 3 },
 ];
 
 export default function InheritanceCalculator() {
@@ -43,7 +43,6 @@ export default function InheritanceCalculator() {
 
   const [estateValue, setEstateValue] = useState<string>('30000000');
   const [isMaritalProperty, setIsMaritalProperty] = useState(true); // совместно нажитое
-  const [hasWill, setHasWill] = useState(false);
   const [heirCounts, setHeirCounts] = useState<Record<string, number>>({
     spouse: 1,
     children: 2,

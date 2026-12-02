@@ -13,6 +13,15 @@ import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { NUMBER_LOCALE, decimalComma } from '../../utils/localeFormat';
 
+// Базовая ставка НБРК, % годовых (15,75% с 27.10.2026). ⚠️ Меняется вместе с nbrk_base_rate.
+const NBRK_BASE_RATE = 15.75;
+// Дневные ставки в процентах: пеня по налогам — 1,25 × базовая / 365 (НК ст. 5 пп. 2),
+// законная неустойка — базовая / 365 (ГК ст. 353 п. 1).
+const EXACT_DAILY_RATES: Record<string, number> = {
+  tax: (1.25 * NBRK_BASE_RATE) / 365,
+  legal: NBRK_BASE_RATE / 365,
+};
+
 export default function PenaltyCalculator() {
   const { t, i18n } = useTranslation('calculators');
   const [debtAmount, setDebtAmount] = useState<string>('100000');
@@ -88,7 +97,9 @@ export default function PenaltyCalculator() {
     if (penaltyType !== 'custom') {
       const selectedType = penaltyTypes.find(type => type.id === penaltyType);
       if (selectedType && selectedType.rate) {
-        rate = parseFloat(selectedType.rate);
+        // Пеня по налогам и законная неустойка — точные доли базовой ставки, а не округлённые
+        // строки «0.0539»/«0.0432» из словаря: на 100 000 ₸ за 30 дней 1 618 ₸, а не 1 617.
+        rate = EXACT_DAILY_RATES[penaltyType] ?? parseFloat(selectedType.rate);
       }
     }
 
@@ -366,8 +377,8 @@ export default function PenaltyCalculator() {
               <div><strong>{t('penalty.overdueLabel')}</strong> 30 {t('penalty.days')}</div>
               <div><strong>{t('penalty.rateLabel')}</strong> 0,0539{t('penalty.perDay')}</div>
               <div className="border-t pt-2">
-                <div><strong>{t('penalty.penaltyLabel')}</strong> 100 000 × 0,0539% × 30 = 1 617 ₸</div>
-                <div><strong>{t('penalty.toPayLabel')}</strong> 101 617 ₸</div>
+                <div><strong>{t('penalty.penaltyLabel')}</strong> 100 000 × 1,25 × 15,75% / 365 × 30 = 1 618 ₸</div>
+                <div><strong>{t('penalty.toPayLabel')}</strong> 101 618 ₸</div>
               </div>
             </div>
           </div>
@@ -379,8 +390,8 @@ export default function PenaltyCalculator() {
               <div><strong>{t('penalty.overdueLabel')}</strong> 45 {t('penalty.days')}</div>
               <div><strong>{t('penalty.rateLabel')}</strong> 0,05{t('penalty.perDay')}</div>
               <div className="border-t pt-2">
-                <div><strong>{t('penalty.penaltyLabel')}</strong> 25 000 × 0,05% × 45 = 562 ₸</div>
-                <div><strong>{t('penalty.toPayLabel')}</strong> 25 562 ₸</div>
+                <div><strong>{t('penalty.penaltyLabel')}</strong> 25 000 × 0,05% × 45 = 563 ₸</div>
+                <div><strong>{t('penalty.toPayLabel')}</strong> 25 563 ₸</div>
               </div>
             </div>
           </div>

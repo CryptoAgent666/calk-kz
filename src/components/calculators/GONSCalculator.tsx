@@ -13,10 +13,25 @@ import { TaxPieChart, TrendLineChart } from '../ui/ChartComponents';
 import { ScenarioComparison } from '../ui/ScenarioComparison';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
 
+const BUDGET_YEAR = 2026; // в ветке 2027 — из data/budgetConstants
+
 // Та же модель, что и у основного расчёта ниже: вознаграждение банка на среднегодовой остаток,
 // госпремия = ставка × фактический остаток вклада (взносы, вознаграждение банка и прошлые
 // премии — ст. 12 п. 2–3 закона), но не более 100 МРП за год.
 // Используется для примеров, чтобы их цифры не расходились с калькулятором.
+/**
+ * Вознаграждение банка за год. Закон о ГОНС ст. 10 п. 1: «с ежемесячной капитализацией»; минимальная
+ * ставка задана как ЭФФЕКТИВНАЯ (п. 3), поэтому годовая ставка r уже включает капитализацию: остаток на
+ * начало года растёт ровно на r, а пополнение k-го месяца (в конце месяца) — на (1 + r)^((12 − k)/12) − 1.
+ * Раньше пополнения считались по среднему остатку × r (простые проценты) — чуть меньше.
+ */
+function yearBankReward(balance: number, monthly: number, ratePct: number): number {
+  const r = ratePct / 100;
+  let reward = balance * r;
+  for (let k = 1; k <= 12; k++) reward += monthly * (Math.pow(1 + r, (12 - k) / 12) - 1);
+  return reward;
+}
+
 function simulateGONS(initial: number, monthly: number, years: number, bankRatePct: number, premiumRate: number) {
   const maxPremium = 100 * 4325;
   let balance = initial;
@@ -26,7 +41,7 @@ function simulateGONS(initial: number, monthly: number, years: number, bankRateP
   for (let y = 1; y <= years; y++) {
     const yearly = monthly * 12;
     contributions += yearly;
-    const reward = (balance + yearly / 2) * (bankRatePct / 100);
+    const reward = yearBankReward(balance, monthly, bankRatePct);
     bank += reward;
     const p = Math.min((balance + yearly + reward) * premiumRate, maxPremium);
     premium += p;
@@ -121,9 +136,8 @@ export default function GONSCalculator() {
       const yearlyContributions = monthly * 12;
       totalContributions += yearlyContributions;
 
-      // Среднегодовой баланс для расчета банковского вознаграждения
-      const averageBalance = currentBalance + (yearlyContributions / 2);
-      const yearlyBankReward = averageBalance * annualBankRate;
+      // Вознаграждение с ежемесячной капитализацией по эффективной ставке (ст. 10 Закона о ГОНС)
+      const yearlyBankReward = yearBankReward(currentBalance, monthly, annualBankRate * 100);
       totalBankReward += yearlyBankReward;
 
       // Госпремия = ставка × фактически накопленный остаток на 1 января — вместе с
@@ -772,7 +786,7 @@ export default function GONSCalculator() {
                 {t('gons.infoRelevance')}
               </h3>
               <p className="text-amber-800 text-sm">
-                {t('gons.infoRelevanceDescription')}
+                {t('gons.infoRelevanceDescription', { year: BUDGET_YEAR })}
               </p>
             </div>
           </div>
