@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toIsoDateLocal } from '../../utils/workingTime';
+import { toIsoDateLocal, isWorkingDay } from '../../utils/workingTime';
 import { Calendar, Calculator, Plus, Minus, Clock, Info, RotateCcw, Copy, Download, ArrowRight, CalendarDays, BarChart3 } from 'lucide-react';
 import { FAQSection } from '../ui/FAQSection';
 import { ExpertBlock } from '../ui/ExpertBlock';
@@ -86,6 +86,13 @@ export default function DateCalculator() {
     return `${n.toLocaleString(NUMBER_LOCALE)} ${word}`;
   };
 
+  // «1 год 11 месяцев 30 дней» — как в блоке «Точная разница» на экране
+  const exactText = () => [
+    results.yearsDifference > 0 && unit(results.yearsDifference, 'years'),
+    results.monthsDifference > 0 && unit(results.monthsDifference, 'months'),
+    results.exactDays > 0 && unit(results.exactDays, 'days'),
+  ].filter(Boolean).join(' ');
+
   const MONTHS_RU_GENITIVE = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
   const monthNames = [
     t('date-calculator.january'),
@@ -151,7 +158,10 @@ export default function DateCalculator() {
     // По-русски после числа — родительный падеж («27 сентября»), в ключах i18n — именительный.
     const monthName = monthNames[resultDate.getMonth()];
     const monthInDate = i18n.language === 'kk' ? monthName.toLowerCase() : MONTHS_RU_GENITIVE[resultDate.getMonth()];
-    const resultDateFormatted = `${resultDate.getDate()} ${monthInDate} ${resultDate.getFullYear()} (${dayOfWeek})`;
+    // kk: «2026 жылғы 2 желтоқсан», ru: «2 декабря 2026»
+    const resultDateFormatted = i18n.language === 'kk'
+      ? `${resultDate.getFullYear()} жылғы ${resultDate.getDate()} ${monthInDate} (${dayOfWeek})`
+      : `${resultDate.getDate()} ${monthInDate} ${resultDate.getFullYear()} (${dayOfWeek})`;
 
     const isLeapYear = (year: number) => (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
     const yearInfo = isLeapYear(resultDate.getFullYear()) ?
@@ -175,7 +185,7 @@ export default function DateCalculator() {
       warnings.push(t('date-calculator.differentMonth'));
     }
 
-    if (isWeekend) {
+    if (!isWorkingDay(resultDate)) {
       warnings.push(t('date-calculator.weekendWarning'));
     }
 
@@ -230,7 +240,10 @@ export default function DateCalculator() {
     const monthsDifference = totalMonths - yearsDifference * 12;
     const exactDays = Math.round((laterDate.getTime() - addMonthsClamped(earlierDate, totalMonths).getTime()) / DAY_MS);
 
-    const diffDescription = `${t('date-calculator.from')} ${date1.toLocaleDateString('ru-RU')} ${t('date-calculator.to')} ${date2.toLocaleDateString('ru-RU')}`;
+    // В kk «бастап/дейін» — послелоги с падежом после даты, проще и вернее диапазон через тире
+    const diffDescription = i18n.language === 'kk'
+      ? `${date1.toLocaleDateString('ru-RU')} – ${date2.toLocaleDateString('ru-RU')}`
+      : `${t('date-calculator.from')} ${date1.toLocaleDateString('ru-RU')} ${t('date-calculator.to')} ${date2.toLocaleDateString('ru-RU')}`;
 
     setResults(prev => ({
       ...prev,
@@ -297,9 +310,9 @@ export default function DateCalculator() {
   const copyResult = () => {
     let content = '';
     if (calculateDifference && results.diffDescription) {
-      content = `${results.diffDescription}\n${t('date-calculator.differenceLabel')} ${results.daysDifference} ${t('date-calculator.daysText')} (${results.weeksDifference} ${t('date-calculator.weeksText')})`;
+      content = `${results.diffDescription}\n${t('date-calculator.differenceLabel')} ${unit(results.daysDifference, 'days')} (${unit(results.weeksDifference, 'weeks')})`;
       if (results.yearsDifference > 0 || results.monthsDifference > 0) {
-        content += `\n${t('date-calculator.exactDifference')}: ${results.yearsDifference} ${t('date-calculator.yearsText')} ${results.monthsDifference} ${t('date-calculator.monthsText')}`;
+        content += `\n${t('date-calculator.exactDifference')}: ${exactText()}`;
       }
     } else if (results.resultDateFormatted) {
       const periodStr = [
@@ -311,7 +324,7 @@ export default function DateCalculator() {
       content = `${operation === 'add' ? t('date-calculator.add') : t('date-calculator.subtract')} ${periodStr}\n`;
       content += `${t('date-calculator.startDate')}: ${parseLocal(startDate).toLocaleDateString('ru-RU')}\n`;
       content += `${t('date-calculator.result')}: ${results.resultDateFormatted}\n`;
-      content += `${t('date-calculator.totalChange')}: ${results.totalDaysChanged} ${t('date-calculator.daysText')}`;
+      content += `${t('date-calculator.totalChange')}: ${unit(results.totalDaysChanged, 'days')}`;
     }
 
     if (content) {
@@ -326,10 +339,10 @@ export default function DateCalculator() {
       if (calculateDifference) {
         content += `${t('date-calculator.differenceBetweenDates')}\n`;
         content += `${results.diffDescription}\n`;
-        content += `${t('date-calculator.differenceLabel')} ${results.daysDifference} ${t('date-calculator.daysText')}\n`;
-        content += `${t('date-calculator.inWeeks')}: ${results.weeksDifference} ${t('date-calculator.weeksText')}\n`;
+        content += `${t('date-calculator.differenceLabel')} ${unit(results.daysDifference, 'days')}\n`;
+        content += `${t('date-calculator.inWeeks')}: ${unit(results.weeksDifference, 'weeks')}\n`;
         if (results.yearsDifference > 0 || results.monthsDifference > 0) {
-          content += `${t('date-calculator.exactDifference')}: ${results.yearsDifference} ${t('date-calculator.yearsText')} ${results.monthsDifference} ${t('date-calculator.monthsText')}\n`;
+          content += `${t('date-calculator.exactDifference')}: ${exactText()}\n`;
         }
       } else {
         const periodStr = [
@@ -342,7 +355,7 @@ export default function DateCalculator() {
         content += `${t('date-calculator.startDate')}: ${parseLocal(startDate).toLocaleDateString('ru-RU')}\n`;
         content += `${t('date-calculator.period')}: ${periodStr}\n`;
         content += `${t('date-calculator.result')}: ${results.resultDateFormatted}\n`;
-        content += `${t('date-calculator.totalChange')}: ${results.totalDaysChanged} ${t('date-calculator.daysText')}\n`;
+        content += `${t('date-calculator.totalChange')}: ${unit(results.totalDaysChanged, 'days')}\n`;
         content += `${results.yearInfo}\n`;
       }
 
@@ -989,7 +1002,7 @@ export default function DateCalculator() {
       </div>
 
       {/* Экспорт результатов */}
-      {results && results.resultDate && (
+      {results && (calculateDifference ? results.diffDescription : results.resultDate) && (
         <div className="mt-8">
           <ExportButtons
             data={{
@@ -998,10 +1011,16 @@ export default function DateCalculator() {
               sections: [
                 {
                   title: t('date-calculator.resultLabel'),
-                  data: [
+                  // В режиме «Разница между датами» — разница, а не дата из режима сложения
+                  data: calculateDifference ? [
+                    { label: t('date-calculator.differenceBetweenDates'), value: results.diffDescription },
+                    { label: t('date-calculator.totalDays'), value: unit(results.daysDifference, 'days') },
+                    { label: t('date-calculator.inWeeks'), value: unit(results.weeksDifference, 'weeks') },
+                    ...(exactText() ? [{ label: t('date-calculator.exactDifference'), value: exactText() }] : []),
+                  ] : [
                     { label: t('date-calculator.operation'), value: operation === 'add' ? t('date-calculator.add') : t('date-calculator.subtract') },
-                    { label: t('date-calculator.result'), value: results.resultDate },
-                    { label: t('date-calculator.totalDays'), value: `${results.totalDaysChanged || 0}` },
+                    { label: t('date-calculator.result'), value: results.resultDateFormatted || results.resultDate },
+                    { label: t('date-calculator.totalDays'), value: unit(results.totalDaysChanged || 0, 'days') },
                   ]
                 }
               ],

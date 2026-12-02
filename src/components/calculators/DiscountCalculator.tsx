@@ -756,7 +756,8 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
               <h2 className="text-lg sm:text-xl font-semibold text-gray-900 mb-4 sm:mb-6">{t('discount.result')}</h2>
 
-              {results.finalPrice > 0 ? (
+              {/* Скидка 100% — законный итог 0 ₸ */}
+              {results.finalPrice > 0 || results.discountAmount > 0 ? (
                 <div className="space-y-4 sm:space-y-6">
                   <div className="bg-gradient-to-r from-orange-50 to-red-50 rounded-lg p-4 sm:p-6">
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-2 sm:space-y-0 mb-2">
@@ -779,7 +780,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
 
                     <div className="flex flex-col sm:flex-row sm:justify-between py-2 border-b border-gray-100 space-y-1 sm:space-y-0">
                       <span className="text-sm text-gray-600">{t('discount.discountSize')}</span>
-                      <span className="font-semibold text-orange-600 text-sm">{Math.min(100, Math.max(0, parseFloat(discountPercent) || 0))}%</span>
+                      <span className="font-semibold text-orange-600 text-sm">{formatPercent(Math.min(100, Math.max(0, parseFloat(discountPercent.replace(',', '.')) || 0)))}</span>
                     </div>
 
                     <div className="flex flex-col sm:flex-row sm:justify-between py-2 space-y-1 sm:space-y-0">
@@ -1241,13 +1242,13 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
           <ExportButtons
             data={{
               title: t('discount.exportDoc.title'),
-              subtitle: `${t('discount.exportDoc.discount')} ${discountPercentValue}%`,
+              subtitle: `${t('discount.exportDoc.discount')} ${formatPercent(discountPercentValue)}`,
               sections: [
                 {
                   title: t('common:exportDoc.calculation'),
                   data: [
                     { label: t('discount.exportDoc.originalPrice'), value: formatNumber(originalPriceValue) },
-                    { label: t('discount.exportDoc.discount'), value: `${discountPercentValue}%` },
+                    { label: t('discount.exportDoc.discount'), value: formatPercent(discountPercentValue) },
                     { label: t('discount.exportDoc.discountAmount'), value: formatNumber(results.discountAmount) },
                     { label: t('discount.exportDoc.finalPrice'), value: formatNumber(results.finalPrice) },
                   ]

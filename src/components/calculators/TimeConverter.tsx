@@ -100,7 +100,8 @@ export default function TimeConverter() {
     const s = toMinutes(start);
     const e = toMinutes(end);
     if (s === null || e === null) return null;
-    const overnight = e < s;
+    // Конец раньше начала — через полночь; конец = начало — суточная смена 24 ч (было 0 ч).
+    const overnight = e <= s;
     const gross = (overnight ? e + 1440 : e) - s;
     const br = Math.max(0, Math.round(parseNum(breakMin || '0') || 0));
     const net = Math.max(0, gross - br);
