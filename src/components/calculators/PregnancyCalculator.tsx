@@ -12,6 +12,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { ProgressBar } from '../ui/ChartComponents';
 import { pluralize } from '../../utils/pluralize';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { NextSteps } from '../ui/NextSteps';
 
 export default function PregnancyCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -467,6 +468,8 @@ export default function PregnancyCalculator() {
           )}
         </div>
       </div>
+
+      <NextSteps calculatorId="pregnancy" />
 
       {/* Week Development Info */}
       {results.weekInfo.title && results.currentWeek >= 4 && (

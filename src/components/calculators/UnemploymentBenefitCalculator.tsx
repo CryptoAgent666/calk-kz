@@ -14,6 +14,7 @@ import { QuickAnswer } from '../ui/QuickAnswer';
 // МЗП текущего года (закон о бюджете) — из одного места, budgetConstants: при смене года
 // предел дохода и максимум выплаты не останутся на прошлогоднем уровне.
 import { MZP } from '../../data/budgetConstants';
+import { NextSteps } from '../ui/NextSteps';
 
 /** Объект исчисления соц. отчислений ограничен 7 МЗП. */
 const SO_INCOME_CAP_MZP = 7;
@@ -341,6 +342,8 @@ export default function UnemploymentBenefitCalculator() {
           )}
         </div>
       </div>
+
+      <NextSteps calculatorId="unemployment" />
 
       {/* Coefficients Table */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">

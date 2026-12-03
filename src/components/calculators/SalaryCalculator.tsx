@@ -24,6 +24,7 @@ import {
   type SalaryResult,
   type SalaryTotals, type Disability } from '../../utils/salary2026';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
+import { NextSteps } from '../ui/NextSteps';
 
 // Константы и формула расчёта (МЗП, МРП, пол СО 1 МЗП по ст. 245 СК, вычеты ст. 403/404 НК)
 // живут в utils/salary2026.ts — одна функция считает и одиночный расчёт, и таблицу сотрудников.
@@ -483,6 +484,8 @@ ${totalsText}`;
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="salary" />
 
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('salary.expensesSummary')}</h2>

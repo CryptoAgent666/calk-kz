@@ -11,6 +11,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { formatFixed, NUMBER_LOCALE } from '../../utils/localeFormat';
+import { NextSteps } from '../ui/NextSteps';
 
 // Базовые цены за м² по городам и зонам (₸, 2026)
 interface CityPrices {
@@ -454,6 +455,8 @@ export default function ApartmentValuationCalculator() {
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="apartment-valuation" />
 
       {/* Export */}
       <div className="mt-8">

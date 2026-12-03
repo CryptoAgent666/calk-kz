@@ -14,6 +14,7 @@ import { formatFixed } from '../../utils/localeFormat';
 import { MRP, MZP } from '../../data/budgetConstants';
 import { PageGuide } from '../ui/PageGuide';
 import { teacherSalaryGuide } from '../../data/guides/teacher-salary';
+import { NextSteps } from '../ui/NextSteps';
 
 // БДО (базовый должностной оклад) = 17 697 ₸ (Постановление Правительства РК № 1193 от 31.12.2015; не индексировался
 // с 2016; сверено на 2026, на 2027 изменений БДО не найдено — перепроверить после 01.01.2027).
@@ -522,6 +523,8 @@ export default function TeacherSalaryCalculator() {
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="teacher-salary" />
 
       {/* Export */}
       <div className="mt-8">

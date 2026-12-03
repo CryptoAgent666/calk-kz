@@ -12,6 +12,7 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { formatFixed } from '../../utils/localeFormat';
+import { NextSteps } from '../ui/NextSteps';
 
 export default function EarlyRepaymentCalculator() {
   const { t } = useTranslation('calculators');
@@ -463,6 +464,8 @@ export default function EarlyRepaymentCalculator() {
           )}
         </div>
       </div>
+
+      <NextSteps calculatorId="early-repayment" />
 
       {/* Kazakhstan law info section */}
       <div className="mt-8 bg-gradient-to-r from-amber-50 to-yellow-50 rounded-xl shadow-sm border border-amber-200 p-6">

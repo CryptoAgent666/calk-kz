@@ -23,6 +23,7 @@ import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { NextSteps } from '../ui/NextSteps';
 
 type CalculationType = 'percentOf' | 'percentFrom' | 'percentChange' | 'findBase';
 
@@ -549,6 +550,8 @@ export default function PercentageCalculator() {
           <ExportButtons data={exportData} filename="percentage-calculation" />
         </div>
       )}
+
+      <NextSteps calculatorId="percentage" />
 
       <CalculatorExamples calculatorId="percentage" />
 

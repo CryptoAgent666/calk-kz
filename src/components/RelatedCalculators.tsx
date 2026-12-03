@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Calculator, ChevronRight } from 'lucide-react';
 import { calculatorCategories } from '../data/calculators';
+import { getNextSteps } from '../data/nextSteps';
 import { getIcon } from '../utils/iconMap';
 import LocalizedLink from './LocalizedLink';
 
@@ -46,19 +47,34 @@ export default function RelatedCalculators({
       const currentCategory = currentCalculator?.category;
 
       if (currentCategory) {
-        // Сначала берем калькуляторы из той же категории
-        const sameCategoryCalculators = availableCalculators
-          .filter(calc => calc.category === currentCategory)
-          .slice(0, 3);
-        
-        relatedCalculators = [...sameCategoryCalculators];
-        
+        // Не повторяем то, что уже предложено в «Что посчитать дальше» под результатом,
+        // и берём соседей по списку категории, начиная со следующего за текущим. Раньше у всех
+        // страниц категории здесь стояли одни и те же первые три калькулятора.
+        const shown = new Set(getNextSteps(currentCalculatorId).map(s => s.id));
+        const rotate = <T,>(list: T[], start: number) => list.slice(start).concat(list.slice(0, start));
+        const categoryList = allCalculators.filter(calc => calc.category === currentCategory);
+        const ownIndex = Math.max(categoryList.findIndex(calc => calc.id === currentCalculatorId), 0);
+        const seen = new Set<string>([currentCalculatorId, ...shown]);
+        const pick = (list: typeof allCalculators, count: number) => {
+          const out: typeof allCalculators = [];
+          for (const calc of list) {
+            if (out.length >= count) break;
+            if (seen.has(calc.id)) continue;
+            seen.add(calc.id);
+            out.push(calc);
+          }
+          return out;
+        };
+
+        relatedCalculators = pick(rotate(categoryList, ownIndex + 1), 3);
+
         // Если недостаточно, добавляем из других категорий
         if (relatedCalculators.length < 4) {
-          const otherCalculators = availableCalculators
-            .filter(calc => calc.category !== currentCategory)
-            .slice(0, 4 - relatedCalculators.length);
-          relatedCalculators = [...relatedCalculators, ...otherCalculators];
+          const others = allCalculators.filter(calc => calc.category !== currentCategory);
+          relatedCalculators = [
+            ...relatedCalculators,
+            ...pick(rotate(others, ownIndex % Math.max(others.length, 1)), 4 - relatedCalculators.length),
+          ];
         }
       }
     } else {

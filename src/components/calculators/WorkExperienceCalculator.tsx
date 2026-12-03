@@ -11,6 +11,7 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { parseIsoDate } from '../../utils/workingTime';
+import { NextSteps } from '../ui/NextSteps';
 
 /**
  * Трудовой стаж: суммирование периодов работы по кадровой методике —
@@ -204,6 +205,8 @@ export default function WorkExperienceCalculator() {
           />
         </div>
       )}
+
+      <NextSteps calculatorId="work-experience" />
 
       <CalculatorExamples calculatorId="work-experience" />
       <MethodologySection calculatorId="work-experience" />

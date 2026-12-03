@@ -15,6 +15,7 @@ import { ScenarioComparison } from '../ui/ScenarioComparison';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
 import { pluralize } from '../../utils/pluralize';
+import { NextSteps } from '../ui/NextSteps';
 
 export default function DepositCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -501,6 +502,8 @@ ${results.capitalizationBonus > 0 ? `- ${t('deposit.additionalIncome')}: ${forma
           />
         </div>
       )}
+
+      <NextSteps calculatorId="deposit" />
 
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('deposit.examplesTitle')}</h2>

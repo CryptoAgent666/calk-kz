@@ -13,6 +13,7 @@ import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { MRP, BUDGET_YEAR } from '../../data/budgetConstants';
+import { NextSteps } from '../ui/NextSteps';
 
 // Единые ставки для легковых авто — товаров для личного пользования (ПТД, ТК ЕАЭС ст. 260, 266):
 // Решение Совета ЕЭК от 20.12.2017 № 107, прил. 2, табл. 2, п. 3 (ред. 24.02.2026 № 35). Единый платёж
@@ -530,6 +531,8 @@ export default function CustomsClearanceCalculator() {
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="customs-clearance" />
 
       {/* Additional Info */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">

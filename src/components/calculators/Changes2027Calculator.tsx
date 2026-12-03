@@ -9,6 +9,7 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import LocalizedLink from '../LocalizedLink';
+import { NextSteps } from '../ui/NextSteps';
 
 const MRP_2026 = 4325;
 const MRP_2027 = 4693;
@@ -131,6 +132,8 @@ export default function Changes2027Calculator() {
           </article>
         ))}
       </div>
+
+      <NextSteps calculatorId="changes-2027" />
 
       <FAQSection
         items={[1, 2, 3, 4, 5].map((k) => ({ question: t(`changes-2027.faq.q${k}`), answer: t(`changes-2027.faq.a${k}`) }))}

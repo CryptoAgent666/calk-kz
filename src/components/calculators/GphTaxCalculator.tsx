@@ -14,6 +14,7 @@ import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { MRP, MZP } from '../../data/budgetConstants';
+import { NextSteps } from '../ui/NextSteps';
 
 /**
  * Налоги по договору ГПХ (физлицо-исполнитель без ИП); МРП и МЗП — из budgetConstants.
@@ -259,6 +260,8 @@ ${t('gph-tax.results')}:
           />
         </div>
       )}
+
+      <NextSteps calculatorId="gph-tax" />
 
       <CalculatorExamples calculatorId="gph-tax" />
       <MethodologySection calculatorId="gph-tax" />

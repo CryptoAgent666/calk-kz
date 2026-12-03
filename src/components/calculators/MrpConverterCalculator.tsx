@@ -12,6 +12,7 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { MRP, MZP, MRP_BY_YEAR, MZP_BY_YEAR, BUDGET_YEAR } from '../../data/budgetConstants';
+import { NextSteps } from '../ui/NextSteps';
 
 /**
  * МРП/МЗП-конвертер: N МРП (МЗП) → тенге и обратно. SEO-страница под запросы
@@ -239,6 +240,8 @@ export default function MrpConverterCalculator() {
           />
         </div>
       )}
+
+      <NextSteps calculatorId="mrp-converter" />
 
       <CalculatorExamples calculatorId="mrp-converter" />
       <MethodologySection calculatorId="mrp-converter" />

@@ -26,6 +26,7 @@ import { QuickAnswer } from '../ui/QuickAnswer';
 import { pluralize } from '../../utils/pluralize';
 import { PageGuide } from '../ui/PageGuide';
 import { insurancePremiumGuide } from '../../data/guides/insurance-premium';
+import { NextSteps } from '../ui/NextSteps';
 
 interface Driver {
   id: string;
@@ -703,6 +704,8 @@ export default function InsuranceCalculator() {
           </button>
         )}
       </div>
+
+      <NextSteps calculatorId="insurance-premium" />
 
       {/* Formula Info */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">

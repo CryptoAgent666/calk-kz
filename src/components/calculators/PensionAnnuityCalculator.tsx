@@ -15,6 +15,7 @@ import { ScenarioComparison } from '../ui/ScenarioComparison';
 import { pluralize } from '../../utils/pluralize';
 import { decimalComma, NUMBER_LOCALE } from '../../utils/localeFormat';
 import { PM, BUDGET_YEAR, MIN_PENSION } from '../../data/budgetConstants';
+import { NextSteps } from '../ui/NextSteps';
 
 export default function PensionAnnuityCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -534,6 +535,8 @@ export default function PensionAnnuityCalculator() {
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="pension-annuity" />
 
       {/* Comparison Section */}
       {results.isSufficientForAnnuity && (

@@ -16,6 +16,7 @@ import { EmbedWidget } from '../ui/EmbedWidget';
 import { SOCIAL_DEDUCTION_ANNUAL, type SocialDeduction } from '../../utils/salary2026';
 import { formatFixed, NUMBER_LOCALE } from '../../utils/localeFormat';
 import { MZP, MRP } from '../../data/budgetConstants';
+import { NextSteps } from '../ui/NextSteps';
 
 export default function IncomeTaxCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -481,6 +482,8 @@ ${results.standardDeduction > 0 ? `- ${t('income-tax.standardDeduction')}: ${for
           </div>
         </div>
       )}
+
+      <NextSteps calculatorId="income-tax" />
 
       {/* Сравнение сценариев */}
       <ScenarioComparison

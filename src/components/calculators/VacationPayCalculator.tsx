@@ -14,6 +14,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { MRP, MZP, BUDGET_YEAR } from '../../data/budgetConstants';
+import { NextSteps } from '../ui/NextSteps';
 
 export default function VacationPayCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -411,6 +412,8 @@ export default function VacationPayCalculator() {
           )}
         </div>
       </div>
+
+      <NextSteps calculatorId="vacation-pay" />
 
       {/* Legislative info section */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">

@@ -12,6 +12,7 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { NextSteps } from '../ui/NextSteps';
 
 /**
  * Тарифы для населения (1 группа потребителей), ₸/м³ с НДС 16% — сверено
@@ -452,6 +453,8 @@ export default function WaterBillCalculator() {
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="water" />
 
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('water.tariffComparison')} ({t('water.year2026')})</h2>

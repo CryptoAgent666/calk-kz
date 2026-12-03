@@ -14,6 +14,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { NextSteps } from '../ui/NextSteps';
 
 interface YearlyData {
   year: number;
@@ -544,6 +545,8 @@ ${results.yearlyData.map(data =>
           </div>
         </div>
       )}
+
+      <NextSteps calculatorId="compound-interest" />
 
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
         <h2 className="text-lg sm:text-xl font-semibold text-gray-900 mb-4 sm:mb-6">{t('compound-interest.investmentOpportunitiesKZ')}</h2>

@@ -12,6 +12,7 @@ import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { CALENDAR_YEARS, isNonWorkingHolidayIso, parseIsoDate } from '../../utils/workingTime';
 import { BUDGET_YEAR } from '../../data/budgetConstants';
+import { NextSteps } from '../ui/NextSteps';
 
 /**
  * Производственный календарь РК: рабочие дни/часы между датами + годовая норма.
@@ -239,6 +240,8 @@ ${t('production-calendar.results')}:
           />
         </div>
       )}
+
+      <NextSteps calculatorId="production-calendar" />
 
       <CalculatorExamples calculatorId="production-calendar" />
       <MethodologySection calculatorId="production-calendar" />

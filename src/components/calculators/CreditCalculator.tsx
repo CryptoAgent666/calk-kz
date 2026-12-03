@@ -15,6 +15,7 @@ import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { ScenarioComparison } from '../ui/ScenarioComparison';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { formatFixed } from '../../utils/localeFormat';
+import { NextSteps } from '../ui/NextSteps';
 
 export default function CreditCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -445,6 +446,8 @@ ${results.payments.length > 12 ? `${t('credit.andMore')} ${results.payments.leng
           )}
         </div>
       )}
+
+      <NextSteps calculatorId="credit" />
 
       {/* Сравнение сценариев */}
       <ScenarioComparison

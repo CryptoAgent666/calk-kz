@@ -19,6 +19,7 @@ import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
 // на 2027–2029 годы, ст. 11 пп. 1, — не общий МРП (ст. 8). Выплаты из ГФСС считаются от МЗП
 // текущего года (потолок 7 МЗП).
 import { MZP, BENEFIT_MRP } from '../../data/budgetConstants';
+import { NextSteps } from '../ui/NextSteps';
 
 // Продолжительность отпуска по беременности и родам, ст. 99 ТК РК (дни / 30 = коэффициент):
 //   обычные — 126 (70+56); осложнённые/оперативные или 2+ детей — 140 (+14);
@@ -587,6 +588,8 @@ export default function MaternityBenefitsCalculator() {
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="maternity-benefits" />
 
       {/* Important Information */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
