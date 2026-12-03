@@ -12,6 +12,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { RangeSlider } from '../ui/RangeSlider';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { NextSteps } from '../ui/NextSteps';
 
 type TripType = 'domestic' | 'foreign';
 type DomesticCity = 'capital' | 'regional' | 'other' | 'rural';
@@ -348,6 +349,8 @@ export default function BusinessTripCalculator() {
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="business-trip" />
 
       <div className="mt-8">
         <ExportButtons

@@ -8,6 +8,7 @@ import { EmbedWidget } from '../ui/EmbedWidget';
 import { ExportButtons } from '../ui/ExportButtons';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { wordsToNumber } from '../../utils/wordsToNumber';
+import { NextSteps } from '../ui/NextSteps';
 
 interface ConversionResult {
   words: string;
@@ -971,6 +972,8 @@ export default function NumberToWordsCalculator() {
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="number-to-words" />
 
       {/* Обратный режим: пропись → цифры */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">

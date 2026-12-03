@@ -13,6 +13,7 @@ import { TaxPieChart } from '../ui/ChartComponents';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { pluralize } from '../../utils/pluralize';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { NextSteps } from '../ui/NextSteps';
 
 export default function CaloriesCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -494,6 +495,8 @@ export default function CaloriesCalculator() {
           </div>
         </div>
       )}
+
+      <NextSteps calculatorId="calories" />
 
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('calories.formulaTitle')}</h2>

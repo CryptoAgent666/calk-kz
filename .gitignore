@@ -82,3 +82,6 @@ public/build-version.json
 android/keystore.properties
 android/local.properties
 *.jks
+
+# Состояние деплоя (хэши страниц для IndexNow)
+.deploy/

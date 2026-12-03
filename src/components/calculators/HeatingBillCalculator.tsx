@@ -9,6 +9,7 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { formatFixed } from '../../utils/localeFormat';
+import { NextSteps } from '../ui/NextSteps';
 
 interface MonthlyNorm {
   month: string;
@@ -537,6 +538,8 @@ export default function HeatingBillCalculator() {
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="heating" />
 
       {!hasMeter && (
         <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">

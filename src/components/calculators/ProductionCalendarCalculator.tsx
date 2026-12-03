@@ -10,6 +10,7 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { NextSteps } from '../ui/NextSteps';
 
 /**
  * Производственный календарь РК 2026: рабочие дни/часы между датами + норма.
@@ -250,6 +251,8 @@ ${t('production-calendar.results')}:
           />
         </div>
       )}
+
+      <NextSteps calculatorId="production-calendar" />
 
       <CalculatorExamples calculatorId="production-calendar" />
       <MethodologySection calculatorId="production-calendar" />

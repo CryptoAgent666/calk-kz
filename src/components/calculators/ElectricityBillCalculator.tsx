@@ -12,6 +12,7 @@ import { EmbedWidget } from '../ui/EmbedWidget';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
 import { getSources } from '../../data/calculatorSources';
+import { NextSteps } from '../ui/NextSteps';
 
 /** Пороги уровня — на ОДНОГО проживающего; для квартиры умножаются на число проживающих. */
 interface TariffTier {
@@ -416,6 +417,8 @@ export default function ElectricityBillCalculator() {
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="electricity" />
 
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('electricity.tariffComparison')} ({t('electricity.year2026')})</h2>

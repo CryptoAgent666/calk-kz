@@ -14,6 +14,7 @@ import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { PageGuide } from '../ui/PageGuide';
 import { vehicleTaxGuide } from '../../data/guides/vehicle-tax';
+import { NextSteps } from '../ui/NextSteps';
 
 export default function VehicleTaxCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -386,6 +387,8 @@ export default function VehicleTaxCalculator() {
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="vehicle-tax" />
 
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('vehicle-tax.currentRates')}</h2>

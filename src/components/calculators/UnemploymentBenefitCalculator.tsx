@@ -11,6 +11,7 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { NextSteps } from '../ui/NextSteps';
 
 /** МЗП 2026 (закон о республиканском бюджете). Именованной константой, а не
  *  литералом в выражении: при смене МЗП поиск по MZP_2026 обязан находить
@@ -330,6 +331,8 @@ export default function UnemploymentBenefitCalculator() {
           )}
         </div>
       </div>
+
+      <NextSteps calculatorId="unemployment" />
 
       {/* Coefficients Table */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">

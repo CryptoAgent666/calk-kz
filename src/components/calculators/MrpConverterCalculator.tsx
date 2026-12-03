@@ -11,6 +11,7 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { NextSteps } from '../ui/NextSteps';
 
 /**
  * МРП/МЗП-конвертер: N МРП (МЗП) → тенге и обратно. SEO-страница под запросы
@@ -243,6 +244,8 @@ export default function MrpConverterCalculator() {
           />
         </div>
       )}
+
+      <NextSteps calculatorId="mrp-converter" />
 
       <CalculatorExamples calculatorId="mrp-converter" />
       <MethodologySection calculatorId="mrp-converter" />

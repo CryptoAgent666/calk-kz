@@ -22,6 +22,7 @@ import {
   splitWorkingDaysByMonth,
   type MonthWorkingDays,
 } from '../../utils/workingTime';
+import { NextSteps } from '../ui/NextSteps';
 
 export default function SickLeaveCalculator() {
   const { t } = useTranslation('calculators');
@@ -603,6 +604,8 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="sick-leave" />
 
       {/* FAQ */}
       <PageGuide guide={sickLeaveGuide} />

@@ -9,6 +9,7 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart, ComparisonBarChart } from '../ui/ChartComponents';
 import { formatFixed } from '../../utils/localeFormat';
+import { NextSteps } from '../ui/NextSteps';
 
 interface CityGasData {
   id: string;
@@ -410,6 +411,8 @@ export default function GasBillCalculator() {
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="gas" />
 
       {/* Диаграмма сравнения тарифов */}
       <div className="mt-8">

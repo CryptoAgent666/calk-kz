@@ -52,14 +52,14 @@ LFTP_CLEANUP
 }
 trap cleanup EXIT
 
-echo "[1/4] Пакую dist ($HTML_COUNT страниц)..."
+echo "[1/5] Пакую dist ($HTML_COUNT страниц)..."
 ( cd "$DIST" && zip -qr "$ZIP_LOCAL" . -x "app-updates/*" )
 echo "      $(du -h "$ZIP_LOCAL" | cut -f1) → $ZIP_NAME"
 
 sed -e "s/__TOKEN_HASH__/$TOKEN_HASH/" -e "s/__ZIP_NAME__/$ZIP_NAME/" \
   scripts/deploy-extract.php.tpl > "$EXTRACT_LOCAL"
 
-echo "[2/4] Заливаю пакет и экстрактор (FTP, один поток)..."
+echo "[2/5] Заливаю пакет и экстрактор (FTP, один поток)..."
 lftp <<LFTP_UPLOAD
 $LFTP_TLS
 set net:timeout 60
@@ -70,7 +70,7 @@ put "$EXTRACT_LOCAL" -o $FTP_REMOTE_DIR/$EXTRACT_NAME
 quit
 LFTP_UPLOAD
 
-echo "[3/4] Распаковка на сервере..."
+echo "[3/5] Распаковка на сервере..."
 # Пакет заливается по IP ($FTP_HOST), а экстрактор дёргается по имени — если
 # резолвер на машине отдаёт по calk.kz что-то другое, POST уходит на ЧУЖОЙ хост
 # и возвращает мусор (09.09.2026 локальный DNS отдавал малформед-пакет, запрос
@@ -86,11 +86,17 @@ RESP=$(curl -sS -m 300 $RESOLVE_OPT -X POST --data-urlencode "token=$TOKEN" "htt
 echo "      ответ: $RESP"
 echo "$RESP" | grep -q '"ok":true' || { echo "ОШИБКА распаковки — прод НЕ обновлён консистентно, прогоните ./deploy.sh"; exit 1; }
 
-echo "[4/4] Публикую OTA-бандл..."
+echo "[4/5] Публикую OTA-бандл..."
 if npm run --silent publish:app; then
   echo "OTA bundle published."
 else
   echo "WARNING: OTA publish failed — сайт задеплоен, приложения обновятся после успешного publish:app."
+fi
+
+echo "[5/5] IndexNow: изменившиеся страницы → Яндекс и api.indexnow.org..."
+# Не роняет деплой: сайт уже обновлён. Состояние — .deploy/indexnow-hashes.json (вне git).
+if ! node scripts/indexnow-changed.mjs; then
+  echo "WARNING: IndexNow не отправлен — повторится при следующем деплое (или: node scripts/indexnow-changed.mjs)."
 fi
 
 echo "DEPLOY-FAST OK"

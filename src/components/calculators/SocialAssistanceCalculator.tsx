@@ -13,6 +13,7 @@ import { QuickAnswer } from '../ui/QuickAnswer';
 import { PageGuide } from '../ui/PageGuide';
 import { socialAssistanceGuide } from '../../data/guides/social-assistance';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { NextSteps } from '../ui/NextSteps';
 
 // Ориентир по умолчанию: 70% среднего по РК прожиточного минимума за II квартал 2026
 // (67 618 ₸, Бюро национальной статистики) ≈ 47 333 ₸. Официальная черта в регионе — у акимата.
@@ -350,6 +351,8 @@ export default function SocialAssistanceCalculator() {
           )}
         </div>
       </div>
+
+      <NextSteps calculatorId="social-assistance" />
 
       {/* Where to find the official poverty line */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">

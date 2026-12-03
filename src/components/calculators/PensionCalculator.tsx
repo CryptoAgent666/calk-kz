@@ -16,6 +16,7 @@ import { PageGuide } from '../ui/PageGuide';
 import { pensionGuide } from '../../data/guides/pension';
 import { NUMBER_LOCALE, decimalComma } from '../../utils/localeFormat';
 import { pluralizeRu } from '../../utils/pluralize';
+import { NextSteps } from '../ui/NextSteps';
 
 export default function PensionCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -430,6 +431,8 @@ ${results.estimatedAccumulationsAtRetirement > 0 ? `- ${t('pension.estimatedAccu
           )}
         </div>
       </div>
+
+      <NextSteps calculatorId="pension" />
 
       {/* Information Section */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">

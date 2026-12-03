@@ -14,6 +14,7 @@ import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { pluralize } from '../../utils/pluralize';
+import { NextSteps } from '../ui/NextSteps';
 
 export default function AlimonyCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -403,6 +404,8 @@ ${t('alimony.exportAlimonyCalc')}
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="alimony" />
 
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <div className="flex items-start space-x-3 mb-4">

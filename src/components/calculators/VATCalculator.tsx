@@ -14,6 +14,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
+import { NextSteps } from '../ui/NextSteps';
 
 interface VATItem {
   id: string;
@@ -761,6 +762,8 @@ ${t('vat.export.formula')}: ${results.formula}`;
           </div>
         </div>
       </div>
+
+      <NextSteps calculatorId="vat" />
 
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('vat.reference.title')}</h2>

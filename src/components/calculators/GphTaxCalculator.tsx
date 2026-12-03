@@ -13,6 +13,7 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { NextSteps } from '../ui/NextSteps';
 
 /**
  * Налоги по договору ГПХ 2026 (физлицо-исполнитель без ИП).
@@ -260,6 +261,8 @@ ${t('gph-tax.results')}:
           />
         </div>
       )}
+
+      <NextSteps calculatorId="gph-tax" />
 
       <CalculatorExamples calculatorId="gph-tax" />
       <MethodologySection calculatorId="gph-tax" />

@@ -10,6 +10,7 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { formatFixed } from '../../utils/localeFormat';
+import { NextSteps } from '../ui/NextSteps';
 
 interface Subject {
   id: number;
@@ -241,6 +242,8 @@ export default function GPACalculator() {
           />
         </div>
       )}
+
+      <NextSteps calculatorId="gpa" />
 
       <ExpertBlock />
       <CalculatorExamples calculatorId="gpa" />
