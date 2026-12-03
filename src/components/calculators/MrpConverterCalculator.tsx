@@ -22,9 +22,15 @@ const HISTORY: { year: number; mrp: number; mzp: number }[] = [0, 1, 2, 3, 4]
   .map((back) => BUDGET_YEAR - back)
   .filter((year) => MRP_BY_YEAR[year] != null && MZP_BY_YEAR[year] != null)
   .map((year) => ({ year, mrp: MRP_BY_YEAR[year], mzp: MZP_BY_YEAR[year] }));
-// Частые пороги (для справочной таблицы): МРП — от штрафов и пошлин до вычетов и лимитов,
-// МЗП — кратности, в которых считают пособия и выплаты.
-const COMMON_MRP = [1, 5, 10, 20, 30, 50, 100, 200, 500, 1000];
+// Справочная таблица: прошлый и текущий год рядом (люди ищут «200 мрп в тенге» и сравнивают).
+const CURRENT_YEAR = BUDGET_YEAR;
+const TABLE_YEARS = [BUDGET_YEAR - 1, BUDGET_YEAR].filter((y) => MRP_BY_YEAR[y] != null && MZP_BY_YEAR[y] != null);
+const YEAR_RATES: Record<number, { mrp: number; mzp: number }> = Object.fromEntries(
+  TABLE_YEARS.map((y) => [y, { mrp: MRP_BY_YEAR[y], mzp: MZP_BY_YEAR[y] }])
+);
+// Частые значения — по запросам «N мрп в тенге» в Search Console (03.12.2026: 200, 20, 100,
+// 1000, 50, 10, 1, 2000, 1600…): штрафы, пошлины, вычеты, лимиты. МЗП — кратности для пособий.
+const COMMON_MRP = [0.5, 1, 2, 3, 5, 7, 10, 15, 20, 30, 50, 70, 80, 100, 160, 200, 300, 360, 500, 1000, 1600, 2000, 5000, 8500, 20000];
 const COMMON_MZP = [1, 2, 3, 4, 5, 7, 10, 15, 20, 25];
 
 type Unit = 'mrp' | 'mzp';
@@ -163,15 +169,33 @@ export default function MrpConverterCalculator() {
             </div>
           </div>
 
-          <h3 className="text-sm font-semibold text-gray-700 mb-3">{t('mrp-converter.tableTitle', { unit: unitName })}</h3>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5">
-            {commonValues.map((n) => (
-              <div key={n} className="flex justify-between border-b border-gray-100 py-1 text-sm">
-                <span className="text-gray-600">{n} {unitName}</span>
-                <span className="font-medium text-gray-900">{fmt(n * rate)} ₸</span>
-              </div>
-            ))}
-          </div>
+          <h3 className="text-sm font-semibold text-gray-700 mb-3">
+            {t('mrp-converter.tableTitle', { unit: unitName, years: TABLE_YEARS.join(i18n.language === 'kk' ? ' және ' : ' и ') })}
+          </h3>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-gray-200 text-left text-gray-500">
+                <th className="py-1.5 pr-2 font-medium">{unitName}</th>
+                {TABLE_YEARS.map((y) => (
+                  <th key={y} className="py-1.5 pl-2 font-medium text-right">
+                    {y > CURRENT_YEAR ? t('mrp-converter.colFrom', { year: y }) : y}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {commonValues.map((n) => (
+                <tr key={n} className="border-b border-gray-100">
+                  <td className="py-1 pr-2 text-gray-600">{fmt(n)} {unitName}</td>
+                  {TABLE_YEARS.map((y) => (
+                    <td key={y} className={`py-1 pl-2 text-right ${y === CURRENT_YEAR ? 'font-medium text-gray-900' : 'text-gray-700'}`}>
+                      {fmt(n * YEAR_RATES[y][unit])} ₸
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
 
           <h3 className="text-sm font-semibold text-gray-700 mt-6 mb-3">{t('mrp-converter.historyTitle')}</h3>
           <div className="space-y-1.5">
@@ -219,10 +243,9 @@ export default function MrpConverterCalculator() {
       <CalculatorExamples calculatorId="mrp-converter" />
       <MethodologySection calculatorId="mrp-converter" />
       <FAQSection
-        items={[1, 2, 3, 4].map((n) => ({ question: t(`mrp-converter.faq.q${n}`), answer: t(`mrp-converter.faq.a${n}`) }))}
+        items={[1, 2, 3, 4, 5].map((n) => ({ question: t(`mrp-converter.faq.q${n}`), answer: t(`mrp-converter.faq.a${n}`) }))}
         sources={[
-          // Текст закона на 2027–2029 на adilet на 02.12.2026 ещё не опубликован — ссылка на сообщение Акорды о подписании.
-          { title: i18n.language === 'kk' ? '2027–2029 жылдарға арналған бюджет туралы заң (АЕК/ЕТЖ)' : 'Закон о бюджете на 2027–2029 годы (МРП/МЗП)', url: 'https://www.president.kz/ru/glavoy-gosudarstva-podpisan-zakon-respubliki-kazahstan-o-respublikanskom-byudzhete-na-2027-2029-gody-301022' },
+          { title: i18n.language === 'kk' ? '2027–2029 жылдарға арналған бюджет туралы заң № 14-I (АЕК/ЕТЖ)' : 'Закон о бюджете на 2027–2029 годы № 14-I (МРП/МЗП)', url: 'https://prg.kz/m/amp/document/33803038' },
           { title: i18n.language === 'kk' ? '2026–2028 жылдарға арналған бюджет туралы заң (2026 жылғы мәндер)' : 'Закон о бюджете на 2026–2028 годы (значения 2026)', url: 'https://adilet.zan.kz/rus/docs/Z2500000239' },
         ]}
       />
