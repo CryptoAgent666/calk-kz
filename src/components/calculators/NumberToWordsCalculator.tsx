@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Type, Calculator, Languages, Copy, Download, RotateCcw, DollarSign, Info, AlertTriangle, Banknote, BarChart3 } from 'lucide-react';
+import { Type, Calculator, Languages, Copy, Download, RotateCcw, DollarSign, Info, AlertTriangle, Banknote, BarChart3, Check, FileText, ArrowLeftRight } from 'lucide-react';
 import { FAQSection } from '../ui/FAQSection';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LastUpdated } from '../ui/LastUpdated';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { ExportButtons } from '../ui/ExportButtons';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { wordsToNumber } from '../../utils/wordsToNumber';
 
 interface ConversionResult {
   words: string;
@@ -36,6 +37,16 @@ const KZ_FRACTION_NAMES = ['оннан', 'жүзден', 'мыңнан', 'он �
 // Английский: после «point» цифры читаются по одной — «three point one four»
 const EN_DIGITS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const MAX_NUMBER = 1e15;
+// НДС РК с 01.01.2026 (реестр констант: nds_rate)
+const VAT_RATE = 16;
+type VatMode = 'none' | 'incl' | 'add';
+// Круглые суммы — под запросы «двести тысяч», «сто пятьдесят тысяч», «миллион на казахском» (GSC 09–12.2026)
+const ROUND_SUMS = [100, 200, 500, 1000, 5000, 10000, 50000, 90000, 100000, 150000, 200000, 250000, 500000, 1000000, 1000000000];
+const REVERSE_EXAMPLES = ['двести тысяч', 'сто пятьдесят тысяч', 'елу', 'елу мың теңге', 'екі жүз елу мың', 'бір миллион'];
+/** 1234567 → «1 234 567» (обычные пробелы, без Intl: одинаково в пререндере и в браузере) */
+const fmtInt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** «1 234 567,89», «-0.5» → знак, целая и дробная часть строками; иначе null. */
 function parseNumberInput(raw: string): { negative: boolean; intStr: string; fracStr: string } | null {
@@ -62,6 +73,10 @@ export default function NumberToWordsCalculator() {
   const [currency, setCurrency] = useState<'kzt' | 'usd' | 'rub' | 'eur'>('kzt');
   const [gender, setGender] = useState<'male' | 'female' | 'neuter'>('male');
   const [history, setHistory] = useState<ConversionHistory[]>([]);
+  const [vatMode, setVatMode] = useState<VatMode>('none');
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  // Обратный режим: на ru-странице пример по-казахски, на kk — по-русски (перевод в обе стороны)
+  const [wordsInput, setWordsInput] = useState<string>(i18n.language === 'kk' ? 'двести пятьдесят тысяч' : 'елу мың теңге');
 
   // Результат считается СИНХРОННО (useMemo ниже), а не через
   // useState(пустые) + useEffect: пререндер сохраняет страницу уже с текстом,
@@ -446,6 +461,108 @@ export default function NumberToWordsCalculator() {
     { id: 'eur', name: t('number-to-words.euro'), symbol: '€', flag: '🇪🇺' }
   ];
 
+  const copyText = (key: string, text: string) => {
+    if (typeof navigator === 'undefined' || !navigator.clipboard) return;
+    void navigator.clipboard.writeText(text).then(() => {
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 1500);
+    });
+  };
+
+  // Готовые формулировки для документов: сумма из поля в тенге (или в выбранной валюте) по-русски
+  // и по-казахски, по желанию с НДС 16%. Считаем в тиынах, чтобы НДС округлялся как в счёте.
+  const docData = useMemo(() => {
+    const parsed = parseNumberInput(inputNumber);
+    if (!parsed || parsed.negative) return null;
+    let major = Number(parsed.intStr);
+    const frac3 = (parsed.fracStr + '000').slice(0, 3);
+    let minor = Number(frac3.slice(0, 2)) + (Number(frac3[2]) >= 5 ? 1 : 0);
+    if (minor === 100) { major += 1; minor = 0; }
+    if (major >= 1e12) return null;
+    const amount = major * 100 + minor;
+    if (amount === 0) return null;
+    const vat = vatMode === 'incl'
+      ? Math.round((amount * VAT_RATE) / (100 + VAT_RATE))
+      : vatMode === 'add' ? Math.round((amount * VAT_RATE) / 100) : 0;
+    const gross = vatMode === 'add' ? amount + vat : amount;
+    const cur: CurrencyId = format === 'currency' ? currency : 'kzt';
+
+    const build = (lang: 'ru' | 'kz') => {
+      const data = currencies[cur][lang];
+      const g = CURRENCY_GENDER_RU[cur];
+      const mainWord = (n: number) => (lang === 'ru' ? getWordForm(n, data.main) : data.main[0]);
+      // В казахстанских документах «тиын» после цифр не склоняется: «50 тиын»
+      const minorWord = (n: number) => (lang === 'ru' && cur !== 'kzt' ? getWordForm(n, data.minor) : data.minor[0]);
+      const split = (v: number) => [Math.floor(v / 100), v % 100] as const;
+      const short = (v: number) => { const [a, b] = split(v); return `${numberToWords(a, lang, g.main)} ${mainWord(a)} ${pad2(b)} ${minorWord(b)}`; };
+      const contract = (v: number) => { const [a, b] = split(v); return `${fmtInt(a)} (${numberToWords(a, lang, g.main)}) ${mainWord(a)} ${pad2(b)} ${minorWord(b)}`; };
+      const full = (v: number) => { const [a, b] = split(v); return convertCurrency(`${a}.${pad2(b)}`, cur, lang) ?? ''; };
+      const vatPhrase = lang === 'ru' ? `, в том числе НДС ${VAT_RATE}% — ` : `, оның ішінде ҚҚС ${VAT_RATE}% — `;
+      const withVat = (text: string, f: (v: number) => string) => (vat ? `${text}${vatPhrase}${f(vat)}` : text);
+      return {
+        short: withVat(cap(short(gross)), short),
+        contract: withVat(contract(gross), contract),
+        full: withVat(cap(full(gross)), full),
+      };
+    };
+    const symbol = currencyOptions.find((c) => c.id === cur)?.symbol ?? '₸';
+    const money = (v: number) => `${fmtInt(Math.floor(v / 100))},${pad2(v % 100)} ${symbol}`;
+    return { ru: build('ru'), kz: build('kz'), net: money(gross - vat), vat: money(vat), gross: money(gross) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inputNumber, vatMode, format, currency]);
+
+  // Обратный режим: «елу мың теңге» → 50 000 → «пятьдесят тысяч тенге»
+  const reverse = useMemo(() => {
+    if (!wordsInput.trim()) return null;
+    const r = wordsToNumber(wordsInput);
+    if (!r) return { ok: false as const };
+    const abs = Math.abs(r.value);
+    const maj = Math.floor(abs + 1e-9);
+    const min = Math.round((abs - maj) * 100);
+    if (maj >= MAX_NUMBER) return { ok: false as const };
+    const raw = `${r.negative ? '-' : ''}${maj}${min ? `.${pad2(min)}` : ''}`;
+    const say = (lang: Lang) => (r.money
+      ? convertCurrency(raw, r.currency ?? 'kzt', lang)
+      : convertNumber(raw, lang)?.words) ?? '';
+    const symbol = r.money ? ` ${currencyOptions.find((c) => c.id === (r.currency ?? 'kzt'))?.symbol ?? '₸'}` : '';
+    return {
+      ok: true as const,
+      digits: `${r.negative ? '−' : ''}${fmtInt(maj)}${min ? `,${pad2(min)}` : ''}${symbol}`,
+      ru: say('ru'),
+      kz: say('kz'),
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wordsInput, gender]);
+
+  const numberTables = useMemo(() => ({
+    round: ROUND_SUMS.map((n) => ({ n, ru: numberToWords(n, 'ru'), kz: numberToWords(n, 'kz') })),
+    upTo100: Array.from({ length: 100 }, (_, i) => i + 1).map((n) => ({ n, ru: numberToWords(n, 'ru'), kz: numberToWords(n, 'kz') })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), []);
+
+  const numberTable = (rows: { n: number; ru: string; kz: string }[]) => (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="text-left text-gray-500 border-b border-gray-200">
+            <th scope="col" className="py-2 pr-3 font-medium">{t('number-to-words.colNumber')}</th>
+            <th scope="col" className="py-2 pr-3 font-medium">{t('number-to-words.colRu')}</th>
+            <th scope="col" className="py-2 font-medium">{t('number-to-words.colKk')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.n} className="border-b border-gray-100 align-top">
+              <td className="py-1.5 pr-3 font-mono whitespace-nowrap text-gray-900">{fmtInt(r.n)}</td>
+              <td className="py-1.5 pr-3 text-gray-700">{r.ru}</td>
+              <td className="py-1.5 text-gray-700">{r.kz}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
   return (
     <div className="max-w-6xl mx-auto">
       <QuickAnswer calculatorId="number-to-words" />
@@ -578,7 +695,7 @@ export default function NumberToWordsCalculator() {
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {/* Без текущего года: new Date() при рендере расходится с пререндером после Нового года. */}
-                  {['4', '21', '100', '1000', '12345', '1000000', '42.7', '3.14'].map((number) => (
+                  {['4', '21', '100', '1000', '12345', '200000', '1000000', '42.7'].map((number) => (
                     <button
                       key={number}
                       onClick={() => setQuickNumber(number)}
@@ -740,6 +857,78 @@ export default function NumberToWordsCalculator() {
             )}
           </div>
 
+          {/* Готовые формулировки для документов */}
+          {docData && (
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+              <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                <FileText className="w-5 h-5 text-blue-600" aria-hidden="true" />
+                {t('number-to-words.docTitle')}
+              </h2>
+              <p className="text-sm text-gray-600 mb-4">{t('number-to-words.docHint')}</p>
+              <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label={t('number-to-words.vatLabel')}>
+                {(['none', 'incl', 'add'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setVatMode(m)}
+                    aria-pressed={vatMode === m}
+                    className={`px-3 py-2 rounded-lg border text-sm transition-colors ${
+                      vatMode === m ? 'border-blue-500 bg-blue-50 text-blue-700 font-medium' : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                    }`}
+                  >
+                    {t(`number-to-words.vat_${m}`, { rate: VAT_RATE })}
+                  </button>
+                ))}
+              </div>
+              {vatMode !== 'none' && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4 text-sm">
+                  {[
+                    { label: t('number-to-words.vatNet'), value: docData.net, accent: false },
+                    { label: t('number-to-words.vatAmount', { rate: VAT_RATE }), value: docData.vat, accent: false },
+                    { label: t('number-to-words.vatGross'), value: docData.gross, accent: true },
+                  ].map((row) => (
+                    <div
+                      key={row.label}
+                      className={`rounded-lg p-2 flex justify-between items-baseline gap-3 sm:block ${row.accent ? 'bg-blue-50' : 'bg-gray-50'}`}
+                    >
+                      <div className={`text-xs ${row.accent ? 'text-blue-700' : 'text-gray-500'}`}>{row.label}</div>
+                      <div className={`font-semibold whitespace-nowrap ${row.accent ? 'text-blue-900' : 'text-gray-900'}`}>{row.value}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {(['ru', 'kz'] as const).map((lang) => (
+                <div key={lang} className="mb-4 last:mb-0">
+                  <h3 className="text-sm font-semibold text-gray-800 mb-2">
+                    {lang === 'ru' ? `🇷🇺 ${t('number-to-words.docRu')}` : `🇰🇿 ${t('number-to-words.docKk')}`}
+                  </h3>
+                  <ul className="space-y-2">
+                    {(['short', 'contract', 'full'] as const).map((kind) => {
+                      const text = docData[lang][kind];
+                      const key = `${lang}-${kind}`;
+                      return (
+                        <li key={kind} className="flex items-start gap-1 bg-gray-50 rounded-lg pl-3 py-1">
+                          <div className="flex-1 min-w-0 py-1.5">
+                            <div className="text-xs text-gray-500 mb-0.5">{t(`number-to-words.docLine_${kind}`)}</div>
+                            <div className="text-sm text-gray-900 break-words">{text}</div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => copyText(key, text)}
+                            aria-label={`${t('number-to-words.copy')}: ${t(`number-to-words.docLine_${kind}`)}`}
+                            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-400 hover:text-blue-600 flex-shrink-0"
+                          >
+                            {copiedKey === key ? <Check className="w-4 h-4 text-green-600" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+
           {/* History */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
             <div className="flex items-center justify-between mb-6">
@@ -781,6 +970,66 @@ export default function NumberToWordsCalculator() {
             )}
           </div>
         </div>
+      </div>
+
+      {/* Обратный режим: пропись → цифры */}
+      <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h2 className="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <ArrowLeftRight className="w-5 h-5 text-blue-600" aria-hidden="true" />
+          {t('number-to-words.reverseTitle')}
+        </h2>
+        <label htmlFor="wordsInput" className="block text-sm font-medium text-gray-700 mb-2">
+          {t('number-to-words.reverseLabel')}
+        </label>
+        <input
+          type="text"
+          id="wordsInput"
+          value={wordsInput}
+          onChange={(e) => setWordsInput(e.target.value)}
+          placeholder={t('number-to-words.reversePlaceholder')}
+          autoComplete="off"
+          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        />
+        <div className="flex flex-wrap gap-2 mt-3">
+          {REVERSE_EXAMPLES.map((ex) => (
+            <button
+              key={ex}
+              type="button"
+              onClick={() => setWordsInput(ex)}
+              className="px-3 py-2 text-sm bg-gray-100 text-gray-700 rounded hover:bg-blue-100 hover:text-blue-700 transition-colors"
+            >
+              {ex}
+            </button>
+          ))}
+        </div>
+        {reverse && (reverse.ok ? (
+          <div className="mt-4 grid sm:grid-cols-3 gap-3">
+            <div className="bg-blue-50 rounded-lg p-3">
+              <div className="text-xs text-blue-700">{t('number-to-words.reverseDigits')}</div>
+              <output className="block text-2xl font-bold text-blue-900 break-words">{reverse.digits}</output>
+            </div>
+            <div className="bg-gray-50 rounded-lg p-3">
+              <div className="text-xs text-gray-500">🇷🇺 {t('number-to-words.docRu')}</div>
+              <div className="text-sm text-gray-900 break-words">{reverse.ru}</div>
+            </div>
+            <div className="bg-gray-50 rounded-lg p-3">
+              <div className="text-xs text-gray-500">🇰🇿 {t('number-to-words.docKk')}</div>
+              <div className="text-sm text-gray-900 break-words">{reverse.kz}</div>
+            </div>
+          </div>
+        ) : (
+          <p className="mt-4 text-sm text-red-600">{t('number-to-words.reverseInvalid')}</p>
+        ))}
+      </div>
+
+      {/* Таблицы: круглые суммы и числа 1–100 на русском и казахском */}
+      <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('number-to-words.tableTitle')}</h2>
+        {numberTable(numberTables.round)}
+        <details className="mt-6">
+          <summary className="cursor-pointer font-semibold text-blue-700 hover:text-blue-800">{t('number-to-words.table100Title')}</summary>
+          <div className="mt-3">{numberTable(numberTables.upTo100)}</div>
+        </details>
       </div>
 
       {/* Examples Section */}
@@ -1071,12 +1320,16 @@ export default function NumberToWordsCalculator() {
           { question: t('number-to-words.faq.q2'), answer: t('number-to-words.faq.a2') },
           { question: t('number-to-words.faq.q3'), answer: t('number-to-words.faq.a3') },
           { question: t('number-to-words.faq.q4'), answer: t('number-to-words.faq.a4') },
-          { question: t('number-to-words.faq.q5'), answer: t('number-to-words.faq.a5') }
+          { question: t('number-to-words.faq.q5'), answer: t('number-to-words.faq.a5') },
+          { question: t('number-to-words.faq.q6'), answer: t('number-to-words.faq.a6') },
+          { question: t('number-to-words.faq.q7'), answer: t('number-to-words.faq.a7') },
+          { question: t('number-to-words.faq.q8'), answer: t('number-to-words.faq.a8') }
         ]}
         sources={[
           // Стандарта РК о записи сумм прописью нет (СТ РК 1042-2001 отменён, ГОСТ Р 7.0.97 — российский).
           { title: i18n.language === 'kk' ? '«Қазақстан Республикасындағы вексель айналысы туралы» Заң, 6-бап — сома жазумен және цифрмен' : 'Закон РК «О вексельном обращении в РК», ст. 6 — сумма прописью и цифрами', url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/Z970000097_` },
           { title: i18n.language === 'kk' ? 'ҚР ҚМ 2012 ж. 20.12. № 562 бұйрығы — бастапқы есепке алу құжаттарының нысандары (кассалық ордерлер)' : 'Приказ МФ РК от 20.12.2012 № 562 — формы первичных учётных документов (кассовые ордера)', url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/V1200008265` },
+          { title: i18n.language === 'kk' ? 'ҚР Салық кодексі — ҚҚС мөлшерлемесі 16% (2026 жылғы 1 қаңтардан)' : 'Налоговый кодекс РК — ставка НДС 16% (с 1 января 2026 года)', url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/K2500000214` },
         ]}
       />
 
