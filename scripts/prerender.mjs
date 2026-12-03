@@ -229,6 +229,13 @@ async function prerenderRoute(page, distPath, lang, route) {
   });
   if (fixedSelects > 0) console.log(`    selects: зафиксировано выбранных опций — ${fixedSelects}`);
 
+  // Метка «для какого URL снят снимок». Apache на несуществующих адресах отдаёт
+  // index.html главной (ErrorDocument 404), и hydrateRoot поверх чужого снимка
+  // давал #418 ×6 + #423 на каждой 404. main.tsx гидратирует только при
+  // совпадении метки с текущим путём, иначе рисует с нуля (createRoot).
+  const servedPath = (lang.outputPrefix ? `/${lang.outputPrefix}` : '') + route;
+  await page.evaluate(p => document.getElementById('root')?.setAttribute('data-prerender-path', p), servedPath);
+
   const html = await page.content();
   const normalizedRoute = route === '/' ? '' : route.replace(/^\/+/, '');
   const outputRoot = lang.outputPrefix ? path.join(distPath, lang.outputPrefix) : distPath;
