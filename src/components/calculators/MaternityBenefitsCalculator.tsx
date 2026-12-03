@@ -7,6 +7,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { maternityBenefitsGuide } from '../../data/guides/maternity-benefits';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -44,7 +46,10 @@ export default function MaternityBenefitsCalculator() {
     ? (birthType === 'normal' ? 'complicated' : birthType === 'zone' ? 'zoneComplicated' : birthType)
     : birthType;
   const maternityDays = BIRTH_DAYS[effectiveBirthType];
-  const MATERNITY_COEFFICIENT = maternityDays / 30; // напр. 126/30 = 4.2
+  // Коэффициент дней округляется до одного знака (Правила № 248, п. 47): 126/30 = 4,2; 140/30 = 4,7;
+  // 170/30 = 5,7; 184/30 = 6,1. Раньше брали 4,667 — при двойне и осложнённых родах выплата
+  // была меньше положенной (270 000 ₸ дохода: 1 260 000 вместо 1 269 000).
+  const MATERNITY_COEFFICIENT = Math.round((maternityDays / 30) * 10) / 10;
   const CHILDCARE_RATE = 0.4;
 
   // Пособия для неработающих (в МРП)
@@ -429,7 +434,7 @@ export default function MaternityBenefitsCalculator() {
                   <span>{t('maternity-benefits.maternityLumpSum')}</span>
                 </h3>
                 <p className="text-xs text-gray-500 mb-3">
-                  {t(`maternity-benefits.birthType.${effectiveBirthType}`)}: {maternityDays} {t('maternity-benefits.daysShort')} (×{formatFixed(MATERNITY_COEFFICIENT, MATERNITY_COEFFICIENT % 1 === 0 || (MATERNITY_COEFFICIENT * 10) % 1 === 0 ? 1 : 3)})
+                  {t(`maternity-benefits.birthType.${effectiveBirthType}`)}: {maternityDays} {t('maternity-benefits.daysShort')} (×{formatFixed(MATERNITY_COEFFICIENT, 1)})
                 </p>
 
                 <div className="space-y-2">
@@ -850,6 +855,7 @@ export default function MaternityBenefitsCalculator() {
       </div>
 
       {/* FAQ */}
+      <PageGuide guide={maternityBenefitsGuide} />
       <CalculatorExamples calculatorId="maternity-benefits" />
       <MethodologySection calculatorId="maternity-benefits" />
       <FAQSection

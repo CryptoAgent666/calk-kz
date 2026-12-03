@@ -11,7 +11,7 @@ const LAST_UPDATED: Record<string, string> = {
   'income-tax': '2027-01-01', // переход на 2027: МРП 4 693, МЗП 110 000, ПМ 55 173 и ставки с 01.01.2027
   'vat': '2027-01-01', // переход на 2027: МРП 4 693, МЗП 110 000, ПМ 55 173 и ставки с 01.01.2027
   'vat-threshold': '2027-01-01', // переход на 2027: МРП 4 693, МЗП 110 000, ПМ 55 173 и ставки с 01.01.2027
-  'vehicle-tax': '2026-12-02', // итог — «за полный год», расчёт за неполный год по месяцам (ст. 566 п. 3–4)
+  'vehicle-tax': '2026-12-03', // пример на цифрах, таблица и нормативная база со ссылками на «Әділет»
   'property-tax': '2026-11-04', // calkcheck б23: примеры по налоговой базе, полезная площадь (ст. 600)
   'property-sale-tax': '2027-01-01', // переход на 2027: МРП 4 693, МЗП 110 000, ПМ 55 173 и ставки с 01.01.2027
   'luxury-tax': '2027-01-01', // переход на 2027: МРП 4 693, МЗП 110 000, ПМ 55 173 и ставки с 01.01.2027
@@ -169,6 +169,19 @@ const LAST_UPDATED: Record<string, string> = {
   'apartment-valuation': '2027-01-01', // переход на 2027: МРП 4 693, МЗП 110 000, ПМ 55 173 и ставки с 01.01.2027
   'cost-of-living': '2026-10-27',
 };
+
+/** Дата последнего значимого обновления калькулятора ('YYYY-MM-DD') или undefined. */
+export function getLastUpdated(calculatorId: string): string | undefined {
+  return LAST_UPDATED[calculatorId];
+}
+
+/** Самая свежая дата среди калькуляторов (для страниц категорий и сайта). */
+export function getLatestUpdate(calculatorIds?: string[]): string | undefined {
+  const dates = (calculatorIds ?? Object.keys(LAST_UPDATED))
+    .map((id) => LAST_UPDATED[id])
+    .filter((d): d is string => Boolean(d));
+  return dates.length ? dates.reduce((a, b) => (b > a ? b : a)) : undefined;
+}
 
 interface LastUpdatedProps {
   calculatorId: string;

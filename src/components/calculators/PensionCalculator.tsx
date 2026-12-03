@@ -12,6 +12,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { pensionGuide } from '../../data/guides/pension';
 import { NUMBER_LOCALE, decimalComma } from '../../utils/localeFormat';
 import { pluralizeRu } from '../../utils/pluralize';
 import { PM, MRP, BUDGET_YEAR, MIN_PENSION, MIN_BASE_PENSION } from '../../data/budgetConstants';
@@ -475,6 +477,7 @@ ${results.estimatedAccumulationsAtRetirement > 0 ? `- ${t('pension.estimatedAccu
       />
 
       {/* FAQ */}
+      <PageGuide guide={pensionGuide} />
       <CalculatorExamples calculatorId="pension" />
       <MethodologySection calculatorId="pension" />
       <FAQSection

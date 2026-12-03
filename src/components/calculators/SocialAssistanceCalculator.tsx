@@ -10,6 +10,8 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart, ProgressBar } from '../ui/ChartComponents';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { PageGuide } from '../ui/PageGuide';
+import { socialAssistanceGuide } from '../../data/guides/social-assistance';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { MRP } from '../../data/budgetConstants';
 
@@ -567,6 +569,8 @@ export default function SocialAssistanceCalculator() {
           />
         </div>
       )}
+
+      <PageGuide guide={socialAssistanceGuide} />
 
       {/* FAQ */}
       <FAQSection

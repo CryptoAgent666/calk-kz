@@ -20,6 +20,8 @@ import { MRP_BY_YEAR, PREV_YEAR } from '../../data/budgetConstants';
 // 2027 перевести на текущий год (BUDGET_YEAR / MRP) вместе с текстами vehicle-tax.*.
 const TAX_YEAR = PREV_YEAR;
 const MRP_TAX_YEAR = MRP_BY_YEAR[TAX_YEAR];
+import { PageGuide } from '../ui/PageGuide';
+import { vehicleTaxGuide } from '../../data/guides/vehicle-tax';
 
 export default function VehicleTaxCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -442,6 +444,7 @@ export default function VehicleTaxCalculator() {
       </div>
 
       {/* FAQ */}
+      <PageGuide guide={vehicleTaxGuide} />
       <CalculatorExamples calculatorId="vehicle-tax" />
       <MethodologySection calculatorId="vehicle-tax" />
       <FAQSection

@@ -36,7 +36,7 @@ export function FAQSection({
           <div className="p-2 bg-blue-100 rounded-xl">
             <HelpCircle className="w-6 h-6 text-blue-600" />
           </div>
-          <h3 className="text-xl font-bold text-gray-800">{displayTitle}</h3>
+          <h2 className="text-xl font-bold text-gray-800">{displayTitle}</h2>
         </div>
 
         <div className="space-y-3">
@@ -141,7 +141,7 @@ export function MethodologySection({
                   {step.step}
                 </div>
                 <div className="flex-1">
-                  <h4 className="font-semibold text-gray-800">{step.title}</h4>
+                  <h3 className="font-semibold text-gray-800">{step.title}</h3>
                   <p className="text-gray-600 text-sm mt-1">{step.description}</p>
                   {step.formula && (
                     <code className="block mt-2 bg-white px-3 py-2 rounded-lg text-sm font-mono text-blue-800 border border-gray-200">
