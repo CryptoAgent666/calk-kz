@@ -33,6 +33,15 @@ function loadCalculatorCategories() {
   return categories;
 }
 
+// lastmod калькулятора — дата из LastUpdated.tsx (та же, что видна на странице), а не дата сборки:
+// одинаковый «сегодня» у всех 300 адресов поисковик перестаёт учитывать.
+function loadLastUpdated() {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'ui', 'LastUpdated.tsx'), 'utf-8');
+  const map = {};
+  for (const m of src.matchAll(/^\s*'([a-z0-9-]+)':\s*'(\d{4}-\d{2}-\d{2})'/gm)) map[m[1]] = m[2];
+  return map;
+}
+
 function urlEntry(loc, { changefreq = 'weekly', priority = '0.5', lastmod = TODAY } = {}) {
   const ruUrl = loc;
   // For __kk pages, the kk URL is the loc itself; for ru pages, derive kk URL
@@ -66,13 +75,15 @@ function generateSitemap() {
   }
 
   // Calculators (deduplicate — some calculators appear in multiple categories)
+  const lastUpdated = loadLastUpdated();
   const seenCalcIds = new Set();
   for (const cat of categories) {
     for (const calc of cat.calculators) {
       if (seenCalcIds.has(calc.id)) continue;
       seenCalcIds.add(calc.id);
-      entries.push(urlEntry(`${BASE_URL}/calculator/${calc.id}/`, { changefreq: 'monthly', priority: '0.8' }));
-      entries.push(urlEntry(`${BASE_URL}/__kk/calculator/${calc.id}/`, { changefreq: 'monthly', priority: '0.8' }));
+      const lastmod = lastUpdated[calc.id] && lastUpdated[calc.id] <= TODAY ? lastUpdated[calc.id] : TODAY;
+      entries.push(urlEntry(`${BASE_URL}/calculator/${calc.id}/`, { changefreq: 'monthly', priority: '0.8', lastmod }));
+      entries.push(urlEntry(`${BASE_URL}/__kk/calculator/${calc.id}/`, { changefreq: 'monthly', priority: '0.8', lastmod }));
     }
   }
 

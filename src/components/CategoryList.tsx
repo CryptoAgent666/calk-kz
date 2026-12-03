@@ -8,7 +8,8 @@ import PopularCalculators from './PopularCalculators';
 import { useMounted } from '../hooks/useMounted';
 import SearchResults from './SearchResults';
 import LocalizedLink from './LocalizedLink';
-import { Search, Calculator as CalculatorIcon } from 'lucide-react';
+import { Search, Calculator as CalculatorIcon, ArrowRight } from 'lucide-react';
+import CalculatorPad from './ui/CalculatorPad';
 
 interface CategoryListProps {
   categories: CalculatorCategory[];
@@ -89,6 +90,27 @@ export default function CategoryList({
             <span>{t('search.showAll')}</span>
           </LocalizedLink>
         </div>
+      )}
+
+      {/* Обычный калькулятор: по запросам «калькулятор», «онлайн калькулятор» Google ведёт на главную
+          (~51 тыс. показов за 90 дней, 6–7 место на 03.12.2026), а здесь был только каталог */}
+      {!isSearching && (
+        <section className="mb-10 bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6 grid md:grid-cols-2 gap-6 items-center">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900 mb-2">{t('home.calcTitle')}</h2>
+            <p className="text-gray-600 mb-4">{t('home.calcDesc')}</p>
+            <LocalizedLink
+              to="/calculator/online-calculator"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700"
+            >
+              {t('home.calcOpen')}
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </LocalizedLink>
+          </div>
+          <div className="w-full max-w-sm md:ml-auto">
+            <CalculatorPad compact />
+          </div>
+        </section>
       )}
 
       {showCatalog && <PopularCalculators onCalculatorClick={onRecentCalculatorClick} />}

@@ -492,6 +492,14 @@ export const calculatorCategories: CalculatorCategory[] = [
     icon: 'Users',
     calculators: [
       {
+        id: 'changes-2027',
+        title: 'Что меняется с 1 января 2027',
+        description: 'МРП 4 693 ₸, МЗП 110 000 ₸, новые ставки и пороги 2027 года — что было и что стало',
+        category: 'social',
+        icon: 'CalendarDays',
+        component: React.lazy(() => import('../components/calculators/Changes2027Calculator'))
+      },
+      {
         id: 'salary',
         title: 'Зарплатный калькулятор',
         description: 'Полная структура удержаний и расчет суммы "на руки"',
@@ -1004,6 +1012,14 @@ export const calculatorCategories: CalculatorCategory[] = [
     description: 'Универсальные инструменты для математических и процентных расчетов',
     icon: 'Calculator',
     calculators: [
+      {
+        id: 'online-calculator',
+        title: 'Онлайн калькулятор',
+        description: 'Обычный калькулятор: сложение, вычитание, умножение, деление, проценты, скобки',
+        category: 'math',
+        icon: 'Calculator',
+        component: React.lazy(() => import('../components/calculators/OnlineCalculator'))
+      },
       {
         id: 'discount',
         title: 'Калькулятор скидок',

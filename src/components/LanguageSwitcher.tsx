@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
 import { localizePath } from '../utils/localizedRouting';
 
 // Флаги стран как SVG компоненты
@@ -49,8 +50,15 @@ export default function LanguageSwitcher() {
     return qs ? `${path}?${qs}` : path;
   };
 
+  // На сайте язык переключается полной загрузкой /__kk/… (или обратно): AdSense Ad intents
+  // режут текстовые узлы React, и при SPA-переключении разрезанные абзацы оставались
+  // наполовину русскими (salary, блок автора; проверено 03.12.2026). Загрузка снимка на
+  // нужном языке заодно даёт свежую разметку рекламы. В приложении (AdMob, без AdSense)
+  // оставляем мгновенное SPA-переключение.
+  const fullReload = !Capacitor.isNativePlatform();
+
   const handleClick = (langCode: string) => {
-    if (i18n.language !== langCode) {
+    if (!fullReload && i18n.language !== langCode) {
       i18n.changeLanguage(langCode);
     }
   };
@@ -61,6 +69,7 @@ export default function LanguageSwitcher() {
         <Link
           key={lang.code}
           to={buildHref(lang.code)}
+          reloadDocument={fullReload}
           hrefLang={lang.code}
           onClick={() => handleClick(lang.code)}
           className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-md transition-all ${
