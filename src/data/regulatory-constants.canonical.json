@@ -4763,7 +4763,8 @@
       "aliases": [],
       "status": "current",
       "used_by": [
-        "VATCalculator"
+        "VATCalculator",
+        "NumberToWordsCalculator"
       ],
       "audit_status": "clean",
       "source_url": "https://pro1c.kz/news/zakonodatelstvo/izmeneniya-po-nds-s-1-yanvarya-2026-goda/",
