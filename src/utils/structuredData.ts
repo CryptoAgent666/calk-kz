@@ -2,6 +2,7 @@ import { calculatorCategories } from '../data/calculators';
 import i18n from '../i18n/config';
 import { localizeUrl } from './localizedRouting';
 import { NUMBER_LOCALE } from './localeFormat';
+import { getLastUpdated, getLatestUpdate } from '../components/ui/LastUpdated';
 
 interface BreadcrumbItem {
   name: string;
@@ -19,7 +20,8 @@ interface StructuredDataOptions {
   breadcrumbs?: BreadcrumbItem[];
 }
 
-// Фиксированная дата последнего обновления контента (обновлять при деплое)
+// Запасная дата, если у калькулятора нет записи в LastUpdated.tsx. Раньше она стояла
+// у ВСЕХ страниц: dateModified 2026-03-24 при видимом «Обновлено: 4 ноября 2026».
 const LAST_CONTENT_UPDATE = '2026-03-24';
 
 export function generateStructuredData(options: StructuredDataOptions): string {
@@ -293,6 +295,7 @@ export function generateStructuredData(options: StructuredDataOptions): string {
       }));
 
     const faqItems = faqItemsFromObject.length > 0 ? faqItemsFromObject : faqItemsFromLegacy;
+    const calculatorModified = getLastUpdated(options.calculatorId) ?? LAST_CONTENT_UPDATE;
 
     const webApplication = {
       '@type': 'WebApplication',
@@ -303,7 +306,7 @@ export function generateStructuredData(options: StructuredDataOptions): string {
       operatingSystem: 'Any',
       browserRequirements: 'Requires JavaScript. Requires HTML5.',
       datePublished: '2026-01-01',
-      dateModified: LAST_CONTENT_UPDATE,
+      dateModified: calculatorModified,
       inLanguage: language,
       author: { '@id': `${baseUrl}/#konstantin-yakovlev` },
       offers: {
@@ -322,7 +325,7 @@ export function generateStructuredData(options: StructuredDataOptions): string {
       url: calculatorUrl,
       inLanguage: language,
       datePublished: '2026-01-01',
-      dateModified: LAST_CONTENT_UPDATE,
+      dateModified: calculatorModified,
       primaryImageOfPage: {
         '@type': 'ImageObject',
         url: `${baseUrl}/og-image.png`,
@@ -425,7 +428,7 @@ export function generateStructuredData(options: StructuredDataOptions): string {
       description: categoryDescription,
       url: categoryUrl,
       inLanguage: language,
-      dateModified: LAST_CONTENT_UPDATE,
+      dateModified: getLatestUpdate(category.calculators.map((c) => c.id)) ?? LAST_CONTENT_UPDATE,
       numberOfItems: category.calculators.length,
       mainEntity: itemListEntity,
       isPartOf: { '@id': `${baseUrl}/#website` },

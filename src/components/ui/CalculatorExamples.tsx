@@ -26,7 +26,7 @@ export function CalculatorExamples({ calculatorId }: CalculatorExamplesProps) {
         <div className="p-2 bg-purple-100 rounded-xl">
           <Lightbulb className="w-5 h-5 text-purple-600" />
         </div>
-        <h3 className="text-lg font-bold text-gray-800">{label}</h3>
+        <h2 className="text-lg font-bold text-gray-800">{label}</h2>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

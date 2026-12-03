@@ -12,6 +12,8 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { PageGuide } from '../ui/PageGuide';
+import { vehicleTaxGuide } from '../../data/guides/vehicle-tax';
 
 export default function VehicleTaxCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -436,6 +438,7 @@ export default function VehicleTaxCalculator() {
       </div>
 
       {/* FAQ */}
+      <PageGuide guide={vehicleTaxGuide} />
       <CalculatorExamples calculatorId="vehicle-tax" />
       <MethodologySection calculatorId="vehicle-tax" />
       <FAQSection

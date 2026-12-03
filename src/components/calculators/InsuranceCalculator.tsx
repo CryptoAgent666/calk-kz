@@ -23,6 +23,8 @@ import {
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { pluralize } from '../../utils/pluralize';
+import { PageGuide } from '../ui/PageGuide';
+import { insurancePremiumGuide } from '../../data/guides/insurance-premium';
 
 interface Driver {
   id: string;
@@ -756,6 +758,8 @@ export default function InsuranceCalculator() {
           />
         </div>
       )}
+
+      <PageGuide guide={insurancePremiumGuide} />
 
       <MethodologySection calculatorId="insurance-premium" />
 

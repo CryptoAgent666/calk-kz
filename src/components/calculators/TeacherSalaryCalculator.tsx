@@ -11,6 +11,8 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { formatFixed } from '../../utils/localeFormat';
+import { PageGuide } from '../ui/PageGuide';
+import { teacherSalaryGuide } from '../../data/guides/teacher-salary';
 
 // БДО (базовый должностной оклад) 2026 = 17 697 ₸ (Постановление Правительства РК № 1193 от 31.12.2015; не индексировался с 2016)
 const BDO_2026 = 17_697;
@@ -566,6 +568,8 @@ export default function TeacherSalaryCalculator() {
           {t('teacher-salary.coeffNote')}
         </p>
       </div>
+
+      <PageGuide guide={teacherSalaryGuide} />
 
       {/* FAQ */}
       <FAQSection

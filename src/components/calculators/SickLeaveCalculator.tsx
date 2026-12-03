@@ -8,6 +8,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { sickLeaveGuide } from '../../data/guides/sick-leave';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -603,6 +605,7 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
       </div>
 
       {/* FAQ */}
+      <PageGuide guide={sickLeaveGuide} />
       <CalculatorExamples calculatorId="sick-leave" />
       <MethodologySection calculatorId="sick-leave" />
       <FAQSection

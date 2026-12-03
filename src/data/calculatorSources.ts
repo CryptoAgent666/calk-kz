@@ -202,7 +202,8 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   'maternity-benefits': [
     TK_RK,
     GFSS,
-    { title: 'Постановление о пособиях по рождению', url: 'https://adilet.zan.kz/rus/docs/P1500001076' },
+    // Раньше: P1500001076 — это проект указа о госслужбе, а не пособия по рождению
+    { title: 'Социальный кодекс РК, ст. 76–85 — выплаты по беременности и родам, по уходу, пособие на рождение', url: 'https://adilet.zan.kz/rus/docs/K2300000224' },
   ],
   'pension': [
     ENPF,
@@ -214,7 +215,8 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   ],
   'unemployment': [GFSS, TK_RK],
   'social-assistance': [
-    { title: 'Закон о государственной адресной соц. помощи', url: 'https://adilet.zan.kz/rus/docs/Z010000246_' },
+    // Закон об АСП Z010000246_ утратил силу с введением Социального кодекса (ст. 263 п. 7)
+    { title: 'Социальный кодекс РК, ст. 120–128 — адресная социальная помощь', url: 'https://adilet.zan.kz/rus/docs/K2300000224' },
     EGOV,
   ],
   'gons': [

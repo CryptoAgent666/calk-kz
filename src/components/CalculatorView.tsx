@@ -89,7 +89,7 @@ export default function CalculatorView({ calculatorId, onBackClick, onCalculator
       </div>
 
       {/* Бейдж актуальности данных (E-E-A-T) — на всех калькуляторах разом */}
-      <DataFreshnessBadge categoryId={category?.id} />
+      <DataFreshnessBadge categoryId={category?.id} calculatorId={calculator.id} />
 
       {/* Без обёртки, если чанк уже прогрет (см. utils/lazyReady): Suspense в
           дереве не гидратируется поверх пререндеренного HTML. */}

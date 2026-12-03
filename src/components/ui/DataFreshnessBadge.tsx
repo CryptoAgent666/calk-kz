@@ -1,5 +1,7 @@
 import { BadgeCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { getLastUpdated } from './LastUpdated';
+import { formatLongDate } from '../../utils/localeFormat';
 
 /**
  * Бейдж актуальности данных под хлебными крошками каждого калькулятора
@@ -19,13 +21,16 @@ const MRP_CATEGORIES = new Set(['tax', 'auto', 'social', 'legal', 'agriculture']
 
 interface DataFreshnessBadgeProps {
   categoryId?: string;
+  /** Дата «Обновлено» из LastUpdated.tsx — та же, что внизу страницы и в dateModified */
+  calculatorId?: string;
 }
 
-export function DataFreshnessBadge({ categoryId }: DataFreshnessBadgeProps) {
+export function DataFreshnessBadge({ categoryId, calculatorId }: DataFreshnessBadgeProps) {
   const { i18n } = useTranslation();
   const kk = i18n.language === 'kk';
   const showConstants = categoryId ? MRP_CATEGORIES.has(categoryId) : false;
   const fmt = (n: number) => n.toLocaleString('ru-KZ');
+  const updated = calculatorId ? getLastUpdated(calculatorId) : undefined;
 
   return (
     <div className="mb-6 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs text-emerald-800">
@@ -39,6 +44,15 @@ export function DataFreshnessBadge({ categoryId }: DataFreshnessBadgeProps) {
           <span>{kk ? 'АЕК' : 'МРП'} {fmt(MRP_2026)} ₸</span>
           <span className="text-emerald-300" aria-hidden="true">•</span>
           <span>{kk ? 'ЕТЖ' : 'МЗП'} {fmt(MZP_2026)} ₸</span>
+        </>
+      )}
+      {updated && (
+        <>
+          <span className="text-emerald-300" aria-hidden="true">•</span>
+          <span>
+            {kk ? 'Жаңартылды' : 'Обновлено'}{' '}
+            <time dateTime={updated}>{formatLongDate(updated, kk ? 'kk' : 'ru')}</time>
+          </span>
         </>
       )}
     </div>
