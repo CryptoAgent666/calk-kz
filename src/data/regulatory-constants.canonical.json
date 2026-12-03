@@ -73,7 +73,7 @@
       "key": "asp_child_bonus_mrp",
       "value": 1.5,
       "unit": "MRP",
-      "law": "Закон РК о государственной адресной социальной помощи (АСП)",
+      "law": "Социальный кодекс РК ст. 126 п. 2 — дополнительная выплата на детей 1–6 лет 1,5 МРП",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -86,16 +86,17 @@
         "SocialAssistanceCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://informburo.kz/cards/adresnaia-socialnaia-pomoshh-kto-mozet-na-nee-rasscityvat-i-v-kakix-slucaiax-mogut-otkazat",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
       "official_value": "1.5",
-      "verify_note": "АСП: на каждого ребёнка 1–6 лет дополнительно 1.5 МРП/мес (4325×1.5=6488 ₸ в 2026). Подтверждено.",
-      "reverified": "2026-06-23"
+      "verify_note": "АСП: на каждого ребёнка 1–6 лет дополнительно 1.5 МРП/мес (4325×1.5=6488 ₸ в 2026). Подтверждено. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-06-23",
+      "secondary_source_url": "https://informburo.kz/cards/adresnaia-socialnaia-pomoshh-kto-mozet-na-nee-rasscityvat-i-v-kakix-slucaiax-mogut-otkazat"
     },
     {
       "key": "asp_poverty_threshold_pct_of_living_minimum",
       "value": 70,
       "unit": "percent",
-      "law": "Закон РК о государственной адресной социальной помощи (АСП)",
+      "law": "Приказ МТСЗН РК от 19.05.2023 № 160 (V2300032547) п. 1 пп. 2 — черта бедности не ниже 70% регионального ПМ за предыдущий квартал; Социальный кодекс ст. 126 п. 1",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -108,16 +109,17 @@
         "SocialAssistanceCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://egov.kz/cms/ru/articles/family_support/social_help",
+      "source_url": "https://adilet.zan.kz/rus/docs/V2300032547",
       "official_value": "70",
-      "verify_note": "Черта бедности = не ниже 70% прожиточного минимума. В 2026: 70% × 50851 = 35596 ₸. Подтверждено.",
-      "reverified": "2026-06-23"
+      "verify_note": "Черта бедности = не ниже 70% прожиточного минимума. В 2026: 70% × 50851 = 35596 ₸. Подтверждено. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-06-23",
+      "secondary_source_url": "https://egov.kz/cms/ru/articles/family_support/social_help"
     },
     {
       "key": "asp_poverty_threshold_pct_of_median",
       "value": 35,
       "unit": "percent",
-      "law": "Закон РК о государственной адресной социальной помощи (АСП)",
+      "law": "Приказ МТСЗН РК от 19.05.2023 № 160 (V2300032547) п. 1 пп. 2 — черта бедности 35% медианного дохода за предыдущий квартал (с 01.01.2025)",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -130,19 +132,20 @@
         "SocialAssistanceCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://egov.kz/cms/ru/articles/family_support/social_help",
+      "source_url": "https://adilet.zan.kz/rus/docs/V2300032547",
       "official_value": "35",
-      "verify_note": "Черта бедности устанавливается на уровне 35% медианного дохода, но не ниже 70% ПМ. Оба порога подтверждены. | calkcheck 2026-09-27: СК ст. 120 п. 3–4 — черту по РК определяет Минтруда от медианы, по регионам её ежеквартально рассчитывают МИО; фактически 70% регионального ПМ (Алматы, III кв. 2025 — 41 073,2 ₸, ctm-almaty.kz). В калькуляторе были выдуманные «медианы» (Алматы 180 000 → 63 000); заменено полем ввода с ориентиром 47 333 ₸ = 70% × 67 618 (ПМ РК II кв. 2026).",
+      "verify_note": "Черта бедности устанавливается на уровне 35% медианного дохода, но не ниже 70% ПМ. Оба порога подтверждены. | calkcheck 2026-09-27: СК ст. 120 п. 3–4 — черту по РК определяет Минтруда от медианы, по регионам её ежеквартально рассчитывают МИО; фактически 70% регионального ПМ (Алматы, III кв. 2025 — 41 073,2 ₸, ctm-almaty.kz). В калькуляторе были выдуманные «медианы» (Алматы 180 000 → 63 000); заменено полем ввода с ориентиром 47 333 ₸ = 70% × 67 618 (ПМ РК II кв. 2026). | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
       "reverified": "2026-09-27",
       "changes_next_fy": "С 01.01.2027 порядок расчёта черты бедности по регионам закрепляется приказом МТСЗН (Закон № 306-VIII исключает нормы из ст. 120) — перепроверить.",
       "verified_date": "2026-09-27",
-      "verify_method": "calkcheck-primary"
+      "verify_method": "calkcheck-primary",
+      "secondary_source_url": "https://egov.kz/cms/ru/articles/family_support/social_help"
     },
     {
       "key": "birth_lumpsum_benefit_1to3_mrp",
       "value": 38,
       "unit": "MRP",
-      "law": "Закон РК о государственных пособиях семьям, имеющим детей",
+      "law": "Социальный кодекс РК ст. 80 п. 1 — пособие на рождение 1–3 ребёнка 38 МРП",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -154,16 +157,17 @@
         "MaternityBenefitsCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://cdb.kz/sistema/novosti/razmery_sotsialnykh_posobiy_i_vyplat_na_rozhdenie_i_po_ukhodu_za_rebenkom_v_2026_godu/",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
       "official_value": "38",
-      "verify_note": "Единовременное пособие при рождении 1-3 ребёнка = 38 МРП (164350 ₸ при МРП 4325). Подтверждено для 2026. [wf-сверка 2026-07-19: confirmed_current, adversarial, high conf]",
-      "reverified": "2026-07-19"
+      "verify_note": "Единовременное пособие при рождении 1-3 ребёнка = 38 МРП (164350 ₸ при МРП 4325). Подтверждено для 2026. [wf-сверка 2026-07-19: confirmed_current, adversarial, high conf] | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-07-19",
+      "secondary_source_url": "https://cdb.kz/sistema/novosti/razmery_sotsialnykh_posobiy_i_vyplat_na_rozhdenie_i_po_ukhodu_za_rebenkom_v_2026_godu/"
     },
     {
       "key": "birth_lumpsum_benefit_4plus_mrp",
       "value": 63,
       "unit": "MRP",
-      "law": "Закон РК о государственных пособиях семьям, имеющим детей",
+      "law": "Социальный кодекс РК ст. 80 п. 1 — пособие на рождение 4-го и более ребёнка 63 МРП",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -175,10 +179,11 @@
         "MaternityBenefitsCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://cdb.kz/sistema/novosti/razmery_sotsialnykh_posobiy_i_vyplat_na_rozhdenie_i_po_ukhodu_za_rebenkom_v_2026_godu/",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
       "official_value": "63",
-      "verify_note": "Единовременное пособие при рождении 4-го и последующих = 63 МРП (272475 ₸). Подтверждено для 2026. [wf-сверка 2026-07-19: confirmed_current, adversarial, high conf]",
-      "reverified": "2026-07-19"
+      "verify_note": "Единовременное пособие при рождении 4-го и последующих = 63 МРП (272475 ₸). Подтверждено для 2026. [wf-сверка 2026-07-19: confirmed_current, adversarial, high conf] | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-07-19",
+      "secondary_source_url": "https://cdb.kz/sistema/novosti/razmery_sotsialnykh_posobiy_i_vyplat_na_rozhdenie_i_po_ukhodu_za_rebenkom_v_2026_godu/"
     },
     {
       "key": "childcare_benefit_rate",
@@ -206,7 +211,7 @@
       "key": "monthly_childcare_benefit_mrp_table",
       "value": "1 ребёнок:5.76; 2:6.81; 3:7.85; 4+:8.90 (МРП/мес)",
       "unit": "MRP",
-      "law": "Закон РК о государственных пособиях семьям, имеющим детей (ежемесячное пособие по уходу до 1.5 лет)",
+      "law": "Социальный кодекс РК ст. 82 п. 1 — пособие по уходу за ребёнком до 1,5 лет (5,76 / 6,81 / 7,85 / 8,90 МРП)",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -218,16 +223,17 @@
         "MaternityBenefitsCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://cdb.kz/sistema/novosti/razmery_sotsialnykh_posobiy_i_vyplat_na_rozhdenie_i_po_ukhodu_za_rebenkom_v_2026_godu/",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
       "official_value": "1:5.76; 2:6.81; 3:7.85; 4+:8.90 (МРП/мес)",
-      "verify_note": "Гос. пособие по уходу до 1.5 лет: 1=5.76, 2=6.81, 3=7.85, 4+=8.90 МРП. Все четыре значения подтверждены для 2026 (индексация +10%). [wf-сверка 2026-07-19: confirmed_current, adversarial, high conf]",
-      "reverified": "2026-07-19"
+      "verify_note": "Гос. пособие по уходу до 1.5 лет: 1=5.76, 2=6.81, 3=7.85, 4+=8.90 МРП. Все четыре значения подтверждены для 2026 (индексация +10%). [wf-сверка 2026-07-19: confirmed_current, adversarial, high conf] | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-07-19",
+      "secondary_source_url": "https://cdb.kz/sistema/novosti/razmery_sotsialnykh_posobiy_i_vyplat_na_rozhdenie_i_po_ukhodu_za_rebenkom_v_2026_godu/"
     },
     {
       "key": "maternity_benefit_coefficient",
       "value": 4.2,
       "unit": "factor",
-      "law": "ГФСС РК — единовременная выплата по беременности и родам (126 дней / 30)",
+      "law": "Социальный кодекс РК ст. 78 п. 2; Правила № 248 п. 47 — коэффициент = дни нетрудоспособности ÷ 30 с округлением до 1 знака (126 дн → 4,2)",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -239,10 +245,11 @@
         "MaternityBenefitsCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://informburo.kz/cards/bolnicnyi-po-beremennosti-i-rodam-skolko-deneg-polucit-kazaxstanka-scitaem-na-konkretnom-primere",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
       "official_value": "4.2",
-      "verify_note": "Коэффициент дней нетрудоспособности при обычных родах = 126/30 = 4.2. Формула ГФСС подтверждена (Правила V2300032912). [wf-сверка 2026-07-11: confirmed_current, adversarial, high conf; источник ui_decret менялся из-за +10% индексации фикс. МРП-сумм неработающим, структурная константа не изменилась]",
-      "reverified": "2026-07-11"
+      "verify_note": "Коэффициент дней нетрудоспособности при обычных родах = 126/30 = 4.2. Формула ГФСС подтверждена (Правила V2300032912). [wf-сверка 2026-07-11: confirmed_current, adversarial, high conf; источник ui_decret менялся из-за +10% индексации фикс. МРП-сумм неработающим, структурная константа не изменилась] | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-07-11",
+      "secondary_source_url": "https://informburo.kz/cards/bolnicnyi-po-beremennosti-i-rodam-skolko-deneg-polucit-kazaxstanka-scitaem-na-konkretnom-primere"
     },
     {
       "key": "maternity_income_cap_mzp",
@@ -2498,7 +2505,7 @@
       "key": "osms_employer_rate",
       "value": 3,
       "unit": "percent",
-      "law": "Закон РК «Об обязательном социальном медицинском страховании» (отчисления работодателя ООСМС = 3%)",
+      "law": "Закон РК «Об ОСМС» (Z1500000405) ст. 27 п. 1 — отчисления работодателя 3%",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -2510,15 +2517,16 @@
         "SalaryReverseCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://kadry.mcfr.kz/news/7058-vosms-i-oosms-v-2026-godu-kakie-stavki-i-limity-deystvuyut-dlya-rabotodateley-i-rabotnikov",
-      "verify_note": "Отчисления работодателя ООСМС = 3% в 2026 (ставка не изменилась).",
-      "reverified": "2026-06-23"
+      "source_url": "https://adilet.zan.kz/rus/docs/Z1500000405",
+      "verify_note": "Отчисления работодателя ООСМС = 3% в 2026 (ставка не изменилась). | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-06-23",
+      "secondary_source_url": "https://kadry.mcfr.kz/news/7058-vosms-i-oosms-v-2026-godu-kakie-stavki-i-limity-deystvuyut-dlya-rabotodateley-i-rabotnikov"
     },
     {
       "key": "osms_employer_max_base_mzp",
       "value": 40,
       "unit": "MZP",
-      "law": "Закон РК «Об обязательном социальном медицинском страховании» (предельная база отчислений работодателя ООСМС = 40 МЗП, введена с 2026)",
+      "law": "Закон РК «Об ОСМС» (Z1500000405) ст. 27 п. 2-2 — предельный ежемесячный доход для отчислений 40 МЗП",
       "year": "2026",
       "change_frequency": "occasional",
       "aliases": [
@@ -2530,15 +2538,16 @@
         "SalaryReverseCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://mybuh.kz/useful/nalogi-s-zarplaty-2026-v-kazakhstane.html",
-      "verify_note": "Предельная база ООСМС работодателя = 40 МЗП = 3 400 000 ₸ в 2026 (введена с 2026). Множитель 40 МЗП подтверждён.",
-      "reverified": "2026-06-23"
+      "source_url": "https://adilet.zan.kz/rus/docs/Z1500000405",
+      "verify_note": "Предельная база ООСМС работодателя = 40 МЗП = 3 400 000 ₸ в 2026 (введена с 2026). Множитель 40 МЗП подтверждён. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-06-23",
+      "secondary_source_url": "https://mybuh.kz/useful/nalogi-s-zarplaty-2026-v-kazakhstane.html"
     },
     {
       "key": "sn_social_tax_rate",
       "value": 6,
       "unit": "percent",
-      "law": "НК РК 2026 (социальный налог 6%; взаимозачёт с СО отменён с 01.01.2026)",
+      "law": "НК РК 2026 (K2500000214) ст. 557 — ставка социального налога 6%",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -2550,15 +2559,16 @@
         "SalaryReverseCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://mybuh.kz/useful/nalogi-s-zarplaty-2026-v-kazakhstane.html",
-      "verify_note": "Социальный налог для ТОО на ОУР = 6% в 2026 (снижен с 11%). Взаимозачёт СН на СО отменён с 01.01.2026 — оба платятся полностью. Верно.",
-      "reverified": "2026-06-23"
+      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
+      "verify_note": "Социальный налог для ТОО на ОУР = 6% в 2026 (снижен с 11%). Взаимозачёт СН на СО отменён с 01.01.2026 — оба платятся полностью. Верно. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-06-23",
+      "secondary_source_url": "https://mybuh.kz/useful/nalogi-s-zarplaty-2026-v-kazakhstane.html"
     },
     {
       "key": "sn_min_base_mrp",
       "value": 14,
       "unit": "MRP",
-      "law": "ст.485 НК РК (минимальная база социального налога = 14 МРП)",
+      "law": "НК РК 2026 (K2500000214) ст. 556 п. 3 — минимальная база социального налога 14 МРП",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -2570,9 +2580,10 @@
         "SalaryReverseCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://asistent.kz/ru/article/predelnye-summy-dlya-nalogov-i-socplatezhey-v-2026-godu",
-      "verify_note": "Минимальная база соцналога = 14 МРП = 60 550 ₸ в 2026. Множитель 14 МРП подтверждён.",
-      "reverified": "2026-06-23"
+      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
+      "verify_note": "Минимальная база соцналога = 14 МРП = 60 550 ₸ в 2026. Множитель 14 МРП подтверждён. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-06-23",
+      "secondary_source_url": "https://asistent.kz/ru/article/predelnye-summy-dlya-nalogov-i-socplatezhey-v-2026-godu"
     },
     {
       "key": "retirement_age_male",
@@ -3033,11 +3044,12 @@
         "TeacherSalaryCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://adilet.zan.kz/rus/docs/P990001876_",
+      "source_url": "https://adilet.zan.kz/rus/docs/Z1900000293",
       "official_value": "25",
-      "verify_note": "Сельская надбавка педагогу = +25% к окладу. Подтверждено (Пост. №1927/№1193).",
+      "verify_note": "Сельская надбавка педагогу = +25% к окладу. Подтверждено (Пост. №1927/№1193). | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
       "reverified": "2026-06-23",
-      "verified_date": "2026-10-26"
+      "verified_date": "2026-10-26",
+      "secondary_source_url": "https://adilet.zan.kz/rus/docs/P990001876_"
     },
     {
       "key": "teacher_small_school_bonus_rate",
@@ -3061,7 +3073,7 @@
       "key": "teacher_bonus_class_teacher_mrp",
       "value": "0.50 БДО (1-4 кл., = 8 849 ₸) / 0.60 БДО (5-11(12) кл., = 10 618 ₸)",
       "unit": "MRP",
-      "law": "Доплата за классное руководство — 5 МРП/мес",
+      "law": "ПП РК № 1193 от 31.12.2015, прил. 4 стр. 2 пп. 2 — доплата за классное руководство: 50% БДО (1–4 кл.), 60% БДО (5–11(12) кл.)",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -3074,14 +3086,14 @@
       "audit_status": "clean",
       "source_url": "https://adilet.zan.kz/rus/docs/P1500001193",
       "official_value": "5",
-      "verify_note": "Tier-2 29.08.2026, первоисточник ПП РК № 1193, Приложение 4, стр. 2 пп. 2): «за классное руководство… 1-4 классов — 50 % от БДО; 5-11 (12) классов — 60 % от БДО». Было 5 МРП (21 625 ₸) — ЗАВЫШЕНО в 2,0-2,4 раза. Это была не устаревшая цифра, а выдуманная модель: доплата вообще не задаётся в МРП. Применено в коде 29.08.2026 (добавлена развилка по ступени обучения). Считается от фактической нагрузки (приказ МОН РК № 622, п. 37). ⚠️ Имя ключа с суффиксом _mrp — легаси, значение в долях БДО.",
+      "verify_note": "Tier-2 29.08.2026, первоисточник ПП РК № 1193, Приложение 4, стр. 2 пп. 2): «за классное руководство… 1-4 классов — 50 % от БДО; 5-11 (12) классов — 60 % от БДО». Было 5 МРП (21 625 ₸) — ЗАВЫШЕНО в 2,0-2,4 раза. Это была не устаревшая цифра, а выдуманная модель: доплата вообще не задаётся в МРП. Применено в коде 29.08.2026 (добавлена развилка по ступени обучения). Считается от фактической нагрузки (приказ МОН РК № 622, п. 37). ⚠️ Имя ключа с суффиксом _mrp — легаси, значение в долях БДО. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
       "reverified": "2026-08-29"
     },
     {
       "key": "teacher_bonus_notebook_check_mrp",
       "value": "0.40 БДО (= 7 079 ₸); 0.50 БДО для языков и литературы 5-11 кл. и нац./рус. языка в 1-4 кл.",
       "unit": "MRP",
-      "law": "Доплата за проверку тетрадей — 3 МРП/мес",
+      "law": "ПП РК № 1193 от 31.12.2015, прил. 4 — доплата за проверку тетрадей: 40% БДО, 50% БДО для языков и литературы",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -3094,13 +3106,13 @@
       "audit_status": "clean",
       "source_url": "https://adilet.zan.kz/rus/docs/P1500001193",
       "official_value": "3",
-      "verify_note": "Tier-2 29.08.2026, ПП РК № 1193, Приложение 4, стр. 2 пп. 3): учителям 1-4 классов — 40 % от БДО; по языкам и литературе 5-11 (12) кл. — 50 %; по математике, химии, физике, биологии, ин. языку и др. — 40 %. Было 3 МРП (12 975 ₸) — ЗАВЫШЕНО в 1,5-1,8 раза, выдуманная модель. В коде применена базовая ставка 40 % с подсказкой про 50 %. НЕ пропорционируется по нагрузке у основного учителя 1-4 классов (исключение п. 37 приказа № 622). ⚠️ Суффикс _mrp — легаси.",
+      "verify_note": "Tier-2 29.08.2026, ПП РК № 1193, Приложение 4, стр. 2 пп. 3): учителям 1-4 классов — 40 % от БДО; по языкам и литературе 5-11 (12) кл. — 50 %; по математике, химии, физике, биологии, ин. языку и др. — 40 %. Было 3 МРП (12 975 ₸) — ЗАВЫШЕНО в 1,5-1,8 раза, выдуманная модель. В коде применена базовая ставка 40 % с подсказкой про 50 %. НЕ пропорционируется по нагрузке у основного учителя 1-4 классов (исключение п. 37 приказа № 622). ⚠️ Суффикс _mrp — легаси. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
       "reverified": "2026-08-29"
     },
     {
       "key": "teacher_bonus_methodist_mrp",
       "unit": "MRP",
-      "law": "Доплата методисту — 2 МРП/мес",
+      "law": "ПП РК № 1193 от 31.12.2015, прил. 4 — доплаты задаются в % от БДО (отдельной доплаты методисту в МРП нет)",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -3110,7 +3122,7 @@
       "used_by": [],
       "audit_status": "clean",
       "source_url": "https://adilet.zan.kz/rus/docs/P1500001193",
-      "verify_note": "Tier-2 29.08.2026: ДОПЛАТЫ НЕ СУЩЕСТВУЕТ — удалена из кода. В ПП РК № 1193 слово «методист» встречается только в Приложении 1 как НАИМЕНОВАНИЕ ШТАТНОЙ ДОЛЖНОСТИ, а не надбавка. Квалификационной категории «педагог-методист» в системе аттестации РК нет (приказ МОН РК от 27.01.2016 № 83: педагог-стажёр, педагог, педагог-модератор, педагог-эксперт, педагог-исследователь, педагог-мастер). Прежние 2 МРП описывали несуществующую нормативную сущность.",
+      "verify_note": "Tier-2 29.08.2026: ДОПЛАТЫ НЕ СУЩЕСТВУЕТ — удалена из кода. В ПП РК № 1193 слово «методист» встречается только в Приложении 1 как НАИМЕНОВАНИЕ ШТАТНОЙ ДОЛЖНОСТИ, а не надбавка. Квалификационной категории «педагог-методист» в системе аттестации РК нет (приказ МОН РК от 27.01.2016 № 83: педагог-стажёр, педагог, педагог-модератор, педагог-эксперт, педагог-исследователь, педагог-мастер). Прежние 2 МРП описывали несуществующую нормативную сущность. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
       "reverified": "2026-08-29",
       "official_value": "2",
       "verified_date": "2026-07-08",
@@ -3120,7 +3132,7 @@
       "key": "teacher_bonus_cabinet_head_mrp",
       "value": "0.20 БДО (= 3 539,40 ₸/мес при БДО 17 697 ₸)",
       "unit": "MRP",
-      "law": "Доплата за заведование кабинетом — 1 МРП/мес",
+      "law": "ПП РК № 1193 от 31.12.2015, прил. 4 — доплата за заведование кабинетом: 20% БДО",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -3132,7 +3144,7 @@
       ],
       "audit_status": "clean",
       "source_url": "https://adilet.zan.kz/rus/docs/P1500001193",
-      "verify_note": "Phase-4 29.08.2026: синхронизировано с кодом (TeacherSalaryCalculator, cabinetHead = 20 % БДО). ПП РК № 1193 задаёт доплату за заведование кабинетом процентом от БДО, а не фиксированной суммой в МРП. Было 1 МРП/мес (4 325 ₸) — завышение примерно на 22 %. ⚠️ Имя ключа с суффиксом _mrp — легаси, значение больше НЕ в МРП; переименование отложено, чтобы не разорвать конфиги мониторинга.",
+      "verify_note": "Phase-4 29.08.2026: синхронизировано с кодом (TeacherSalaryCalculator, cabinetHead = 20 % БДО). ПП РК № 1193 задаёт доплату за заведование кабинетом процентом от БДО, а не фиксированной суммой в МРП. Было 1 МРП/мес (4 325 ₸) — завышение примерно на 22 %. ⚠️ Имя ключа с суффиксом _mrp — легаси, значение больше НЕ в МРП; переименование отложено, чтобы не разорвать конфиги мониторинга. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
       "reverified": "2026-08-29",
       "official_value": "1",
       "verified_date": "2026-07-08",
@@ -3872,7 +3884,7 @@
       "key": "ipn_standard_personal_deduction",
       "value": 360,
       "unit": "MRP",
-      "law": "НК РК ст. 346/403 (стандартный личный вычет по ИПН)",
+      "law": "НК РК 2026 (K2500000214) ст. 403 — базовый налоговый вычет 30 МРП в месяц (360 МРП в год); вычет ОПВ и ВОСМС — ст. 402",
       "year": "2026",
       "change_frequency": "annual",
       "aliases": [
@@ -3895,9 +3907,10 @@
         "VacationPayCalculator"
       ],
       "audit_status": "representation_variants",
-      "source_url": "https://mybuh.kz/useful/nalogovyy-vychet-po-ipn-planiruyut-uvelichit-s-14-mrp-do-30-mrp.html",
-      "verify_note": "Annual cap on base deduction = 360 MRP (30 MRP/month x 12). Art.403 new code. Confirmed.",
-      "reverified": "2026-06-23"
+      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
+      "verify_note": "Annual cap on base deduction = 360 MRP (30 MRP/month x 12). Art.403 new code. Confirmed. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-06-23",
+      "secondary_source_url": "https://mybuh.kz/useful/nalogovyy-vychet-po-ipn-planiruyut-uvelichit-s-14-mrp-do-30-mrp.html"
     },
     {
       "key": "ipn_social_deduction_group12_annual_mrp",
@@ -4359,7 +4372,7 @@
       "key": "ipn_90pct_reduction_abolished_2026",
       "value": true,
       "unit": "factor",
-      "law": "НК РК ст. 341/401 (отмена 90% уменьшения ИПН для дохода <=25 МРП с 2026)",
+      "law": "НК РК 2026 (K2500000214) ст. 401–403 — корректировки 90% нет; вместо неё базовый вычет 30 МРП (ст. 403)",
       "year": "2026",
       "change_frequency": "occasional",
       "aliases": [
@@ -4372,10 +4385,11 @@
       ],
       "audit_status": "clean",
       "official_value": "true — корректировка 90% ИПН (для з/п < 25 МРП) отменена с 2026; заменена единым вычетом 30 МРП (ст.401)",
-      "source_url": "https://mybuh.kz/useful/nalogovyy-kodeks-2026-polnyy-razbor-izmeneniy-dlya-biznesa-rk-.html",
-      "verify_note": "Значение 'false' неверно — корректировка 90% упразднена новым НК.",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
+      "verify_note": "Значение 'false' неверно — корректировка 90% упразднена новым НК. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
       "confidence": "high",
-      "reverified": "2026-06-27"
+      "reverified": "2026-06-27",
+      "secondary_source_url": "https://mybuh.kz/useful/nalogovyy-kodeks-2026-polnyy-razbor-izmeneniy-dlya-biznesa-rk-.html"
     },
     {
       "key": "luxury_tax_yacht_aircraft_rate",
@@ -4984,7 +4998,7 @@
       "key": "base_pension_min_experience_years",
       "value": 10,
       "unit": "years",
-      "law": "Закон о пенсионном обеспечении РК",
+      "law": "Социальный кодекс РК ст. 206 — базовая пенсионная выплата",
       "year": "2026",
       "change_frequency": "occasional",
       "aliases": [],
@@ -4993,15 +5007,16 @@
         "PensionCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://www.nur.kz/nurfin/pension/2321741-pensii-kakogo-razmera-kazahstancy-budut-poluchat-v-2026-godu/",
-      "verify_note": "При стаже участия в пенсионной системе 10 лет и менее базовая пенсия = 70% ПМ; за каждый год свыше 10 — +2%. Порог 10 лет подтверждён для 2026.",
-      "reverified": "2026-06-23"
+      "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
+      "verify_note": "При стаже участия в пенсионной системе 10 лет и менее базовая пенсия = 70% ПМ; за каждый год свыше 10 — +2%. Порог 10 лет подтверждён для 2026. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-06-23",
+      "secondary_source_url": "https://www.nur.kz/nurfin/pension/2321741-pensii-kakogo-razmera-kazahstancy-budut-poluchat-v-2026-godu/"
     },
     {
       "key": "base_pension_rate_min_pct_of_pm",
       "value": 70,
       "unit": "% от ПМ",
-      "law": "Закон о пенсионном обеспечении РК",
+      "law": "Социальный кодекс РК ст. 206 — базовая пенсионная выплата",
       "year": "2026",
       "change_frequency": "occasional",
       "aliases": [],
@@ -5010,15 +5025,16 @@
         "PensionCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://www.zakon.kz/obshestvo/6505357-kakoy-minimalnyy-razmer-bazovoy-pensii-v-kazakhstane.html",
-      "verify_note": "Минимальная базовая пенсия = 70% прожиточного минимума = 35 596 ₸ в 2026 (ПМ = 50 851 ₸). Подтверждено.",
-      "reverified": "2026-06-23"
+      "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
+      "verify_note": "Минимальная базовая пенсия = 70% прожиточного минимума = 35 596 ₸ в 2026 (ПМ = 50 851 ₸). Подтверждено. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-06-23",
+      "secondary_source_url": "https://www.zakon.kz/obshestvo/6505357-kakoy-minimalnyy-razmer-bazovoy-pensii-v-kazakhstane.html"
     },
     {
       "key": "base_pension_rate_max_pct_of_pm",
       "value": 120,
       "unit": "% от ПМ",
-      "law": "Социальный кодекс РК ст. 206",
+      "law": "Социальный кодекс РК ст. 206 — базовая пенсионная выплата",
       "year": "2027",
       "change_frequency": "occasional",
       "aliases": [],
@@ -5028,7 +5044,7 @@
       ],
       "note_deep": "STALE EXTRACTION: first sweep lists 110, but code (line 77) uses Math.min(..., 118); file comment: потолок 118% достигается при стаже 34 год",
       "audit_status": "clean",
-      "source_url": "https://old.adilet.zan.kz/rus/docs/K2300000224",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
       "verify_note": "rollover 2027-01-01: 118 → 120% ПМ (Соцкодекс ст. 206 п. 1 «с 1 января 2027 года … не более 120 процентов», old.adilet 02.12.2026); в PensionCalculator уже 120 (66 208 ₸ при ПМ 55 173), текст work-experience исправлен | Максимальная базовая пенсия = 118% ПМ = 60 004 ₸ в 2026 (50 851 × 1,18 = 60 004,18) (повышена со 110% до 118%; достигается при стаже 34+ лет). Подтверждено. | calkcheck 2026-09-27: ст. 206 дословно — с 01.01.2026 70% ПМ при стаже ≤10 лет, +2% за год сверх 10, не более 118%; с 01.01.2027 — не более 120%. Методика pension писала «стаж/33 × 100%» — исправлено. | calkcheck 2026-10-06 б7: в примерах и комментарии стояло 60 005 — округление вверх; виджет считает 60 004.",
       "reverified": "2026-12-02",
       "verified_date": "2026-12-02",
@@ -5038,7 +5054,7 @@
       "key": "base_pension_increment_per_year_pct",
       "value": 2,
       "unit": "% за год",
-      "law": "Закон о пенсионном обеспечении РК",
+      "law": "Социальный кодекс РК ст. 206 — базовая пенсионная выплата",
       "year": "2026",
       "change_frequency": "occasional",
       "aliases": [],
@@ -5047,9 +5063,10 @@
         "PensionCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://www.nur.kz/nurfin/pension/2321741-pensii-kakogo-razmera-kazahstancy-budut-poluchat-v-2026-godu/",
-      "verify_note": "За каждый год стажа свыше 10 лет базовая пенсия растёт на 2% ПМ (стаж 20 лет → 90% ПМ). Подтверждено для 2026.",
-      "reverified": "2026-06-23"
+      "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
+      "verify_note": "За каждый год стажа свыше 10 лет базовая пенсия растёт на 2% ПМ (стаж 20 лет → 90% ПМ). Подтверждено для 2026. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-06-23",
+      "secondary_source_url": "https://www.nur.kz/nurfin/pension/2321741-pensii-kakogo-razmera-kazahstancy-budut-poluchat-v-2026-godu/"
     },
     {
       "key": "unified_payment_rate",
@@ -8006,7 +8023,7 @@
       "key": "solidarity_pension_income_replacement_rate",
       "value": 0.6,
       "unit": "fraction of avg income",
-      "law": "Закон РК «О пенсионном обеспечении» — солидарная пенсия 60% среднемесячного дохо",
+      "law": "Социальный кодекс РК ст. 210–211 — пенсионные выплаты по возрасту (солидарная пенсия): 60% среднемесячного дохода при полном стаже до 1998 г.",
       "year": "2026",
       "change_frequency": "occasional",
       "aliases": [],
@@ -8017,15 +8034,16 @@
       "note": "Line 87: solidarityPension = incomeBefore * experienceCoef * 0.6 * incomeCoef.",
       "origin": "diff_sweep_2026-06-11",
       "audit_status": "clean",
-      "source_url": "https://www.gov.kz/situations/5/26?lang=ru",
-      "verify_note": "Солидарная пенсия при полном стаже = 60% среднемесячного дохода (за любые 3 года подряд). Коэффициент 0,6 подтверждён.",
-      "reverified": "2026-06-23"
+      "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
+      "verify_note": "Солидарная пенсия при полном стаже = 60% среднемесячного дохода (за любые 3 года подряд). Коэффициент 0,6 подтверждён. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-06-23",
+      "secondary_source_url": "https://www.gov.kz/situations/5/26?lang=ru"
     },
     {
       "key": "solidarity_pension_max_replacement_coef",
       "value": 0.75,
       "unit": "fraction (75%)",
-      "law": "Закон РК «О пенсионном обеспечении» — максимальный коэффициент замещения 75%",
+      "law": "Социальный кодекс РК ст. 210–211 — пенсионные выплаты по возрасту (солидарная пенсия): +1% за каждый год сверх нормы, не более 75%",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [],
@@ -8036,15 +8054,16 @@
       "note": "Line 85: Math.min(experienceBefore / 25, 0.75).",
       "origin": "diff_sweep_2026-06-11",
       "audit_status": "clean",
-      "source_url": "https://www.gov.kz/situations/5/26?lang=ru",
-      "verify_note": "Максимальный размер солидарной пенсии ограничен 75% среднемесячного дохода. Коэффициент 0,75 подтверждён.",
-      "reverified": "2026-06-23"
+      "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
+      "verify_note": "Максимальный размер солидарной пенсии ограничен 75% среднемесячного дохода. Коэффициент 0,75 подтверждён. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-06-23",
+      "secondary_source_url": "https://www.gov.kz/situations/5/26?lang=ru"
     },
     {
       "key": "solidarity_pension_full_experience_years",
       "value": 25,
       "unit": "years (до 1998)",
-      "law": "Закон РК «О пенсионном обеспечении» — полный стаж для солидарной пенсии 25 лет (",
+      "law": "Социальный кодекс РК ст. 210–211 — пенсионные выплаты по возрасту (солидарная пенсия): полный стаж до 01.01.1998 — 25 лет у мужчин, 20 у женщин",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [],
@@ -8055,9 +8074,10 @@
       "note": "Line 85 denominator: experienceBefore / 25.",
       "origin": "diff_sweep_2026-06-11",
       "audit_status": "clean",
-      "source_url": "https://egov.kz/cms/ru/articles/pensionnaya_sistema",
-      "verify_note": "Полный трудовой стаж для солидарной (трудовой) пенсии = 25 лет (мужчины) — учитывается стаж до 01.01.1998; при неполном стаже выплата уменьшается пропорционально. 25 лет — стандартный полный стаж, подтверждён. (Прим.: для женщин по старым нормам 20 лет.)",
-      "reverified": "2026-06-23"
+      "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
+      "verify_note": "Полный трудовой стаж для солидарной (трудовой) пенсии = 25 лет (мужчины) — учитывается стаж до 01.01.1998; при неполном стаже выплата уменьшается пропорционально. 25 лет — стандартный полный стаж, подтверждён. (Прим.: для женщин по старым нормам 20 лет.) | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
+      "reverified": "2026-06-23",
+      "secondary_source_url": "https://egov.kz/cms/ru/articles/pensionnaya_sistema"
     },
     {
       "key": "enpf_payout_period_years",

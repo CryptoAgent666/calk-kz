@@ -32,6 +32,11 @@ export default function MaternityBenefitsCalculator() {
   const [isEmployed, setIsEmployed] = useState<boolean>(true);
   const [averageIncomeForMaternity, setAverageIncomeForMaternity] = useState<string>('300000');
   const [averageIncomeForChildcare, setAverageIncomeForChildcare] = useState<string>('300000');
+  // Сколько месяцев периода были соцотчисления. Минимум 1 МЗП и потолок 7 МЗП действуют на доход
+  // КАЖДОГО месяца (ст. 245 п. 1), а месяцы без отчислений — нулевые; сумма делится на 12 / 24
+  // (ст. 78 п. 2, ст. 85 п. 1). По умолчанию из 24 месяцев 22: 2 месяца декрета до родов без СО.
+  const [monthsWithSO12, setMonthsWithSO12] = useState<string>('12');
+  const [monthsWithSO24, setMonthsWithSO24] = useState<string>('22');
   const [childNumber, setChildNumber] = useState<number>(1);
   const [birthType, setBirthType] = useState<BirthType>('normal');
   // Сколько детей родилось одновременно. При двойне и тройне пособие на рождение и выплата по уходу
@@ -72,8 +77,11 @@ export default function MaternityBenefitsCalculator() {
       // 7 МЗП (ст. 245 п. 1). Раньше брали саму зарплату — выплаты были завышены на ~11%.
       const soObject = (salary: number) =>
         salary > 0 ? Math.min(Math.max(salary * (1 - OPV_RATE), MZP), MAX_INCOME_FOR_CALCULATION) : 0;
-      const maternityIncome = soObject(parseFloat(averageIncomeForMaternity) || 0);
-      const childcareIncome = soObject(parseFloat(averageIncomeForChildcare) || 0);
+      // Раньше минимум и потолок применялись к введённому «среднему» — при месяцах без отчислений
+      // выплата завышалась (1 млн ₸ за 22 из 24 мес.: 238 000 вместо 218 167 ₸ по уходу до ОПВ).
+      const clampMonths = (v: string, max: number) => Math.min(Math.max(Math.floor(parseFloat(v) || 0), 0), max);
+      const maternityIncome = soObject(parseFloat(averageIncomeForMaternity) || 0) * clampMonths(monthsWithSO12, 12) / 12;
+      const childcareIncome = soObject(parseFloat(averageIncomeForChildcare) || 0) * clampMonths(monthsWithSO24, 24) / 24;
       // Пособие на рождение из бюджета получают все, независимо от занятости (ст. 79–80).
       const birthBenefitEmployed = birthBenefitMRP * BENEFIT_MRP;
 
@@ -138,7 +146,7 @@ export default function MaternityBenefitsCalculator() {
   const results = useMemo(
     calculateBenefits,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isEmployed, averageIncomeForMaternity, averageIncomeForChildcare, childNumber, birthType, babies]
+    [isEmployed, averageIncomeForMaternity, averageIncomeForChildcare, monthsWithSO12, monthsWithSO24, childNumber, birthType, babies]
   );
 
   const formatNumber = (num: number) => {
@@ -280,6 +288,19 @@ export default function MaternityBenefitsCalculator() {
                 <p className="text-xs text-gray-500 mt-1">
                   {t('maternity-benefits.maxForCalculation')}: {formatNumber(MAX_INCOME_FOR_CALCULATION)} (7 {t('maternity-benefits.mzp')})
                 </p>
+                <label htmlFor="monthsWithSO12" className="block text-sm font-medium text-gray-700 mt-3 mb-1">
+                  {t('maternity-benefits.monthsWithSO12')}
+                </label>
+                <input
+                  type="number"
+                  id="monthsWithSO12"
+                  inputMode="numeric"
+                  min={0}
+                  max={12}
+                  value={monthsWithSO12}
+                  onChange={(e) => setMonthsWithSO12(e.target.value)}
+                  className="w-28 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                />
               </div>
 
               <div>
@@ -302,6 +323,19 @@ export default function MaternityBenefitsCalculator() {
                 <p className="text-xs text-gray-500 mt-1">
                   {t('maternity-benefits.incomeWithContributions')}
                 </p>
+                <label htmlFor="monthsWithSO24" className="block text-sm font-medium text-gray-700 mt-3 mb-1">
+                  {t('maternity-benefits.monthsWithSO24')}
+                </label>
+                <input
+                  type="number"
+                  id="monthsWithSO24"
+                  inputMode="numeric"
+                  min={0}
+                  max={24}
+                  value={monthsWithSO24}
+                  onChange={(e) => setMonthsWithSO24(e.target.value)}
+                  className="w-28 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                />
                 <p className="text-xs text-gray-500 mt-1">{t('maternity-benefits.income24Hint')}</p>
               </div>
 
