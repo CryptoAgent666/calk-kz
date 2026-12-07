@@ -13,6 +13,8 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { formatFixed } from '../../utils/localeFormat';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { earlyRepaymentGuide } from '../../data/guides/early-repayment';
 
 export default function EarlyRepaymentCalculator() {
   const { t } = useTranslation('calculators');
@@ -627,7 +629,7 @@ export default function EarlyRepaymentCalculator() {
         </div>
       </div>
 
-      {/* FAQ */}
+      <PageGuide guide={earlyRepaymentGuide} />
       <CalculatorExamples calculatorId="early-repayment" />
       <MethodologySection calculatorId="early-repayment" />
       <FAQSection

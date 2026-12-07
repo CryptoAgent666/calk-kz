@@ -12,6 +12,8 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { unemploymentGuide } from '../../data/guides/unemployment';
 
 /** МЗП 2026 (закон о республиканском бюджете). Именованной константой, а не
  *  литералом в выражении: при смене МЗП поиск по MZP_2026 обязан находить
@@ -410,6 +412,8 @@ export default function UnemploymentBenefitCalculator() {
         </div>
         </div>
       </div>
+
+      <PageGuide guide={unemploymentGuide} />
 
       {/* FAQ */}
       <FAQSection
