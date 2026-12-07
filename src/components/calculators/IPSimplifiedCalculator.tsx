@@ -12,6 +12,8 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { PageGuide } from '../ui/PageGuide';
+import { ipSimplifiedGuide } from '../../data/guides/ip-simplified';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { calculateSalary2026, OPVR_RATE } from '../../utils/salary2026';
 import { MZP, MRP } from '../../data/budgetConstants';
@@ -722,6 +724,7 @@ export default function IPSimplifiedCalculator() {
         </div>
       )}
 
+      <PageGuide guide={ipSimplifiedGuide} />
       {/* FAQ */}
       <CalculatorExamples calculatorId="ip-simplified" />
       <MethodologySection calculatorId="ip-simplified" />
