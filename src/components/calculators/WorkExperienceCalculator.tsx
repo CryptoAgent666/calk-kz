@@ -10,8 +10,10 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
-import { parseIsoDate } from '../../utils/workingTime';
+import { parseIsoDate, toIsoDateLocal } from '../../utils/workingTime';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { workExperienceGuide } from '../../data/guides/work-experience';
 
 /**
  * Трудовой стаж: суммирование периодов работы по кадровой методике —
@@ -55,8 +57,9 @@ export default function WorkExperienceCalculator() {
     const merged: typeof intervals = [];
     for (const iv of intervals) {
       const last = merged[merged.length - 1];
-      // +1 день: смежные периоды («…по 30.06» и «с 01.07») — непрерывный стаж
-      if (last && +iv.from <= +last.to + 86_400_000) {
+      // +1 день: смежные периоды («…по 30.06» и «с 01.07») — непрерывный стаж.
+      // Следующий календарный день, а не +86 400 000 мс: при переходе на летнее время сутки бывают 23/25 ч.
+      if (last && +iv.from <= +new Date(last.to.getFullYear(), last.to.getMonth(), last.to.getDate() + 1)) {
         if (+iv.to > +last.to) last.to = iv.to;
       } else {
         merged.push({ ...iv });
@@ -64,7 +67,9 @@ export default function WorkExperienceCalculator() {
     }
     let y = 0, m = 0, d = 0;
     for (const iv of merged) {
-      const r = diffPeriod(iv.from.toISOString().slice(0, 10), iv.to.toISOString().slice(0, 10));
+      // Локальная дата, не toISOString(): в Казахстане (UTC+5) полночь по местному — это ещё вчера по UTC,
+      // обе даты съезжали на день назад и итог расходился на 1 день (8 л. 5 мес. 1 дн. вместо 2 дн.)
+      const r = diffPeriod(toIsoDateLocal(iv.from), toIsoDateLocal(iv.to));
       if (!r) continue;
       y += r.y; m += r.m; d += r.d;
     }
@@ -208,6 +213,7 @@ export default function WorkExperienceCalculator() {
 
       <NextSteps calculatorId="work-experience" />
 
+      <PageGuide guide={workExperienceGuide} />
       <CalculatorExamples calculatorId="work-experience" />
       <MethodologySection calculatorId="work-experience" />
       <FAQSection
