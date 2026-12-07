@@ -24,7 +24,7 @@ const LAST_UPDATED: Record<string, string> = {
   'enpf-threshold': '2026-07-11',
   'gph-tax': '2026-11-04', // calkcheck б24: итог удержаний = сумма строк, декларация свыше 8 500 МРП
   'production-calendar': '2026-12-07', // 2027 год, таблица по месяцам и праздники с переносами
-  'work-experience': '2026-11-04', // calkcheck б24: даты без сдвига UTC
+  'work-experience': '2026-12-08', // разбор на цифрах; итог без сдвига на день в UTC+5
   'tip-split': '2026-07-11',
   'alcohol-blood': '2026-12-02', // calkcheck б28: объём и крепость в допустимых пределах
   'kdif-guarantee': '2026-10-26', // calkcheck б16: выплата не позднее 20 рабочих дней (ст. 21)

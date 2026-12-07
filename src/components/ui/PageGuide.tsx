@@ -87,7 +87,7 @@ export function PageGuide({ guide }: PageGuideProps) {
               <thead>
                 <tr className="bg-gray-50">
                   {tb.columns.map((c, ci) => (
-                    <th key={ci} scope="col" className={`px-2 sm:px-3 py-2 font-semibold text-gray-700 border-b border-gray-200 ${ci === 0 ? 'text-left' : 'text-right'}`}>
+                    <th key={ci} scope="col" className={`px-2 sm:px-3 py-2 font-semibold text-gray-700 border-b border-gray-200 ${ci === 0 || tb.text ? 'text-left' : 'text-right'}`}>
                       {c}
                     </th>
                   ))}
@@ -98,8 +98,8 @@ export function PageGuide({ guide }: PageGuideProps) {
                   <tr key={ri} className="border-b border-gray-100 last:border-0">
                     {r.map((cell, ci) => (
                       ci === 0
-                        ? <th key={ci} scope="row" className="px-2 sm:px-3 py-2 text-left font-medium text-gray-900">{cell}</th>
-                        : <td key={ci} className="px-2 sm:px-3 py-2 text-right text-gray-800 whitespace-nowrap">{cell}</td>
+                        ? <th key={ci} scope="row" className={`px-2 sm:px-3 py-2 text-left font-medium text-gray-900${tb.text ? ' align-top' : ''}`}>{cell}</th>
+                        : <td key={ci} className={`px-2 sm:px-3 py-2 text-gray-800 ${tb.text ? 'text-left align-top' : 'text-right whitespace-nowrap'}`}>{cell}</td>
                     ))}
                   </tr>
                 ))}

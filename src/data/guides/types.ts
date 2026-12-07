@@ -50,6 +50,8 @@ export interface GuideTable {
   columns: string[];
   rows: string[][];
   note?: string;
+  /** Текстовая таблица: ячейки переносятся и выравниваются влево (по умолчанию — числа справа без переноса) */
+  text?: boolean;
 }
 
 export interface PageGuideContent {
