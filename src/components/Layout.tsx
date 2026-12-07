@@ -16,6 +16,7 @@ import { AppInstallPrompt } from './ui/AppInstallPrompt';
 import { purchasesAvailable } from '../purchases';
 import { remindersAvailable } from '../utils/reminders';
 import { useMounted } from '../hooks/useMounted';
+import { useBottomAdAnchorOffset } from '../hooks/useBottomAdAnchorOffset';
 import { calculatorCategories } from '../data/calculators';
 import { getIcon } from '../utils/iconMap';
 import { pluralize } from '../utils/pluralize';
@@ -37,6 +38,11 @@ export default function Layout({
   onSearchChange
 }: LayoutProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  // Нижний якорь AdSense лежит поверх низа бокового меню (раскрытый — до 427 px):
+  // пока меню открыто, даём списку такой же нижний отступ, чтобы последние
+  // разделы прокручивались выше рекламы. Закрыто меню — 0 и без style
+  // (статика пререндера и первый клиентский рендер совпадают).
+  const menuAdAnchorOffset = useBottomAdAnchorOffset(isMobileMenuOpen);
   const location = useLocation();
   const { t, i18n } = useTranslation(['common', 'categories']);
   // Нативные пункты меню — только после маунта: в статике пререндера (снятой
@@ -71,7 +77,7 @@ export default function Layout({
       {/* Ненавязчивое «оцените приложение» (native-only, in-app review iOS/Android) */}
       <RateAppToast />
       {/* Предложение скачать приложение (web-only, мобильный браузер iOS/Android) */}
-      <AppInstallPrompt />
+      <AppInstallPrompt suppressed={isMobileMenuOpen} />
       {/* Header */}
       <header className="bg-white shadow-sm border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -213,7 +219,10 @@ export default function Layout({
               </div>
 
               {/* Content */}
-              <div className="flex-1 overflow-y-auto">
+              <div
+                className="flex-1 overflow-y-auto"
+                style={menuAdAnchorOffset > 0 ? { paddingBottom: menuAdAnchorOffset } : undefined}
+              >
                 {/* «Убрать рекламу» в меню (место 1 из 3). Гейт по доступности нативного
                     модуля покупок: скрыто на вебе И в старых бинарях без RevenueCat (OTA). */}
                 {mounted && purchasesAvailable() && (

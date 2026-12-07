@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { X, Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { isScreenshotMode } from '../../utils/screenshotMode';
+import { useBottomAdAnchorOffset } from '../../hooks/useBottomAdAnchorOffset';
 
 /**
  * Ненавязчивое предложение скачать приложение — ТОЛЬКО в мобильном браузере
@@ -37,10 +38,15 @@ function getMobilePlatform(): MobilePlatform | null {
   return null;
 }
 
-export function AppInstallPrompt() {
+/**
+ * `suppressed` — пока открыто боковое меню: карточка (z-55) лежала бы поверх
+ * его пунктов, а поднятая над якорем AdSense — прямо посреди списка.
+ */
+export function AppInstallPrompt({ suppressed = false }: { suppressed?: boolean }) {
   const { t } = useTranslation('common');
   const [visible, setVisible] = useState(false);
   const [platform] = useState(getMobilePlatform);
+  const adAnchorOffset = useBottomAdAnchorOffset(visible && !suppressed);
 
   useEffect(() => {
     // Не в приложении, не в режиме скриншотов, только мобильный браузер.
@@ -52,7 +58,7 @@ export function AppInstallPrompt() {
     return () => clearTimeout(timer);
   }, [platform]);
 
-  if (!visible || !platform) return null;
+  if (!visible || !platform || suppressed) return null;
 
   const snooze = () => {
     try { localStorage.setItem(SNOOZE_KEY, String(Date.now())); } catch { /* ignore */ }
@@ -75,7 +81,14 @@ export function AppInstallPrompt() {
   return (
     <div
       className="calk-slide-up fixed inset-x-0 z-[55] mx-auto w-[94%] max-w-md rounded-2xl border border-gray-200 bg-white p-4 shadow-2xl"
-      style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}
+      style={{
+        // Есть нижний якорь AdSense — встаём над ним (он сам занимает
+        // safe-area), нет — обычный отступ от края.
+        bottom: adAnchorOffset > 0
+          ? `${adAnchorOffset + 8}px`
+          : 'calc(env(safe-area-inset-bottom, 0px) + 12px)',
+        transition: 'bottom 0.2s ease-out',
+      }}
       role="region"
       aria-label={t('appInstall.title')}
     >

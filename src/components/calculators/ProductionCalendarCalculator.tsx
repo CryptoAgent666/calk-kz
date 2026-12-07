@@ -22,7 +22,11 @@ import { NextSteps } from '../ui/NextSteps';
  * на 2026 год, а поля дат не давали выбрать 2027. Норма года считается тем же подсчётом:
  * 2026 и 2027 — по 247 рабочих дней (1 976 ч при 40 ч, 1 778,4 ч при 36 ч).
  * 7 января и 1-й день Курбан-айта — выходные дни без переноса (ТК ст. 84 п. 5), не праздники.
- * ⚠️ Rollover: новый год — добавить его наборы в workingTime.ts и в CALENDAR_YEARS.
+ * ⚠️ Rollover: новый год — добавить его наборы в workingTime.ts, в CALENDAR_YEARS и в HOLIDAY_LIST ниже.
+ *
+ * С 07.12.2026 под калькулятором — таблица по месяцам и список праздников с переносами по годам
+ * (по запросам «производственный календарь 2027», «праздники 2027»). Таблица считается тем же
+ * countDays, список праздников сверяется с NON_WORKING_DAYS скриптом в CHANGELOG [2026-12-07].
  */
 const HOURS_PER_DAY = { '5x40': 8, '5x36': 7.2 } as const;
 
@@ -51,13 +55,90 @@ function countDays(from: Date, to: Date) {
 
 const FIRST_YEAR = CALENDAR_YEARS[0];
 const LAST_YEAR = CALENDAR_YEARS[CALENDAR_YEARS.length - 1];
+// Год по умолчанию — бюджетный (в main до выкладки rollover — последний заданный, 2027).
 const DEFAULT_YEAR = Math.min(Math.max(BUDGET_YEAR, FIRST_YEAR), LAST_YEAR);
+
+type HolidayKey = 'newYear' | 'christmas' | 'womensDay' | 'constitutionDay' | 'nauryz' | 'unityDay'
+  | 'defenderDay' | 'victoryDay' | 'kurbanAit' | 'capitalDay' | 'republicDay' | 'independenceDay';
+
+/** Праздники и выходные дни (7 января, Курбан-айт) по годам; movedTo — куда перенесён выходной,
+ *  если праздник выпал на субботу/воскресенье (ст. 5 Закона «О праздниках»). Должны давать
+ *  ровно NON_WORKING_DAYS из workingTime.ts. */
+const HOLIDAY_LIST: Record<number, { date: string; key: HolidayKey; movedTo?: string; dayOff?: boolean; firstTime?: boolean }[]> = {
+  2026: [
+    { date: '2026-01-01', key: 'newYear' },
+    { date: '2026-01-02', key: 'newYear' },
+    { date: '2026-01-07', key: 'christmas', dayOff: true },
+    { date: '2026-03-08', key: 'womensDay', movedTo: '2026-03-09' },
+    { date: '2026-03-21', key: 'nauryz', movedTo: '2026-03-24' },
+    { date: '2026-03-22', key: 'nauryz', movedTo: '2026-03-25' },
+    { date: '2026-03-23', key: 'nauryz' },
+    { date: '2026-05-01', key: 'unityDay' },
+    { date: '2026-05-07', key: 'defenderDay' },
+    { date: '2026-05-09', key: 'victoryDay', movedTo: '2026-05-11' },
+    { date: '2026-05-27', key: 'kurbanAit', dayOff: true },
+    { date: '2026-07-06', key: 'capitalDay' },
+    { date: '2026-10-25', key: 'republicDay', movedTo: '2026-10-26' },
+    { date: '2026-12-16', key: 'independenceDay' },
+  ],
+  2027: [
+    { date: '2027-01-01', key: 'newYear' },
+    { date: '2027-01-02', key: 'newYear', movedTo: '2027-01-04' },
+    { date: '2027-01-07', key: 'christmas', dayOff: true },
+    { date: '2027-03-08', key: 'womensDay' },
+    { date: '2027-03-15', key: 'constitutionDay', firstTime: true },
+    { date: '2027-03-21', key: 'nauryz', movedTo: '2027-03-24' },
+    { date: '2027-03-22', key: 'nauryz' },
+    { date: '2027-03-23', key: 'nauryz' },
+    { date: '2027-05-01', key: 'unityDay', movedTo: '2027-05-03' },
+    { date: '2027-05-07', key: 'defenderDay' },
+    { date: '2027-05-09', key: 'victoryDay', movedTo: '2027-05-10' },
+    { date: '2027-05-16', key: 'kurbanAit', dayOff: true },
+    { date: '2027-07-06', key: 'capitalDay' },
+    { date: '2027-10-25', key: 'republicDay' },
+    { date: '2027-12-16', key: 'independenceDay' },
+  ],
+};
+
+// Названия месяцев и дней недели — массивами, без Intl: пререндер и гидратация дают один текст.
+const MONTH_NAMES = {
+  ru: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+  kk: ['Қаңтар', 'Ақпан', 'Наурыз', 'Сәуір', 'Мамыр', 'Маусым', 'Шілде', 'Тамыз', 'Қыркүйек', 'Қазан', 'Қараша', 'Желтоқсан'],
+};
+const MONTH_GENITIVE = {
+  ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
+  kk: ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'],
+};
+const WEEKDAYS = {
+  ru: ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'],
+  kk: ['жс', 'дс', 'сс', 'ср', 'бс', 'жм', 'сб'],
+};
+
+/** Таблица года по месяцам: календарные, рабочие, нерабочие дни. */
+function monthRows(year: number) {
+  return Array.from({ length: 12 }, (_, m) => {
+    const c = countDays(new Date(year, m, 1), new Date(year, m + 1, 0));
+    return { month: m, calendar: c.calendar, working: c.working, off: c.weekend + c.holiday };
+  });
+}
 
 export default function ProductionCalendarCalculator() {
   const { t, i18n } = useTranslation('calculators');
   const [startDate, setStartDate] = useState(`${DEFAULT_YEAR}-01-01`);
   const [endDate, setEndDate] = useState(`${DEFAULT_YEAR}-12-31`);
   const [mode, setMode] = useState<WorkMode>('5x40');
+  const nf = (n: number) => n.toLocaleString('ru-KZ');
+  const [tableYear, setTableYear] = useState<number>(DEFAULT_YEAR);
+  const lang = i18n.language === 'kk' ? 'kk' : 'ru';
+  const rows = useMemo(() => monthRows(tableYear), [tableYear]);
+  const total = rows.reduce((a, r) => ({ calendar: a.calendar + r.calendar, working: a.working + r.working, off: a.off + r.off }),
+    { calendar: 0, working: 0, off: 0 });
+  const h40 = (d: number) => nf(d * 8);
+  const h36 = (d: number) => nf(Math.round(d * 7.2 * 10) / 10);
+  const fmtDay = (isoDate: string) => {
+    const d = parseIsoDate(isoDate)!;
+    return `${d.getDate()} ${MONTH_GENITIVE[lang][d.getMonth()]}, ${WEEKDAYS[lang][d.getDay()]}`;
+  };
 
   // Результаты считаются СИНХРОННО (useMemo ниже), а не через
   // useState(нули) + useEffect: пререндер сохраняет страницу уже с числами, и
@@ -77,7 +158,6 @@ export default function ProductionCalendarCalculator() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [startDate, endDate, mode]);
 
-  const nf = (n: number) => n.toLocaleString('ru-KZ');
 
   const generateExportData = () => {
     if (results.calendar <= 0) return '';
@@ -106,7 +186,7 @@ ${t('production-calendar.results')}:
             <CalendarDays className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('production-calendar.heading', { year: DEFAULT_YEAR })}</h1>
+            <h1 className="text-2xl font-bold text-gray-900">{t('production-calendar.heading', { year: LAST_YEAR, prev: LAST_YEAR - 1 })}</h1>
             <p className="text-gray-600">{t('production-calendar.subtitle')}</p>
           </div>
         </div>
@@ -241,6 +321,103 @@ ${t('production-calendar.results')}:
         </div>
       )}
 
+
+      <section className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 className="text-xl font-semibold text-gray-900">{t('production-calendar.monthTableTitle', { year: tableYear })}</h2>
+          <div className="flex gap-2" role="group" aria-label={t('production-calendar.yearPick')}>
+            {CALENDAR_YEARS.map((y) => (
+              <button
+                key={y}
+                type="button"
+                onClick={() => setTableYear(y)}
+                aria-pressed={tableYear === y}
+                className={`min-h-[44px] px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
+                  tableYear === y ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                {y}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm tabular-nums">
+            <thead>
+              <tr className="border-b border-gray-200 text-left text-xs sm:text-sm text-gray-600 align-bottom">
+                <th className="py-2 pr-2 sm:pr-3 font-medium">{t('production-calendar.colMonth')}</th>
+                <th className="py-2 px-1 sm:px-2 font-medium text-right">{t('production-calendar.colCalendar')}</th>
+                <th className="py-2 px-1 sm:px-2 font-medium text-right">{t('production-calendar.colWorking')}</th>
+                <th className="py-2 px-1 sm:px-2 font-medium text-right">{t('production-calendar.colOff')}</th>
+                <th className="py-2 px-1 sm:px-2 font-medium text-right">{t('production-calendar.colHours40')}</th>
+                <th className="hidden sm:table-cell py-2 pl-1 sm:pl-2 font-medium text-right">{t('production-calendar.colHours36')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.month} className="border-b border-gray-100">
+                  <td className="py-2 pr-2 sm:pr-3 text-gray-900">{MONTH_NAMES[lang][r.month]}</td>
+                  <td className="py-2 px-1 sm:px-2 text-right text-gray-600">{r.calendar}</td>
+                  <td className="py-2 px-1 sm:px-2 text-right font-semibold text-gray-900">{r.working}</td>
+                  <td className="py-2 px-1 sm:px-2 text-right text-gray-600">{r.off}</td>
+                  <td className="py-2 px-1 sm:px-2 text-right text-gray-900">{h40(r.working)}</td>
+                  <td className="hidden sm:table-cell py-2 pl-1 sm:pl-2 text-right text-gray-900">{h36(r.working)}</td>
+                </tr>
+              ))}
+              <tr className="font-semibold text-gray-900">
+                <td className="py-2 pr-3">{t('production-calendar.totalYear')}</td>
+                <td className="py-2 px-1 sm:px-2 text-right">{total.calendar}</td>
+                <td className="py-2 px-1 sm:px-2 text-right">{total.working}</td>
+                <td className="py-2 px-1 sm:px-2 text-right">{total.off}</td>
+                <td className="py-2 px-1 sm:px-2 text-right">{h40(total.working)}</td>
+                <td className="hidden sm:table-cell py-2 pl-1 sm:pl-2 text-right">{h36(total.working)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">{t('production-calendar.holidaysTitle', { year: tableYear })}</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm tabular-nums">
+            <thead>
+              <tr className="border-b border-gray-200 text-left text-xs sm:text-sm text-gray-600 align-bottom">
+                <th className="py-2 pr-2 sm:pr-3 font-medium">{t('production-calendar.colDate')}</th>
+                <th className="py-2 px-1 sm:px-2 font-medium">{t('production-calendar.colHoliday')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(HOLIDAY_LIST[tableYear] || []).map((h) => {
+                const dow = parseIsoDate(h.date)!.getDay();
+                const onWeekend = dow === 0 || dow === 6;
+                let note = '';
+                if (h.movedTo) note = t('production-calendar.restMoved', { date: fmtDay(h.movedTo) });
+                else if (h.dayOff && onWeekend) note = t('production-calendar.restNoTransfer');
+                return (
+                  <tr key={h.date} className="border-b border-gray-100 align-top">
+                    <td className="py-2 pr-2 sm:pr-3 whitespace-nowrap text-gray-900">{fmtDay(h.date)}</td>
+                    <td className="py-2 px-1 sm:px-2 text-gray-900">
+                      {t(`production-calendar.hol.${h.key}`)}
+                      {h.dayOff && <span className="text-gray-500"> — {t('production-calendar.dayOffMark')}</span>}
+                      {h.firstTime && ' '}
+                      {h.firstTime && <span className="rounded bg-green-50 px-1.5 py-0.5 text-xs text-green-700">{t('production-calendar.firstTime')}</span>}
+                      {note && <span className="block text-xs text-gray-500 mt-0.5">{note}</span>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs text-gray-500">
+          {tableYear === 2026 ? t('production-calendar.note2026') : t('production-calendar.noteWeekendRule')}
+        </p>
+        {tableYear === 2027 && (
+          <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            {t('production-calendar.draft2027')}
+          </div>
+        )}
+      </section>
+
       <NextSteps calculatorId="production-calendar" />
 
       <CalculatorExamples calculatorId="production-calendar" />
@@ -261,7 +438,7 @@ ${t('production-calendar.results')}:
 
       <LegalDisclaimer type="tax" />
       <ExpertBlock />
-      <EmbedWidget calculatorId="production-calendar" calculatorTitle={t('production-calendar.heading')} />
+      <EmbedWidget calculatorId="production-calendar" calculatorTitle={t('production-calendar.heading', { year: LAST_YEAR, prev: LAST_YEAR - 1 })} />
       <LastUpdated calculatorId="production-calendar" />
     </div>
   );
