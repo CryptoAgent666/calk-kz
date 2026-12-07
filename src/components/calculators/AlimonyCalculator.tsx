@@ -15,6 +15,8 @@ import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { pluralize } from '../../utils/pluralize';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { alimonyGuide } from '../../data/guides/alimony';
 
 export default function AlimonyCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -557,7 +559,7 @@ ${t('alimony.exportAlimonyCalc')}
         </div>
       )}
 
-      {/* FAQ */}
+      <PageGuide guide={alimonyGuide} />
       <CalculatorExamples calculatorId="alimony" />
       <MethodologySection calculatorId="alimony" />
       <FAQSection
