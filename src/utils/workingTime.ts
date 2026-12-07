@@ -76,6 +76,14 @@ const PUBLIC_HOLIDAYS_2027 = new Set([
 const NON_WORKING_DAYS = new Set([...HOLIDAYS_2026, ...HOLIDAYS_2027]);
 const PUBLIC_HOLIDAYS = new Set([...PUBLIC_HOLIDAYS_2026, ...PUBLIC_HOLIDAYS_2027]);
 
+/** Годы, для которых заданы праздники и переносы. */
+export const CALENDAR_YEARS = [2026, 2027] as const;
+
+/** Праздник или перенесённый выходной (нерабочий будний день), дата 'YYYY-MM-DD'. */
+export function isNonWorkingHolidayIso(isoDate: string): boolean {
+  return NON_WORKING_DAYS.has(isoDate);
+}
+
 /** Норма рабочего времени по балансу Минтруда (5-дневка 40 ч). */
 export const YEAR_WORKING_DAYS_2026 = 247;
 

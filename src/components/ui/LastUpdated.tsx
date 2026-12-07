@@ -23,7 +23,7 @@ const LAST_UPDATED: Record<string, string> = {
   'tax-deductions': '2026-10-20', // calkcheck б15: лица с инвалидностью без ВОСМС, I–II бессрочно без ОПВ; 882 МРП родителям
   'enpf-threshold': '2026-07-11',
   'gph-tax': '2026-11-04', // calkcheck б24: итог удержаний = сумма строк, декларация свыше 8 500 МРП
-  'production-calendar': '2026-10-26', // calkcheck б16: 30 августа не праздник с 01.07.2026 — 247 рабочих дней
+  'production-calendar': '2026-12-07', // 2027 год, таблица по месяцам и праздники с переносами
   'work-experience': '2026-11-04', // calkcheck б24: даты без сдвига UTC
   'tip-split': '2026-07-11',
   'alcohol-blood': '2026-12-02', // calkcheck б28: объём и крепость в допустимых пределах
