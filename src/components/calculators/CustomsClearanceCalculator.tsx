@@ -14,6 +14,8 @@ import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { MRP, BUDGET_YEAR } from '../../data/budgetConstants';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { customsClearanceGuide } from '../../data/guides/customs-clearance';
 
 // Единые ставки для легковых авто — товаров для личного пользования (ПТД, ТК ЕАЭС ст. 260, 266):
 // Решение Совета ЕЭК от 20.12.2017 № 107, прил. 2, табл. 2, п. 3 (ред. 24.02.2026 № 35). Единый платёж
@@ -40,9 +42,9 @@ export default function CustomsClearanceCalculator() {
   const [engineVolume, setEngineVolume] = useState<string>('2000');
   const [customsValue, setCustomsValue] = useState<string>('15000');
   const [currency, setCurrency] = useState<'USD' | 'KZT'>('USD');
-  const [exchangeRate, setExchangeRate] = useState<string>('451'); // НБРК 13.09.2026: 450,91
+  const [exchangeRate, setExchangeRate] = useState<string>('459'); // НБРК 07.12.2026: 459,10 (гайд customs-clearance.ts считает по этому же курсу)
   const [fuel, setFuel] = useState<'petrol' | 'diesel'>('petrol');
-  const [eurRate, setEurRate] = useState<string>('523'); // НБРК 13.09.2026: 522,69 — минимальные ставки пошлины заданы в €/см³
+  const [eurRate, setEurRate] = useState<string>('496'); // НБРК 07.12.2026: 495,60 — минимальные ставки пошлины заданы в €/см³
   const [isElectric, setIsElectric] = useState<boolean>(false); // электромобиль (растаможка ВТО 0%)
 
   const EMPTY_RESULTS = {
@@ -77,8 +79,8 @@ export default function CustomsClearanceCalculator() {
     const value = parseFloat(customsValue) || 0;
     const volume = parseInt(engineVolume) || 0;
     const year = parseInt(manufactureYear) || BUDGET_YEAR;
-    const rate = parseFloat(exchangeRate) || 451;
-    const eur = parseFloat(eurRate) || 523;
+    const rate = parseFloat(exchangeRate) || 459;
+    const eur = parseFloat(eurRate) || 496;
 
     if (value <= 0) {
       return EMPTY_RESULTS;
@@ -565,7 +567,7 @@ export default function CustomsClearanceCalculator() {
         </div>
       </div>
 
-      {/* FAQ */}
+      <PageGuide guide={customsClearanceGuide} />
       <CalculatorExamples calculatorId="customs-clearance" />
       <MethodologySection calculatorId="customs-clearance" />
       <FAQSection

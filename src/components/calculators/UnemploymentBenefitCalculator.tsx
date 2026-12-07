@@ -15,6 +15,8 @@ import { QuickAnswer } from '../ui/QuickAnswer';
 // предел дохода и максимум выплаты не останутся на прошлогоднем уровне.
 import { MZP } from '../../data/budgetConstants';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { unemploymentGuide } from '../../data/guides/unemployment';
 
 /** Объект исчисления соц. отчислений ограничен 7 МЗП. */
 const SO_INCOME_CAP_MZP = 7;
@@ -418,6 +420,8 @@ export default function UnemploymentBenefitCalculator() {
         </div>
         </div>
       </div>
+
+      <PageGuide guide={unemploymentGuide} />
 
       {/* FAQ */}
       <FAQSection
