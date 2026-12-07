@@ -39,6 +39,43 @@ const TIMEZONES: TimezoneInfo[] = [
   { id: 'delhi', name: 'Дели', tz: 'Asia/Kolkata', emoji: '🇮🇳' },
 ];
 
+// Статичные таблицы под калькулятором (по запросам «19 00 по мск сколько в казахстане»,
+// «часовой пояс алматы»): без new Date(), чтобы пререндер совпадал с гидратацией.
+const KZ_UTC = 5;
+const DIFF_CITIES: { id: string; utc: number; summerUtc?: number }[] = [
+  { id: 'moscow', utc: 3 },
+  { id: 'bishkek', utc: 6 },
+  { id: 'tashkent', utc: 5 },
+  { id: 'beijing', utc: 8 },
+  { id: 'dubai', utc: 4 },
+  { id: 'istanbul', utc: 3 },
+  { id: 'seoul', utc: 9 },
+  { id: 'delhi', utc: 5.5 },
+  { id: 'london', utc: 0, summerUtc: 1 },
+  { id: 'newyork', utc: -5, summerUtc: -4 },
+];
+
+function fmtUtc(o: number): string {
+  const sign = o < 0 ? '−' : '+';
+  const a = Math.abs(o);
+  return `UTC${sign}${Math.floor(a)}${a % 1 ? ':30' : ''}`;
+}
+
+function fmtDiff(d: number, h: string): string {
+  const sign = d < 0 ? '−' : '+';
+  const a = Math.abs(d);
+  return `${sign}${Math.floor(a)}${a % 1 ? ':30' : ''} ${h}`;
+}
+
+/** Время в городе, когда в Казахстане 12:00. */
+function atKzNoon(utc: number): string {
+  const mins = ((12 + utc - KZ_UTC) * 60 + 24 * 60) % (24 * 60);
+  return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+}
+
+const HOURS = Array.from({ length: 24 }, (_, h) => h);
+const hh = (h: number) => `${String(h % 24).padStart(2, '0')}:00`;
+
 function formatTime(date: Date, tz: string): string {
   return date.toLocaleTimeString('ru-RU', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
@@ -167,6 +204,66 @@ export default function TimezoneCalculator() {
         <Clock className="w-4 h-4 inline mr-1" />
         {t('timezone.info')}
       </div>
+
+      <section className="mt-6 bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('timezone.mskTitle')}</h2>
+        <div className="grid sm:grid-cols-2 gap-x-8">
+          {[HOURS.slice(0, 12), HOURS.slice(12)].map((part, i) => (
+            <table key={i} className="w-full table-fixed text-sm tabular-nums">
+              <thead>
+                <tr className="border-b border-gray-200 text-left text-gray-600">
+                  <th className="py-2 pr-3 font-medium">{t('timezone.colMsk')}</th>
+                  <th className="py-2 pl-3 font-medium">{t('timezone.colKz')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {part.map((h) => (
+                  <tr key={h} className="border-b border-gray-100">
+                    <td className="py-1.5 pr-3 text-gray-600">{hh(h)}</td>
+                    <td className="py-1.5 pl-3 font-semibold text-gray-900">
+                      {hh(h + KZ_UTC - 3)}
+                      {h + KZ_UTC - 3 >= 24 && <span className="ml-1 text-xs font-normal text-gray-500">({t('timezone.nextDay')})</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))}
+        </div>
+
+        <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">{t('timezone.diffTitle')}</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm tabular-nums">
+            <thead>
+              <tr className="border-b border-gray-200 text-left text-xs sm:text-sm text-gray-600 align-bottom">
+                <th className="py-2 pr-2 font-medium">{t('timezone.colCity')}</th>
+                <th className="hidden sm:table-cell py-2 px-2 font-medium">{t('timezone.colUtc')}</th>
+                <th className="py-2 px-2 font-medium">{t('timezone.colDiff')}</th>
+                <th className="py-2 pl-2 font-medium">{t('timezone.colAtNoon')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DIFF_CITIES.map((c) => {
+                const info = TIMEZONES.find((x) => x.id === c.id)!;
+                const summer = c.summerUtc !== undefined ? ` (${t('timezone.summer')} ${fmtUtc(c.summerUtc)})` : '';
+                const d = c.utc - KZ_UTC;
+                const diff = d === 0 ? t('timezone.same') : fmtDiff(d, t('timezone.hoursShort'))
+                  + (c.summerUtc !== undefined ? ` (${t('timezone.summer')} ${fmtDiff(c.summerUtc - KZ_UTC, '').trim()})` : '');
+                const noon = atKzNoon(c.utc) + (c.summerUtc !== undefined ? ` (${t('timezone.summer')} ${atKzNoon(c.summerUtc)})` : '');
+                return (
+                  <tr key={c.id} className="border-b border-gray-100 align-top">
+                    <td className="py-2 pr-2 text-gray-900 whitespace-nowrap">{info.emoji} {cityName(info)}</td>
+                    <td className="hidden sm:table-cell py-2 px-2 text-gray-600">{fmtUtc(c.utc)}{summer}</td>
+                    <td className="py-2 px-2 text-gray-900">{diff}</td>
+                    <td className="py-2 pl-2 text-gray-900">{noon}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs text-gray-500">{t('timezone.diffNote')}</p>
+      </section>
 
       <ExpertBlock />
       <FAQSection items={[

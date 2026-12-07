@@ -29,6 +29,11 @@ const utility = {
 };
 
 export const NEXT_STEPS: Record<string, NextStep[]> = {
+  'registration-fee': [
+    { id: 'car-transfer', ru: 'Сколько стоит переоформить машину', kk: 'Көлікті қайта рәсімдеу қанша тұрады' },
+    { id: 'insurance-premium', ru: 'Полис ОГПО на эту машину', kk: 'Осы көлікке КҚИ АҚЖМС полисі' },
+    { id: 'vehicle-tax', ru: 'Налог на эту машину', kk: 'Осы көлікке салық' },
+  ],
   'vehicle-tax': [
     { id: 'insurance-premium', ru: 'Полис ОГПО на эту машину', kk: 'Осы көлікке КҚИ АҚЖМС полисі' },
     { id: 'vehicle-tco', ru: 'Во сколько машина обходится за год', kk: 'Көлік жылына қаншаға түседі' },

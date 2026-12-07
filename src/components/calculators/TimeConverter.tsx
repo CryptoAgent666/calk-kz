@@ -34,6 +34,51 @@ const fmt = (x: number): string => {
 
 const parseNum = (s: string): number => parseFloat(s.replace(',', '.'));
 
+// Готовые ответы на частые запросы («100 сағат неше күн», «168 часов в днях», «440 минут в часах»).
+// Месяц и год в строках с месяцами — средние, как в конвертере; «год = 365 дней» — обычный календарный.
+const POPULAR: Record<'ru' | 'kk', [string, string][]> = {
+  ru: [
+    ['1 сутки', '24 часа = 1 440 минут = 86 400 секунд'],
+    ['1 неделя', '7 дней = 168 часов = 10 080 минут'],
+    ['Обычный год', '365 дней = 8 760 часов (високосный — 366 дней, 8 784 часа)'],
+    ['168 часов', '7 дней'],
+    ['100 часов', '4 дня 4 часа'],
+    ['82 часа', '3 дня 10 часов'],
+    ['72 часа', '3 дня'],
+    ['48 часов', '2 дня'],
+    ['730 часов', '30 дней 10 часов'],
+    ['14 000 часов', '583 дня 8 часов (≈ 1,6 года)'],
+    ['30 000 часов', '1 250 дней (≈ 3,4 года)'],
+    ['440 минут', '7 часов 20 минут'],
+    ['365 минут', '6 часов 5 минут'],
+    ['168 минут', '2 часа 48 минут'],
+    ['800 минут', '13 часов 20 минут'],
+    ['48 000 минут', '800 часов = 33 дня 8 часов'],
+    ['60 месяцев', '5 лет'],
+    ['180 суток', '≈ 5,9 месяца'],
+  ],
+  kk: [
+    ['1 тәулік', '24 сағат = 1 440 минут = 86 400 секунд'],
+    ['1 сағат', '60 минут = 3 600 секунд'],
+    ['Жарты сағат', '30 минут'],
+    ['1 апта', '7 тәулік = 168 сағат'],
+    ['2 апта', '14 тәулік = 336 сағат'],
+    ['Қарапайым жыл', '365 күн = 8 760 сағат = 31 536 000 секунд (кібісе жыл — 366 күн)'],
+    ['365 күн', '1 жыл (кібісе емес) = 52 апта 1 күн'],
+    ['100 сағат', '4 тәулік 4 сағат'],
+    ['26 сағат', '1 тәулік 2 сағат'],
+    ['72 сағат', '3 тәулік'],
+    ['48 сағат', '2 тәулік'],
+    ['120 сағат', '5 тәулік'],
+    ['3 тәулік', '72 сағат = 4 320 минут'],
+    ['60 ай', '5 жыл'],
+    ['15 жыл', '180 ай'],
+    ['18 жыл', '216 ай'],
+    ['7 жыл', '84 ай'],
+    ['180 тәулік', '≈ 5,9 ай'],
+  ],
+};
+
 const toMinutes = (hhmm: string): number | null => {
   const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
   if (!m) return null;
@@ -45,7 +90,7 @@ const toMinutes = (hhmm: string): number | null => {
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export default function TimeConverter() {
-  const { t } = useTranslation('calculators');
+  const { t, i18n } = useTranslation('calculators');
   const [mode, setMode] = useState<Mode>('units');
 
   const [value, setValue] = useState<string>('45');
@@ -281,6 +326,20 @@ export default function TimeConverter() {
           <li>{t('time-converter.reference.r4')}</li>
         </ul>
       </div>
+
+      <section className="mt-6 bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+        <h2 className="text-lg font-semibold text-gray-900 mb-3">{t('time-converter.popularTitle')}</h2>
+        <table className="w-full text-sm tabular-nums">
+          <tbody>
+            {POPULAR[i18n.language === 'kk' ? 'kk' : 'ru'].map(([a, b]) => (
+              <tr key={a} className="border-b border-gray-100 align-top">
+                <td className="py-1.5 pr-3 font-medium text-gray-900 whitespace-nowrap">{a}</td>
+                <td className="py-1.5 pl-3 text-gray-700">{b.startsWith('≈') ? b : `= ${b}`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
 
       <ExpertBlock />
       <FAQSection
