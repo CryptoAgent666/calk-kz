@@ -40,7 +40,7 @@ const LAST_UPDATED: Record<string, string> = {
   'mobile-transfers': '2026-10-06', // calkcheck 06.10 б6: приказ МФ № 698 (№ 323 утратил силу), штрафы КоАП
   'tax-regime-comparison': '2026-12-02', // calkcheck б28: без розничного налога в графике и SEO, порог расходов 40–60%
   'universal-declaration': '2026-12-02', // calkcheck б25: без 2024 года
-  'ip-simplified': '2026-11-04', // calkcheck б24: уменьшение на зарплату работников свыше 24 000 МРП (ст. 724 п. 1)
+  'ip-simplified': '2026-12-07', // calkcheck б24: уменьшение на зарплату работников свыше 24 000 МРП (ст. 724 п. 1)
   'excise-tax': '2026-01-01',
 
   // === АВТО ===
