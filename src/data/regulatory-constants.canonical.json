@@ -7217,7 +7217,8 @@
       "aliases": [],
       "status": "current",
       "used_by": [
-        "ElectricityBillCalculator"
+        "ElectricityBillCalculator",
+        "electricityTariffs (src/data, общий с guides/electricity)"
       ],
       "note": "первый проход извлёк из файла ТОЛЬКО НДС 16%; вся тарифная сетка cityTariffs (строки 45-102) — регулируемые тарифы — пропущена целиком",
       "origin": "diff_sweep_2026-06-11",
@@ -7240,7 +7241,8 @@
       "aliases": [],
       "status": "current",
       "used_by": [
-        "ElectricityBillCalculator"
+        "ElectricityBillCalculator",
+        "electricityTariffs (src/data, общий с guides/electricity)"
       ],
       "note": "регулируемый тариф, в списке отсутствует",
       "origin": "diff_sweep_2026-06-11",
@@ -7262,7 +7264,8 @@
       "aliases": [],
       "status": "current",
       "used_by": [
-        "ElectricityBillCalculator"
+        "ElectricityBillCalculator",
+        "electricityTariffs (src/data, общий с guides/electricity)"
       ],
       "note": "регулируемый тариф, в списке отсутствует",
       "origin": "diff_sweep_2026-06-11",
@@ -7285,7 +7288,8 @@
       "aliases": [],
       "status": "indicative",
       "used_by": [
-        "ElectricityBillCalculator"
+        "ElectricityBillCalculator",
+        "electricityTariffs (src/data, общий с guides/electricity)"
       ],
       "note": "ПОГРАНИЧНО: комментарий в файле (строка 44) сам помечает значения для прочих городов как «приблизительные» — частично оценка, а не НПА",
       "origin": "diff_sweep_2026-06-11",

@@ -13,20 +13,9 @@ import { TaxPieChart } from '../ui/ChartComponents';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
 import { getSources } from '../../data/calculatorSources';
 import { NextSteps } from '../ui/NextSteps';
-
-/** Пороги уровня — на ОДНОГО проживающего; для квартиры умножаются на число проживающих. */
-interface TariffTier {
-  min: number;
-  max: number;
-  rate: number;
-}
-
-interface CityTariff {
-  id: string;
-  nameKey: string;
-  electricStove: TariffTier[];
-  gasStove: TariffTier[];
-}
+import { PageGuide } from '../ui/PageGuide';
+import { electricityGuide } from '../../data/guides/electricity';
+import { ELECTRICITY_TARIFFS, type TariffTier } from '../../data/electricityTariffs';
 
 export default function ElectricityBillCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -42,74 +31,8 @@ export default function ElectricityBillCalculator() {
     recommendationKey: ''
   };
 
-  // Тарифы с НДС, пороги — на одного постоянно проживающего (calkcheck 26.10.2026, б17). До этого
-  // пороги считались на квартиру: для семьи из 3 человек в Алматы 200 кВт·ч выходили 7 979 ₸ вместо 6 856 ₸.
-  // Алматы — «Алатау Жарық Компаниясы» — «Энергосбыт», с 12.09.2026: 34,28 / 45,51 / 56,89 ₸ (esalmaty.kz);
-  //   без электроплиты ≤90 / 90–160 / >160, с электроплитой ≤115 / 115–190 / >190 кВт·ч на человека.
-  // Астана — «Астана-РЭК», с 15.10.2026 (заключение ДКРЕМ № 03-04/412-И от 09.10.2026, astrec.kz):
-  //   с электроплитой 25,54 / 37,43 / 46,79 (≤90 / 90–180 / >180), без — 26,98 / 37,43 / 46,79 (≤70 / 70–140 / >140).
-  // Шымкент — «Оңтүстік Жарық Транзит», с 25.09.2026 (заключение ДКРЕМ № 61-04-13/1768 от 23.09.2026):
-  //   без электроплиты 25,4968 / 32,8744 / 41,0988 (≤90 / 90–150 / >150), с электроплитой 26,1232 /
-  //   32,8744 / 41,0988 (≤110 / 110–170 / >170).
-  // Прочие регионы — ориентир, сверяйте с вашим поставщиком.
-  const cityTariffs: CityTariff[] = [
-    {
-      id: 'astana',
-      nameKey: 'calculators:electricity.cityAstana',
-      electricStove: [
-        { min: 0, max: 90, rate: 25.54 },
-        { min: 90, max: 180, rate: 37.43 },
-        { min: 180, max: Infinity, rate: 46.79 }
-      ],
-      gasStove: [
-        { min: 0, max: 70, rate: 26.98 },
-        { min: 70, max: 140, rate: 37.43 },
-        { min: 140, max: Infinity, rate: 46.79 }
-      ]
-    },
-    {
-      id: 'almaty',
-      nameKey: 'calculators:electricity.cityAlmaty',
-      electricStove: [
-        { min: 0, max: 115, rate: 34.28 },
-        { min: 115, max: 190, rate: 45.51 },
-        { min: 190, max: Infinity, rate: 56.89 }
-      ],
-      gasStove: [
-        { min: 0, max: 90, rate: 34.28 },
-        { min: 90, max: 160, rate: 45.51 },
-        { min: 160, max: Infinity, rate: 56.89 }
-      ]
-    },
-    {
-      id: 'shymkent',
-      nameKey: 'calculators:electricity.cityShymkent',
-      electricStove: [
-        { min: 0, max: 110, rate: 26.1232 },
-        { min: 110, max: 170, rate: 32.8744 },
-        { min: 170, max: Infinity, rate: 41.0988 }
-      ],
-      gasStove: [
-        { min: 0, max: 90, rate: 25.4968 },
-        { min: 90, max: 150, rate: 32.8744 },
-        { min: 150, max: Infinity, rate: 41.0988 }
-      ]
-    },
-    {
-      id: 'other',
-      nameKey: 'calculators:electricity.otherRegions',
-      electricStove: [
-        { min: 0, max: 75, rate: 28.31 },
-        { min: 75, max: 150, rate: 42.47 },
-        { min: 150, max: Infinity, rate: 53.09 }
-      ],
-      gasStove: [
-        { min: 0, max: 60, rate: 28.31 },
-        { min: 60, max: 120, rate: 42.47 },
-        { min: 120, max: Infinity, rate: 53.09 }
-      ]
-    }
-  ];
+  // Тарифы и пороги по городам — src/data/electricityTariffs.ts (общие с разбором guides/electricity.ts).
+  const cityTariffs = ELECTRICITY_TARIFFS;
 
   const residentsCount = Math.max(1, Math.round(parseFloat(residents) || 1));
   const tierLabel = (tier: TariffTier, n = residentsCount) => tier.max === Infinity
@@ -473,6 +396,7 @@ export default function ElectricityBillCalculator() {
         </div>
       </div>
 
+      <PageGuide guide={electricityGuide} />
       {/* FAQ */}
       <CalculatorExamples calculatorId="electricity" />
       <MethodologySection calculatorId="electricity" />
