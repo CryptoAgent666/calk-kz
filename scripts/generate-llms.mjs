@@ -131,6 +131,26 @@ const FOOTER = `## Языки
 - Сайт: https://calk.kz
 - Связанные проекты: https://zanimaem.kz, https://profinance.kz`;
 
+// Страницы «N МРП в тенге» (/mrp/<сумма>/): суммы — из src/data/mrpAmounts.ts, строки вида `  { n: 200, facts: [`.
+function loadMrpAmounts() {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'mrpAmounts.ts'), 'utf-8');
+  return [...source.matchAll(/^ {2}\{ n: ([\d.]+), facts: \[/gm)].map((m) => m[1]);
+}
+
+function buildMrpSection() {
+  const amounts = loadMrpAmounts();
+  if (!amounts.length) throw new Error('llms.txt: в mrpAmounts.ts не найдено ни одной суммы');
+  const label = (n) => n.replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const items = amounts.map((n) => `- /mrp/${n.replace('.', '-')}/ — ${label(n)} МРП в тенге`).join('\n');
+  const n = amounts.length;
+  const word = n % 10 === 1 && n % 100 !== 11 ? 'страница' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'страницы' : 'страниц';
+  return `## Сколько тенге в N МРП (${n} ${word})
+
+Отдельная страница на частую сумму: тенге по годам 2023–2027 и где эта сумма встречается в КоАП, УК и Налоговом кодексе РК (со ссылками на статьи в adilet.zan.kz).
+
+${items}`;
+}
+
 function build() {
   const categories = loadCategories();
   // Уникальные id: vehicle-tax и teacher-salary кросс-листятся в две категории
@@ -150,6 +170,8 @@ function build() {
 ## Категории калькуляторов (${totalCalcs} калькуляторов в ${categories.length} категориях)
 
 ${sections}
+
+${buildMrpSection()}
 
 ${FOOTER}
 `;
