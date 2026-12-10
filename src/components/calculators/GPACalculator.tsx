@@ -11,6 +11,8 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { formatFixed } from '../../utils/localeFormat';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { gpaGuide } from '../../data/guides/gpa';
 
 interface Subject {
   id: number;
@@ -245,6 +247,7 @@ export default function GPACalculator() {
 
       <NextSteps calculatorId="gpa" />
 
+      <PageGuide guide={gpaGuide} />
       <ExpertBlock />
       <CalculatorExamples calculatorId="gpa" />
       <MethodologySection calculatorId="gpa" />
