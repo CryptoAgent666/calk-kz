@@ -84,6 +84,11 @@ export function isNonWorkingHolidayIso(isoDate: string): boolean {
   return NON_WORKING_DAYS.has(isoDate);
 }
 
+/** Праздничный день (ТК ст. 90 п. 1: не входит в календарные дни отпуска и продлевает его) — для разбора отпускных. */
+export function isPublicHolidayIso(isoDate: string): boolean {
+  return PUBLIC_HOLIDAYS.has(isoDate);
+}
+
 /** Норма рабочего времени по балансу Минтруда (5-дневка 40 ч). */
 export const YEAR_WORKING_DAYS_2026 = 247;
 
