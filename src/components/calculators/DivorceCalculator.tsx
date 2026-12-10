@@ -8,6 +8,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { divorceGuide } from '../../data/guides/divorce';
 import { ExportButtons } from '../ui/ExportButtons';
 import { RangeSlider } from '../ui/RangeSlider';
 import { getSources } from '../../data/calculatorSources';
@@ -68,7 +70,7 @@ export default function DivorceCalculator() {
     const divorceFee = mode === 'zags' ? (spouseSpecialCase ? ZAGS_DIVORCE_FEE_ONE_SPOUSE : ZAGS_DIVORCE_FEE) : 0.3 * MRP_2026;
     const propValue = parseFloat(propertyValue) || 0;
     const propertyFee = hasPropertyDispute ? Math.min(propValue * 0.01, PROPERTY_FEE_CAP) : 0;
-    // Истец по иску о взыскании алиментов ОСВОБОЖДЁН от госпошлины (пп.4 ст.616 НК РК);
+    // Истец по иску о взыскании алиментов ОСВОБОЖДЁН от госпошлины (НК РК ст. 668 пп. 4);
     // госпошлина взыскивается с ответчика. Поэтому для истца = 0.
     const alimonyPetitionFee = 0;
     void needAlimony;
@@ -221,6 +223,7 @@ export default function DivorceCalculator() {
 
       <LegalDisclaimer type="legal" />
       <ExpertBlock />
+      <PageGuide guide={divorceGuide} />
       <CalculatorExamples calculatorId="divorce" />
       <MethodologySection calculatorId="divorce" />
       <FAQSection items={[
