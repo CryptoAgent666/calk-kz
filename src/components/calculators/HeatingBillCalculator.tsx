@@ -10,26 +10,9 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { formatFixed } from '../../utils/localeFormat';
 import { NextSteps } from '../ui/NextSteps';
-
-interface MonthlyNorm {
-  month: string;
-  norm: number;
-  descriptionKey: string;
-}
-
-interface CityHeatingData {
-  id: string;
-  nameKey: string;
-  /** Среднеотпускной тариф для населения (с НДС). */
-  tariffPerGcal: number;
-  /** Дифференцированные тарифы: дом с общедомовым прибором учёта (ОДПУ) / без ОДПУ. */
-  tariffWithOdpu?: number;
-  tariffNoOdpu?: number;
-  /** Без ОДПУ поставщик берёт фиксированную плату за м² в месяц (Караганда). */
-  perM2NoOdpu?: number;
-  monthlyNorms: MonthlyNorm[];
-  averageNorm: number;
-}
+import { PageGuide } from '../ui/PageGuide';
+import { heatingGuide } from '../../data/guides/heating';
+import { HEATING_TARIFFS } from '../../data/heatingTariffs';
 
 export default function HeatingBillCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -56,106 +39,8 @@ export default function HeatingBillCalculator() {
     normRatio: 0
   };
 
-  // Тарифы на тепловую энергию для населения, ВСЕ с НДС 16%.
-  // Сверено Tier-2 23.08.2026 по приказам ДКРЕМ и прейскурантам поставщиков.
-  // До сверки Алматы/Шымкент/Караганда были помечены в коде как «оценка по региону»
-  // и связаны ровными множителями с «прочими регионами» (×0,9 и ×1,1) — то есть
-  // таблица была сгенерирована от одного числа, а не выписана из тарифов.
-  const cityHeatingData: CityHeatingData[] = [
-    {
-      id: 'astana',
-      nameKey: 'calculators:heating.cityAstana',
-      // АО «Астана-Теплотранзит» (сбыт населению с 01.07.2025), приказ ДКРЕМ по г. Астане от 10.07.2026
-      // № 23-НҚ, с 16.07.2026: средний по населению 4 130,00 без НДС (с приборами учёта 4 061,11 /
-      // без приборов 4 956,00) → 4 790,80 с НДС 16 %. Прежние 3 930 — тариф ТОО «Астанаэнергосбыт»
-      // от 01.01.2025 при НДС 12 %, компания тепло уже не продаёт (сверка 13.09.2026, a-tranzit.kz).
-      tariffPerGcal: 4790.80,
-      tariffWithOdpu: 4710.89, // 4 061,11 без НДС
-      tariffNoOdpu: 5748.96,   // 4 956,00 без НДС
-      averageNorm: 0.0185,
-      monthlyNorms: [
-        { month: 'october', norm: 0.015, descriptionKey: 'calculators:heating.octoberStart' },
-        { month: 'november', norm: 0.0175, descriptionKey: 'calculators:heating.november' },
-        { month: 'december', norm: 0.021, descriptionKey: 'calculators:heating.december' },
-        { month: 'january', norm: 0.023, descriptionKey: 'calculators:heating.januaryPeak' },
-        { month: 'february', norm: 0.021, descriptionKey: 'calculators:heating.february' },
-        { month: 'march', norm: 0.018, descriptionKey: 'calculators:heating.march' },
-        { month: 'april', norm: 0.013, descriptionKey: 'calculators:heating.aprilEnd' }
-      ]
-    },
-    {
-      id: 'almaty',
-      nameKey: 'calculators:heating.cityAlmaty',
-      // ТОО «АлТС» с 01.10.2026 (приказ ДКРЕМ по Алматы от 24.09.2026 № 108-ОД, alts.kz/tarify), без НДС:
-      // в среднем 8 682,12, с ОДПУ 8 542,66, без ОДПУ 10 418,54. Было 7 878,51 (с 01.05.2026).
-      tariffPerGcal: 10071.26,
-      tariffWithOdpu: 9909.49,
-      tariffNoOdpu: 12085.51,
-      // Нормы для потребителей без приборов учёта — alts.kz (сезон 0,153 Гкал/м²); на сайте стояли
-      // 0,012…0,021 (сезон ~0,115), и январь без ОДПУ для 60 м² выходил 11 515 ₸ вместо ~26 000 ₸.
-      averageNorm: 0.0219,
-      monthlyNorms: [
-        { month: 'october', norm: 0.00517, descriptionKey: 'calculators:heating.octoberRegular' },
-        { month: 'november', norm: 0.02387, descriptionKey: 'calculators:heating.november' },
-        { month: 'december', norm: 0.03246, descriptionKey: 'calculators:heating.december' },
-        { month: 'january', norm: 0.03587, descriptionKey: 'calculators:heating.januaryRegular' },
-        { month: 'february', norm: 0.03022, descriptionKey: 'calculators:heating.february' },
-        { month: 'march', norm: 0.02424, descriptionKey: 'calculators:heating.march' },
-        { month: 'april', norm: 0.00117, descriptionKey: 'calculators:heating.aprilRegular' }
-      ]
-    },
-    {
-      id: 'shymkent',
-      nameKey: 'calculators:heating.cityShymkent',
-      // ГКП «Қуатжылуорталық-3» (kzho.kz), прейскурант на 01.01–31.03.2026 — более свежего не нашли: средний для
-      // населения 6 428,11 без НДС, с ОДПУ 4 272,71, без ОДПУ 8 404,06.
-      tariffPerGcal: 7456.61,
-      tariffWithOdpu: 4956.34,
-      tariffNoOdpu: 9748.71,
-      averageNorm: 0.0145,
-      monthlyNorms: [
-        { month: 'november', norm: 0.013, descriptionKey: 'calculators:heating.novemberStart' },
-        { month: 'december', norm: 0.016, descriptionKey: 'calculators:heating.december' },
-        { month: 'january', norm: 0.018, descriptionKey: 'calculators:heating.januaryRegular' },
-        { month: 'february', norm: 0.016, descriptionKey: 'calculators:heating.february' },
-        { month: 'march', norm: 0.012, descriptionKey: 'calculators:heating.marchEnd' }
-      ]
-    },
-    {
-      id: 'karaganda',
-      nameKey: 'calculators:heating.cityKaraganda',
-      tariffPerGcal: 5735.27, // ТОО «Теплотранзит Караганда» с 15.08.2026: 4 944,20 без НДС
-      // Без приборов учёта — не норматив × тариф, а фиксированная плата 195,00 ₸/м² в месяц с НДС (teplotranzit.kz).
-      perM2NoOdpu: 195.00,
-      averageNorm: 0.0195,
-      monthlyNorms: [
-        { month: 'october', norm: 0.016, descriptionKey: 'calculators:heating.octoberRegular' },
-        { month: 'november', norm: 0.019, descriptionKey: 'calculators:heating.november' },
-        { month: 'december', norm: 0.022, descriptionKey: 'calculators:heating.december' },
-        { month: 'january', norm: 0.025, descriptionKey: 'calculators:heating.januaryColdest' },
-        { month: 'february', norm: 0.023, descriptionKey: 'calculators:heating.february' },
-        { month: 'march', norm: 0.019, descriptionKey: 'calculators:heating.march' },
-        { month: 'april', norm: 0.012, descriptionKey: 'calculators:heating.aprilRegular' }
-      ]
-    },
-    {
-      id: 'other',
-      nameKey: 'calculators:heating.otherRegions',
-      // Единого тарифа «по РК» нет — ДКРЕМ утверждает по каждому субъекту. Здесь среднее по четырём
-      // городам выше ((4 790,80 + 10 071,26 + 7 456,61 + 5 735,27) / 4). Пересчитано 26.10.2026.
-      tariffPerGcal: 7013.49,
-      averageNorm: 0.017,
-      monthlyNorms: [
-        { month: 'october', norm: 0.014, descriptionKey: 'calculators:heating.octoberRegular' },
-        { month: 'november', norm: 0.017, descriptionKey: 'calculators:heating.november' },
-        { month: 'december', norm: 0.020, descriptionKey: 'calculators:heating.december' },
-        { month: 'january', norm: 0.022, descriptionKey: 'calculators:heating.januaryRegular' },
-        { month: 'february', norm: 0.020, descriptionKey: 'calculators:heating.february' },
-        { month: 'march', norm: 0.016, descriptionKey: 'calculators:heating.march' },
-        { month: 'april', norm: 0.012, descriptionKey: 'calculators:heating.aprilRegular' }
-      ]
-    }
-  ];
+  // Тарифы и нормы по городам — src/data/heatingTariffs.ts (общие с разбором guides/heating.ts).
+  const cityHeatingData = HEATING_TARIFFS;
 
   const getMonthNameKey = (monthId: string): string => {
     const monthKeys: { [key: string]: string } = {
@@ -628,6 +513,7 @@ export default function HeatingBillCalculator() {
       </div>
 
       {/* FAQ */}
+      <PageGuide guide={heatingGuide} />
       <FAQSection
         items={[
           { question: t('heating.faq.q1'), answer: t('heating.faq.a1') },
