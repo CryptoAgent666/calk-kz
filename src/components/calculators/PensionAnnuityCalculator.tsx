@@ -8,6 +8,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { pensionAnnuityGuide } from '../../data/guides/pension-annuity';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart, TrendLineChart, ComparisonBarChart } from '../ui/ChartComponents';
@@ -922,6 +924,7 @@ export default function PensionAnnuityCalculator() {
       )}
 
       {/* FAQ */}
+      <PageGuide guide={pensionAnnuityGuide} />
       <CalculatorExamples calculatorId="pension-annuity" />
       <MethodologySection calculatorId="pension-annuity" />
       <FAQSection
