@@ -8,6 +8,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { depositGuide } from '../../data/guides/deposit';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -565,6 +567,7 @@ ${results.capitalizationBonus > 0 ? `- ${t('deposit.additionalIncome')}: ${forma
       )}
 
       {/* FAQ */}
+      <PageGuide guide={depositGuide} />
       <CalculatorExamples calculatorId="deposit" />
       <MethodologySection calculatorId="deposit" />
       <FAQSection
