@@ -1,12 +1,12 @@
 import type { PageGuide } from './types';
 
-// ⚠️ Rollover: константа года — YEAR (МРП берётся из MRP_BY_YEAR). В ветке rollover-2027: YEAR = 2027
+// ⚠️ Rollover: константа года — YEAR (МРП берётся из MRP_BY_YEAR); здесь уже YEAR = 2027
 // (порог 10 000 × 4 693 = 46 930 000 ₸). Логика — копия VATThresholdCalculator.tsx: порог = 10 000 МРП
 // на 1 января (до 2026 — 20 000 МРП), оборот нарастающим итогом, превышение — строго больше порога.
 // НК РК (K2500000214) ст. 99 п. 3–5, 100, 101, 449 п. 1, 450, 503 и КоАП (K1400000235, ред. 20.08.2026)
 // ст. 269 ч. 3, ст. 275 ч. 5 прочитаны 11.12.2026 на zakon.uchet.kz; НК 2017 года (K1700000120) ст. 82 п. 2, 4.
 // Сверка с калькулятором — vat/check.mjs в scratchpad.
-const YEAR = 2026;
+const YEAR = 2027;
 const MRP_BY_YEAR: Record<number, number> = { 2024: 3692, 2025: 3932, 2026: 4325, 2027: 4693 };
 const THRESHOLD_MRP_BY_YEAR: Record<number, number> = { 2024: 20000, 2025: 20000, 2026: 10000, 2027: 10000 };
 const MRP = MRP_BY_YEAR[YEAR];
