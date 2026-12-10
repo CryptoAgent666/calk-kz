@@ -11,13 +11,14 @@ import { useLocalStorage } from './hooks/useLocalStorage';
 import { useLocalizedNavigate } from './hooks/useLocalizedNavigate';
 import { stripLocalePrefix } from './utils/localizedRouting';
 import { useSEO } from './hooks/useSEO';
-import { getHomeSEO, getCategorySEO, getCalculatorSEO, getLegalPageSEO, getSearchSEO } from './utils/seoData';
+import { getHomeSEO, getCategorySEO, getCalculatorSEO, getLegalPageSEO, getSearchSEO, getMrpAmountSEO } from './utils/seoData';
 import Layout from './components/Layout';
 import EmbedPage from './components/EmbedPage';
 import HomePage from './components/HomePage';
 import CategoryPage from './components/CategoryPage';
 import CalculatorPage from './components/CalculatorPage';
 import LegalPage from './components/LegalPage';
+import MrpAmountPage from './components/MrpAmountPage';
 import NotFoundPage from './components/NotFoundPage';
 
 function App() {
@@ -63,6 +64,8 @@ function App() {
     } else if (pathname.startsWith('/legal/')) {
       const pageId = pathname.split('/legal/')[1];
       return getLegalPageSEO(pageId);
+    } else if (pathname.startsWith('/mrp/')) {
+      return getMrpAmountSEO(pathname.split('/mrp/')[1]);
     } else {
       return getHomeSEO();
     }
@@ -254,6 +257,7 @@ function App() {
             />
           }
         />
+        <Route path="/mrp/:slug" element={<MrpAmountPage />} />
         {/* KK routes (Kazakh) — same components, locale handled by useSEO/localizedRouting */}
         <Route
           path="/__kk"
@@ -305,6 +309,7 @@ function App() {
             />
           }
         />
+        <Route path="/__kk/mrp/:slug" element={<MrpAmountPage />} />
         {/* Catch-all route for 404 */}
         <Route
           path="*"

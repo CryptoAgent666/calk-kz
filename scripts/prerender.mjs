@@ -35,6 +35,12 @@ function loadCalculatorCategories() {
   return categories;
 }
 
+// Страницы «N МРП в тенге»: суммы из src/data/mrpAmounts.ts (строки вида `  { n: 200, facts: [`).
+function loadMrpSlugs() {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'mrpAmounts.ts'), 'utf-8');
+  return [...source.matchAll(/^ {2}\{ n: ([\d.]+), facts: \[/gm)].map((m) => m[1].replace('.', '-'));
+}
+
 function generateRoutes() {
   const routes = new Set([
     '/',
@@ -54,6 +60,7 @@ function generateRoutes() {
       routes.add(`/embed/${calc.id}`);
     });
   });
+  loadMrpSlugs().forEach(slug => routes.add(`/mrp/${slug}`));
 
   return Array.from(routes);
 }

@@ -3,6 +3,9 @@ import { generateStructuredData } from './structuredData';
 import i18n from '../i18n/config';
 import { localizeUrl } from './localizedRouting';
 import { BUDGET_YEAR } from '../data/budgetConstants';
+import { findMrpAmount, MRP_ACTS } from '../data/mrpAmounts';
+import { NOINDEX_CALCULATORS } from '../data/noindexCalculators';
+import { MRP_BY_YEAR, MRP_CURRENT_YEAR, mrpLabel, mrpTenge } from '../data/mrpRates';
 
 interface SEOData {
   title: string;
@@ -443,7 +446,67 @@ export const getCalculatorSEO = (calculatorId: string): SEOData => {
       calculatorId,
       language: currentLang,
       url
-    })
+    }),
+    // Общие инструменты без казахстанской специфики — на сайте, но вне индекса (data/noindexCalculators.ts)
+    ...(NOINDEX_CALCULATORS.has(calculatorId) ? { robots: 'noindex, follow' } : {})
+  };
+};
+
+// «N МРП в тенге» (/mrp/<slug>/): ответ в title, первый факт из закона — в description.
+export const getMrpAmountSEO = (slug: string): SEOData => {
+  const amount = findMrpAmount(slug);
+  if (!amount) return getHomeSEO();
+  const currentLang = i18n.language || 'ru';
+  const kk = currentLang === 'kk';
+  const { n, facts } = amount;
+  const cur = MRP_CURRENT_YEAR;
+  const next = MRP_BY_YEAR[cur + 1] ? cur + 1 : null;
+  const prev = MRP_BY_YEAR[cur - 1] ? cur - 1 : null;
+  const num = mrpLabel(n).replace(/\u00a0/g, ' ');
+  const money = (y: number) => mrpTenge(n, MRP_BY_YEAR[y]).replace(/\u00a0/g, ' ');
+  const unit = kk ? 'АЕК' : 'МРП';
+  const url = getLocalizedUrl(`${BASE_URL}/mrp/${slug}`, currentLang);
+  const title = kk
+    ? (next ? `${num} АЕК қанша теңге: ${cur} — ${money(cur)}, ${next} — ${money(next)} | ${BASE_SITE_NAME}`
+            : `${num} АЕК қанша теңге ${cur} жылы: ${money(cur)} | ${BASE_SITE_NAME}`)
+    : (next ? `${num} МРП в тенге: ${money(cur)} в ${cur}, ${money(next)} в ${next} | ${BASE_SITE_NAME}`
+            : `${num} МРП в тенге в ${cur} году: ${money(cur)} | ${BASE_SITE_NAME}`);
+  const f = facts[0];
+  const act = MRP_ACTS[f.act];
+  const refPart = kk
+    ? ` (${act.kk}${f.refKk ? `, ${f.refKk}` : ''}).`
+    : ` (${act.ru}${f.refRu ? `, ${f.refRu}` : ''}).`;
+  // Сниппет ~160 знаков: ответ + первый факт; длинный факт режем по слову.
+  const clip = (text: string, max: number) => {
+    if (text.length <= max) return text;
+    const cut = text.slice(0, max);
+    return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,:;—–\s]+$/, '')}…`;
+  };
+  const answer = kk
+    ? `${cur} жылы ${num} АЕК = ${money(cur)}${next ? `, ${next} жылдан — ${money(next)}` : (prev ? `, ${prev} жылы — ${money(prev)}` : '')}.`
+    : `${num} МРП = ${money(cur)} в ${cur} году${next ? `, с 1 января ${next} — ${money(next)}` : (prev ? `, в ${prev} — ${money(prev)}` : '')}.`;
+  const description = `${answer} ${clip(kk ? f.kk : f.ru, Math.max(50, 170 - answer.length - refPart.length))}${refPart}`;
+  const home = getLocalizedUrl(`${BASE_URL}/`, currentLang);
+  const converter = getLocalizedUrl(`${BASE_URL}/calculator/mrp-converter`, currentLang);
+  const structuredData = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: title.replace(` | ${BASE_SITE_NAME}`, ''), description, inLanguage: kk ? 'kk' : 'ru',
+        isPartOf: { '@type': 'WebSite', name: BASE_SITE_NAME, url: `${BASE_URL}/` } },
+      { '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: kk ? 'Басты бет' : 'Главная', item: home },
+        { '@type': 'ListItem', position: 2, name: kk ? 'АЕК және ЕТЖ теңгемен' : 'МРП и МЗП в тенге', item: converter },
+        { '@type': 'ListItem', position: 3, name: `${num} ${unit}`, item: url },
+      ] },
+    ],
+  });
+  return {
+    title,
+    description,
+    keywords: kk ? `${num} аек канша тенге, ${num} аек ${cur}, аек теңгемен` : `${num} мрп в тенге, ${num} мрп ${cur}, ${num} мрп это сколько`,
+    image: DEFAULT_OG_IMAGE,
+    url,
+    structuredData,
   };
 };
 

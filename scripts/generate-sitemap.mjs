@@ -7,6 +7,8 @@ const __dirname = path.dirname(__filename);
 
 const BASE_URL = 'https://calk.kz';
 const TODAY = new Date().toISOString().split('T')[0];
+// Дата содержимого страниц «N МРП в тенге» (как LastUpdated у калькуляторов) — менять при правке фактов/МРП.
+const MRP_LASTMOD = '2027-01-01'; // rollover-2027: страницы показывают 2027 год текущим
 
 function loadCalculatorCategories() {
   const dataPath = path.join(__dirname, '..', 'src', 'data', 'calculators.ts');
@@ -40,6 +42,18 @@ function loadLastUpdated() {
   const map = {};
   for (const m of src.matchAll(/^\s*'([a-z0-9-]+)':\s*'(\d{4}-\d{2}-\d{2})'/gm)) map[m[1]] = m[2];
   return map;
+}
+
+// Страницы «N МРП в тенге»: суммы из src/data/mrpAmounts.ts (строки вида `  { n: 200, facts: [`).
+function loadMrpSlugs() {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'mrpAmounts.ts'), 'utf-8');
+  return [...source.matchAll(/^ {2}\{ n: ([\d.]+), facts: \[/gm)].map((m) => m[1].replace('.', '-'));
+}
+
+// Калькуляторы вне индекса (noindex, follow) — в sitemap не включаем. Список: src/data/noindexCalculators.ts.
+function loadNoindexCalculators() {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'noindexCalculators.ts'), 'utf-8');
+  return new Set([...source.matchAll(/^ {2}'([a-z0-9-]+)',$/gm)].map((m) => m[1]));
 }
 
 function urlEntry(loc, { changefreq = 'weekly', priority = '0.5', lastmod = TODAY } = {}) {
@@ -77,14 +91,22 @@ function generateSitemap() {
   // Calculators (deduplicate — some calculators appear in multiple categories)
   const lastUpdated = loadLastUpdated();
   const seenCalcIds = new Set();
+  const noindex = loadNoindexCalculators();
   for (const cat of categories) {
     for (const calc of cat.calculators) {
       if (seenCalcIds.has(calc.id)) continue;
       seenCalcIds.add(calc.id);
+      if (noindex.has(calc.id)) continue;
       const lastmod = lastUpdated[calc.id] && lastUpdated[calc.id] <= TODAY ? lastUpdated[calc.id] : TODAY;
       entries.push(urlEntry(`${BASE_URL}/calculator/${calc.id}/`, { changefreq: 'monthly', priority: '0.8', lastmod }));
       entries.push(urlEntry(`${BASE_URL}/__kk/calculator/${calc.id}/`, { changefreq: 'monthly', priority: '0.8', lastmod }));
     }
+  }
+
+  // «N МРП в тенге»
+  for (const slug of loadMrpSlugs()) {
+    entries.push(urlEntry(`${BASE_URL}/mrp/${slug}/`, { changefreq: 'monthly', priority: '0.6', lastmod: MRP_LASTMOD }));
+    entries.push(urlEntry(`${BASE_URL}/__kk/mrp/${slug}/`, { changefreq: 'monthly', priority: '0.6', lastmod: MRP_LASTMOD }));
   }
 
   // Legal pages
