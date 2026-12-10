@@ -9,6 +9,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { compoundInterestGuide } from '../../data/guides/compound-interest';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -747,6 +749,7 @@ ${results.yearlyData.map(data =>
       </div>
 
       {/* FAQ */}
+      <PageGuide guide={compoundInterestGuide} />
       <CalculatorExamples calculatorId="compound-interest" />
       <MethodologySection calculatorId="compound-interest" />
       <FAQSection
