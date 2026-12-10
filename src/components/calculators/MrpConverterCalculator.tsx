@@ -12,6 +12,8 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { NextSteps } from '../ui/NextSteps';
+import LocalizedLink from '../LocalizedLink';
+import { MRP_AMOUNTS, mrpSlug } from '../../data/mrpAmounts';
 
 /**
  * МРП/МЗП-конвертер: N МРП (МЗП) → тенге и обратно. SEO-страница под запросы
@@ -38,6 +40,8 @@ const TABLE_YEARS = [2026, 2027];
 // 1000, 50, 10, 1, 2000, 1600…): штрафы, пошлины, вычеты, лимиты. МЗП — кратности для пособий.
 const COMMON_MRP = [0.5, 1, 2, 3, 5, 7, 10, 15, 20, 30, 50, 70, 80, 100, 160, 200, 300, 360, 500, 1000, 1600, 2000, 5000, 8500, 20000];
 const COMMON_MZP = [1, 2, 3, 4, 5, 7, 10, 15, 20, 25];
+// Суммы, у которых есть своя страница «N МРП в тенге» (/mrp/<slug>/) — в таблице ссылкой.
+const MRP_PAGES = new Set(MRP_AMOUNTS.map((a) => a.n));
 
 type Unit = 'mrp' | 'mzp';
 type Direction = 'toKzt' | 'fromKzt';
@@ -191,7 +195,15 @@ export default function MrpConverterCalculator() {
             <tbody>
               {commonValues.map((n) => (
                 <tr key={n} className="border-b border-gray-100">
-                  <td className="py-1 pr-2 text-gray-600">{fmt(n)} {unitName}</td>
+                  <td className="py-1 pr-2 text-gray-600">
+                    {unit === 'mrp' && MRP_PAGES.has(n) ? (
+                      <LocalizedLink to={`/mrp/${mrpSlug(n)}/`} className="text-cyan-700 hover:text-cyan-900 underline decoration-cyan-200 underline-offset-2">
+                        {fmt(n)} {unitName}
+                      </LocalizedLink>
+                    ) : (
+                      <>{fmt(n)} {unitName}</>
+                    )}
+                  </td>
                   {TABLE_YEARS.map((y) => (
                     <td key={y} className={`py-1 pl-2 text-right ${y === CURRENT_YEAR ? 'font-medium text-gray-900' : 'text-gray-700'}`}>
                       {fmt(n * YEAR_RATES[y][unit])} ₸

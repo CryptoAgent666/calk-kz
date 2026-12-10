@@ -144,6 +144,7 @@ Calk.kz — платформа с онлайн-калькуляторами, о�
 - /calculator/roman-numerals/ — Конвертер арабских и римских чисел
 - /calculator/unit-converter/ — Универсальный конвертер единиц
 - /calculator/mrp-converter/ — МРП и МЗП в тенге
+- /mrp/200/ (и ещё 33 суммы от /mrp/0-3/ до /mrp/20000/) — «N МРП в тенге»: сумма по годам 2023–2027 и где она встречается в КоАП, УК и НК со ссылками на статьи
 - /calculator/timezone/ — Калькулятор часовых поясов
 - /calculator/password-generator/ — Генератор паролей
 - /calculator/qr-code-generator/ — Генератор QR-кодов
