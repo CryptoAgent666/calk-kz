@@ -12,6 +12,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { dividendTaxGuide } from '../../data/guides/dividend-tax';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
 
 /**
@@ -294,6 +296,7 @@ ${t('dividend-tax.results')}:
         </div>
       )}
 
+      <PageGuide guide={dividendTaxGuide} />
       <CalculatorExamples calculatorId="dividend-tax" />
       <MethodologySection calculatorId="dividend-tax" />
       <FAQSection
