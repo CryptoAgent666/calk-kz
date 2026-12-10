@@ -3,6 +3,7 @@ import { generateStructuredData } from './structuredData';
 import i18n from '../i18n/config';
 import { localizeUrl } from './localizedRouting';
 import { findMrpAmount, MRP_ACTS } from '../data/mrpAmounts';
+import { NOINDEX_CALCULATORS } from '../data/noindexCalculators';
 import { MRP_BY_YEAR, MRP_CURRENT_YEAR, mrpLabel, mrpTenge } from '../data/mrpRates';
 
 interface SEOData {
@@ -444,7 +445,9 @@ export const getCalculatorSEO = (calculatorId: string): SEOData => {
       calculatorId,
       language: currentLang,
       url
-    })
+    }),
+    // Общие инструменты без казахстанской специфики — на сайте, но вне индекса (data/noindexCalculators.ts)
+    ...(NOINDEX_CALCULATORS.has(calculatorId) ? { robots: 'noindex, follow' } : {})
   };
 };
 

@@ -50,6 +50,12 @@ function loadMrpSlugs() {
   return [...source.matchAll(/^ {2}\{ n: ([\d.]+), facts: \[/gm)].map((m) => m[1].replace('.', '-'));
 }
 
+// Калькуляторы вне индекса (noindex, follow) — в sitemap не включаем. Список: src/data/noindexCalculators.ts.
+function loadNoindexCalculators() {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'noindexCalculators.ts'), 'utf-8');
+  return new Set([...source.matchAll(/^ {2}'([a-z0-9-]+)',$/gm)].map((m) => m[1]));
+}
+
 function urlEntry(loc, { changefreq = 'weekly', priority = '0.5', lastmod = TODAY } = {}) {
   const ruUrl = loc;
   // For __kk pages, the kk URL is the loc itself; for ru pages, derive kk URL
@@ -85,10 +91,12 @@ function generateSitemap() {
   // Calculators (deduplicate — some calculators appear in multiple categories)
   const lastUpdated = loadLastUpdated();
   const seenCalcIds = new Set();
+  const noindex = loadNoindexCalculators();
   for (const cat of categories) {
     for (const calc of cat.calculators) {
       if (seenCalcIds.has(calc.id)) continue;
       seenCalcIds.add(calc.id);
+      if (noindex.has(calc.id)) continue;
       const lastmod = lastUpdated[calc.id] && lastUpdated[calc.id] <= TODAY ? lastUpdated[calc.id] : TODAY;
       entries.push(urlEntry(`${BASE_URL}/calculator/${calc.id}/`, { changefreq: 'monthly', priority: '0.8', lastmod }));
       entries.push(urlEntry(`${BASE_URL}/__kk/calculator/${calc.id}/`, { changefreq: 'monthly', priority: '0.8', lastmod }));

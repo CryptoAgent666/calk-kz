@@ -1,5 +1,12 @@
 # Changelog — Calk.kz
 
+## [2026-12-10] 13 общих инструментов закрыты от индекса (noindex, follow) и убраны из sitemap
+
+password-generator, qr-code-generator, unit-converter, tire-size, tip-split, time-to-words, bad-habits-cost, break-even, cash-flow-gap, franchise-payback, business-roi, vehicle-tco, cashback — вместе 56 кликов из Google за 90 дней (больше всех QR-генератор — 25), без казахстанской специфики, конкурируют с мировыми сайтами. На сайте и в приложении остаются, внутренние ссылки на них живые.
+
+- Список — `src/data/noindexCalculators.ts`; `getCalculatorSEO` отдаёт им `robots: noindex, follow` (и ru, и kk, и /embed/), `generate-sitemap.mjs` их пропускает: sitemap 348 URL вместо 374.
+- Казахстанские страницы с малым трафиком (bankruptcy, kdif-guarantee, property-division, statute-limitations) оставлены в индексе.
+
 ## [2026-12-10] Страницы «N МРП в тенге»: 34 суммы с годами и нормами законов
 
 Запросы «N мрп в тенге» за 90 дней дали ~100 тыс. показов (200 МРП — 17,5 тыс., 20 — 7,8 тыс., 100 — 7,6 тыс.) при позиции 7–9 и почти нулевом CTR: у конкурентов (qazatlas, myqaz, itsummit) под каждую сумму своя страница, у нас был только конвертер.
