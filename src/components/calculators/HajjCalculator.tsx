@@ -77,7 +77,7 @@ export default function HajjCalculator() {
   }, [tripType, pkg, persons, usdRate, addKurban, addSouvenirs, t]);
 
   const formatKZT = (n: number) => n.toLocaleString('ru-KZ') + ' ₸';
-  const formatUSD = (n: number) => '$' + n.toLocaleString('en-US');
+  const formatUSD = (n: number) => '$' + n.toLocaleString('ru-KZ'); // не en-US: «$8,500» среди «1 234 ₸»
 
   return (
     <div className="max-w-4xl mx-auto">

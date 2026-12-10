@@ -9709,20 +9709,21 @@
       "key": "diploma_honors_min_gpa",
       "value": 3.5,
       "unit": "GPA (шкала 4.0)",
-      "law": "Правила организации учебного процесса по кредитной технологии обучения (приказ МОН РК от 20.04.2011 № 152): диплом с отличием — оценки A/A− и B+/B/B−/C+, GPA не ниже 3,5, итоговая аттестация на A/A−, без пересдач",
+      "law": "Типовые правила деятельности организаций высшего и (или) послевузовского образования (приказ МОН РК от 30.10.2018 № 595), п. 50: диплом с отличием — итоговые оценки A, A− и B+, B, B−, C+ при GPA не ниже 3,5, итоговая аттестация на A или A−; при пересдачах или повторных сдачах экзамена не выдаётся",
       "change_frequency": "rare",
       "used_by": [
-        "GPACalculator"
+        "GPACalculator",
+        "guides/gpa.ts"
       ],
-      "source_url": "https://kazatu.edu.kz/ru/pages/coo/trebovania-k-vypusknikam",
-      "verify_note": "calkcheck 2026-09-24: на странице было «красный диплом — средний балл от 4.5» (российская 5-балльная логика). Подтверждено цитатами вузов из правил МОН; первичный текст приказа № 152 не открывался.",
-      "status": "uncertain",
+      "source_url": "https://adilet.zan.kz/rus/docs/V1800017657",
+      "verify_note": "2026-12-10: первичный текст прочитан (adilet V1800017657, п. 50 в ред. приказа № 23 от 20.01.2023). Норма в Типовых правилах № 595, а не в приказе № 152, как было указано раньше. calkcheck 2026-09-24: на странице было «красный диплом — средний балл от 4.5».",
+      "status": "current",
       "year": "2026",
       "aliases": [],
       "audit_status": "clean",
-      "reverified": "2026-09-24",
-      "verified_date": "2026-09-24",
-      "verify_method": "calkcheck-primary"
+      "reverified": "2026-12-10",
+      "verified_date": "2026-12-10",
+      "verify_method": "primary-text"
     },
     {
       "key": "ent_grant_threshold_scores_2026",
@@ -10202,6 +10203,63 @@
       "reverified": "2026-12-02",
       "verified_date": "2026-12-02",
       "verify_method": "calkcheck-primary"
+    },
+    {
+      "key": "state_stipend_bachelor_monthly",
+      "value": 52372,
+      "unit": "KZT/month",
+      "law": "Правила назначения, выплаты и размеров государственных стипендий (пост. Правительства РК от 07.02.2008 № 116), приложение 1 п. 3 (в ред. пост. № 681 от 31.07.2026): студенты вузов, кроме педагогических направлений и «Здравоохранения», — 52 372 ₸ с 1 сентября 2025 года",
+      "year": "2026",
+      "change_frequency": "annual",
+      "aliases": [],
+      "status": "current",
+      "used_by": [
+        "guides/gpa.ts"
+      ],
+      "audit_status": "clean",
+      "source_url": "https://adilet.zan.kz/rus/docs/P080000116_",
+      "verify_note": "2026-12-10: прочитано приложение 1 в ред. № 681 — столбцы «с 1 сентября 2024 года» 47 135 и «с 1 сентября 2025 года» 52 372; на 2026/27 учебный год новой суммы нет.",
+      "reverified": "2026-12-10",
+      "verified_date": "2026-12-10",
+      "verify_method": "primary-text"
+    },
+    {
+      "key": "state_stipend_ped_health_monthly",
+      "value": 84000,
+      "unit": "KZT/month",
+      "law": "Пост. Правительства РК № 116, приложение 1 п. 4 (в ред. № 681 от 31.07.2026): студенты вузов педагогических направлений и «Здравоохранения» — 84 000 ₸ с 1 сентября 2025 года",
+      "year": "2026",
+      "change_frequency": "annual",
+      "aliases": [],
+      "status": "current",
+      "used_by": [
+        "guides/gpa.ts"
+      ],
+      "audit_status": "clean",
+      "source_url": "https://adilet.zan.kz/rus/docs/P080000116_",
+      "verify_note": "2026-12-10: прочитано приложение 1 в ред. № 681 (75 600 с 01.09.2024, 84 000 с 01.09.2025).",
+      "reverified": "2026-12-10",
+      "verified_date": "2026-12-10",
+      "verify_method": "primary-text"
+    },
+    {
+      "key": "state_stipend_excellent_raise_pct",
+      "value": 15,
+      "unit": "percent",
+      "law": "Пост. Правительства РК № 116, п. 29 и приложение 2 п. 4: студентам и магистрантам с оценками только «отлично» по итогам сессии — повышение стипендии на 15%",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [],
+      "status": "current",
+      "used_by": [
+        "guides/gpa.ts"
+      ],
+      "audit_status": "clean",
+      "source_url": "https://adilet.zan.kz/rus/docs/P080000116_",
+      "verify_note": "2026-12-10: прочитаны п. 29 и приложение 2 (в ред. № 518 от 28.06.2024).",
+      "reverified": "2026-12-10",
+      "verified_date": "2026-12-10",
+      "verify_method": "primary-text"
     }
   ],
   "estimates_excluded": [

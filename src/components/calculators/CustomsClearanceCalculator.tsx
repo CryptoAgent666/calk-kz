@@ -198,7 +198,7 @@ export default function CustomsClearanceCalculator() {
   };
 
   const formatUSD = (num: number) => {
-    return '$' + num.toLocaleString('en-US');
+    return '$' + num.toLocaleString(NUMBER_LOCALE); // «$25 000», как остальные суммы (en-US давал «$25,000»)
   };
 
   const currentYear = BUDGET_YEAR;
