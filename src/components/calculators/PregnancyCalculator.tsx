@@ -13,6 +13,8 @@ import { ProgressBar } from '../ui/ChartComponents';
 import { pluralize } from '../../utils/pluralize';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { pregnancyGuide } from '../../data/guides/pregnancy';
 
 export default function PregnancyCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -679,6 +681,7 @@ export default function PregnancyCalculator() {
       />
 
       {/* FAQ */}
+      <PageGuide guide={pregnancyGuide} />
       <CalculatorExamples calculatorId="pregnancy" />
       <MethodologySection calculatorId="pregnancy" />
       <FAQSection

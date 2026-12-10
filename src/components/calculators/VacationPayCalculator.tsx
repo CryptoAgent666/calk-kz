@@ -15,6 +15,8 @@ import { TaxPieChart } from '../ui/ChartComponents';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { MRP, MZP, BUDGET_YEAR } from '../../data/budgetConstants';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { vacationPayGuide } from '../../data/guides/vacation-pay';
 
 export default function VacationPayCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -496,6 +498,7 @@ export default function VacationPayCalculator() {
       )}
 
       {/* FAQ Section */}
+      <PageGuide guide={vacationPayGuide} />
       <CalculatorExamples calculatorId="vacation-pay" />
       <MethodologySection calculatorId="vacation-pay" />
       <FAQSection
