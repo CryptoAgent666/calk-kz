@@ -7,10 +7,10 @@ import type { PageGuide } from './types';
 // (V2100025100) прил. 4 в ред. приказа № 54, действует с 07.05.2026.
 // Возраст — как в RegistrationFeeCalculator: YEAR − год выпуска (0–1 → «до 2 лет», 2 → «от 2 до 3 лет»,
 // дальше по таблице). Сверка с калькулятором — reg/check.mjs в scratchpad.
-const YEAR = 2026;
-const MRP = 4325;
+const YEAR = 2027;
+const MRP = 4693;
 // МРП следующего года — Закон РК от 30.11.2026 № 14-I «О республиканском бюджете на 2027–2029 годы»
-const NEXT: { year: number; mrp: number } | null = { year: 2027, mrp: 4693 };
+const NEXT: { year: number; mrp: number } | null = null;
 const BUDGET_LAW_URL = 'https://prg.kz/m/amp/document/33803038/';
 
 type Kind = 'car' | 'electric' | 'truck' | 'tractor';

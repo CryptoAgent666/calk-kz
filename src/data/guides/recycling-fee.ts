@@ -7,10 +7,10 @@ import type { PageGuide } from './types';
 // сверено дословно 10.12.2026 на zakon.uchet.kz. Кто платит — Экологический кодекс (K2100000400) ст. 386
 // п. 1, 2 и п. 6 пп. 4. Первичная регистрация — НК РК ст. 615 п. 3, стр. 4.2 (как guides/registration-fee).
 // Сверка с калькулятором — reg/check-rec.mjs в scratchpad.
-const YEAR = 2026;
-const MRP = 4325;
+const YEAR = 2027;
+const MRP = 4693;
 // МРП следующего года — Закон РК от 30.11.2026 № 14-I «О республиканском бюджете на 2027–2029 годы»
-const NEXT: { year: number; mrp: number } | null = { year: 2027, mrp: 4693 };
+const NEXT: { year: number; mrp: number } | null = null;
 const BUDGET_LAW_URL = 'https://prg.kz/m/amp/document/33803038/';
 
 const BASE_MRP = 50;
