@@ -7,6 +7,8 @@ password-generator, qr-code-generator, unit-converter, tire-size, tip-split, tim
 - Список — `src/data/noindexCalculators.ts`; `getCalculatorSEO` отдаёт им `robots: noindex, follow` (и ru, и kk, и /embed/), `generate-sitemap.mjs` их пропускает: sitemap 348 URL вместо 374.
 - Казахстанские страницы с малым трафиком (bankruptcy, kdif-guarantee, property-division, statute-limitations) оставлены в индексе.
 
+**Выложено 10.12.2026** (бандл 20261210031444) вместе с noindex 13 инструментов: 646 страниц, 134 калькулятора, 34 × 2 страницы МРП, без prerender-errors; sitemap 348 URL — все 348 отдают 200, /mrp/999/ — 404; title/robots на живом сайте верные (у 13 инструментов `noindex, follow`); check:ota ok; гидратация /mrp/200/, /__kk/mrp/1600/, конвертера и QR-генератора без ошибок; IndexNow 70 адресов (Яндекс и indexnow 200); sitemap переотправлен в GSC. `llms.txt` теперь сам собирает раздел «Сколько тенге в N МРП» (`generate-llms.mjs`, ручная строка затиралась при сборке). Влито в rollover-2027 (`MRP_CURRENT_YEAR = 2027`, lastmod страниц МРП 2027-01-01).
+
 ## [2026-12-10] Страницы «N МРП в тенге»: 34 суммы с годами и нормами законов
 
 Запросы «N мрп в тенге» за 90 дней дали ~100 тыс. показов (200 МРП — 17,5 тыс., 20 — 7,8 тыс., 100 — 7,6 тыс.) при позиции 7–9 и почти нулевом CTR: у конкурентов (qazatlas, myqaz, itsummit) под каждую сумму своя страница, у нас был только конвертер.
