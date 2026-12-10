@@ -8,6 +8,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { incomeTaxGuide } from '../../data/guides/income-tax';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -497,6 +499,8 @@ ${results.standardDeduction > 0 ? `- ${t('income-tax.standardDeduction')}: ${for
       />
 
       {/* Методология */}
+      <PageGuide guide={incomeTaxGuide} />
+
       <CalculatorExamples calculatorId="income-tax" />
       <MethodologySection
         title={t('income-tax.methodology.title')}
