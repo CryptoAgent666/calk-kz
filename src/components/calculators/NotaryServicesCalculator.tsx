@@ -2,6 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileSignature, Calculator, Users, Building, MapPin, Info, AlertTriangle, BarChart3 } from 'lucide-react';
 import { FAQSection } from '../ui/FAQSection';
+import { PageGuide } from '../ui/PageGuide';
+import { notaryGuide } from '../../data/guides/notary';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
@@ -587,6 +589,8 @@ export default function NotaryServicesCalculator() {
           />
         </div>
       )}
+
+      <PageGuide guide={notaryGuide} />
 
       {/* FAQ */}
       <FAQSection
