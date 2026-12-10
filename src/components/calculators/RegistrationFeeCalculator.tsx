@@ -11,6 +11,8 @@ import { TaxPieChart } from '../ui/ChartComponents';
 import { RangeSlider } from '../ui/RangeSlider';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { registrationFeeGuide } from '../../data/guides/registration-fee';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { MRP, BUDGET_YEAR } from '../../data/budgetConstants';
 
@@ -425,6 +427,8 @@ export default function RegistrationFeeCalculator() {
       )}
 
       <NextSteps calculatorId="registration-fee" />
+
+      <PageGuide guide={registrationFeeGuide} />
 
       {/* FAQ */}
       <FAQSection
