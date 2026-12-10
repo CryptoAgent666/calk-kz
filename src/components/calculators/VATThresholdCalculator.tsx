@@ -4,6 +4,8 @@ import SharePrintButtons from '../SharePrintButtons';
 import { useTranslation } from 'react-i18next';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { vatThresholdGuide } from '../../data/guides/vat-threshold';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
@@ -711,6 +713,7 @@ ${t('vat-threshold.yearEndProjection')}: ${formatNumber(results.projectedYearEnd
       )}
 
       {/* FAQ */}
+      <PageGuide guide={vatThresholdGuide} />
       <CalculatorExamples calculatorId="vat-threshold" />
       <MethodologySection calculatorId="vat-threshold" />
       <FAQSection
