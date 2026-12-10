@@ -13,7 +13,7 @@ const MZP = 85000;
 
 const THRESHOLD_MRP = 8500;
 const GROSS = 300_000;
-const TABLE_SALARIES = [85_000, 150_000, 200_000, 300_000, 500_000, 1_000_000];
+const TABLE_SALARIES = [MZP, 150_000, 200_000, 300_000, 500_000, 1_000_000]; // первая строка — МЗП года
 const HIGH_SALARIES = [3_500_000, 4_000_000, 5_000_000, 10_000_000];
 
 type Opts = { resident?: boolean; primary?: boolean; special?: boolean; social?: number };
