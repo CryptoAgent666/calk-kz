@@ -8,6 +8,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { recyclingFeeGuide } from '../../data/guides/recycling-fee';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart, ComparisonBarChart } from '../ui/ChartComponents';
@@ -488,6 +490,7 @@ export default function RecyclingFeeCalculator() {
       )}
 
       {/* FAQ */}
+      <PageGuide guide={recyclingFeeGuide} />
       <CalculatorExamples calculatorId="recycling-fee" />
       <MethodologySection calculatorId="recycling-fee" />
       <FAQSection
