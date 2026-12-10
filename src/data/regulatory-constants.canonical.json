@@ -4719,7 +4719,8 @@
       "status": "current",
       "conflict": "",
       "used_by": [
-        "HeatingBillCalculator"
+        "HeatingBillCalculator",
+        "heatingTariffs (src/data, общий с guides/heating)"
       ],
       "audit_status": "clean",
       "reverified": "2026-10-26",
@@ -4743,7 +4744,8 @@
       "status": "current",
       "conflict": "",
       "used_by": [
-        "HeatingBillCalculator"
+        "HeatingBillCalculator",
+        "heatingTariffs (src/data, общий с guides/heating)"
       ],
       "audit_status": "clean",
       "source_url": "https://a-tranzit.kz/",
@@ -6446,7 +6448,8 @@
       "aliases": [],
       "recovery_reason": "Regional district-heating tariff (₸/Гкал, Karaganda = 5500), a utility tariff regulated by the antim",
       "used_by": [
-        "HeatingBillCalculator"
+        "HeatingBillCalculator",
+        "heatingTariffs (src/data, общий с guides/heating)"
       ],
       "audit_status": "recovered_from_estimate",
       "reverified": "2026-10-26",
@@ -6467,7 +6470,8 @@
       "aliases": [],
       "recovery_reason": "Regional district-heating tariff (₸/Гкал, Shymkent = 4500), regulated utility tariff set by the anti",
       "used_by": [
-        "HeatingBillCalculator"
+        "HeatingBillCalculator",
+        "heatingTariffs (src/data, общий с guides/heating)"
       ],
       "audit_status": "recovered_from_estimate",
       "reverified": "2026-10-26",
@@ -6489,7 +6493,8 @@
       "aliases": [],
       "recovery_reason": "Regional district-heating tariff (₸/Гкал, other regions = 5000), regulated utility tariff (antimonop",
       "used_by": [
-        "HeatingBillCalculator"
+        "HeatingBillCalculator",
+        "heatingTariffs (src/data, общий с guides/heating)"
       ],
       "audit_status": "recovered_from_estimate",
       "reverified": "2026-10-26",
@@ -7240,7 +7245,8 @@
       "aliases": [],
       "status": "current",
       "used_by": [
-        "ElectricityBillCalculator"
+        "ElectricityBillCalculator",
+        "electricityTariffs (src/data, общий с guides/electricity)"
       ],
       "note": "первый проход извлёк из файла ТОЛЬКО НДС 16%; вся тарифная сетка cityTariffs (строки 45-102) — регулируемые тарифы — пропущена целиком",
       "origin": "diff_sweep_2026-06-11",
@@ -7263,7 +7269,8 @@
       "aliases": [],
       "status": "current",
       "used_by": [
-        "ElectricityBillCalculator"
+        "ElectricityBillCalculator",
+        "electricityTariffs (src/data, общий с guides/electricity)"
       ],
       "note": "регулируемый тариф, в списке отсутствует",
       "origin": "diff_sweep_2026-06-11",
@@ -7285,7 +7292,8 @@
       "aliases": [],
       "status": "current",
       "used_by": [
-        "ElectricityBillCalculator"
+        "ElectricityBillCalculator",
+        "electricityTariffs (src/data, общий с guides/electricity)"
       ],
       "note": "регулируемый тариф, в списке отсутствует",
       "origin": "diff_sweep_2026-06-11",
@@ -7308,7 +7316,8 @@
       "aliases": [],
       "status": "indicative",
       "used_by": [
-        "ElectricityBillCalculator"
+        "ElectricityBillCalculator",
+        "electricityTariffs (src/data, общий с guides/electricity)"
       ],
       "note": "ПОГРАНИЧНО: комментарий в файле (строка 44) сам помечает значения для прочих городов как «приблизительные» — частично оценка, а не НПА",
       "origin": "diff_sweep_2026-06-11",
@@ -7426,7 +7435,8 @@
       "aliases": [],
       "status": "current",
       "used_by": [
-        "HeatingBillCalculator"
+        "HeatingBillCalculator",
+        "heatingTariffs (src/data, общий с guides/heating)"
       ],
       "note": "averageNorm per city — used directly in billing math for seasonal projection (area * averageNorm * seasonMonths * tariff). First sweep extra",
       "origin": "diff_sweep_2026-06-11",
@@ -7446,7 +7456,8 @@
       "aliases": [],
       "status": "current",
       "used_by": [
-        "HeatingBillCalculator"
+        "HeatingBillCalculator",
+        "heatingTariffs (src/data, общий с guides/heating)"
       ],
       "note": "Drives no-meter billing: consumption = area * monthly norm (lines 156-158). 7-month heating season.",
       "origin": "diff_sweep_2026-06-11",
@@ -7462,7 +7473,8 @@
       "aliases": [],
       "status": "current",
       "used_by": [
-        "HeatingBillCalculator"
+        "HeatingBillCalculator",
+        "heatingTariffs (src/data, общий с guides/heating)"
       ],
       "note": "Drives no-meter billing calculation.",
       "origin": "diff_sweep_2026-06-11",
@@ -7484,7 +7496,8 @@
       "aliases": [],
       "status": "current",
       "used_by": [
-        "HeatingBillCalculator"
+        "HeatingBillCalculator",
+        "heatingTariffs (src/data, общий с guides/heating)"
       ],
       "note": "5-month heating season (table length also feeds heatingSeasonMonths and seasonal projection).",
       "origin": "diff_sweep_2026-06-11",
@@ -7500,7 +7513,8 @@
       "aliases": [],
       "status": "current",
       "used_by": [
-        "HeatingBillCalculator"
+        "HeatingBillCalculator",
+        "heatingTariffs (src/data, общий с guides/heating)"
       ],
       "note": "Drives no-meter billing calculation.",
       "origin": "diff_sweep_2026-06-11",
@@ -7516,7 +7530,8 @@
       "aliases": [],
       "status": "current",
       "used_by": [
-        "HeatingBillCalculator"
+        "HeatingBillCalculator",
+        "heatingTariffs (src/data, общий с guides/heating)"
       ],
       "note": "Default norms for 'other regions' option; drives no-meter billing calculation.",
       "origin": "diff_sweep_2026-06-11",
