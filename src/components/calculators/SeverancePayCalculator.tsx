@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { UserMinus, Calculator, Info, AlertTriangle, FileText } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { severancePayGuide } from '../../data/guides/severance-pay';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
@@ -626,6 +628,8 @@ ${t('severance-pay.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
           />
         </div>
       )}
+
+      <PageGuide guide={severancePayGuide} />
 
       {/* FAQSection */}
       <CalculatorExamples calculatorId="severance-pay" />
