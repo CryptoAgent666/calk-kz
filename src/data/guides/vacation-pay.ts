@@ -82,6 +82,9 @@ const build: PageGuide = (lang, f) => {
   const ipnNoDeduction = Math.round((gross - gross * OPV - gross * VOSMS) * IPN);
   const netNoDeduction = Math.round(gross - gross * OPV - gross * VOSMS - (gross - gross * OPV - gross * VOSMS) * IPN);
   const exHoliday = ex.holidays.map(ruDate).join(', ');
+  const n = ex.holidays.length;
+  const holidayRu = n === 0 ? 'праздников нет' : n === 1 ? `праздник ${exHoliday} не считается` : `праздники ${exHoliday} не считаются`;
+  const holidayKk = n === 0 ? 'мереке күндері жоқ' : `${exHoliday} мереке ${n === 1 ? 'күні' : 'күндері'} есептелмейді`;
 
   const rows = TABLE_STARTS.map((s) => {
     const p = period(s, VACATION_DAYS);
@@ -100,7 +103,7 @@ const build: PageGuide = (lang, f) => {
       steps: [
         { title: 'Есеп айырысу кезеңіндегі жалақы', calc: `${f.num(SALARY)} × ${MONTHS} ай`, value: f.money(earned), law: 'Бірыңғай қағидалар, 2-т. 2) тармақша' },
         { title: 'Орташа күндік жалақы', calc: `${f.num(earned)} ÷ ${YEAR_WORKING_DAYS} жұмыс күні`, value: `${f.num(daily, 2)}${NBSP}₸`, law: '8-т.' },
-        { title: 'Демалыс кезеңі', calc: `${VACATION_DAYS} күн, ${exHoliday} мереке күні есептелмейді`, value: `${ruDate(ex.last)} дейін, ${ex.paid} жұмыс күні`, law: 'Еңбек кодексі, 90-бап 1-т.' },
+        { title: 'Демалыс кезеңі', calc: `${VACATION_DAYS} күн, ${holidayKk}`, value: `${ruDate(ex.last)} дейін, ${ex.paid} жұмыс күні`, law: 'Еңбек кодексі, 90-бап 1-т.' },
         { title: 'Демалыс ақысы', calc: `${f.num(daily, 2)} × ${ex.paid}`, value: f.money(gross), law: 'Бірыңғай қағидалар, 7-т.' },
         { title: 'МЗЖ 10% және МӘМС 2%', calc: `${f.num(Math.round(gross))} × 10% және × 2%`, value: `${f.money(opv)} және ${f.money(vosms)}` },
         { title: `ЖТС 10% (${DEDUCTION_MRP} АЕК шегеріммен)`, calc: `(${f.num(Math.round(gross))} − ${f.num(opv + vosms)} − ${f.num(deduction)}) × 10%`, value: f.money(ipn) },
@@ -147,7 +150,7 @@ const build: PageGuide = (lang, f) => {
     steps: [
       { title: 'Заработок за расчётный период', calc: `${f.num(SALARY)} × ${MONTHS} мес.`, value: f.money(earned), law: 'Единые правила, п. 2 пп. 2' },
       { title: 'Средний дневной заработок', calc: `${f.num(earned)} ÷ ${YEAR_WORKING_DAYS} рабочих дней`, value: `${f.num(daily, 2)}${NBSP}₸`, law: 'п. 8' },
-      { title: 'Период отпуска', calc: `${VACATION_DAYS} дня, праздник ${exHoliday} не считается`, value: `до ${ruDate(ex.last)}, ${ex.paid} рабочих дней`, law: 'ТК РК, ст. 90 п. 1' },
+      { title: 'Период отпуска', calc: `${VACATION_DAYS} дня, ${holidayRu}`, value: `до ${ruDate(ex.last)}, ${ex.paid} рабочих дней`, law: 'ТК РК, ст. 90 п. 1' },
       { title: 'Отпускные', calc: `${f.num(daily, 2)} × ${ex.paid}`, value: f.money(gross), law: 'Единые правила, п. 7' },
       { title: 'ОПВ 10% и ВОСМС 2%', calc: `${f.num(Math.round(gross))} × 10% и × 2%`, value: `${f.money(opv)} и ${f.money(vosms)}` },
       { title: `ИПН 10% (с вычетом ${DEDUCTION_MRP} МРП)`, calc: `(${f.num(Math.round(gross))} − ${f.num(opv + vosms)} − ${f.num(deduction)}) × 10%`, value: f.money(ipn) },
