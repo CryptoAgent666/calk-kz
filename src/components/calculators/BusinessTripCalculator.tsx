@@ -13,6 +13,8 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { businessTripGuide } from '../../data/guides/business-trip';
 
 type TripType = 'domestic' | 'foreign';
 type DomesticCity = 'capital' | 'regional' | 'other' | 'rural';
@@ -132,10 +134,11 @@ export default function BusinessTripCalculator() {
       ? PERDIEM_TAX_FREE_MRP.domestic
       : PERDIEM_TAX_FREE_MRP.foreign) * MRP_2026; // per day
     const taxFreeDays = Math.min(n, PERDIEM_TAX_FREE_MAX_DAYS);
-    // Госучреждение за рубежом платит по нормам ПП № 256 — такие компенсации доходом не являются
-    // (ст. 366 пп. 3), лимит 8 МРП и 40 дней к ним не применяется. Раньше их облагали как у частной
-    // компании: 7 дней в ОАЭ давали ОПВ 3 878, ВОСМС 776 и ИПН 3 413 ₸ вместо нуля.
-    const overLimit = tripType === 'foreign' && budgetFunded
+    // Госучреждение платит по нормам ПП № 256 — такие компенсации доходом не являются (ст. 366 пп. 3),
+    // лимиты 6/8 МРП и 40 дней к ним не применяются ни за рубежом, ни по РК. Раньше их облагали как у
+    // частной компании: 7 дней в ОАЭ давали ОПВ 3 878, ВОСМС 776 и ИПН 3 413 ₸ вместо нуля, а по РК
+    // суточные 2 МРП после 40-го дня шли в доход (10.12.2026: 45 дней → ИПН с 43 250 ₸).
+    const overLimit = budgetFunded
       ? 0
       : Math.max(0, dailyPerDay - dailyTaxFreeLimit) * taxFreeDays
         + dailyPerDay * Math.max(0, n - PERDIEM_TAX_FREE_MAX_DAYS);
@@ -372,6 +375,7 @@ export default function BusinessTripCalculator() {
 
       <LegalDisclaimer type="social" />
       <ExpertBlock />
+      <PageGuide guide={businessTripGuide} />
       <CalculatorExamples calculatorId="business-trip" />
       <MethodologySection calculatorId="business-trip" />
       <FAQSection items={[
