@@ -91,6 +91,8 @@ export function isPublicHolidayIso(isoDate: string): boolean {
 
 /** Норма рабочего времени по балансу Минтруда (5-дневка 40 ч). */
 export const YEAR_WORKING_DAYS_2026 = 247;
+/** То же на 2027 год (countWorkingDays за 2027 = 247, проверено 11.12.2026). */
+export const YEAR_WORKING_DAYS_2027 = 247;
 
 /** Среднемесячное число РАБОЧИХ дней 2026 = 247 / 12. Используется, когда точные
  *  даты расчётного периода неизвестны (пользователь вводит только месяцы). */
@@ -236,5 +238,7 @@ export function workingDaysForPeriod(calendarDays: number, startDate?: string): 
       return paid;
     }
   }
-  return calendarDays * (YEAR_WORKING_DAYS_2026 / (365 - PUBLIC_HOLIDAYS_2026.size));
+  // Без даты — доля рабочих дней в году расчёта: 2027 — 247 рабочих на 365 − 13 праздничных = 352
+  // календарных (15 марта добавилось). До 01.01.2027 здесь был баланс 2026 года: 247 ÷ 353.
+  return calendarDays * (YEAR_WORKING_DAYS_2027 / (365 - PUBLIC_HOLIDAYS_2027.size));
 }
