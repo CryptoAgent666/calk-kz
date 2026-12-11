@@ -12,6 +12,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { gphTaxGuide } from '../../data/guides/gph-tax';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { NextSteps } from '../ui/NextSteps';
 
@@ -264,6 +266,7 @@ ${t('gph-tax.results')}:
 
       <NextSteps calculatorId="gph-tax" />
 
+      <PageGuide guide={gphTaxGuide} />
       <CalculatorExamples calculatorId="gph-tax" />
       <MethodologySection calculatorId="gph-tax" />
       <FAQSection
