@@ -11,6 +11,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { mrpConverterGuide } from '../../data/guides/mrp-converter';
 import { NextSteps } from '../ui/NextSteps';
 import LocalizedLink from '../LocalizedLink';
 import { MRP_AMOUNTS, mrpSlug } from '../../data/mrpAmounts';
@@ -259,6 +261,7 @@ export default function MrpConverterCalculator() {
 
       <NextSteps calculatorId="mrp-converter" />
 
+      <PageGuide guide={mrpConverterGuide} />
       <CalculatorExamples calculatorId="mrp-converter" />
       <MethodologySection calculatorId="mrp-converter" />
       <FAQSection
