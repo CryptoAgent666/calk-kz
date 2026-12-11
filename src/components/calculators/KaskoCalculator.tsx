@@ -20,6 +20,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { kaskoGuide } from '../../data/guides/kasko';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
@@ -588,6 +590,7 @@ export default function KaskoCalculator() {
       )}
 
       {/* FAQ */}
+      <PageGuide guide={kaskoGuide} />
       <CalculatorExamples calculatorId="kasko" />
       <MethodologySection calculatorId="kasko" />
       <FAQSection
