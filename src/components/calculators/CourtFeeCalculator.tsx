@@ -7,6 +7,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { courtFeeGuide } from '../../data/guides/court-fee';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -406,6 +408,7 @@ export default function CourtFeeCalculator() {
       </div>
 
       {/* FAQ */}
+      <PageGuide guide={courtFeeGuide} />
       <CalculatorExamples calculatorId="court-fee" />
       <MethodologySection calculatorId="court-fee" />
       <FAQSection
