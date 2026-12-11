@@ -12,6 +12,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { unifiedPaymentGuide } from '../../data/guides/unified-payment';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
 
 export default function UnifiedPaymentCalculator() {
@@ -288,6 +290,7 @@ ${t('unified-payment.breakdown')}:
       )}
 
       {/* FAQ */}
+      <PageGuide guide={unifiedPaymentGuide} />
       <CalculatorExamples calculatorId="unified-payment" />
       <MethodologySection calculatorId="unified-payment" />
       <FAQSection
