@@ -7,6 +7,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { zakatGuide } from '../../data/guides/zakat';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -1014,6 +1016,7 @@ export default function ZakatCalculator() {
       </div>
 
       {/* FAQ */}
+      <PageGuide guide={zakatGuide} />
       <CalculatorExamples calculatorId="zakat" />
       <MethodologySection calculatorId="zakat" />
       <FAQSection
