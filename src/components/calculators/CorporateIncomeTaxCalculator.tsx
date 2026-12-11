@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Building2, Calculator, TrendingUp, Info, Percent, Wallet, Coins } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { corporateIncomeTaxGuide } from '../../data/guides/corporate-income-tax';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
@@ -435,6 +437,7 @@ calk.kz`;
       </div>
 
       {/* FAQ */}
+      <PageGuide guide={corporateIncomeTaxGuide} />
       <CalculatorExamples calculatorId="corporate-income-tax" />
       <MethodologySection calculatorId="corporate-income-tax" />
       <FAQSection
