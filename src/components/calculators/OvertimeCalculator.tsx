@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Clock, Calculator, AlertTriangle } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { overtimeGuide } from '../../data/guides/overtime';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
@@ -192,6 +194,7 @@ export default function OvertimeCalculator() {
 
       <LegalDisclaimer type="social" />
       <ExpertBlock />
+      <PageGuide guide={overtimeGuide} />
       <CalculatorExamples calculatorId="overtime" />
       <MethodologySection calculatorId="overtime" />
       <FAQSection items={[
