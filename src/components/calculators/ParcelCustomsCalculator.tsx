@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Package, Calculator, Info, AlertTriangle, Scale } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { parcelCustomsGuide } from '../../data/guides/parcel-customs';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
@@ -765,6 +767,7 @@ export default function ParcelCustomsCalculator() {
       )}
 
       {/* FAQ */}
+      <PageGuide guide={parcelCustomsGuide} />
       <CalculatorExamples calculatorId="parcel-customs" />
       <MethodologySection calculatorId="parcel-customs" />
       <FAQSection
