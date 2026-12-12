@@ -8,6 +8,8 @@ import { ExpertBlock } from '../ui/ExpertBlock';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { bmiGuide } from '../../data/guides/bmi';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -607,6 +609,7 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
       />
 
       {/* FAQ */}
+      <PageGuide guide={bmiGuide} />
       <CalculatorExamples calculatorId="bmi" />
       <MethodologySection calculatorId="bmi" />
       <FAQSection
