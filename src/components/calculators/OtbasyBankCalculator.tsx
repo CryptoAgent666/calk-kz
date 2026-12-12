@@ -11,6 +11,8 @@ import { TaxPieChart } from '../ui/ChartComponents';
 import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { PageGuide } from '../ui/PageGuide';
+import { otbasyBankGuide } from '../../data/guides/otbasy-bank';
 import { pluralize } from '../../utils/pluralize';
 import { otbasyTwoStage, OTBASY_MIN_TERM_YEARS, OTBASY_STAGE1_YEARS, OTBASY_HOUSING_LOAN_RATE } from '../../utils/otbasyTwoStage';
 
@@ -414,6 +416,7 @@ export default function OtbasyBankCalculator() {
         <ExportButtons data={generateExportData()} filename="otbasy-bank" />
       </div>
 
+      <PageGuide guide={otbasyBankGuide} />
       {/* FAQ */}
       <FAQSection
         items={[
