@@ -24,12 +24,60 @@ const RETIREMENT_AGE_MALE = 63;
 // женщины 1990 г. р. пенсия — в 63 (2053), а не в 61, как считал фиксированный RETIREMENT_AGE_FEMALE.
 const femaleRequiredAgeMonths = (year: number) =>
   year >= 2031 ? 756 : year === 2030 ? 750 : year === 2029 ? 744 : year === 2028 ? 738 : 732;
-const femaleRetirement = (birth: Date) => {
+
+// Даты — календарные дни без времени. Считаем номер дня в UTC: new Date('YYYY-MM-DD') — это
+// полночь UTC, и в поясах западнее Гринвича getDate() давал вчерашнее число.
+type Ymd = { y: number; m: number; d: number };
+const DAY_MS = 86_400_000;
+const dayNumber = ({ y, m, d }: Ymd) => {
+  const t = new Date(0);
+  t.setUTCFullYear(y, m, d); // не Date.UTC: тот читает годы 0–99 как 1900–1999
+  return Math.round(t.getTime() / DAY_MS);
+};
+const daysInMonth = (y: number, m: number) => {
+  const t = new Date(0);
+  t.setUTCFullYear(y, m + 1, 0);
+  return t.getUTCDate();
+};
+const parseIsoDate = (iso: string): Ymd | null => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return null;
+  const y = Number(match[1]);
+  const m = Number(match[2]) - 1;
+  const d = Number(match[3]);
+  if (m < 0 || m > 11 || d < 1 || d > daysInMonth(y, m)) return null;
+  return { y, m, d };
+};
+/**
+ * Годовщина через n месяцев от даты. Если в нужном месяце нет такого числа (29 февраля
+ * в обычный год, 31-е в 30-дневном месяце), годовщина — последний день месяца: так истекают
+ * сроки в годах (УПК РК ст. 48 п. 4) и в месяцах (ГК РК ст. 174 п. 3; к полугоду — п. 1).
+ * Родившемуся 29.02.2008 18 лет исполняется 28.02.2026; переполнение Date давало 1 марта.
+ */
+const addMonthsClamped = (from: Ymd, n: number): Ymd => {
+  const total = from.m + n;
+  const y = from.y + Math.floor(total / 12);
+  const m = ((total % 12) + 12) % 12;
+  return { y, m, d: Math.min(from.d, daysInMonth(y, m)) };
+};
+/** Полных месяцев от from до to (to не раньше from): последняя годовщина, не позже to. */
+const fullMonthsBetween = (from: Ymd, to: Ymd) => {
+  const n = (to.y - from.y) * 12 + (to.m - from.m);
+  return dayNumber(addMonthsClamped(from, n)) > dayNumber(to) ? n - 1 : n;
+};
+const weekdayOf = (p: Ymd) => new Date(dayNumber(p) * DAY_MS).getUTCDay();
+const toLocalDate = ({ y, m, d }: Ymd) => {
+  const t = new Date(2000, 0, 1);
+  t.setFullYear(y, m, d);
+  return t;
+};
+
+const femaleRetirement = (birth: Ymd) => {
   for (const ageMonths of [732, 738, 744, 750, 756]) {
-    const d = new Date(birth.getFullYear(), birth.getMonth() + ageMonths, birth.getDate());
-    if (femaleRequiredAgeMonths(d.getFullYear()) <= ageMonths) return { date: d, ageMonths };
+    const date = addMonthsClamped(birth, ageMonths);
+    if (femaleRequiredAgeMonths(date.y) <= ageMonths) return { date, ageMonths };
   }
-  return { date: new Date(birth.getFullYear() + 63, birth.getMonth(), birth.getDate()), ageMonths: 756 };
+  return { date: addMonthsClamped(birth, 756), ageMonths: 756 };
 };
 
 export default function AgeCalculator() {
@@ -52,75 +100,56 @@ export default function AgeCalculator() {
     (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
 
   const results = useMemo(() => {
-    if (!birthDate || !targetDate) return null;
-    const birth = new Date(birthDate);
-    const target = new Date(targetDate);
-    if (isNaN(birth.getTime()) || isNaN(target.getTime())) return null;
-    if (birth > target) return { invalid: true as const };
+    const birth = parseIsoDate(birthDate);
+    const target = parseIsoDate(targetDate);
+    if (!birth || !target) return null;
+    const birthDay = dayNumber(birth);
+    const targetDay = dayNumber(target);
+    if (birthDay > targetDay) return { invalid: true as const };
 
-    // Age in years/months/days
-    let years = target.getFullYear() - birth.getFullYear();
-    let months = target.getMonth() - birth.getMonth();
-    let days = target.getDate() - birth.getDate();
+    // Возраст: полные месяцы до последней годовщины и дни после неё.
+    // Годовщина без своего числа в месяце — последний день месяца (см. addMonthsClamped).
+    const ageMonths = fullMonthsBetween(birth, target);
+    const years = Math.floor(ageMonths / 12);
+    const months = ageMonths % 12;
+    const days = targetDay - dayNumber(addMonthsClamped(birth, ageMonths));
 
-    if (days < 0) {
-      const prevMonth = new Date(target.getFullYear(), target.getMonth(), 0);
-      days += prevMonth.getDate();
-      months -= 1;
-    }
-    if (months < 0) {
-      months += 12;
-      years -= 1;
-    }
+    const totalDays = targetDay - birthDay;
+    const totalHours = totalDays * 24;
+    const totalMinutes = totalHours * 60;
+    const totalSeconds = totalMinutes * 60;
 
-    const diffMs = target.getTime() - birth.getTime();
-    const totalSeconds = Math.floor(diffMs / 1000);
-    const totalMinutes = Math.floor(totalSeconds / 60);
-    const totalHours = Math.floor(totalMinutes / 60);
-    const totalDays = Math.floor(totalHours / 24);
+    // Следующий день рождения — первая годовщина позже даты расчёта
+    // (у родившихся 29 февраля в обычный год — 28 февраля).
+    const nextBirthday = addMonthsClamped(birth, (years + 1) * 12);
+    const daysUntilNextBirthday = dayNumber(nextBirthday) - targetDay;
+    const nextBirthdayWeekDay = weekDayNames[weekdayOf(nextBirthday)];
 
-    // Next birthday
-    const currentYear = target.getFullYear();
-    let nextBirthday = new Date(currentYear, birth.getMonth(), birth.getDate());
-    if (nextBirthday <= target) {
-      nextBirthday = new Date(currentYear + 1, birth.getMonth(), birth.getDate());
-    }
-    const daysUntilNextBirthday = Math.ceil(
-      (nextBirthday.getTime() - target.getTime()) / (1000 * 60 * 60 * 24)
-    );
-    const nextBirthdayWeekDay = weekDayNames[nextBirthday.getDay()];
+    const birthWeekDay = weekDayNames[weekdayOf(birth)];
 
-    const birthWeekDay = weekDayNames[birth.getDay()];
-
-    // Leap years lived fully (years in which person was alive for Feb 29)
+    // Високосные годы, в которые человек застал 29 февраля
     let leapYearsLived = 0;
-    for (let y = birth.getFullYear(); y <= target.getFullYear(); y++) {
+    for (let y = birth.y; y <= target.y; y++) {
       if (!isLeapYear(y)) continue;
-      const feb29 = new Date(y, 1, 29);
-      if (feb29 >= birth && feb29 <= target) leapYearsLived++;
+      const feb29 = dayNumber({ y, m: 1, d: 29 });
+      if (feb29 >= birthDay && feb29 <= targetDay) leapYearsLived++;
     }
 
-    // Percent of life (based on 73y expectancy)
+    // Доля прожитой жизни при средней продолжительности LIFE_EXPECTANCY_YEARS
     const expectancyDays = LIFE_EXPECTANCY_YEARS * 365.25;
     const lifePercent = Math.min(100, (totalDays / expectancyDays) * 100);
 
-    // Retirement
+    // Пенсия: 63 года у мужчин, у женщин — по графику ст. 207 СК (61–63 года, шаг полгода)
     const female = gender === 'female' ? femaleRetirement(birth) : null;
     const retirementAge = female ? female.ageMonths / 12 : RETIREMENT_AGE_MALE;
-    const retirementDate = female
-      ? female.date
-      : new Date(birth.getFullYear() + RETIREMENT_AGE_MALE, birth.getMonth(), birth.getDate());
-    const isRetired = retirementDate <= target;
+    const retirement = female ? female.date : addMonthsClamped(birth, RETIREMENT_AGE_MALE * 12);
+    const isRetired = dayNumber(retirement) <= targetDay;
     let yearsUntilRetirement = 0;
     let monthsUntilRetirement = 0;
     if (!isRetired) {
-      yearsUntilRetirement = retirementDate.getFullYear() - target.getFullYear();
-      monthsUntilRetirement = retirementDate.getMonth() - target.getMonth();
-      if (retirementDate.getDate() < target.getDate()) monthsUntilRetirement -= 1;
-      if (monthsUntilRetirement < 0) {
-        monthsUntilRetirement += 12;
-        yearsUntilRetirement -= 1;
-      }
+      const monthsLeft = fullMonthsBetween(target, retirement);
+      yearsUntilRetirement = Math.floor(monthsLeft / 12);
+      monthsUntilRetirement = monthsLeft % 12;
     }
 
     return {
@@ -129,7 +158,7 @@ export default function AgeCalculator() {
       totalDays, totalHours, totalMinutes, totalSeconds,
       daysUntilNextBirthday,
       nextBirthdayWeekDay,
-      nextBirthdayDate: nextBirthday,
+      nextBirthdayDate: toLocalDate(nextBirthday),
       birthWeekDay,
       leapYearsLived,
       lifePercent,
@@ -137,7 +166,7 @@ export default function AgeCalculator() {
       isRetired,
       yearsUntilRetirement,
       monthsUntilRetirement,
-      retirementDate
+      retirementDate: toLocalDate(retirement)
     };
   }, [birthDate, targetDate, gender, weekDayNames]);
 
@@ -146,7 +175,7 @@ export default function AgeCalculator() {
   }, []);
 
   // Не toLocaleDateString('kk-KZ'): текст зависит от ICU браузера, см. utils/localeFormat.
-  const formatDate = (d: Date) => formatLongDate(d, isKazakh ? 'kk' : 'ru');
+  const formatDate = (d: Date | string) => formatLongDate(d, isKazakh ? 'kk' : 'ru');
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -381,7 +410,7 @@ export default function AgeCalculator() {
           <ExportButtons
             data={{
               title: t('age.title'),
-              subtitle: `${t('age.birthDate')}: ${formatDate(new Date(birthDate))}`,
+              subtitle: `${t('age.birthDate')}: ${formatDate(birthDate)}`,
               sections: [
                 {
                   title: t('age.exactAgeTitle'),
