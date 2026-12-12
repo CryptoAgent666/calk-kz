@@ -8,6 +8,8 @@ import { EmbedWidget } from '../ui/EmbedWidget';
 import { ExportButtons } from '../ui/ExportButtons';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { PageGuide } from '../ui/PageGuide';
+import { leapYearGuide } from '../../data/guides/leap-year';
 
 export default function LeapYearCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -799,6 +801,7 @@ export default function LeapYearCalculator() {
         </div>
       )}
 
+      <PageGuide guide={leapYearGuide} />
       {/* FAQ */}
       <FAQSection
         items={[
