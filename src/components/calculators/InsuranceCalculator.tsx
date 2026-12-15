@@ -62,6 +62,8 @@ export default function InsuranceCalculator() {
     benefitCoeff: 1,
     bonusMalusCoeff: 0,
     finalPremium: 0,
+    insurerMin: 0,
+    insurerMax: 0,
     vehicleAge: 0,
     worstDriver: null as { age: number; experience: number } | null
   };
@@ -87,32 +89,40 @@ export default function InsuranceCalculator() {
     name: t(v.labelKey)
   }));
 
-  // Правила расчёта бонус-малус (V1600013928) в ред. пост. Правления АРРФР от 23.12.2025 № 82,
-  // действует с января 2026: 17 классов M2…13, класса «A» больше нет. Впервые заключающим
-  // договор присваивается класс 3 с надбавкой 20 % (п. 4); аренда/лизинг легковых, автобусы,
-  // такси — класс 3 + 80 % (п. 9); юрлица — класс 3 (п. 8). Сверка 13.09.2026.
-  // ⚠️ На октябрь 2026 АРРФР готовит новую шкалу (без M1/M2, классы 4–13 выше) — перепроверить.
-  const bonusMalusClasses = [
-    { class: 'M2', coefficient: 3.50, description: t('insurance-premium.bonusMalus.classM2') },
-    { class: 'M1', coefficient: 3.00, description: t('insurance-premium.bonusMalus.classM1') },
+  // Правила расчёта бонус-малус (V1600013928) в ред. пост. Председателя АРРФР от 30.11.2026 № 171,
+  // действует с 15.12.2026 (опубликовано в ЭКБ НПА 04.12.2026, вводится через 10 календарных дней):
+  // 15 классов M…13, классов M1/M2 больше нет, классы 4–13 — 0,97…0,70 (было 0,95…0,50).
+  // Надбавки к классу: первый договор — 3 + 20 % (п. 4), аренда/лизинг легковых, автобусы, такси —
+  // 3 + 80 % (п. 9), ДТП с гибелью или в опьянении — M + 20 % = 2,45 × 1,2 (пп. 7, 14, 15).
+  // Юрлица — класс 3 (п. 8). Сверка с текстом акта 15.12.2026.
+  const bonusMalusClasses: { class: string; label?: string; coefficient: number; description: string }[] = [
+    { class: 'Mplus', label: 'M + 20%', coefficient: 2.94, description: t('insurance-premium.bonusMalus.classMplus') },
     { class: 'M', coefficient: 2.45, description: t('insurance-premium.bonusMalus.classM') },
     { class: '0', coefficient: 2.30, description: t('insurance-premium.bonusMalus.class0') },
-    { class: '3taxi', coefficient: 1.80, description: t('insurance-premium.bonusMalus.class3taxi') },
+    { class: '3taxi', label: '3 + 80%', coefficient: 1.80, description: t('insurance-premium.bonusMalus.class3taxi') },
     { class: '1', coefficient: 1.55, description: t('insurance-premium.bonusMalus.class1') },
     { class: '2', coefficient: 1.40, description: t('insurance-premium.bonusMalus.class2') },
-    { class: '3first', coefficient: 1.20, description: t('insurance-premium.bonusMalus.class3first') },
+    { class: '3first', label: '3 + 20%', coefficient: 1.20, description: t('insurance-premium.bonusMalus.class3first') },
     { class: '3', coefficient: 1.00, description: t('insurance-premium.bonusMalus.class3') },
-    { class: '4', coefficient: 0.95, description: t('insurance-premium.bonusMalus.class4') },
-    { class: '5', coefficient: 0.90, description: t('insurance-premium.bonusMalus.class5') },
-    { class: '6', coefficient: 0.85, description: t('insurance-premium.bonusMalus.class6') },
-    { class: '7', coefficient: 0.80, description: t('insurance-premium.bonusMalus.class7') },
-    { class: '8', coefficient: 0.75, description: t('insurance-premium.bonusMalus.class8') },
-    { class: '9', coefficient: 0.70, description: t('insurance-premium.bonusMalus.class9') },
-    { class: '10', coefficient: 0.65, description: t('insurance-premium.bonusMalus.class10') },
-    { class: '11', coefficient: 0.60, description: t('insurance-premium.bonusMalus.class11') },
-    { class: '12', coefficient: 0.55, description: t('insurance-premium.bonusMalus.class12') },
-    { class: '13', coefficient: 0.50, description: t('insurance-premium.bonusMalus.class13') },
+    { class: '4', coefficient: 0.97, description: t('insurance-premium.bonusMalus.class4') },
+    { class: '5', coefficient: 0.94, description: t('insurance-premium.bonusMalus.class5') },
+    { class: '6', coefficient: 0.91, description: t('insurance-premium.bonusMalus.class6') },
+    { class: '7', coefficient: 0.88, description: t('insurance-premium.bonusMalus.class7') },
+    { class: '8', coefficient: 0.85, description: t('insurance-premium.bonusMalus.class8') },
+    { class: '9', coefficient: 0.82, description: t('insurance-premium.bonusMalus.class9') },
+    { class: '10', coefficient: 0.79, description: t('insurance-premium.bonusMalus.class10') },
+    { class: '11', coefficient: 0.76, description: t('insurance-premium.bonusMalus.class11') },
+    { class: '12', coefficient: 0.73, description: t('insurance-premium.bonusMalus.class12') },
+    { class: '13', coefficient: 0.70, description: t('insurance-premium.bonusMalus.class13') },
   ];
+
+  // Вилка цены у разных страховщиков. П. 16 Правил бонус-малус: коэффициент класса страховщик
+  // применяет в пределах 90–110 % по своей оценке риска, кроме первого договора (п. 4: ровно 1,2).
+  // Ст. 19 п. 3-1 Закона: поправочный коэффициент региона — ±10 %. Оба отклонения перемножаются.
+  const BM_INSURER_MIN = 0.9;
+  const BM_INSURER_MAX = 1.1;
+  const CORRECTION_INSURER_MIN = 0.9;
+  const CORRECTION_INSURER_MAX = 1.1;
 
   const calculatePremium = () => {
     if (!region || !vehicleType || !manufactureYear || drivers.length === 0 || !bonusMalusClass) {
@@ -169,6 +179,10 @@ export default function InsuranceCalculator() {
                         vehicleTypeCoeff * ageExperienceCoeff * exploitationCoeff *
                         bonusMalusCoeff * benefitCoeff;
 
+    const bmFixed = bonusMalusClass === '3first';
+    const insurerMin = Math.round(finalPremium * CORRECTION_INSURER_MIN * (bmFixed ? 1 : BM_INSURER_MIN));
+    const insurerMax = Math.round(finalPremium * CORRECTION_INSURER_MAX * (bmFixed ? 1 : BM_INSURER_MAX));
+
     return {
       basePremium: Math.round(basePremium),
       registrationCoeff,
@@ -181,6 +195,8 @@ export default function InsuranceCalculator() {
       bonusMalusCoeff,
       benefitCoeff,
       finalPremium: Math.round(finalPremium),
+      insurerMin,
+      insurerMax,
       vehicleAge,
       worstDriver
     };
@@ -538,7 +554,7 @@ export default function InsuranceCalculator() {
                   }`}
                 >
                   <div className="flex justify-between items-center mb-1">
-                    <span className="font-medium">{t('insurance-premium.classLabel')} {bmClass.class}</span>
+                    <span className="font-medium">{t('insurance-premium.classLabel')} {bmClass.label ?? bmClass.class}</span>
                     <span className="text-sm font-semibold">×{bmClass.coefficient}</span>
                   </div>
                   <div className="text-xs text-gray-600">
@@ -583,6 +599,15 @@ export default function InsuranceCalculator() {
                   <span className="text-lg font-semibold text-gray-900">{t('insurance-premium.premiumCost')}</span>
                   <span className="text-2xl font-bold text-green-700">{formatNumber(results.finalPremium)}</span>
                 </div>
+                {results.finalPremium > 0 && (
+                  <p className="mt-3 text-sm text-gray-600">
+                    {t(bonusMalusClass === '3first' ? 'insurance-premium.insurerRangeFirst' : 'insurance-premium.insurerRange', {
+                      min: formatNumber(results.insurerMin),
+                      max: formatNumber(results.insurerMax)
+                    })}
+                    {bonusMalusClass === '13' && ` ${t('insurance-premium.insurerRange13')}`}
+                  </p>
+                )}
               </div>
 
               <div className="bg-white border border-gray-200 rounded-lg p-6 text-gray-700">
