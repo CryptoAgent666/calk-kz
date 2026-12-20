@@ -188,10 +188,53 @@
           return;
         }
 
+        // Auto ads строит CSS-селекторы из наших Tailwind-классов и не экранирует их:
+        // в его конфиге для calk.kz лежит «H1.text-3xl.sm:text-4xl.font-bold,P.text-lg»
+        // (заголовок страниц категорий). С версии m202612100101 (10.12.2026) скрипт
+        // вызывает с ним querySelectorAll без try/catch → SyntaxError, пинг ama_failure,
+        // и реклама внутри текста не ставится вовсе: In-page −97% с 11.12, на calk.kg и
+        // других сайтах аккаунта ровно. Здесь только повтор неудачного вызова с
+        // экранированными «:», «/» и «.цифра» внутри имён классов; валидные селекторы
+        // (включая :hover, :not(…)) идут как раньше, прочие ошибки пробрасываются.
+        const tolerateUnescapedSelectors = () => {
+          const pseudoOk = {};
+          const validPseudo = (name) => {
+            if (!(name in pseudoOk)) {
+              try { document.createDocumentFragment().querySelector('*:' + name); pseudoOk[name] = true; }
+              catch (e) { pseudoOk[name] = false; }
+            }
+            return pseudoOk[name];
+          };
+          const fixSelector = (sel) => sel
+            .replace(/([\w-]):([\w-]+)(?![\w(-])/g, (m, pre, name) => (validPseudo(name) ? m : pre + '\\:' + name))
+            .replace(/([\w-])\/([\w-])/g, '$1\\/$2')
+            .replace(/([\w-])\.(\d)/g, '$1\\.$2');
+          const wrap = (proto, method) => {
+            const orig = proto && proto[method];
+            if (typeof orig !== 'function') return;
+            proto[method] = function (sel) {
+              try { return orig.apply(this, arguments); }
+              catch (e) {
+                if (!e || e.name !== 'SyntaxError' || typeof sel !== 'string') throw e;
+                const fixed = fixSelector(sel);
+                if (fixed === sel) throw e;
+                return orig.call(this, fixed);
+              }
+            };
+          };
+          [Element.prototype, Document.prototype, DocumentFragment.prototype].forEach((p) => {
+            wrap(p, 'querySelectorAll');
+            wrap(p, 'querySelector');
+          });
+          wrap(Element.prototype, 'matches');
+          wrap(Element.prototype, 'closest');
+        };
+
         let adsStarted = false;
         const loadAds = () => {
           if (adsStarted) return;
           adsStarted = true;
+          tolerateUnescapedSelectors();
           const script = document.createElement('script');
           script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4859241862365215';
           script.async = true;
