@@ -16,6 +16,8 @@ import { ScenarioComparison } from '../ui/ScenarioComparison';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { formatFixed } from '../../utils/localeFormat';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { creditGuide } from '../../data/guides/credit';
 
 export default function CreditCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -458,6 +460,8 @@ ${results.payments.length > 12 ? `${t('credit.andMore')} ${results.payments.leng
         defaultParams={{ amount: loanAmount, rate: interestRate, term: loanTerm }}
         maxScenarios={3}
       />
+
+      <PageGuide guide={creditGuide} />
 
       {/* Методология */}
       <CalculatorExamples calculatorId="credit" />
