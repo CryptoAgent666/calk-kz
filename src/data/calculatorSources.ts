@@ -409,7 +409,7 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'МНВО РК', url: 'https://www.gov.kz/memleket/entities/sci' },
     { title: 'Типовые правила приёма на обучение (приказ МОН № 600)', url: 'https://adilet.zan.kz/rus/docs/V1800017650' },
     { title: 'Правила проведения ЕНТ (приказ МОН № 204)', url: 'https://adilet.zan.kz/rus/docs/V1700015173' },
-    { title: 'Правила присуждения образовательного гранта (ПП РК № 58)', url: 'https://adilet.zan.kz/rus/docs/P080000058_' },
+    { title: 'Правила присуждения образовательного гранта (приказ МНВО № 443)', url: 'https://adilet.zan.kz/rus/docs/V2300033345' },
   ],
   'gpa': [
     { title: 'Правила организации учебного процесса по кредитной технологии (приказ МОН № 152)', url: 'https://adilet.zan.kz/rus/docs/V1100006976' },
