@@ -10,6 +10,8 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { RangeSlider } from '../ui/RangeSlider';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { PageGuide } from '../ui/PageGuide';
+import { entScoreGuide } from '../../data/guides/ent-score';
 
 // grant — минимальный балл зачисленных на грант по конкурсу 2026 г. (сводки по спискам МНВО:
 // notabene.courses, my-test.kz); для КазНУ он не ниже порога вуза на 2026–2027 (решение Учёного
@@ -197,6 +199,7 @@ export default function ENTScoreCalculator() {
       </div>
 
       <ExpertBlock />
+      <PageGuide guide={entScoreGuide} />
       <CalculatorExamples calculatorId="ent-score" />
       <MethodologySection calculatorId="ent-score" />
       <FAQSection items={[
