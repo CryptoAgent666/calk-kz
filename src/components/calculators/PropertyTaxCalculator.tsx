@@ -10,6 +10,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { propertyTaxGuide } from '../../data/guides/property-tax';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 
 export default function PropertyTaxCalculator() {
@@ -603,6 +605,7 @@ export default function PropertyTaxCalculator() {
       </div>
 
       {/* FAQ */}
+      <PageGuide guide={propertyTaxGuide} />
       <CalculatorExamples calculatorId="property-tax" />
       <MethodologySection calculatorId="property-tax" />
       <FAQSection
