@@ -6,7 +6,9 @@ import { ExpertBlock } from '../ui/ExpertBlock';
 import { LastUpdated } from '../ui/LastUpdated';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { PageGuide } from '../ui/PageGuide';
 import { getSources } from '../../data/calculatorSources';
+import { timeConverterGuide } from '../../data/guides/time-converter';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 
 type Mode = 'units' | 'hm' | 'interval' | 'ampm';
@@ -340,6 +342,8 @@ export default function TimeConverter() {
           </tbody>
         </table>
       </section>
+
+      <PageGuide guide={timeConverterGuide} />
 
       <ExpertBlock />
       <FAQSection
