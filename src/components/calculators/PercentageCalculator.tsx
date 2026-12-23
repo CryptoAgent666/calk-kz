@@ -24,6 +24,8 @@ import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { percentageGuide } from '../../data/guides/percentage';
 
 type CalculationType = 'percentOf' | 'percentFrom' | 'percentChange' | 'findBase';
 
@@ -552,6 +554,8 @@ export default function PercentageCalculator() {
       )}
 
       <NextSteps calculatorId="percentage" />
+
+      <PageGuide guide={percentageGuide} />
 
       <CalculatorExamples calculatorId="percentage" />
 
