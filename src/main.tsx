@@ -127,6 +127,7 @@ function isClientOnlyRoute(): boolean {
  * На несуществующих адресах Apache отдаёт index.html главной (ErrorDocument 404):
  * гидратация NotFound поверх снимка главной давала #418 ×6 + #423 (+#425 на kk).
  * То же для legacy `?lang=kk` поверх ru-снимка (#425/#418 на /embed/<id>/?lang=kk).
+ * И для поиска `/?q=…`: выдача вместо главной поверх её же снимка (#418 ×7 + #423).
  * Без метки (старый снимок) — прежнее поведение.
  */
 function snapshotMatchesRoute(): boolean {
@@ -134,9 +135,11 @@ function snapshotMatchesRoute(): boolean {
   if (stamp == null) return true;
   const norm = (p: string) => p.replace(/\/+$/, '') || '/';
   if (norm(stamp) !== norm(window.location.pathname)) return false;
+  const query = new URLSearchParams(window.location.search);
+  if (query.get('q')?.trim()) return false;
   // ?lang=kk на ru-адресе: язык берётся из query (i18n/config.ts), а снимок — русский
   const kkSnapshot = stamp === '/__kk' || stamp.startsWith('/__kk/');
-  return kkSnapshot || new URLSearchParams(window.location.search).get('lang') !== 'kk';
+  return kkSnapshot || query.get('lang') !== 'kk';
 }
 
 // Сигнал app:hydrated для AdSense-лоадера уходит из App.tsx (useEffect после

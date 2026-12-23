@@ -5,6 +5,8 @@ import { FAQSection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LastUpdated } from '../ui/LastUpdated';
+import { PageGuide } from '../ui/PageGuide';
+import { timezoneGuide } from '../../data/guides/timezone';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { useMounted } from '../../hooks/useMounted';
@@ -265,6 +267,7 @@ export default function TimezoneCalculator() {
         <p className="mt-3 text-xs text-gray-500">{t('timezone.diffNote')}</p>
       </section>
 
+      <PageGuide guide={timezoneGuide} />
       <ExpertBlock />
       <FAQSection items={[
         { question: t('timezone.faq.q1'), answer: t('timezone.faq.a1') },
