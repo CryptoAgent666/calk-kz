@@ -8566,7 +8566,7 @@
       "key": "vat_threshold_display_constant_undefined",
       "value": "FIXED — VAT_THRESHOLD_MRP_BY_YEAR[year] ?? 10000 (2026: 10000 МРП)",
       "unit": "",
-      "law": "НК РК K2500000214, ст. 82 (порог обязательной постановки на учёт по НДС)",
+      "law": "НК РК K2500000214, ст. 99 п. 4 (порог обязательной постановки на учёт по НДС)",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [],
