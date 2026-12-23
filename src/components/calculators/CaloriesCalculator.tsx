@@ -55,7 +55,7 @@ export default function CaloriesCalculator() {
   ];
 
   const macroSplits = [
-    { id: 'balanced', protein: 30, fats: 25, carbs: 45 },
+    { id: 'balanced', protein: 25, fats: 25, carbs: 50 },
     { id: 'athletic', protein: 35, fats: 20, carbs: 45 },
     { id: 'keto', protein: 25, fats: 70, carbs: 5 },
     { id: 'lowfat', protein: 25, fats: 15, carbs: 60 }

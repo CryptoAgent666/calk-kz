@@ -9,6 +9,8 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { vatGuide } from '../../data/guides/vat';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -802,7 +804,7 @@ ${t('vat.export.formula')}: ${results.formula}`;
               </div>
               <div className="flex justify-between text-sm py-2 px-3 bg-gray-50 rounded">
                 <span className="text-gray-700">{t('vat.reference.eu')}</span>
-                <span className="font-medium">15-27%</span>
+                <span className="font-medium">17–27%</span>
               </div>
               <div className="flex justify-between text-sm py-2 px-3 bg-gray-50 rounded">
                 <span className="text-gray-700">{t('vat.reference.usa')}</span>
@@ -905,6 +907,7 @@ ${t('vat.export.formula')}: ${results.formula}`;
       </div>
 
       {/* FAQ */}
+      <PageGuide guide={vatGuide} />
       <CalculatorExamples calculatorId="vat" />
       <MethodologySection calculatorId="vat" />
       <FAQSection
