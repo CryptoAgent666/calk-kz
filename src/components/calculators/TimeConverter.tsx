@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Clock } from 'lucide-react';
+import { Clock, Plus, X } from 'lucide-react';
 import { FAQSection } from '../ui/FAQSection';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LastUpdated } from '../ui/LastUpdated';
@@ -10,8 +10,9 @@ import { PageGuide } from '../ui/PageGuide';
 import { getSources } from '../../data/calculatorSources';
 import { timeConverterGuide } from '../../data/guides/time-converter';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { sumTimes, type TimeRow } from '../../utils/timeSum';
 
-type Mode = 'units' | 'hm' | 'interval' | 'ampm';
+type Mode = 'units' | 'hm' | 'sum' | 'interval' | 'ampm';
 
 // Секунд в единице. Месяц и год — средние по григорианскому календарю:
 // год 365,2425 сут. (97 високосных за 400 лет), месяц = год / 12 ≈ 30,44 сут.
@@ -101,6 +102,12 @@ export default function TimeConverter() {
   const [hmHours, setHmHours] = useState<string>('1');
   const [hmMinutes, setHmMinutes] = useState<string>('20');
 
+  const [rows, setRows] = useState<TimeRow[]>([
+    { id: 1, sign: 1, hours: '7', minutes: '45' },
+    { id: 2, sign: 1, hours: '8', minutes: '20' },
+  ]);
+  const nextRowId = useRef(3);
+
   const [start, setStart] = useState<string>('08:00');
   const [end, setEnd] = useState<string>('18:00');
   const [breakMin, setBreakMin] = useState<string>('60');
@@ -143,6 +150,31 @@ export default function TimeConverter() {
     return { minutes, hours: minutes / 60, seconds: minutes * 60 };
   }, [hmHours, hmMinutes]);
 
+  const sumResult = useMemo(() => {
+    const seconds = sumTimes(rows);
+    return seconds === null ? null : { seconds, abs: Math.abs(seconds), sign: seconds < 0 ? '−' : '' };
+  }, [rows]);
+
+  const updateRow = (id: number, patch: Partial<Omit<TimeRow, 'id'>>) =>
+    setRows(rs => rs.map(row => (row.id === id ? { ...row, ...patch } : row)));
+  const newRow = (): TimeRow => ({ id: nextRowId.current++, sign: 1, hours: '', minutes: '' });
+  const addRow = () => { const row = newRow(); setRows(rs => [...rs, row]); };
+  const removeRow = (id: number) => setRows(rs => rs.filter(row => row.id !== id));
+  const clearRows = () => { const fresh = [newRow(), newRow()]; setRows(fresh); };
+
+  // «40 ч 15 мин» — часы не переводим в дни: для табеля нужна сумма в часах.
+  const hoursText = (totalSeconds: number): string => {
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const sec = totalSeconds % 60;
+    // Нулевые части опускаем («35 мин», а не «0 ч 35 мин»); ноль целиком — «0 ч 0 мин».
+    const out: string[] = [];
+    if (h || !totalSeconds) out.push(`${h.toLocaleString(NUMBER_LOCALE)} ${abbr.h}`);
+    if (h || m || !totalSeconds) out.push(`${m} ${abbr.m}`);
+    if (sec) out.push(`${sec} ${abbr.s}`);
+    return out.join(' ');
+  };
+
   const intervalResult = useMemo(() => {
     const s = toMinutes(start);
     const e = toMinutes(end);
@@ -165,14 +197,14 @@ export default function TimeConverter() {
 
   const hm = (minutes: number) => `${Math.floor(minutes / 60)} ${abbr.h} ${pad(minutes % 60)} ${abbr.m}`;
 
-  const modes: Mode[] = ['units', 'hm', 'interval', 'ampm'];
+  const modes: Mode[] = ['units', 'hm', 'sum', 'interval', 'ampm'];
   const inputClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg';
 
   return (
     <div className="max-w-4xl mx-auto">
       <QuickAnswer calculatorId="time-converter" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 flex-shrink-0 bg-blue-600 rounded-lg flex items-center justify-center">
           <Clock className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -182,10 +214,10 @@ export default function TimeConverter() {
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
           {modes.map(m => (
             <button key={m} onClick={() => setMode(m)}
-              className={`p-3 rounded-lg border text-sm ${mode === m ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300'}`}>
+              className={`p-3 rounded-lg border text-sm last:col-span-2 md:last:col-span-1 ${mode === m ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300'}`}>
               {t(`time-converter.modes.${m}`)}
             </button>
           ))}
@@ -254,6 +286,65 @@ export default function TimeConverter() {
               </div>
             )}
             <p className="text-xs text-gray-500">{t('time-converter.hm.tip')}</p>
+          </div>
+        )}
+
+        {mode === 'sum' && (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <div className="grid grid-cols-[3.5rem_1fr_1fr_2.5rem] gap-2 text-sm font-medium text-gray-700" aria-hidden="true">
+                <span />
+                <span>{t('time-converter.hm.hours')}</span>
+                <span>{t('time-converter.hm.minutes')}</span>
+                <span />
+              </div>
+              {rows.map((row, i) => (
+                <div key={row.id} className="grid grid-cols-[3.5rem_1fr_1fr_2.5rem] gap-2 items-center">
+                  <select value={row.sign} onChange={e => updateRow(row.id, { sign: e.target.value === '-1' ? -1 : 1 })}
+                    aria-label={`${t('time-converter.sum.sign')}, ${i + 1}`} className="w-full px-2 py-2 border border-gray-300 rounded-lg">
+                    <option value={1}>+</option>
+                    <option value={-1}>−</option>
+                  </select>
+                  <input type="number" min="0" step="any" inputMode="decimal" placeholder="0" value={row.hours}
+                    onChange={e => updateRow(row.id, { hours: e.target.value })}
+                    aria-label={`${t('time-converter.hm.hours')}, ${i + 1}`} className={inputClass} />
+                  <input type="number" min="0" step="any" inputMode="decimal" placeholder="0" value={row.minutes}
+                    onChange={e => updateRow(row.id, { minutes: e.target.value })}
+                    aria-label={`${t('time-converter.hm.minutes')}, ${i + 1}`} className={inputClass} />
+                  {rows.length > 1 && (
+                    <button type="button" onClick={() => removeRow(row.id)} aria-label={`${t('time-converter.sum.remove')} ${i + 1}`}
+                      className="h-10 w-10 flex items-center justify-center rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50">
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={addRow}
+                className="flex-1 p-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center justify-center gap-2">
+                <Plus className="w-4 h-4" aria-hidden="true" /> {t('time-converter.sum.add')}
+              </button>
+              <button type="button" onClick={clearRows} className="px-4 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                {t('time-converter.sum.clear')}
+              </button>
+            </div>
+            {sumResult && (
+              <div className="bg-blue-50 rounded-lg p-4 border border-blue-200 space-y-1" aria-live="polite">
+                <div className="text-sm text-gray-600">{t('time-converter.sum.result')}</div>
+                <div className="text-2xl font-bold text-blue-700">{sumResult.sign}{hoursText(sumResult.abs)}</div>
+                <div className="text-sm text-gray-700">
+                  {sumResult.sign}{fmt(sumResult.abs / 60)} {abbr.m} = {sumResult.sign}{fmt(sumResult.abs / 3600)} {abbr.h}
+                </div>
+                {sumResult.abs >= 86400 && (
+                  <div className="text-sm text-gray-700">{t('time-converter.breakdown')}: {sumResult.sign}{breakdown(sumResult.abs)}</div>
+                )}
+                {sumResult.seconds < 0 && (
+                  <div className="text-sm text-blue-700">{t('time-converter.sum.negative')}</div>
+                )}
+              </div>
+            )}
+            <p className="text-xs text-gray-500">{t('time-converter.sum.tip')}</p>
           </div>
         )}
 
@@ -350,6 +441,7 @@ export default function TimeConverter() {
         items={[
           { question: t('time-converter.faq.q1'), answer: t('time-converter.faq.a1') },
           { question: t('time-converter.faq.q2'), answer: t('time-converter.faq.a2') },
+          { question: t('time-converter.faq.q6'), answer: t('time-converter.faq.a6') },
           { question: t('time-converter.faq.q3'), answer: t('time-converter.faq.a3') },
           { question: t('time-converter.faq.q4'), answer: t('time-converter.faq.a4') },
           { question: t('time-converter.faq.q5'), answer: t('time-converter.faq.a5') },

@@ -862,7 +862,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'time-converter',
         title: 'Конвертер времени',
-        description: 'Перевод секунд, минут, часов, дней, недель, месяцев и лет, время между двумя отметками, AM/PM',
+        description: 'Перевод секунд, минут, часов, дней, недель, месяцев и лет, сложение и вычитание времени, время между двумя отметками, AM/PM',
         category: 'converters',
         icon: 'Clock',
         component: React.lazy(() => import('../components/calculators/TimeConverter'))
