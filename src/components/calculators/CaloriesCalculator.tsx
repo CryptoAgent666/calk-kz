@@ -14,6 +14,8 @@ import { QuickAnswer } from '../ui/QuickAnswer';
 import { pluralize } from '../../utils/pluralize';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { caloriesGuide } from '../../data/guides/calories';
 
 export default function CaloriesCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -668,6 +670,8 @@ export default function CaloriesCalculator() {
           },
         ]}
       />
+
+      <PageGuide guide={caloriesGuide} />
 
       {/* FAQ */}
       <CalculatorExamples calculatorId="calories" />

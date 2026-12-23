@@ -25,7 +25,9 @@ export default function PropertyTaxCalculator() {
   //  — норму амортизации задаёт ГРУППА КАПИТАЛЬНОСТИ жилища (шесть групп);
   //  — материал стен определяет только ПОРОГ износа: каменное или из несущих
   //    панелей — 70 %, из иных материалов — 65 %.
-  const [capitalityGroup, setCapitalityGroup] = useState<string>('3');
+  // По умолчанию I группа: в п. 4 крупнопанельные дома с железобетонными перекрытиями — это I группа,
+  // а стены по умолчанию — «панели или блоки». До 23.12.2026 стояла III (1 %/год) и занижала налог.
+  const [capitalityGroup, setCapitalityGroup] = useState<string>('1');
   const [wallMaterial, setWallMaterial] = useState<string>('panel');
   // Коэффициент функционального износа (ст. 600 п. 5): этаж, угол, материал стен, благоустройство, отопление.
   const [floorPos, setFloorPos] = useState<'first' | 'middle' | 'last'>('middle');
@@ -163,7 +165,7 @@ export default function PropertyTaxCalculator() {
 
     const yearBuilt = parseInt(buildYear) || CURRENT_YEAR;
     const age = Math.max(0, CURRENT_YEAR - yearBuilt);
-    const group = capitalityGroups.find(g => g.id === capitalityGroup) || capitalityGroups[2];
+    const group = capitalityGroups.find(g => g.id === capitalityGroup) || capitalityGroups[0];
     const material = wallMaterials.find(m => m.id === wallMaterial) || wallMaterials[0];
     // Износ НЕ обрезаем ни порогом, ни сотней: показываем ту же величину, с которой
     // норма сравнивает порог (для дома 1960 г. по 4-й группе это 132 %). Порог из
