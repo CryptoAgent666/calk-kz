@@ -8,6 +8,8 @@ import { ExpertBlock } from '../ui/ExpertBlock';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { discountGuide } from '../../data/guides/discount';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
@@ -1261,7 +1263,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
         </div>
       )}
 
-      {/* FAQ */}
+      <PageGuide guide={discountGuide} />
       <CalculatorExamples calculatorId="discount" />
       <MethodologySection calculatorId="discount" />
       <FAQSection
@@ -1270,7 +1272,8 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
           { question: t('discount.faq.q2'), answer: t('discount.faq.a2') },
           { question: t('discount.faq.q3'), answer: t('discount.faq.a3') },
           { question: t('discount.faq.q4'), answer: t('discount.faq.a4') },
-          { question: t('discount.faq.q5'), answer: t('discount.faq.a5') }
+          { question: t('discount.faq.q5'), answer: t('discount.faq.a5') },
+          { question: t('discount.faq.q6'), answer: t('discount.faq.a6') }
         ]}
         sources={[
           { title: i18n.language === 'kk' ? '«Тұтынушылардың құқықтарын қорғау туралы» ҚР Заңы' : 'Закон РК «О защите прав потребителей»', url: 'https://adilet.zan.kz/rus/docs/Z100000274_' },
