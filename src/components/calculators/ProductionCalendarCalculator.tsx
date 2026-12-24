@@ -10,9 +10,11 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
-import { CALENDAR_YEARS, isNonWorkingHolidayIso, parseIsoDate } from '../../utils/workingTime';
+import { CALENDAR_YEARS, isNonWorkingHolidayIso, isSixDayHolidayIso, parseIsoDate } from '../../utils/workingTime';
 import { BUDGET_YEAR } from '../../data/budgetConstants';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { productionCalendarGuide } from '../../data/guides/production-calendar';
 
 /**
  * Производственный календарь РК: рабочие дни/часы между датами + годовая норма.
@@ -27,30 +29,47 @@ import { NextSteps } from '../ui/NextSteps';
  * С 07.12.2026 под калькулятором — таблица по месяцам и список праздников с переносами по годам
  * (по запросам «производственный календарь 2027», «праздники 2027»). Таблица считается тем же
  * countDays, список праздников сверяется с NON_WORKING_DAYS скриптом в CHANGELOG [2026-12-07].
+ *
+ * С 25.12.2026 — шестидневка (общий выходной — воскресенье; 40 ч = 5 дней по 7 ч + суббота 5 ч, 36 ч = 6 дней
+ * по 6 ч), строки кварталов и полугодия, выгрузка всего баланса года в PDF/Excel, разбор на цифрах.
  */
-const HOURS_PER_DAY = { '5x40': 8, '5x36': 7.2 } as const;
+const WORK_MODES = {
+  '5x40': { six: false, weekday: 8, saturday: 0 },
+  '5x36': { six: false, weekday: 7.2, saturday: 0 },
+  '6x40': { six: true, weekday: 7, saturday: 5 },
+  '6x36': { six: true, weekday: 6, saturday: 6 },
+} as const;
 
-type WorkMode = keyof typeof HOURS_PER_DAY;
+type WorkMode = keyof typeof WORK_MODES;
+const MODE_LIST = Object.keys(WORK_MODES) as WorkMode[];
+
+const hoursOf = (c: { working: number; saturdays: number }, mode: WorkMode) => {
+  const m = WORK_MODES[mode];
+  return Math.round(((c.working - c.saturdays) * m.weekday + c.saturdays * m.saturday) * 10) / 10;
+};
 
 function iso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** Считает рабочие/календарные/нерабочие дни в диапазоне [from, to] включительно. */
-function countDays(from: Date, to: Date) {
-  let calendar = 0, working = 0, weekend = 0, holiday = 0;
+/** Считает рабочие/календарные/нерабочие дни в диапазоне [from, to] включительно. Праздник на выходном
+ *  считается выходным, поэтому holiday — только праздники и переносы, снявшие рабочий день. */
+function countDays(from: Date, to: Date, sixDay = false) {
+  let calendar = 0, working = 0, weekend = 0, holiday = 0, saturdays = 0;
   const cur = new Date(from);
   while (cur <= to) {
     calendar++;
     const dow = cur.getDay(); // 0=вс, 6=сб
-    const isHoliday = isNonWorkingHolidayIso(iso(cur));
-    const isWeekend = dow === 0 || dow === 6;
-    if (isHoliday) holiday++;
-    else if (isWeekend) weekend++;
-    else working++;
+    const isHoliday = sixDay ? isSixDayHolidayIso(iso(cur)) : isNonWorkingHolidayIso(iso(cur));
+    if (dow === 0 || (!sixDay && dow === 6)) weekend++;
+    else if (isHoliday) holiday++;
+    else {
+      working++;
+      if (dow === 6) saturdays++;
+    }
     cur.setDate(cur.getDate() + 1);
   }
-  return { calendar, working, weekend, holiday };
+  return { calendar, working, weekend, holiday, saturdays };
 }
 
 const FIRST_YEAR = CALENDAR_YEARS[0];
@@ -114,11 +133,20 @@ const WEEKDAYS = {
   kk: ['жс', 'дс', 'сс', 'ср', 'бс', 'жм', 'сб'],
 };
 
-/** Таблица года по месяцам: календарные, рабочие, нерабочие дни. */
-function monthRows(year: number) {
-  return Array.from({ length: 12 }, (_, m) => {
-    const c = countDays(new Date(year, m, 1), new Date(year, m + 1, 0));
-    return { month: m, calendar: c.calendar, working: c.working, off: c.weekend + c.holiday };
+/** Баланс года: месяцы, кварталы, полугодие, 9 месяцев — как в балансе рабочего времени Минтруда. */
+type BalanceRow = { key: string; from: number; to: number };
+const BALANCE_ROWS: BalanceRow[] = [
+  { key: 'm', from: 0, to: 0 }, { key: 'm', from: 1, to: 1 }, { key: 'm', from: 2, to: 2 }, { key: 'q1', from: 0, to: 2 },
+  { key: 'm', from: 3, to: 3 }, { key: 'm', from: 4, to: 4 }, { key: 'm', from: 5, to: 5 }, { key: 'q2', from: 3, to: 5 }, { key: 'h1', from: 0, to: 5 },
+  { key: 'm', from: 6, to: 6 }, { key: 'm', from: 7, to: 7 }, { key: 'm', from: 8, to: 8 }, { key: 'q3', from: 6, to: 8 }, { key: 'm9', from: 0, to: 8 },
+  { key: 'm', from: 9, to: 9 }, { key: 'm', from: 10, to: 10 }, { key: 'm', from: 11, to: 11 }, { key: 'q4', from: 9, to: 11 },
+  { key: 'year', from: 0, to: 11 },
+];
+function balanceRows(year: number) {
+  return BALANCE_ROWS.map((r) => {
+    const from = new Date(year, r.from, 1);
+    const to = new Date(year, r.to + 1, 0);
+    return { ...r, five: countDays(from, to), six: countDays(from, to, true) };
   });
 }
 
@@ -130,11 +158,9 @@ export default function ProductionCalendarCalculator() {
   const nf = (n: number) => n.toLocaleString('ru-KZ');
   const [tableYear, setTableYear] = useState<number>(DEFAULT_YEAR);
   const lang = i18n.language === 'kk' ? 'kk' : 'ru';
-  const rows = useMemo(() => monthRows(tableYear), [tableYear]);
-  const total = rows.reduce((a, r) => ({ calendar: a.calendar + r.calendar, working: a.working + r.working, off: a.off + r.off }),
-    { calendar: 0, working: 0, off: 0 });
-  const h40 = (d: number) => nf(d * 8);
-  const h36 = (d: number) => nf(Math.round(d * 7.2 * 10) / 10);
+  const rows = useMemo(() => balanceRows(tableYear), [tableYear]);
+  const rowName = (r: BalanceRow) => (r.key === 'm' ? MONTH_NAMES[lang][r.from]
+    : r.key === 'year' ? t('production-calendar.totalYear') : t(`production-calendar.period.${r.key}`));
   const fmtDay = (isoDate: string) => {
     const d = parseIsoDate(isoDate)!;
     return `${d.getDate()} ${MONTH_GENITIVE[lang][d.getMonth()]}, ${WEEKDAYS[lang][d.getDay()]}`;
@@ -152,8 +178,8 @@ export default function ProductionCalendarCalculator() {
     if (!from || !to || from > to || from.getFullYear() < FIRST_YEAR || to.getFullYear() > LAST_YEAR) {
       return EMPTY_RESULTS;
     }
-    const c = countDays(from, to);
-    return { ...c, hours: Math.round(c.working * HOURS_PER_DAY[mode] * 10) / 10 };
+    const c = countDays(from, to, WORK_MODES[mode].six);
+    return { ...c, hours: hoursOf(c, mode) };
   },
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [startDate, endDate, mode]);
@@ -175,8 +201,24 @@ ${t('production-calendar.results')}:
 
   // Норма года, в котором начинается период
   const normYear = Math.min(Math.max(parseIsoDate(startDate)?.getFullYear() ?? DEFAULT_YEAR, FIRST_YEAR), LAST_YEAR);
-  const normDays = countDays(new Date(normYear, 0, 1), new Date(normYear, 11, 31)).working;
-  const yearNorm = { days: normDays, hours: Math.round(normDays * HOURS_PER_DAY[mode] * 10) / 10 };
+  const normYearDays = countDays(new Date(normYear, 0, 1), new Date(normYear, 11, 31), WORK_MODES[mode].six);
+  const yearNorm = { days: normYearDays.working, hours: hoursOf(normYearDays, mode) };
+
+  // Баланс года целиком — для «скачать»: одна таблица на все четыре режима
+  const balanceExport = {
+    title: t('production-calendar.balanceTitle', { year: tableYear }),
+    sections: [{
+      data: [],
+      table: {
+        head: [t('production-calendar.colPeriod'), t('production-calendar.colCalendar'),
+          ...(['5', '6'] as const).flatMap((w) => [t(`production-calendar.exp.days${w}`), t(`production-calendar.exp.h40_${w}`), t(`production-calendar.exp.h36_${w}`)])],
+        rows: rows.map((r) => [rowName(r), r.five.calendar,
+          r.five.working, hoursOf(r.five, '5x40'), hoursOf(r.five, '5x36'),
+          r.six.working, hoursOf(r.six, '6x40'), hoursOf(r.six, '6x36')]),
+      },
+    }],
+    footer: t('production-calendar.export.footer', { year: tableYear }),
+  };
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -224,8 +266,8 @@ ${t('production-calendar.results')}:
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">{t('production-calendar.modeLabel')}</label>
-              <div className="grid grid-cols-1 gap-2">
-                {(['5x40', '5x36'] as WorkMode[]).map((m) => (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {MODE_LIST.map((m) => (
                   <button
                     key={m}
                     onClick={() => setMode(m)}
@@ -354,26 +396,26 @@ ${t('production-calendar.results')}:
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
-                <tr key={r.month} className="border-b border-gray-100">
-                  <td className="py-2 pr-2 sm:pr-3 text-gray-900">{MONTH_NAMES[lang][r.month]}</td>
-                  <td className="py-2 px-1 sm:px-2 text-right text-gray-600">{r.calendar}</td>
-                  <td className="py-2 px-1 sm:px-2 text-right font-semibold text-gray-900">{r.working}</td>
-                  <td className="py-2 px-1 sm:px-2 text-right text-gray-600">{r.off}</td>
-                  <td className="py-2 px-1 sm:px-2 text-right text-gray-900">{h40(r.working)}</td>
-                  <td className="hidden sm:table-cell py-2 pl-1 sm:pl-2 text-right text-gray-900">{h36(r.working)}</td>
-                </tr>
-              ))}
-              <tr className="font-semibold text-gray-900">
-                <td className="py-2 pr-3">{t('production-calendar.totalYear')}</td>
-                <td className="py-2 px-1 sm:px-2 text-right">{total.calendar}</td>
-                <td className="py-2 px-1 sm:px-2 text-right">{total.working}</td>
-                <td className="py-2 px-1 sm:px-2 text-right">{total.off}</td>
-                <td className="py-2 px-1 sm:px-2 text-right">{h40(total.working)}</td>
-                <td className="hidden sm:table-cell py-2 pl-1 sm:pl-2 text-right">{h36(total.working)}</td>
-              </tr>
+              {rows.map((r) => {
+                const sum = r.key !== 'm';
+                return (
+                  <tr key={r.key + r.from} className={`border-b border-gray-100 ${sum ? 'bg-gray-50 font-semibold text-gray-900' : ''}`}>
+                    <td className="py-2 pr-2 sm:pr-3 text-gray-900">{rowName(r)}</td>
+                    <td className="py-2 px-1 sm:px-2 text-right text-gray-600">{r.five.calendar}</td>
+                    <td className="py-2 px-1 sm:px-2 text-right font-semibold text-gray-900">{r.five.working}</td>
+                    <td className="py-2 px-1 sm:px-2 text-right text-gray-600">{r.five.weekend + r.five.holiday}</td>
+                    <td className="py-2 px-1 sm:px-2 text-right text-gray-900">{nf(hoursOf(r.five, '5x40'))}</td>
+                    <td className="hidden sm:table-cell py-2 pl-1 sm:pl-2 text-right text-gray-900">{nf(hoursOf(r.five, '5x36'))}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
+        </div>
+
+        <div className="mt-4 rounded-lg bg-blue-50 p-4 space-y-3">
+          <p className="text-sm text-blue-900">{t('production-calendar.balanceDownload', { year: tableYear })}</p>
+          <ExportButtons data={balanceExport} filename={`balans-rabochego-vremeni-${tableYear}`} showPrint={false} saveHistory={false} />
         </div>
 
         <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">{t('production-calendar.holidaysTitle', { year: tableYear })}</h2>
@@ -420,6 +462,8 @@ ${t('production-calendar.results')}:
 
       <NextSteps calculatorId="production-calendar" />
 
+      <PageGuide guide={productionCalendarGuide} />
+
       <CalculatorExamples calculatorId="production-calendar" />
       <MethodologySection calculatorId="production-calendar" />
       <FAQSection
@@ -429,10 +473,11 @@ ${t('production-calendar.results')}:
           { question: t('production-calendar.faq.q3'), answer: t('production-calendar.faq.a3') },
           { question: t('production-calendar.faq.q4'), answer: t('production-calendar.faq.a4') },
           { question: t('production-calendar.faq.q5'), answer: t('production-calendar.faq.a5') },
+          { question: t('production-calendar.faq.q6'), answer: t('production-calendar.faq.a6') },
         ]}
         sources={[
-          { title: i18n.language === 'kk' ? 'Жұмыс уақытының балансы — egov.kz' : 'Баланс рабочего времени — egov.kz', url: 'https://egov.kz/cms/ru/articles/calendar_2026' },
-          { title: i18n.language === 'kk' ? 'ҚР Еңбек кодексі (мереке күндері)' : 'Трудовой кодекс РК (праздничные дни)', url: 'https://adilet.zan.kz/rus/docs/K1500000414' },
+          { title: lang === 'kk' ? '«Қазақстан Республикасындағы мерекелер туралы» Заң, 3, 5-баптар' : 'Закон «О праздниках в Республике Казахстан», ст. 3, 5', url: `https://adilet.zan.kz/${lang === 'kk' ? 'kaz' : 'rus'}/docs/Z010000267_` },
+          { title: lang === 'kk' ? 'ҚР Еңбек кодексі, 68, 71, 84, 85-баптар' : 'Трудовой кодекс РК, ст. 68, 71, 84, 85', url: `https://adilet.zan.kz/${lang === 'kk' ? 'kaz' : 'rus'}/docs/K1500000414` },
         ]}
       />
 

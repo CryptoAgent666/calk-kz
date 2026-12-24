@@ -41,6 +41,8 @@ interface ExportData {
   sections: {
     title?: string;
     data: { label: string; value: string | number }[];
+    /** Таблица в несколько колонок вместо пар «название — значение» (баланс рабочего времени) */
+    table?: { head: string[]; rows: (string | number)[][] };
   }[];
   footer?: string;
 }
@@ -50,13 +52,16 @@ interface ExportButtonsProps {
   filename?: string;
   showPrint?: boolean;
   compact?: boolean;
+  /** false — не писать в историю расчётов: это справочная таблица, а не расчёт пользователя */
+  saveHistory?: boolean;
 }
 
 export function ExportButtons({ 
   data, 
   filename = 'calculation', 
   showPrint = true,
-  compact = false 
+  compact = false,
+  saveHistory = true
 }: ExportButtonsProps) {
   const { t } = useTranslation('common');
   const [exportingPDF, setExportingPDF] = useState(false);
@@ -71,7 +76,7 @@ export function ExportButtons({
   // (дебаунс и дедуп внутри saveCalcSnapshot), не трогая 120 калькуляторов.
   const dataFingerprint = JSON.stringify(safeData?.sections ?? null);
   React.useEffect(() => {
-    if (!safeData) return;
+    if (!safeData || !saveHistory) return;
     saveCalcSnapshot(filename, safeData.title, safeData.sections);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filename, dataFingerprint]);
@@ -87,6 +92,7 @@ export function ExportButtons({
     data.sections.forEach((section) => {
       if (section.title) rows.push(section.title);
       section.data.forEach((item) => rows.push(`${item.label}\t${item.value}`));
+      if (section.table) [section.table.head, ...section.table.rows].forEach((row) => rows.push(row.join('\t')));
     });
     const text = rows.join('\n');
     try {
@@ -161,7 +167,7 @@ export function ExportButtons({
       let yPosition = 58;
       
       // Секции с данными
-      data.sections.forEach((section, sectionIndex) => {
+      data.sections.forEach((section) => {
         if (section.title) {
           doc.setFontSize(14);
           doc.setTextColor(31, 41, 55); // gray-800
@@ -169,6 +175,21 @@ export function ExportButtons({
           yPosition += 8;
         }
         
+        if (section.table) {
+          autoTable(doc, {
+            startY: yPosition,
+            head: [section.table.head],
+            body: section.table.rows.map(row => row.map(c => (typeof c === 'number' ? c.toLocaleString('ru-RU') : c))),
+            theme: 'striped',
+            styles: { font, fontSize: 9, cellPadding: 2.2, halign: 'right' },
+            headStyles: { font, fontStyle: 'bold', fontSize: 8, fillColor: [30, 64, 175] },
+            columnStyles: { 0: { halign: 'left' } },
+            margin: { left: 14, right: 14 },
+          });
+          yPosition = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 10;
+          return;
+        }
+
         const tableData = section.data.map(item => [item.label, String(item.value)]);
         
         autoTable(doc, {
@@ -188,7 +209,7 @@ export function ExportButtons({
           margin: { left: 14, right: 14 },
         });
         
-        yPosition = (doc as any).lastAutoTable.finalY + 10;
+        yPosition = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 10;
       });
       
       // Футер
@@ -249,6 +270,7 @@ export function ExportButtons({
         section.data.forEach(item => {
           wsData.push([item.label, item.value]);
         });
+        if (section.table) wsData.push(section.table.head, ...section.table.rows);
         wsData.push([]);
       });
       

@@ -66,7 +66,10 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   'ip-payments': [NK_RK, KGD, ENPF],
   'enpf-threshold': [ENPF, EGOV],
   'gph-tax': [NK_RK, KGD],
-  'production-calendar': [EGOV, TK_RK],
+  'production-calendar': [
+    { title: 'Закон РК «О праздниках в Республике Казахстан» (adilet.zan.kz)', url: 'https://adilet.zan.kz/rus/docs/Z010000267_' },
+    TK_RK,
+  ],
   'work-experience': [TK_RK, EGOV],
   'tip-split': [],
   'mrp-converter': [EGOV],

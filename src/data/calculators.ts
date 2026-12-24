@@ -654,7 +654,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'production-calendar',
         title: 'Производственный календарь 2027',
-        description: 'Рабочие дни и часы между датами, норма времени и праздники РК',
+        description: 'Баланс рабочего времени: дни и часы по месяцам, праздники, пятидневка и шестидневка',
         category: 'social',
         icon: 'CalendarDays',
         component: React.lazy(() => import('../components/calculators/ProductionCalendarCalculator'))
