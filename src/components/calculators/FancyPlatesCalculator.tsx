@@ -9,6 +9,10 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { fancyPlatesGuide } from '../../data/guides/fancy-plates';
+import { PLATE_MRP, classifyPlate, isLettersNotIssued, parsePlate, type PlateCategoryId } from '../../data/plates';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 
 const MRP_2026 = 4_325;
@@ -16,27 +20,34 @@ const MRP_2026 = 4_325;
 // Госпошлина за выдачу ГРНЗ — НК РК 2026, ст. 667 п. 3 пп. 7 (не «ст. 605» и не постановление
 // Правительства: G24C0000516 — приказ МВД о платных дубликатах). Обычный номер — 2,8 МРП за комплект
 // на автомобиль; номера повышенного спроса — 10–285 МРП, одна сумма вместо 2,8 МРП.
+// Разбор введённого номера и ставки — data/plates.ts.
 interface PlateCategory {
-  id: string;
+  id: PlateCategoryId;
   labelKey: string;
   descKey: string;
   mrp: number;
   example: string;
 }
 
+const category = (id: PlateCategoryId, example: string): PlateCategory => ({
+  id,
+  labelKey: `fancy-plates.cat.${id}`,
+  descKey: `fancy-plates.desc.${id}`,
+  mrp: PLATE_MRP[id],
+  example,
+});
+
 const plateCategories: PlateCategory[] = [
-  { id: 'premiumLetters', labelKey: 'fancy-plates.cat.premiumLetters', descKey: 'fancy-plates.desc.premiumLetters', mrp: 285, example: '001 AAA' },
-  { id: 'premium', labelKey: 'fancy-plates.cat.premium', descKey: 'fancy-plates.desc.premium', mrp: 228, example: '007 BCA' },
-  { id: 'roundLetters', labelKey: 'fancy-plates.cat.roundLetters', descKey: 'fancy-plates.desc.roundLetters', mrp: 194, example: '100 BBB' },
-  // Сверка Tier-2 23.08.2026: пример '777 XYZ' был не из этого разряда — 777 стоит 228 МРП.
-  { id: 'round', labelKey: 'fancy-plates.cat.round', descKey: 'fancy-plates.desc.round', mrp: 137, example: '222 XYZ' },
-  { id: 'popularLetters', labelKey: 'fancy-plates.cat.popularLetters', descKey: 'fancy-plates.desc.popularLetters', mrp: 114, example: '070 DDD' },
-  { id: 'mirrorLetters', labelKey: 'fancy-plates.cat.mirrorLetters', descKey: 'fancy-plates.desc.mirrorLetters', mrp: 72, example: '101 AAA' },
-  // Пример '070 TTT' был из разряда 114 МРП: три одинаковые буквы стоят дороже.
-  { id: 'triplet', labelKey: 'fancy-plates.cat.triplet', descKey: 'fancy-plates.desc.triplet', mrp: 57, example: '070 ABC' },
-  { id: 'mirror', labelKey: 'fancy-plates.cat.mirror', descKey: 'fancy-plates.desc.mirror', mrp: 15, example: '121 XYZ' },
-  { id: 'custom', labelKey: 'fancy-plates.cat.custom', descKey: 'fancy-plates.desc.custom', mrp: 10, example: '720 TNO' },
-  { id: 'standard', labelKey: 'fancy-plates.cat.standard', descKey: 'fancy-plates.desc.standard', mrp: 2.8, example: '548 BCA' },
+  category('premiumLetters', '001 AAA'),
+  category('premium', '777 ABC'),
+  category('roundLetters', '100 BBB'),
+  category('round', '222 XYZ'),
+  category('popularLetters', '070 DDD'),
+  category('mirrorLetters', '101 AAA'),
+  category('triplet', '070 ABC'),
+  category('mirror', '121 XYZ'),
+  category('custom', '720 TNO'),
+  category('standard', '548 BCA'),
 ];
 
 export default function FancyPlatesCalculator() {
@@ -44,18 +55,46 @@ export default function FancyPlatesCalculator() {
   // «МРП» по-казахски — АЕК (айлық есептік көрсеткіш); паттерн DataFreshnessBadge
   const mrpUnit = i18n.language === 'kk' ? 'АЕК' : 'МРП';
 
-  const [selectedCategory, setSelectedCategory] = useState('premium');
+  const [plate, setPlate] = useState('777 ABC');
+  const [selectedCategory, setSelectedCategory] = useState<PlateCategoryId>('premium');
   const [quantity, setQuantity] = useState<string>('1');
+
+  const parsed = useMemo(() => parsePlate(plate), [plate]);
+  // Пустое поле — это «случайный номер»; если его очистили в другой категории, ждём ввода
+  const incomplete = parsed.status !== 'ok' && !(parsed.status === 'empty' && selectedCategory === 'standard');
+
+  const onPlateChange = (value: string) => {
+    setPlate(value);
+    const next = parsePlate(value);
+    if (next.status === 'ok') setSelectedCategory(classifyPlate(next.digits, next.letters));
+  };
+
+  // Категория из списка подставляет в поле свой пример; у случайного номера ввод ни при чём
+  const pickCategory = (cat: PlateCategory) => {
+    setSelectedCategory(cat.id);
+    setPlate(cat.id === 'standard' ? '' : cat.example);
+  };
 
   const selected = plateCategories.find((c) => c.id === selectedCategory);
 
+  // Те же цифры, но буквы одинаковые / разные — вторая цена, о которой спрашивают сразу после первой
+  const sameLetters = parsed.status === 'ok' && classifyPlate(parsed.digits, 'AAA') === selectedCategory;
+  const other = parsed.status === 'ok' ? classifyPlate(parsed.digits, sameLetters ? '' : 'AAA') : null;
+
   const results = useMemo(() => {
-    if (!selected) return null;
+    if (!selected || incomplete) return null;
     const qty = Math.max(1, parseInt(quantity) || 1);
     const pricePerPlate = selected.mrp * MRP_2026;
     const total = pricePerPlate * qty;
     return { pricePerPlate, total, mrp: selected.mrp, qty };
-  }, [selected, quantity]);
+  }, [selected, incomplete, quantity]);
+
+  const lettersNotIssued = parsed.status === 'ok' && isLettersNotIssued(parsed.letters);
+  const hint = lettersNotIssued
+    ? t('fancy-plates.hint.notIssued', { letters: parsed.letters })
+    : parsed.status === 'ok' && parsed.letters.length === 2
+      ? t('fancy-plates.hint.company')
+      : t(`fancy-plates.hint.${parsed.status}`);
 
   const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
 
@@ -66,6 +105,7 @@ export default function FancyPlatesCalculator() {
       sections: [{
         title: t('fancy-plates.resultsTitle'),
         data: [
+          ...(parsed.status === 'ok' ? [{ label: t('fancy-plates.plateNumber'), value: parsed.text }] : []),
           { label: t('fancy-plates.category'), value: t(selected.labelKey) },
           { label: t('fancy-plates.feeInMRP'), value: `${results.mrp.toLocaleString(NUMBER_LOCALE)} ${mrpUnit}` },
           { label: t('fancy-plates.feeInTenge'), value: formatCurrency(results.pricePerPlate) },
@@ -93,25 +133,50 @@ export default function FancyPlatesCalculator() {
         </div>
       </div>
 
-      {/* Info */}
-      <div className="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-4">
-        <p className="text-blue-800 text-sm">{t('fancy-plates.infoBanner')}</p>
-      </div>
-
       {/* Two-column */}
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Left: selection */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">
+          <h2 className="text-xl font-semibold text-gray-900 mb-4">
             <Car className="w-5 h-5 inline mr-2" />
-            {t('fancy-plates.selectCategory')}
+            <label htmlFor="plate-number">{t('fancy-plates.enterPlate')}</label>
           </h2>
+
+          <input
+            id="plate-number"
+            type="text"
+            value={plate}
+            onChange={(e) => onPlateChange(e.target.value)}
+            placeholder="777 ABC"
+            maxLength={14}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            aria-describedby="plate-hint"
+            aria-invalid={incomplete && parsed.status !== 'empty'}
+            className="w-full px-4 py-3 border-2 border-gray-900 rounded-lg bg-white text-gray-900 text-center text-3xl font-mono font-bold uppercase tracking-wider placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+          <p id="plate-hint" className={`mt-2 text-sm ${(incomplete && parsed.status !== 'empty') || lettersNotIssued ? 'text-red-700' : 'text-gray-600'}`}>
+            {hint}
+          </p>
+
+          {/* На телефоне карточка расчёта — под списком категорий, поэтому цена сразу под полем */}
+          {results && (
+            <div aria-live="polite" className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3">
+              <span className="text-2xl font-bold text-amber-800 whitespace-nowrap">{formatCurrency(results.pricePerPlate)}</span>
+              <span className="text-sm text-amber-800 whitespace-nowrap">{results.mrp.toLocaleString(NUMBER_LOCALE)} {mrpUnit}</span>
+            </div>
+          )}
+
+          <h3 className="mt-6 text-sm font-medium text-gray-700 mb-3">{t('fancy-plates.selectCategory')}</h3>
 
           <div className="space-y-2">
             {plateCategories.map((cat) => (
               <button
                 key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
+                type="button"
+                onClick={() => pickCategory(cat)}
+                aria-pressed={selectedCategory === cat.id}
                 className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-all ${
                   selectedCategory === cat.id
                     ? 'border-amber-500 bg-amber-50'
@@ -134,8 +199,9 @@ export default function FancyPlatesCalculator() {
 
           {/* Quantity */}
           <div className="mt-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('fancy-plates.quantity')}</label>
+            <label htmlFor="plate-quantity" className="block text-sm font-medium text-gray-700 mb-2">{t('fancy-plates.quantity')}</label>
             <input
+              id="plate-quantity"
               type="number"
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
@@ -160,7 +226,7 @@ export default function FancyPlatesCalculator() {
                 <div className="text-sm text-gray-600 mb-1">{t('fancy-plates.category')}</div>
                 <div className="font-semibold text-gray-900">{t(selected.labelKey)}</div>
                 <div className="text-xs text-gray-500 mt-1">{t(selected.descKey)}</div>
-                <div className="mt-2 inline-block bg-gray-200 px-3 py-1 rounded font-mono text-lg">{selected.example}</div>
+                <div className="mt-2 inline-block bg-gray-200 px-3 py-1 rounded font-mono text-lg">{parsed.status === 'ok' ? parsed.text : selected.example}</div>
               </div>
 
               {/* Fee in MRP */}
@@ -191,15 +257,29 @@ export default function FancyPlatesCalculator() {
                 </div>
               </div>
 
+              {/* Та же комбинация цифр с другими буквами */}
+              {other && parsed.status === 'ok' && (
+                <div className="bg-gray-50 rounded-lg p-4 flex justify-between items-center gap-3">
+                  <span className="text-sm text-gray-600">
+                    {t(sameLetters ? 'fancy-plates.withOtherLetters' : 'fancy-plates.withSameLetters', { digits: parsed.digits })}
+                  </span>
+                  <span className="font-semibold text-gray-900 whitespace-nowrap">{formatCurrency(PLATE_MRP[other] * MRP_2026)}</span>
+                </div>
+              )}
+
               {/* Info */}
               <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
                 <Info className="w-4 h-4 inline mr-1" />
                 {t('fancy-plates.infoNote')}
               </div>
             </div>
-          ) : null}
+          ) : (
+            <p className="text-gray-600">{hint}</p>
+          )}
         </div>
       </div>
+
+      <NextSteps calculatorId="fancy-plates" />
 
       {/* Full table */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
@@ -219,7 +299,7 @@ export default function FancyPlatesCalculator() {
                 <tr
                   key={cat.id}
                   className={`border-b border-gray-50 cursor-pointer hover:bg-gray-50 ${selectedCategory === cat.id ? 'bg-amber-50' : ''}`}
-                  onClick={() => setSelectedCategory(cat.id)}
+                  onClick={() => pickCategory(cat)}
                 >
                   <td className="py-2 px-2">{t(cat.labelKey)}</td>
                   <td className="py-2 px-2 font-mono text-gray-500">{cat.example}</td>
@@ -231,6 +311,8 @@ export default function FancyPlatesCalculator() {
           </table>
         </div>
       </div>
+
+      <PageGuide guide={fancyPlatesGuide} />
 
       {/* Export */}
       <div className="mt-8">
@@ -245,6 +327,8 @@ export default function FancyPlatesCalculator() {
           { question: t('fancy-plates.faq.q3'), answer: t('fancy-plates.faq.a3') },
           { question: t('fancy-plates.faq.q4'), answer: t('fancy-plates.faq.a4') },
           { question: t('fancy-plates.faq.q5'), answer: t('fancy-plates.faq.a5') },
+          { question: t('fancy-plates.faq.q6'), answer: t('fancy-plates.faq.a6') },
+          { question: t('fancy-plates.faq.q7'), answer: t('fancy-plates.faq.a7') },
         ]}
       
           sources={getSources('fancy-plates')}
