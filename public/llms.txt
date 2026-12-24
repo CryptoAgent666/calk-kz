@@ -106,7 +106,7 @@ Calk.kz — платформа с онлайн-калькуляторами, о�
 - /calculator/teacher-salary/ — Калькулятор зарплаты учителя 2026
 - /calculator/enpf-threshold/ — Порог достаточности ЕНПФ
 - /calculator/gph-tax/ — Налоги по договору ГПХ
-- /calculator/production-calendar/ — Производственный календарь 2026
+- /calculator/production-calendar/ — Производственный календарь 2027
 - /calculator/work-experience/ — Калькулятор трудового стажа
 
 ### Юридические услуги
