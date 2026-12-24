@@ -302,8 +302,8 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'Комитет по регулированию естественных монополий МНЭ РК', url: 'https://kremzk.gov.kz/' },
   ],
   'water': [
-    { title: 'ГКП «Алматы Су» — тарифы', url: 'https://almatysu.kz/tarify.html' },
-    { title: 'ГКП «Астана су арнасы» — тарифы', url: 'https://www.astanasu.kz/to-client/tariffs/' },
+    { title: 'ГКП «Алматы Су» — тарифы с 01.01.2027', url: 'https://almatysu.kz/novosti-news.html' },
+    { title: 'Приказ ДКРЕМ по г. Астане № 105-ОД от 25.11.2025 — тарифы «Астана су арнасы» на 2026–2030 годы', url: 'https://www.gov.kz/org/krem/documents/details/928890?lang=ru' },
     { title: 'ТОО «Водные ресурсы – Маркетинг» — тарифы', url: 'https://www.wrm.kz/rus/tariff.html' },
     { title: 'Комитет по регулированию естественных монополий МНЭ РК', url: 'https://www.gov.kz/memleket/entities/krem?lang=ru' },
   ],
