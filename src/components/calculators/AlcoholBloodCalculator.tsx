@@ -11,12 +11,15 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { PageGuide } from '../ui/PageGuide';
+import { alcoholBloodGuide } from '../../data/guides/alcohol-blood';
 import { useMounted } from '../../hooks/useMounted';
 
 /**
  * Алкоголь в крови (формула Видмарка) — ОЦЕНКА, не измерение.
  * В РК действует нулевая терпимость: числового допустимого порога в НПА нет
- * (порог 0,3‰ — лишь проект приказа МЗ; 05.06.2026 согласование приостановлено).
+ * (порог 0,3‰ — лишь проект приказа МЗ: 05.06.2026 согласование приостановили,
+ * 03.11.2026 проект снова готовили к согласованию).
  * Константы: r муж 0.68 / жен 0.55; выведение β ≈ 0.15‰/ч (0.10–0.20);
  * плотность этанола 0.789 г/мл. Санкции — ст. 608 КоАП: 15 суток + 7 лет
  * лишения прав (повторно в течение года, ч. 3-1: 20 суток + 8 лет; 25 суток + 9 лет —
@@ -24,6 +27,7 @@ import { useMounted } from '../../hooks/useMounted';
  */
 const R = { male: 0.68, female: 0.55 };
 const BETA = 0.15; // ‰/час, средняя скорость выведения
+const BETA_SLOW = 0.1; // ‰/час, нижняя граница — срок «с запасом»
 const ETHANOL_DENSITY = 0.789; // г/мл
 
 interface Drink { volume: string; abv: string }
@@ -43,7 +47,7 @@ export default function AlcoholBloodCalculator() {
   // статика (время пререндера) ≠ первого клиентского рендера → #425 + #423.
   const mounted = useMounted();
 
-  const EMPTY_RESULTS = { grams: 0, peak: 0, now: 0, hoursToZero: 0, zeroTime: '' };
+  const EMPTY_RESULTS = { grams: 0, peak: 0, now: 0, hoursToZero: 0, hoursSlow: 0, zeroTime: '' };
 
   const computeResults = () => {
     const w = parseFloat(weight) || 0;
@@ -66,6 +70,8 @@ export default function AlcoholBloodCalculator() {
       peak: Math.round(peak * 100) / 100,
       now: Math.round(now * 100) / 100,
       hoursToZero: Math.ceil(hoursToZero * 10) / 10,
+      // Медленное выведение — и за уже прошедшие часы, и за оставшиеся
+      hoursSlow: Math.ceil(Math.max(0, peak / BETA_SLOW - h) * 10) / 10,
       zeroTime: hoursToZero > 0 ? zero.toLocaleTimeString('ru-KZ', { hour: '2-digit', minute: '2-digit' }) : '',
     };
   };
@@ -96,6 +102,7 @@ ${t('alcohol-blood.results')}:
 - ${t('alcohol-blood.peakLabel')}: ${dec(results.peak)} ‰
 - ${t('alcohol-blood.nowLabel')}: ${dec(results.now)} ‰
 - ${t('alcohol-blood.zeroLabel')}: ~${dec(results.hoursToZero)} ${t('alcohol-blood.hoursShort')}
+- ${t('alcohol-blood.zeroSlowLabel')}: ~${dec(results.hoursSlow)} ${t('alcohol-blood.hoursShort')}
 
 ${t('alcohol-blood.zeroToleranceNote')}`;
   };
@@ -224,6 +231,12 @@ ${t('alcohol-blood.zeroToleranceNote')}`;
                 {results.hoursToZero > 0 ? `~${dec(results.hoursToZero)} ${t('alcohol-blood.hoursShort')}${mounted && results.zeroTime ? ` (${t('alcohol-blood.around')} ${results.zeroTime})` : ''}` : '—'}
               </span>
             </div>
+            <div className="flex justify-between items-center gap-3 py-2 border-b border-gray-100">
+              <span className="text-gray-600">{t('alcohol-blood.zeroSlowLabel')}</span>
+              <span className="font-semibold text-gray-900 whitespace-nowrap">
+                {results.hoursSlow > 0 ? `~${dec(results.hoursSlow)} ${t('alcohol-blood.hoursShort')}` : '—'}
+              </span>
+            </div>
             <div className="mt-2 rounded-lg bg-amber-50 p-3">
               <div className="flex items-start space-x-2">
                 <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
@@ -263,6 +276,7 @@ ${t('alcohol-blood.zeroToleranceNote')}`;
                   { label: t('alcohol-blood.peakLabel'), value: `≈ ${dec(results.peak)} ‰` },
                   { label: t('alcohol-blood.nowLabel'), value: `≈ ${dec(results.now)} ‰` },
                   { label: t('alcohol-blood.zeroLabel'), value: results.hoursToZero > 0 ? `~${dec(results.hoursToZero)} ${t('alcohol-blood.hoursShort')}` : '—' },
+                  { label: t('alcohol-blood.zeroSlowLabel'), value: results.hoursSlow > 0 ? `~${dec(results.hoursSlow)} ${t('alcohol-blood.hoursShort')}` : '—' },
                 ],
               }],
               footer: t('alcohol-blood.export.footer'),
@@ -272,10 +286,11 @@ ${t('alcohol-blood.zeroToleranceNote')}`;
         </div>
       )}
 
+      <PageGuide guide={alcoholBloodGuide} />
       <CalculatorExamples calculatorId="alcohol-blood" />
       <MethodologySection calculatorId="alcohol-blood" />
       <FAQSection
-        items={[1, 2, 3, 4].map((n) => ({ question: t(`alcohol-blood.faq.q${n}`), answer: t(`alcohol-blood.faq.a${n}`) }))}
+        items={[1, 2, 3, 4, 5].map((n) => ({ question: t(`alcohol-blood.faq.q${n}`), answer: t(`alcohol-blood.faq.a${n}`) }))}
         sources={[
           { title: i18n.language === 'kk' ? 'ҚР ӘҚБтК 608-бабы (мас күйде көлік жүргізу)' : 'Ст. 608 КоАП РК (управление в опьянении)', url: 'https://adilet.zan.kz/rus/docs/K1400000235' },
           { title: i18n.language === 'kk' ? 'Widmark формуласы (NIH зерттеуі)' : 'Формула Видмарка (исследование NIH)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4361698/' },
