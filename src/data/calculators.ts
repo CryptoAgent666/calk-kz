@@ -926,7 +926,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'timezone',
         title: 'Калькулятор часовых поясов',
-        description: 'Сравнение времени в 18 городах мира с Казахстаном (UTC+5)',
+        description: 'Переводит время по Москве, UTC и США в казахстанское (UTC+5) и сравнивает 18 городов мира',
         category: 'converters',
         icon: 'Globe',
         component: React.lazy(() => import('../components/calculators/TimezoneCalculator'))
