@@ -1212,7 +1212,7 @@
       "key": "gov_duty_vehicle_plates_mrp",
       "value": 2.8,
       "unit": "MRP",
-      "law": "НК РК (выдача государственных регистрационных номерных знаков)",
+      "law": "НК РК ст. 667 п. 3 пп. 7",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -1250,7 +1250,7 @@
       "key": "gov_duty_plate_fee_mrp_table",
       "value": "new 2026 scheme (НК ст.667, service from 05.01.2026): own combination 10; mirror 15; +identical letters 72; VIP-standard 57; +letters 114; premium 137; +letters 194; rare 228; +letters 285; ordinary number 2.8 (МРП)",
       "unit": "MRP",
-      "law": "ст. 605 НК РК (сбор за выдачу избранного регистрационного номера)",
+      "law": "НК РК ст. 667 п. 3 пп. 7",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -1262,10 +1262,10 @@
       ],
       "audit_status": "clean",
       "official_value": "новая схема 2026 (НК ст.667, услуга с 05.01.2026): своя комбинация 10 МРП; зеркальные 15; +одинак.буквы 72; VIP-стандарт 57; +буквы 114; премиум 137; +буквы 194; редкие 228; +буквы 285; обычный номер 2.8 МРП",
-      "source_url": "https://kolesa.kz/content/news/skolko-stoyat-gosnomera-na-avto-v-kazahstane-v-2026-godu/",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
       "verify_note": "Старая схема (triple001=170, mirror010=50, standard=2 …) полностью заменена новой тарифной сеткой 2026 (НК ст.667).",
       "confidence": "high",
-      "reverified": "2026-06-27"
+      "reverified": "2026-12-25"
     },
     {
       "key": "inheritance_marital_share",
@@ -2251,7 +2251,7 @@
       "key": "vehicle_reg_plates_fee_mrp",
       "value": 2.8,
       "unit": "MRP",
-      "law": "НК РК ст.615 (госпошлина за выдачу государственных регистрационных номерных знаков)",
+      "law": "НК РК ст. 667 п. 3 пп. 7",
       "year": "2026",
       "change_frequency": "annual",
       "aliases": [
@@ -6548,9 +6548,9 @@
     },
     {
       "key": "plate_fee_high_demand_grid_mrp_2026",
-      "value": "premiumLetters(001 AAA) 285; premium(007) 228; roundLetters(100 BBB) 194; round(777) 137; popularLetters(070) 114; mirrorLetters(101 AAA) 72; triplet(TTT) 57; mirror(121) 15; custom 10",
+      "value": "premiumLetters(001–009, 777 + три одинаковые буквы) 285; premium(001–009, 777) 228; roundLetters(100 BBB) 194; round(100, 111, 200, 222 … 999) 137; popularLetters(070 DDD) 114; mirrorLetters(101 AAA) 72; triplet(010–090, 077, 707 или три одинаковые буквы) 57; mirror(101 … 989) 15; custom 10",
       "unit": "МРП",
-      "law": "Пост. Правительства РК, adilet.zan.kz G24C0000516 (прейскурант с 2026)",
+      "law": "НК РК ст. 667 п. 3 пп. 7",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [],
@@ -6562,7 +6562,7 @@
       "audit_status": "clean",
       "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
       "verify_note": "Tier-2 2026-08-23: Вся сетка МРП совпадает с НК — константа актуальна. НО два примера в UI отнесены не к тем категориям: (1) категория round = 137 МРП с примером «777 XYZ» — номер 777 по ст.667 относится к разряду 228 МРП (001–009 и 777), в 137 МРП входят 100, 111, 200, 222 … 999; (2) категория triplet = 57 МРП с примером «070 TTT» — комбинация «популярные цифры + три одинаковые буквы» стоит 114 МРП, а 57 МРП — те же цифры с РАЗНЫМИ буквами. Пользователь, ориентируясь на примеры, получит заниженную цену. Ставка 10 МРП (любая незанятая комбинация вне перечня повышенного спроса, сервис с 05.01.2026) подтверждается публикациями 2026 года, но в вычитанном фрагменте ст.667 отдельной строкой не встретилась — стоит п | calkcheck 2026-09-25: QuickAnswer fancy-plates противоречил сетке («777 — 0,5–2 млн ₸, премиум до 5 млн, аукцион ercep.kz») — переписан по сетке.",
-      "reverified": "2026-09-25"
+      "reverified": "2026-12-25"
     },
     {
       "key": "ogpo_vehicle_type_coeff_table_current",
@@ -8625,7 +8625,7 @@
       "key": "vehicle_reg_fee_plates_mrp",
       "value": 2.8,
       "unit": "МРП",
-      "law": "НК РК ст. 615 (госпошлина за гос. номера)",
+      "law": "НК РК ст. 667 п. 3 пп. 7",
       "year": "2026",
       "change_frequency": "annual",
       "aliases": [],

@@ -285,7 +285,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'fancy-plates',
         title: 'Стоимость красивых госномеров',
-        description: 'Госпошлина за регистрационный номер авто в МРП — ст. 667 НК РК',
+        description: 'Введите номер авто и узнайте госпошлину в МРП и тенге',
         category: 'auto',
         icon: 'Hash',
         component: React.lazy(() => import('../components/calculators/FancyPlatesCalculator'))

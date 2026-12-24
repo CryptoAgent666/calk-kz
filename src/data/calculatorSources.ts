@@ -138,6 +138,8 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   ],
   'fancy-plates': [
     { title: 'НК РК ст. 667 п. 3 пп. 7 — госпошлина за номера', url: 'https://adilet.zan.kz/rus/docs/K2500000214' },
+    { title: 'Правила регистрации ТС (приказ МВД № 862) — выбор, хранение и дубликат номера', url: 'https://adilet.zan.kz/rus/docs/V14C0010056' },
+    { title: 'Заказ госномера — услуга на gov.kz', url: 'https://www.gov.kz/services/5126?lang=ru' },
     EGOV,
   ],
   'tire-size': [
