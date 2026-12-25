@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, ArrowRight, ExternalLink } from 'lucide-react';
 import { CHANGES_2027, type Audience } from '../../data/changes2027';
+import { localizeLawUrl } from '../../utils/lawUrl';
 import { FAQSection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { ExpertBlock } from '../ui/ExpertBlock';
@@ -121,7 +122,7 @@ export default function Changes2027Calculator() {
               ))}
             </div>
             <a
-              href={c.sourceUrl}
+              href={localizeLawUrl(c.sourceUrl, lang)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700"
@@ -138,7 +139,7 @@ export default function Changes2027Calculator() {
       <FAQSection
         items={[1, 2, 3, 4, 5].map((k) => ({ question: t(`changes-2027.faq.q${k}`), answer: t(`changes-2027.faq.a${k}`) }))}
         sources={[
-          { title: lang === 'kk' ? '2027–2029 бюджет туралы заң № 14-I' : 'Закон о бюджете на 2027–2029 годы № 14-I', url: 'https://prg.kz/m/amp/document/33803038/' },
+          { title: lang === 'kk' ? '2027–2029 жылдарға арналған республикалық бюджет туралы заң № 14-I' : 'Закон о бюджете на 2027–2029 годы № 14-I', url: 'https://adilet.zan.kz/rus/docs/Z2600000014' },
           { title: lang === 'kk' ? 'ҚР Салық кодексі' : 'Налоговый кодекс РК', url: 'https://old.adilet.zan.kz/rus/docs/K2500000214' },
           { title: lang === 'kk' ? 'ҚР Әлеуметтік кодексі' : 'Социальный кодекс РК', url: 'https://old.adilet.zan.kz/rus/docs/K2300000224' },
         ]}

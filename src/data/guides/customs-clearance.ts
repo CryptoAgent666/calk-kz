@@ -12,6 +12,7 @@ const EUR = 496;
 const BUDGET_LAW: { ru: { act: string; article: string }; kk: { act: string; article: string }; doc?: string } = {
   ru: { act: 'Закон РК от 30.11.2026 № 14-I «О республиканском бюджете на 2027–2029 годы»', article: 'ст. 8' },
   kk: { act: '«2027–2029 жылдарға арналған республикалық бюджет туралы» ҚР 30.11.2026 № 14-I Заңы', article: '8-бап' },
+  doc: 'Z2600000014',
 };
 
 // Логика — копия CustomsClearanceCalculator.tsx (бензин, легковой, ввоз из третьих стран)

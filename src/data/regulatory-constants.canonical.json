@@ -2347,13 +2347,13 @@
         "MrpConverterCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://prg.kz/m/amp/document/33803038/",
+      "source_url": "https://old.adilet.zan.kz/rus/docs/Z2600000014",
       "verify_note": "rollover 2027-01-01: МЗП 85 000 → 110 000 ₸ (в проекте бюджета было 85 000, изменено при принятии) | 2026-12-02: закон о бюджете на 2027–2029 подписан 30.11.2026 — changes_next_fy переписан с проекта на закон (МЗП 2027 — 110 000 ₸, а не 85 000 ₸ проекта) | calkcheck 2026-10-27: проект бюджета 2027: МЗП 85 000 ₸ без изменений → changes_next_fy | МЗП 2026 = 85 000 ₸ (не изменился к 2025) по Закону № 239-VIII о бюджете на 2026-2028. Совпадает с ledger. | Tier-2 2026-09-09: ст. 7 пп. 1): «Установить с 1 января 2026 года … 85000 тенге». Закон после 2026-07-08 не правился (маркеров редакции в тексте нет вовсе). Алерт монитора по этой странице — артефакт парсинга: в ст. 6 внутри числа «2 770 000 000 тысяч тенге» (гарантированный трансферт из Нацфонда) проходит граница тега, экстрактор выдаёт то 2770000000, то 770000000. Сумма не менялась.",
       "reverified": "2026-12-02",
       "official_value": "110000",
       "verified_date": "2026-12-02",
       "verify_method": "calkcheck-primary",
-      "official_source": "https://prg.kz/m/amp/document/33803038/"
+      "official_source": "https://old.adilet.zan.kz/rus/docs/Z2600000014"
     },
     {
       "key": "opv_rate",
@@ -4859,11 +4859,11 @@
         "VATThresholdCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://prg.kz/m/amp/document/33803038/",
+      "source_url": "https://old.adilet.zan.kz/rus/docs/Z2600000014",
       "verify_note": "rollover 2027-01-01: МРП 2027 = 4 693 ₸ — общий МРП сайта; код берёт его из src/data/budgetConstants.ts (MRP) | 2026-12-02: закон подписан 30.11.2026, МРП 2027 = 4 693 ₸ (informburo/ulysmedia по опубликованному тексту) — пометка «проект бюджета» в VATThresholdCalculator снята (DRAFT_MRP_YEARS = []); порог НДС 2027 = 46 930 000 ₸. Текст закона на adilet на дату сверки не найден — номер закона дописать после публикации | Phase-4 2026-09-09: применено к коду с явной пометкой «проект». VATThresholdCalculator.tsx: MRP_VALUES[2027] 4580 → 4693, на кнопке года бейдж «проект бюджета» и предупреждение под выбором (vat-threshold.mrpDraftBadge / mrpDraftNote, ru+kk). Порог НДС за 2027 год: 10 000 МРП × 4 693 = 46 930 000 ₸ (было 45 800 000 ₸). Прежние 4 580 ₸ не подтверждались ничем — в тексте Z2500000239 таких строк нет вовсе. Статус current относится к «величине, применённой на сайте с раскрытым источником», сам источник — проект, а не норма: перепроверить после подписания закона о бюджете, ~10.12.2026. Ключ удалён из scripts/ledger-consistency-baseline.json.",
       "reverified": "2026-12-02",
       "official_value": 4693,
-      "official_source": "https://prg.kz/m/amp/document/33803038/",
+      "official_source": "https://old.adilet.zan.kz/rus/docs/Z2600000014",
       "verified_date": "2026-12-02",
       "verify_method": "tier2-llm",
       "recheck_after": "2026-12-10"
@@ -4948,13 +4948,13 @@
         "PensionCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://prg.kz/m/amp/document/33803038/",
+      "source_url": "https://old.adilet.zan.kz/rus/docs/Z2600000014",
       "official_value": "55173",
       "verify_note": "rollover 2027-01-01: ПМ 50 851 → 55 173 ₸; BENEFIT_PM = 50 851 для пособий ст. 11 | 2026-12-02: закон о бюджете на 2027–2029 подписан 30.11.2026 — changes_next_fy переписан с проекта на закон | calkcheck 2026-10-27: проект бюджета 2027: ПМ 55 173 ₸ → changes_next_fy (вторичный источник nur.kz 31.08.2026, перепроверить по закону) | Прожиточный минимум 2026 = 50 851 ₸ (закреплён в законе о бюджете на 2026-2028). Подтверждено. | Tier-2 2026-09-09: ст. 7 пп. 5): «Установить с 1 января 2026 года … 50851 тенге». Закон после 2026-07-08 не правился (маркеров редакции в тексте нет вовсе). Алерт монитора по этой странице — артефакт парсинга: в ст. 6 внутри числа «2 770 000 000 тысяч тенге» (гарантированный трансферт из Нацфонда) проходит граница тега, экстрактор выдаёт то 2770000000, то 770000000. Сумма не менялась.",
       "reverified": "2026-12-02",
       "verified_date": "2026-12-02",
       "verify_method": "calkcheck-primary",
-      "official_source": "https://prg.kz/m/amp/document/33803038/"
+      "official_source": "https://old.adilet.zan.kz/rus/docs/Z2600000014"
     },
     {
       "key": "retirement_age_men",

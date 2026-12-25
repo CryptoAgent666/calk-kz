@@ -263,7 +263,7 @@ export default function MrpConverterCalculator() {
       <FAQSection
         items={[1, 2, 3, 4, 5].map((n) => ({ question: t(`mrp-converter.faq.q${n}`), answer: t(`mrp-converter.faq.a${n}`) }))}
         sources={[
-          { title: i18n.language === 'kk' ? '2027–2029 жылдарға арналған бюджет туралы заң № 14-I (АЕК/ЕТЖ)' : 'Закон о бюджете на 2027–2029 годы № 14-I (МРП/МЗП)', url: 'https://prg.kz/m/amp/document/33803038' },
+          { title: i18n.language === 'kk' ? '2027–2029 жылдарға арналған бюджет туралы заң № 14-I (АЕК/ЕТЖ)' : 'Закон о бюджете на 2027–2029 годы № 14-I (МРП/МЗП)', url: 'https://adilet.zan.kz/rus/docs/Z2600000014' },
           { title: i18n.language === 'kk' ? '2026–2028 жылдарға арналған бюджет туралы заң (2026 жылғы мәндер)' : 'Закон о бюджете на 2026–2028 годы (значения 2026)', url: 'https://adilet.zan.kz/rus/docs/Z2500000239' },
         ]}
       />

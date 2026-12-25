@@ -75,7 +75,7 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   'work-experience': [TK_RK, SOCIAL_CODE],
   'tip-split': [],
   'mrp-converter': [
-    { title: 'Закон РК «О республиканском бюджете на 2027–2029 годы»', url: 'https://adilet.zan.kz/rus/docs/Z2600000258' },
+    { title: 'Закон РК «О республиканском бюджете на 2027–2029 годы»', url: 'https://adilet.zan.kz/rus/docs/Z2600000014' },
   ],
   'alcohol-blood': [
     { title: 'КоАП РК, ст. 608 (adilet.zan.kz)', url: 'https://adilet.zan.kz/rus/docs/K1400000235' },
@@ -86,7 +86,7 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'Закон РК «Об обязательном гарантировании депозитов», ст. 18', url: 'https://adilet.zan.kz/rus/docs/Z060000169_' },
   ],
   'bad-habits-cost': [
-    { title: 'МРЦ на сигареты (adilet.zan.kz)', url: 'https://www.adilet.zan.kz/rus/docs/V2200026923' },
+    { title: 'МРЦ на сигареты (adilet.zan.kz)', url: 'https://adilet.zan.kz/rus/docs/V2200026923' },
     STAT,
   ],
   'mortgage-compare': [

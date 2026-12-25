@@ -242,7 +242,7 @@ ${t('bad-habits-cost.results')}:
       <FAQSection
         items={[1, 2, 3, 4].map((n) => ({ question: t(`bad-habits-cost.faq.q${n}`), answer: t(`bad-habits-cost.faq.a${n}`) }))}
         sources={[
-          { title: i18n.language === 'kk' ? 'Темекіге ең төмен бөлшек баға (adilet)' : 'МРЦ на сигареты (adilet)', url: 'https://www.adilet.zan.kz/rus/docs/V2200026923' },
+          { title: i18n.language === 'kk' ? 'Темекіге ең төмен бөлшек баға (adilet)' : 'МРЦ на сигареты (adilet)', url: 'https://adilet.zan.kz/rus/docs/V2200026923' },
           { title: i18n.language === 'kk' ? 'Арақтың ең төмен бағасы (adilet)' : 'МРЦ на водку (adilet)', url: 'https://adilet.zan.kz/rus/docs/V2300033035' },
         ]}
       />
