@@ -86,7 +86,7 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'Закон РК «Об обязательном гарантировании депозитов», ст. 18', url: 'https://adilet.zan.kz/rus/docs/Z060000169_' },
   ],
   'bad-habits-cost': [
-    { title: 'МРЦ на сигареты (adilet.zan.kz)', url: 'https://www.adilet.zan.kz/rus/docs/V2200026923' },
+    { title: 'МРЦ на сигареты (adilet.zan.kz)', url: 'https://adilet.zan.kz/rus/docs/V2200026923' },
     STAT,
   ],
   'mortgage-compare': [

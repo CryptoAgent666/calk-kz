@@ -20,7 +20,7 @@ export interface Change2027 {
   calculators: string[];
 }
 
-const BUDGET_LAW = 'https://prg.kz/m/amp/document/33803038/';
+const BUDGET_LAW = 'https://old.adilet.zan.kz/rus/docs/Z2600000014';
 const NK = 'https://old.adilet.zan.kz/rus/docs/K2500000214';
 const SOC = 'https://old.adilet.zan.kz/rus/docs/K2300000224';
 

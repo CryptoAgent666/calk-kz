@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDown, HelpCircle, ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getMethodology } from '../../data/calculatorMethodology';
+import { localizeLawUrl } from '../../utils/lawUrl';
 
 interface FAQItem {
   question: string;
@@ -21,7 +22,7 @@ export function FAQSection({
   defaultOpen,
   sources
 }: FAQSectionProps) {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
   const [openIndex, setOpenIndex] = useState<number | null>(defaultOpen ?? null);
   const displayTitle = title || t('faq.title');
 
@@ -75,7 +76,7 @@ export function FAQSection({
               {sources.map((source, index) => (
                 <a
                   key={index}
-                  href={source.url}
+                  href={localizeLawUrl(source.url, i18n.language)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 
