@@ -422,7 +422,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'margin-markup',
         title: 'Маржа и наценка',
-        description: 'Расчёт маржинальности, наценки и обратный расчёт цены товара',
+        description: 'Маржа, наценка и цена товара с комиссией Kaspi и НДС, список товаров',
         category: 'finance',
         icon: 'Percent',
         component: React.lazy(() => import('../components/calculators/MarginMarkupCalculator'))

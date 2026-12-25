@@ -192,7 +192,12 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'Гражданский кодекс РК — предпринимательство', url: 'https://adilet.zan.kz/rus/docs/K940001000_' },
   ],
   'break-even': [],
-  'margin-markup': [],
+  'margin-markup': [
+    { title: 'Закон РК «О регулировании торговой деятельности», ст. 9: предельная надбавка 15% на социально значимые продукты', url: 'https://adilet.zan.kz/rus/docs/Z040000544_' },
+    { title: 'Kaspi Гид: комиссии за продажи по категориям товаров, 2026 год', url: 'https://guide.kaspi.kz/partner/ru/shop/conditions/q1344' },
+    { title: 'Бюро национальной статистики: финансово-хозяйственная деятельность предприятий, II квартал 2026 года', url: 'https://stat.gov.kz/ru/industries/business-statistics/stat-struct/publications/348000/' },
+    NK_RK,
+  ],
   'cashback': [
     { title: 'BES.media: какие кешбэки предлагают банки Казахстана (24.08.2026)', url: 'https://bes.media/news/do-30-no-ne-na-vse-kakie-keshbeki-predlagayut-banki-kazahstana/' },
     NBK,
