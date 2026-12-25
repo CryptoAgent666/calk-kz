@@ -306,7 +306,11 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'ТНКСН РК 8.07-06-2019 Кладка стен и перегородок: расход кирпича, блоков, раствора', url: 'https://new-shop.ksm.kz/media/egfntd/ntdgo/2_8_07_06_2019.pdf' },
     { title: 'ГОСТ 530-2012 Кирпич и камень керамические: размеры и форматы', url: 'https://meganorm.ru/Data2/1/4293782/4293782555.htm' },
   ],
-  'wallpaper': [],
+  'wallpaper': [
+    { title: 'СП РК 2.04-108-2014 Изоляционные и отделочные покрытия: подготовка стен и обойные работы', url: 'https://new-shop.ksm.kz/media/egfntd/ntdgo/SP_RK_2.04-108-2014.pdf' },
+    { title: 'ГОСТ 6810-2002 Обои: размеры рулонов и знаки на этикетке', url: 'https://meganorm.ru/Data1/40/40624/index.htm' },
+    { title: '12.kz: цены на обои, клей и грунтовку', url: 'https://12.kz/catalog/oboi/rulonnye-oboi/' },
+  ],
   'flooring': [],
   'insulation': [
     { title: 'СН РК 2.04-07-2022 Тепловая защита зданий, табл. 4: требуемое сопротивление теплопередаче', url: 'https://new-shop.ksm.kz/media/egfntd/ntdgo/2_04_07_2022.pdf' },
