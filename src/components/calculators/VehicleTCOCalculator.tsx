@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Car, Calculator, TrendingUp, Fuel, Shield, Wrench, DollarSign, Info, MapPin, Calendar, Settings } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { getSources } from '../../data/calculatorSources';
+import { FUEL_MAIN } from '../../data/fuelPrices';
+import { LPG_RATIO } from '../../data/fuelRoutes';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { LastUpdated } from '../ui/LastUpdated';
 import { ExpertBlock } from '../ui/ExpertBlock';
@@ -64,13 +66,12 @@ export default function VehicleTCOCalculator() {
   const { t, i18n } = useTranslation('calculators');
 
   const fuelTypes: FuelType[] = [
-    // Цены АЗС Астаны и Алматы на 19–20.10.2026 (oilclub.kz): АИ-92 253–255, АИ-95 315–324,
-    // АИ-98 355–362, ДТ 345–359, газ 112. В расчёте раньше были 205/260/340/295/100, а в подписи АИ-92 — 237.
-    { id: 'ai92', labelKey: 'vehicle-tco.fuelAI92', price: 254 },
-    { id: 'ai95', labelKey: 'vehicle-tco.fuelAI95', price: 320 },
-    { id: 'ai98', labelKey: 'vehicle-tco.fuelAI98', price: 360 },
-    { id: 'dt', labelKey: 'vehicle-tco.fuelDT', price: 350 },
-    { id: 'lpg', labelKey: 'vehicle-tco.fuelLPG', price: 112 },
+    // Медиана цен АЗС Астаны и Алматы — data/fuelPrices.ts (обновление: scripts/update-fuel-prices.mjs)
+    { id: 'ai92', labelKey: 'vehicle-tco.fuelAI92', price: FUEL_MAIN.ai92[1] },
+    { id: 'ai95', labelKey: 'vehicle-tco.fuelAI95', price: FUEL_MAIN.ai95[1] },
+    { id: 'ai98', labelKey: 'vehicle-tco.fuelAI98', price: FUEL_MAIN.ai98[1] },
+    { id: 'dt', labelKey: 'vehicle-tco.fuelDT', price: FUEL_MAIN.dt[1] },
+    { id: 'lpg', labelKey: 'vehicle-tco.fuelLPG', price: FUEL_MAIN.lpg[1] },
     { id: 'electric', labelKey: 'vehicle-tco.fuelElectric', price: 35 }, // ₸/кВт·ч (расход в кВт·ч/100км)
   ];
 
@@ -93,7 +94,7 @@ export default function VehicleTCOCalculator() {
   const [vehicleAge, setVehicleAge] = useState<string>('3');
   const [engineVolume, setEngineVolume] = useState<string>('2000');
   const [selectedFuel, setSelectedFuel] = useState<string>('ai92');
-  const [fuelPrice, setFuelPrice] = useState<string>('254');
+  const [fuelPrice, setFuelPrice] = useState<string>(String(FUEL_MAIN.ai92[1]));
   const [consumption, setConsumption] = useState<string>('9');
   const [yearlyMileage, setYearlyMileage] = useState<string>('15000');
   const [period, setPeriod] = useState<number>(5);
@@ -221,7 +222,7 @@ export default function VehicleTCOCalculator() {
     // Экономия на газе против выбранного жидкого топлива (у EV не считается).
     const lpgPrice = fuelTypes.find((f) => f.id === 'lpg')!.price;
     const liquidCost = (mileage * cons / 100) * fuelP * period;
-    const gasCost = (mileage * cons * 1.15 / 100) * lpgPrice * period;
+    const gasCost = (mileage * cons * LPG_RATIO / 100) * lpgPrice * period;
     const gasSavings = isElectric ? 0 : liquidCost - gasCost;
 
     return {

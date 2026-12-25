@@ -141,7 +141,8 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   ],
   'car-transfer': [NK_RK, VEHICLE_RULES],
   'fuel-cost': [
-    { title: 'КазМунайГаз — цены на топливо', url: 'https://www.kmg.kz/' },
+    { title: 'OILCLUB — цены АЗС по городам Казахстана', url: 'https://oilclub.kz/prices_azs' },
+    { title: 'Постановление Правительства РК № 1210 — нормы расхода топлива', url: 'https://adilet.zan.kz/rus/docs/P090001210_' },
   ],
   'traffic-fines': [
     { title: 'КоАП РК', url: 'https://adilet.zan.kz/rus/docs/K1400000235' },

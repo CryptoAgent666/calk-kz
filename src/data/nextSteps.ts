@@ -147,6 +147,11 @@ export const NEXT_STEPS: Record<string, NextStep[]> = {
     { id: 'body-fat', ru: 'Процент жира', kk: 'Май пайызы' },
     waterIntakeNext,
   ],
+  'fuel-cost': [
+    { id: 'vehicle-tco', ru: 'Во сколько машина обходится за год', kk: 'Көлік жылына қаншаға түседі' },
+    { id: 'business-trip', ru: 'Командировочные и суточные', kk: 'Іссапар шығындары мен тәулікақы' },
+    finesNext,
+  ],
   'body-fat': [
     bmiNext,
     { id: 'calories', ru: 'Калории в день: норма и дефицит', kk: 'Күндік калория: норма және тапшылық' },

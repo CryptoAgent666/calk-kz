@@ -6,6 +6,8 @@
  * Каждый пример имеет конкретные цифры → подходит для AI-цитирования.
  */
 
+import { fuelVars as V } from './fuelVars';
+
 export interface Example {
   title: string;
   scenario: string;
@@ -1352,32 +1354,32 @@ const E: Record<string, { ru: Example[]; kk?: Example[] }> = {
   },
   'fuel-cost': {
     ru: [
-      { title: 'Поездка Алматы → Астана',
-        scenario: '1 200 км, расход 8 л/100 км, бензин АИ-92 — 254 ₸/л.',
-        result: 'Стоимость: 24 384 ₸',
-        details: ['Литры: 1 200 × 8 / 100 = 96', '96 × 254 = 24 384'] },
+      { title: 'Поездка Алматы — Астана',
+        scenario: `${V.fuelRouteKm} км, расход 8 л на 100 км, бензин АИ-92 — ${V.fuel92} ₸ за литр.`,
+        result: `Стоимость: ${V.fuelTrip8} ₸`,
+        details: [`Литры: ${V.fuelRouteKm} × 8 ÷ 100 = ${V.fuelRouteLitres}`, `${V.fuelRouteLitres} × ${V.fuel92} = ${V.fuelTrip8}`, `Туда и обратно: ${V.fuelTrip8x2} ₸`] },
       { title: 'Месяц по городу',
-        scenario: '1 500 км/мес, расход 10 л/100 км, бензин 254 ₸/л.',
-        result: '38 100 ₸/мес',
-        details: ['Литры: 150 × 254', 'В год: 457 200 ₸'] },
-      { title: 'Сравнение бензин vs газ',
-        scenario: 'Тот же пробег, ГБО на пропане: 112 ₸/л, расход на 15% выше — 11,5 л/100 км.',
-        result: 'Газ дешевле на ~49%',
-        details: ['Бензин: 150 л × 254 = 38 100', 'Газ: 172,5 л × 112 = 19 320'] },
+        scenario: `1 500 км в месяц, расход 10 л на 100 км, бензин ${V.fuel92} ₸ за литр.`,
+        result: `${V.fuelCityMonth} ₸ в месяц`,
+        details: [`Литры: 150 × ${V.fuel92}`, `В год: ${V.fuelCityYear} ₸`] },
+      { title: 'То же на газе',
+        scenario: `Газ ${V.fuelGas} ₸ за литр, расход больше в 1,22 раза — 12,2 л на 100 км.`,
+        result: `${V.fuelCityGas} ₸ в месяц, на ${V.fuelSaveShare}% дешевле`,
+        details: [`Бензин: 150 л × ${V.fuel92} = ${V.fuelCityMonth}`, `Газ: 183 л × ${V.fuelGas} = ${V.fuelCityGas}`] },
     ],
     kk: [
-      { title: 'Алматы → Астана сапары',
-        scenario: '1 200 км, шығыны 8 л/100 км, АИ-92 бензині — 254 ₸/л.',
-        result: 'Құны: 24 384 ₸',
-        details: ['Литр: 1 200 × 8 / 100 = 96', '96 × 254 = 24 384'] },
+      { title: 'Алматы — Астана сапары',
+        scenario: `${V.fuelRouteKm} км, 100 км-ге 8 л шығын, АИ-92 бензині — литріне ${V.fuel92} ₸.`,
+        result: `Құны: ${V.fuelTrip8} ₸`,
+        details: [`Литр: ${V.fuelRouteKm} × 8 ÷ 100 = ${V.fuelRouteLitres}`, `${V.fuelRouteLitres} × ${V.fuel92} = ${V.fuelTrip8}`, `Барып-қайту: ${V.fuelTrip8x2} ₸`] },
       { title: 'Қала ішінде бір ай',
-        scenario: '1 500 км/ай, шығыны 10 л/100 км, бензин 254 ₸/л.',
-        result: '38 100 ₸/ай',
-        details: ['Литр: 150 × 254', 'Жылына: 457 200 ₸'] },
-      { title: 'Бензин мен газды салыстыру',
-        scenario: 'Дәл сол жүріс, пропандағы ГБО: 112 ₸/л, шығыны 15%-ға көп — 11,5 л/100 км.',
-        result: 'Газ ~49%-ға арзан',
-        details: ['Бензин: 150 л × 254 = 38 100', 'Газ: 172,5 л × 112 = 19 320'] },
+        scenario: `Айына 1 500 км, 100 км-ге 10 л шығын, бензин литріне ${V.fuel92} ₸.`,
+        result: `Айына ${V.fuelCityMonth} ₸`,
+        details: [`Литр: 150 × ${V.fuel92}`, `Жылына: ${V.fuelCityYear} ₸`] },
+      { title: 'Сол жүріс газбен',
+        scenario: `Газ литріне ${V.fuelGas} ₸, шығыны 1,22 есе көп — 100 км-ге 12,2 л.`,
+        result: `Айына ${V.fuelCityGas} ₸, ${V.fuelSaveShare}%-ға арзан`,
+        details: [`Бензин: 150 л × ${V.fuel92} = ${V.fuelCityMonth}`, `Газ: 183 л × ${V.fuelGas} = ${V.fuelCityGas}`] },
     ],
   },
   'calories': {
