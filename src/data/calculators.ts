@@ -789,8 +789,8 @@ export const calculatorCategories: CalculatorCategory[] = [
       },
       {
         id: 'insulation',
-        title: 'Калькулятор утепления дома',
-        description: 'Толщина утеплителя по СН РК 2.04-07-2022, стоимость материала и экономия на отоплении для четырёх климатических зон',
+        title: 'Калькулятор утеплителя',
+        description: 'Толщина пенопласта, пеноплекса и минваты для стены, крыши, чердака и пола в 23 городах, количество, цена и окупаемость',
         category: 'construction',
         icon: 'Thermometer',
         component: React.lazy(() => import('../components/calculators/InsulationCalculator'))

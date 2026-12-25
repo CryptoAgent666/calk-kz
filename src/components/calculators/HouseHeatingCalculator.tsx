@@ -11,6 +11,7 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { HEAT_FUELS } from '../../data/heatFuels';
 
 /**
  * Отопление частного дома: сравнение стоимости за сезон — уголь / газ /
@@ -22,18 +23,9 @@ import { CalculatorExamples } from '../ui/CalculatorExamples';
  * расход = энергия / теплота_сгорания; стоимость = расход × тариф.
  * Константы теплоты сгорания — физические; КПД/COP — типовые; тарифы РК 2026
  * редактируемы (сильно зависят от региона). ⚠️ Rollover: сверять тарифы.
+ * Теплота сгорания, КПД и цены — в data/heatFuels.ts, общие с калькулятором утепления.
  */
-const HEAT = {
-  // теплота сгорания (кВт·ч на единицу), КПД, единица, дефолт-тариф (₸/ед.)
-  coal:     { kwhPerUnit: 5.0, eff: 0.70, unit: 'kg', price: 20 },   // экибастузский рабочий ~5 кВт·ч/кг; 20 000 ₸/т
-  // Газ: среднее по филиалам QazaqGaz Aimaq с 01.10.2026 — 44,91 ₸/м³ (Алматы 62,75, Атырау 17,90); было 32.
-  gas:      { kwhPerUnit: 9.3, eff: 0.92, unit: 'm3', price: 45 },
-  // Электроотопление — 1,5–2 тыс. кВт·ч в месяц, почти всё по 3-му уровню дифференцированного тарифа:
-  // средняя цена ~41 ₸ в Астане и ~50 ₸ в Алматы (на 3 проживающих); было 35 — ставка 1-го уровня.
-  electric: { kwhPerUnit: 1.0, eff: 0.99, unit: 'kwh', price: 45 },
-  // Тепловой насос: сезонный COP при морозах до −30 °C — около 2,5, а не паспортные 3–4.
-  heatpump: { kwhPerUnit: 1.0, eff: 2.5,  unit: 'kwh', price: 45 },
-} as const;
+const HEAT = HEAT_FUELS;
 
 type Fuel = keyof typeof HEAT;
 const FUELS: Fuel[] = ['gas', 'coal', 'heatpump', 'electric'];

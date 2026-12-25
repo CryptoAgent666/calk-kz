@@ -309,8 +309,11 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   'wallpaper': [],
   'flooring': [],
   'insulation': [
-    { title: 'СН РК 2.04-07-2022 Тепловая защита зданий', url: 'https://new-shop.ksm.kz/media/egfntd/ntdgo/2_04_07_2022.pdf' },
-    { title: 'СП РК 2.04-107-2022 Тепловая защита зданий', url: 'https://new-shop.ksm.kz/media/egfntd/ntdgo/2_04_107_2022.pdf' },
+    { title: 'СН РК 2.04-07-2022 Тепловая защита зданий, табл. 4: требуемое сопротивление теплопередаче', url: 'https://new-shop.ksm.kz/media/egfntd/ntdgo/2_04_07_2022.pdf' },
+    { title: 'СП РК 2.04-107-2022 Тепловая защита зданий: теплопроводность материалов, примеры расчёта', url: 'https://new-shop.ksm.kz/media/egfntd/ntdgo/2_04_107_2022.pdf' },
+    { title: 'СП РК 2.04-01-2017* Строительная климатология, табл. 3.1*: отопительный период по городам', url: 'https://new-shop.ksm.kz/media/egfntd/ntdgo/%D0%A1%D0%9F_%D0%A0%D0%9A_2.04-01-2017.pdf' },
+    { title: 'SADI.KZ: цены на утеплитель в Алматы', url: 'https://sadi.kz/ceny/uteplitel/almaty' },
+    { title: 'SADI.KZ: расценки на фасадные работы в Алматы', url: 'https://sadi.kz/rascenki/fasadnye-raboty/almaty' },
   ],
 
   // === КОММУНАЛЬНЫЕ ===
