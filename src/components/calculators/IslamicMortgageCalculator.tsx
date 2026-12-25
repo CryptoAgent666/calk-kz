@@ -9,249 +9,204 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { ExportButtons } from '../ui/ExportButtons';
 import { RangeSlider } from '../ui/RangeSlider';
-import { getSources } from '../../data/calculatorSources';
+import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { getSources } from '../../data/calculatorSources';
+import { islamicMortgageGuide } from '../../data/guides/islamic-mortgage';
+import { CONVENTIONAL_RATE, DEAL, islamicDeal, type MarkupKind } from '../../data/islamicMortgage';
 import { pluralize } from '../../utils/pluralize';
-import { formatFixed } from '../../utils/localeFormat';
+import { formatFixed, NUMBER_LOCALE } from '../../utils/localeFormat';
 
 // Исламские операции — глава 7 Закона о банках № 258-VIII (ст. 33–44): их ведут исламские банки
 // и банки с универсальной лицензией («исламские окна», ст. 34).
-// Мурабаха — банк покупает жильё и продаёт клиенту в рассрочку с наценкой (ст. 40).
+// Мурабаха — банк покупает жильё и продаёт клиенту в рассрочку с наценкой: фиксированной суммой
+// или процентом от цены покупки (ст. 40 п. 4).
 // Иджара — лизинг/аренда; право выкупа в договор включать нельзя, собственность переходит
 // по отдельному соглашению (ст. 43 п. 3).
-// Публичной жилищной программы для физлиц на 27.10.2026 не найдено: Al Hilal с 2024 г. — ADCB
-// Islamic Bank (только корпоративные клиенты), у Заман Банка — беззалоговое финансирование до 3 млн ₸.
+// Расчёт и числа по умолчанию — в data/islamicMortgage.ts, общие с разбором.
 
 type Product = 'murabaha' | 'ijara';
+const KINDS: MarkupKind[] = ['flat', 'balance', 'sum'];
+const DEFAULT_SUM = Math.round(DEAL.price * (1 - DEAL.down / 100) * (DEAL.markup / 100) * DEAL.years);
+
+const formatTenge = (n: number) => `${Math.round(n).toLocaleString(NUMBER_LOCALE)}\u00A0₸`;
+const formatPct = (n: number) => `${formatFixed(n, 1)}%`;
 
 export default function IslamicMortgageCalculator() {
   const { t, i18n } = useTranslation('calculators');
+  const tr = (key: string, options?: Record<string, unknown>) => t(`islamic-mortgage.${key}`, options) as string;
   const [product, setProduct] = useState<Product>('murabaha');
-  const [propertyPrice, setPropertyPrice] = useState<string>('25000000');
-  const [downPayment, setDownPayment] = useState<string>('30'); // %
-  const [termYears, setTermYears] = useState<string>('15');
-  // Мурабаха — плоская наценка в % в год от суммы финансирования; иджара — ставка аренды на остаток.
-  // 12% плоских ≈ 19% эффективных за 15 лет — ориентир, а не предложение конкретного банка.
-  const [markup, setMarkup] = useState<string>('12');
+  const [price, setPrice] = useState(DEAL.price);
+  const [down, setDown] = useState(DEAL.down); // %
+  const [years, setYears] = useState(DEAL.years);
+  const [markupKind, setMarkupKind] = useState<MarkupKind>('flat');
+  const [rate, setRate] = useState(DEAL.markup); // % — для наценки в год, на остаток и аренды
+  const [markupSum, setMarkupSum] = useState(String(DEFAULT_SUM));
+  const [convRate, setConvRate] = useState(CONVENTIONAL_RATE);
+
+  const kind: MarkupKind = product === 'ijara' ? 'balance' : markupKind;
 
   const results = useMemo(() => {
-    const price = parseFloat(propertyPrice) || 0;
-    const dp = parseFloat(downPayment) || 0;
-    const years = parseFloat(termYears) || 0;
-    const rate = parseFloat(markup) || 0;
+    const downAmount = (price * down) / 100;
+    const financed = price - downAmount;
+    const months = years * 12;
+    const sum = parseFloat(markupSum.replace(/\s/g, '').replace(',', '.')) || 0;
+    const deal = islamicDeal(financed, months, kind, kind === 'sum' ? Math.max(0, sum) : rate);
+    const conv = islamicDeal(financed, months, 'balance', convRate);
+    return { downAmount, financed, deal, conv, diff: conv.markup - deal.markup };
+  }, [price, down, years, kind, rate, markupSum, convRate]);
 
-    if (price <= 0 || years <= 0) return null;
-
-    const downAmount = price * dp / 100;
-    const financedAmount = price - downAmount;
-
-    // Мурабаха: фиксированная наценка за весь срок
-    // Общая сумма к возврату = financedAmount × (1 + rate/100 × years)
-    // Равные ежемесячные платежи
-    let totalToPay = 0;
-    let monthlyPayment = 0;
-    let overpayment = 0;
-
-    if (product === 'murabaha') {
-      // Простая наценка (простой процент на общий срок)
-      const totalMarkup = financedAmount * (rate / 100) * years;
-      totalToPay = financedAmount + totalMarkup;
-      monthlyPayment = totalToPay / (years * 12);
-      overpayment = totalMarkup;
-    } else {
-      // Иджара — как аннуитетный платёж
-      const monthlyRate = rate / 100 / 12;
-      const n = years * 12;
-      monthlyPayment = financedAmount * monthlyRate / (1 - Math.pow(1 + monthlyRate, -n));
-      totalToPay = monthlyPayment * n;
-      overpayment = totalToPay - financedAmount;
-    }
-
-    // Сравнение с обычной ипотекой: рынок вторички 2026 ~20-22% номинал
-    // (сверено 07.2026, см. mortgage-specialized). Берём 21%.
-    const conventionalRate = 21;
-    const convMonthlyRate = conventionalRate / 100 / 12;
-    const convN = years * 12;
-    const convMonthly = financedAmount * convMonthlyRate / (1 - Math.pow(1 + convMonthlyRate, -convN));
-    const convTotal = convMonthly * convN;
-    const convOverpayment = convTotal - financedAmount;
-
-    // Коэффициент удорожания — общая наценка в % от финансируемой суммы
-    // (при плоской наценке 12% за 15 лет — 180%).
-    const markupCoefficient = financedAmount > 0 ? (overpayment / financedAmount) * 100 : 0;
-
-    // «Эффективная ставка ДЛЯ СРАВНЕНИЯ» — НЕ ГЭСВ (правила расчёта ГЭСВ, постановление АРРФР № 44,
-    // V2600038333, исламские банки исключают; «исламские окна» универсальных банков — нет). Считаем IRR
-    // равных ежемесячных платежей: для мурабахи (плоская наценка) эффективная
-    // ставка ~1,7× плоской (7% плоских ≈ 12% эффективных); прежняя формула
-    // (totalToPay/financed)^(1/срок) занижала её ниже самой наценки.
-    const nPay = years * 12;
-    const npvAt = (i: number): number => {
-      let v = financedAmount;
-      for (let k = 1; k <= nPay; k++) v -= monthlyPayment / Math.pow(1 + i, k);
-      return v;
-    };
-    let lo = 0, hi = 1;
-    for (let it = 0; it < 60; it++) {
-      const mid = (lo + hi) / 2;
-      if (npvAt(mid) < 0) lo = mid; else hi = mid;
-    }
-    const monthlyIrr = (lo + hi) / 2;
-    const effectiveRate = (Math.pow(1 + monthlyIrr, 12) - 1) * 100;
-
-    return {
-      downAmount: Math.round(downAmount),
-      financedAmount: Math.round(financedAmount),
-      monthlyPayment: Math.round(monthlyPayment),
-      totalToPay: Math.round(totalToPay + downAmount),
-      overpayment: Math.round(overpayment),
-      markupCoefficient: markupCoefficient.toFixed(0),
-      totalWithDown: Math.round(totalToPay + downAmount),
-      effectiveRate: formatFixed(effectiveRate, 2),
-      conventionalRate,
-      convMonthly: Math.round(convMonthly),
-      convOverpayment: Math.round(convOverpayment),
-      savingsVsConv: Math.round(convOverpayment - overpayment),
-    };
-  }, [product, propertyPrice, downPayment, termYears, markup]);
-
-  const formatNumber = (n: number) => n.toLocaleString('ru-KZ') + ' ₸';
+  const { deal, conv, diff } = results;
+  const markupLabel = tr(product === 'murabaha' ? 'markupTotal' : 'rentTotal');
+  const row = (label: string, value: string, strong = false) => (
+    <div className="bg-gray-50 rounded-lg p-3 flex justify-between gap-3">
+      <span>{label}</span>
+      <span className={`text-right whitespace-nowrap ${strong ? 'font-bold' : 'font-semibold'}`}>{value}</span>
+    </div>
+  );
+  const productButton = (id: Product) => (
+    <button
+      type="button"
+      onClick={() => setProduct(id)}
+      aria-pressed={product === id}
+      className={`w-full p-3 rounded-lg border text-left ${product === id ? 'bg-green-50 border-green-500' : 'bg-white border-gray-300'}`}
+    >
+      <div className="font-medium">{tr(id)}</div>
+      <div className="text-xs text-gray-600">{tr(`${id}Hint`)}</div>
+    </button>
+  );
 
   return (
     <div className="max-w-4xl mx-auto">
       <QuickAnswer calculatorId="islamic-mortgage" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-green-700 to-emerald-800 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-green-700 to-emerald-800 rounded-lg flex items-center justify-center flex-shrink-0">
           <Home className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('islamic-mortgage.title')}</h1>
-          <p className="text-gray-600">{t('islamic-mortgage.subtitle')}</p>
+          <h1 className="text-2xl font-bold text-gray-900">{tr('title')}</h1>
+          <p className="text-gray-600">{tr('subtitle')}</p>
         </div>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
-          <h2 className="text-xl font-semibold">{t('islamic-mortgage.parameters')}</h2>
+          <h2 className="text-xl font-semibold">{tr('parameters')}</h2>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('islamic-mortgage.product')}</label>
+            <div className="block text-sm font-medium text-gray-700 mb-2">{tr('product')}</div>
             <div className="space-y-2">
-              <button onClick={() => setProduct('murabaha')}
-                className={`w-full p-3 rounded-lg border text-left ${product === 'murabaha' ? 'bg-green-50 border-green-500' : 'bg-white border-gray-300'}`}>
-                <div className="font-medium">{t('islamic-mortgage.murabaha')}</div>
-                <div className="text-xs text-gray-500">{t('islamic-mortgage.murabahaHint')}</div>
-              </button>
-              <button onClick={() => setProduct('ijara')}
-                className={`w-full p-3 rounded-lg border text-left ${product === 'ijara' ? 'bg-green-50 border-green-500' : 'bg-white border-gray-300'}`}>
-                <div className="font-medium">{t('islamic-mortgage.ijara')}</div>
-                <div className="text-xs text-gray-500">{t('islamic-mortgage.ijaraHint')}</div>
-              </button>
+              {productButton('murabaha')}
+              {productButton('ijara')}
             </div>
           </div>
 
-          <RangeSlider label={t('islamic-mortgage.propertyPrice')} value={parseFloat(propertyPrice) || 0}
-            onChange={v => setPropertyPrice(String(v))} min={5000000} max={200000000} step={500000} formatValue={formatNumber} />
-          <RangeSlider label={t('islamic-mortgage.downPayment')} value={parseFloat(downPayment) || 0}
-            onChange={v => setDownPayment(String(v))} min={20} max={70} step={5} formatValue={v => `${v}%`} />
-          <RangeSlider label={t('islamic-mortgage.term')} value={parseFloat(termYears) || 0}
-            onChange={v => setTermYears(String(v))} min={3} max={15} step={1} formatValue={v => `${v} ${pluralize(i18n.language, v, 'год', 'года', 'лет')}`} />
-          <RangeSlider label={t(product === 'murabaha' ? 'islamic-mortgage.markupFlat' : 'islamic-mortgage.rentRate')} value={parseFloat(markup) || 0}
-            onChange={v => setMarkup(String(v))} min={5} max={18} step={0.5} formatValue={v => `${v}%`} />
+          <RangeSlider label={tr('propertyPrice')} value={price} onChange={setPrice}
+            min={5000000} max={200000000} step={500000} formatValue={formatTenge} />
+          <RangeSlider label={tr('downPayment')} value={down} onChange={setDown}
+            min={0} max={80} step={5} formatValue={(v) => `${v}%`} />
+          <RangeSlider label={tr('term')} value={years} onChange={setYears}
+            min={1} max={20} step={1} formatValue={(v) => `${v} ${pluralize(i18n.language, v, 'год', 'года', 'лет')}`} />
 
-          <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-xs text-green-900">
-            🕌 {t('islamic-mortgage.shariaNote')}
-          </div>
+          {product === 'murabaha' && (
+            <div>
+              <label htmlFor="im-kind" className="block text-sm font-medium text-gray-700 mb-2">{tr('markupKind')}</label>
+              <select id="im-kind" value={markupKind} onChange={(e) => setMarkupKind(e.target.value as MarkupKind)}
+                className="w-full px-3 py-3 border border-gray-300 rounded-lg bg-white">
+                {KINDS.map((k) => <option key={k} value={k}>{tr(`kinds.${k}`)}</option>)}
+              </select>
+            </div>
+          )}
+
+          {kind === 'sum' ? (
+            <div>
+              <label htmlFor="im-sum" className="block text-sm font-medium text-gray-700 mb-2">{tr('markupSum')}</label>
+              <input id="im-sum" type="text" inputMode="numeric" value={markupSum} onChange={(e) => setMarkupSum(e.target.value)}
+                className="w-full px-3 py-3 border border-gray-300 rounded-lg" />
+              <p className="text-xs text-gray-600 mt-1">{tr('markupSumHint')}</p>
+            </div>
+          ) : (
+            <RangeSlider label={tr(product === 'ijara' ? 'rentRate' : kind === 'flat' ? 'markupFlat' : 'markupBalance')} value={rate} onChange={setRate}
+              min={0} max={40} step={0.5} formatValue={(v) => `${v}%`} />
+          )}
+
+          <RangeSlider label={tr('convRate')} value={convRate} onChange={setConvRate}
+            min={2} max={30} step={0.5} formatValue={(v) => `${v}%`} color="#2563eb" />
+
+          <p className="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-900">{tr('shariaNote')}</p>
         </div>
 
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
-          <h2 className="text-xl font-semibold">{t('islamic-mortgage.resultsTitle')}</h2>
+          <h2 className="text-xl font-semibold">{tr('resultsTitle')}</h2>
 
-          {results && (
-            <>
-              <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-6 border-2 border-green-300">
-                <div className="text-sm text-gray-600">{t('islamic-mortgage.monthlyPayment')}</div>
-                <div className="text-4xl font-bold text-green-700">{formatNumber(results.monthlyPayment)}</div>
-                <div className="text-xs text-gray-500 mt-1">
-                  {t('islamic-mortgage.effectiveRate')}: ~{results.effectiveRate.replace('.', ',')}%
-                  <span className="block text-gray-400">{t('islamic-mortgage.effectiveRateNote')}</span>
-                </div>
-              </div>
+          <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-6 border-2 border-green-300">
+            <div className="text-sm text-gray-600">{tr('monthlyPayment')}</div>
+            <div className="text-3xl sm:text-4xl font-bold text-green-700">{formatTenge(deal.monthly)}</div>
+            <div className="text-sm text-gray-600 mt-1">{tr('effectiveRate')}: {formatPct(deal.effective)}</div>
+            <div className="text-xs text-gray-600">{tr('effectiveRateNote')}</div>
+          </div>
 
-              <div className="space-y-2 text-sm">
-                <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
-                  <span>{t('islamic-mortgage.downAmount')}</span>
-                  <span className="font-semibold">{formatNumber(results.downAmount)}</span>
-                </div>
-                <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
-                  <span>{t('islamic-mortgage.financed')}</span>
-                  <span className="font-semibold">{formatNumber(results.financedAmount)}</span>
-                </div>
-                <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
-                  <span>{t('islamic-mortgage.markupTotal')}</span>
-                  <span className="font-semibold text-amber-700">{formatNumber(results.overpayment)}</span>
-                </div>
-                <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
-                  <span>{t('islamic-mortgage.markupCoefficient')}</span>
-                  <span className="font-semibold text-amber-700">{results.markupCoefficient}%</span>
-                </div>
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 flex justify-between">
-                  <span>{t('islamic-mortgage.totalWithDown')}</span>
-                  <span className="font-bold">{formatNumber(results.totalWithDown)}</span>
-                </div>
-              </div>
+          <div className="space-y-2 text-sm">
+            {row(tr('downAmount'), formatTenge(results.downAmount))}
+            {row(tr('financed'), formatTenge(results.financed))}
+            {row(markupLabel, formatTenge(deal.markup))}
+            {row(tr('totalWithDown'), formatTenge(deal.total + results.downAmount), true)}
+          </div>
 
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <div className="text-sm font-medium text-blue-900 mb-2">{t('islamic-mortgage.comparison')}</div>
-                <div className="text-xs space-y-1 text-blue-800">
-                  <div>{t('islamic-mortgage.conventional')} ({results.conventionalRate}%): {formatNumber(results.convMonthly)}/{t('islamic-mortgage.perMonthShort')}</div>
-                  <div>{t('islamic-mortgage.convOverpayment')}: {formatNumber(results.convOverpayment)}</div>
-                  <div className={`font-semibold ${results.savingsVsConv > 0 ? 'text-green-700' : 'text-red-700'}`}>
-                    {results.savingsVsConv > 0 ? t('islamic-mortgage.savings') : t('islamic-mortgage.extra')}: {formatNumber(Math.abs(results.savingsVsConv))}
-                  </div>
-                </div>
-              </div>
+          <div className="border border-gray-200 rounded-lg p-4 text-sm">
+            <h3 className="font-medium text-gray-900 mb-2">{tr('sameDeal')}</h3>
+            <div className="flex justify-between gap-3"><span>{tr('kinds.flat')}</span><span className="font-semibold">{formatPct(deal.flatPct)}</span></div>
+            <div className="flex justify-between gap-3 mt-1"><span>{tr('kinds.balance')}</span><span className="font-semibold">{formatPct(deal.balancePct)}</span></div>
+          </div>
 
-              <div className="bg-gray-50 rounded-lg p-3 text-xs text-gray-700">
-                🏦 {t('islamic-mortgage.banksNote')}
-              </div>
-            </>
-          )}
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-900 space-y-1">
+            <h3 className="font-medium mb-2">{tr('comparison', { rate: formatFixed(convRate, convRate % 1 === 0 ? 0 : 1) })}</h3>
+            <div className="flex justify-between gap-3"><span>{tr('convPayment')}</span><span className="font-semibold text-right whitespace-nowrap">{formatTenge(conv.monthly)}</span></div>
+            <div className="flex justify-between gap-3"><span>{tr('convOverpayment')}</span><span className="font-semibold text-right whitespace-nowrap">{formatTenge(conv.markup)}</span></div>
+            <div className={`flex justify-between gap-3 font-semibold ${diff >= 0 ? 'text-green-800' : 'text-red-800'}`}>
+              <span>{tr(diff >= 0 ? 'cheaper' : 'dearer')}</span><span className="text-right whitespace-nowrap">{formatTenge(Math.abs(diff))}</span>
+            </div>
+            <p className="pt-1">{tr('breakEven', { rate: formatFixed(conv.flatPct, 1) })}</p>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-700">
+            <Info className="w-4 h-4 inline mr-1" />
+            {tr('banksNote')}
+          </div>
         </div>
       </div>
 
-      {results && (
-        <div className="mt-8">
-          <ExportButtons
-            data={{
-              title: t('islamic-mortgage.title'),
-              subtitle: t(`islamic-mortgage.${product}`),
-              sections: [{ title: t('islamic-mortgage.resultsTitle'), data: [
-                { label: t('islamic-mortgage.monthlyPayment'), value: formatNumber(results.monthlyPayment) },
-                { label: t('islamic-mortgage.markupTotal'), value: formatNumber(results.overpayment) },
-                { label: t('islamic-mortgage.totalWithDown'), value: formatNumber(results.totalWithDown) },
-              ]}],
-              footer: 'Calk.kz'
-            }}
-            filename="islamic-mortgage"
-          />
-        </div>
-      )}
+      <div className="mt-8">
+        <ExportButtons
+          data={{
+            title: tr('title'),
+            subtitle: tr(product),
+            sections: [{ title: tr('resultsTitle'), data: [
+              { label: tr('monthlyPayment'), value: formatTenge(deal.monthly) },
+              { label: tr('effectiveRate'), value: formatPct(deal.effective) },
+              { label: tr('financed'), value: formatTenge(results.financed) },
+              { label: markupLabel, value: formatTenge(deal.markup) },
+              { label: tr('totalWithDown'), value: formatTenge(deal.total + results.downAmount) },
+              { label: tr('convOverpayment'), value: formatTenge(conv.markup) },
+            ]}],
+            footer: 'Calk.kz'
+          }}
+          filename="islamic-mortgage"
+        />
+      </div>
 
+      <NextSteps calculatorId="islamic-mortgage" />
+      <PageGuide guide={islamicMortgageGuide} />
       <LegalDisclaimer type="finance" />
       <ExpertBlock />
       <CalculatorExamples calculatorId="islamic-mortgage" />
       <MethodologySection calculatorId="islamic-mortgage" />
-      <FAQSection items={[
-        { question: t('islamic-mortgage.faq.q1'), answer: t('islamic-mortgage.faq.a1') },
-        { question: t('islamic-mortgage.faq.q2'), answer: t('islamic-mortgage.faq.a2') },
-        { question: t('islamic-mortgage.faq.q3'), answer: t('islamic-mortgage.faq.a3') },
-        { question: t('islamic-mortgage.faq.q4'), answer: t('islamic-mortgage.faq.a4') },
-        { question: t('islamic-mortgage.faq.q5'), answer: t('islamic-mortgage.faq.a5') },
-      ]} 
-          sources={getSources('islamic-mortgage')}
-        />
-      <EmbedWidget calculatorId="islamic-mortgage" calculatorTitle={t('islamic-mortgage.title')} />
+      <FAQSection
+        items={[1, 2, 3, 4, 5, 6, 7].map((n) => ({ question: tr(`faq.q${n}`), answer: tr(`faq.a${n}`) }))}
+        sources={getSources('islamic-mortgage')}
+      />
+      <EmbedWidget calculatorId="islamic-mortgage" calculatorTitle={tr('title')} />
       <LastUpdated calculatorId="islamic-mortgage" />
     </div>
   );
