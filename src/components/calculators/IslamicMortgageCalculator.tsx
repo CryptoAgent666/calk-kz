@@ -32,6 +32,8 @@ const DEFAULT_SUM = Math.round(DEAL.price * (1 - DEAL.down / 100) * (DEAL.markup
 
 const formatTenge = (n: number) => `${Math.round(n).toLocaleString(NUMBER_LOCALE)}\u00A0₸`;
 const formatPct = (n: number) => `${formatFixed(n, 1)}%`;
+/** 15 → «15%», 12.5 → «12,5%» */
+const formatRate = (n: number) => `${formatFixed(n, n % 1 === 0 ? 0 : 1)}%`;
 
 export default function IslamicMortgageCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -128,11 +130,11 @@ export default function IslamicMortgageCalculator() {
             </div>
           ) : (
             <RangeSlider label={tr(product === 'ijara' ? 'rentRate' : kind === 'flat' ? 'markupFlat' : 'markupBalance')} value={rate} onChange={setRate}
-              min={0} max={40} step={0.5} formatValue={(v) => `${v}%`} />
+              min={0} max={40} step={0.5} formatValue={(v) => formatRate(v)} />
           )}
 
           <RangeSlider label={tr('convRate')} value={convRate} onChange={setConvRate}
-            min={2} max={30} step={0.5} formatValue={(v) => `${v}%`} color="#2563eb" />
+            min={2} max={30} step={0.5} formatValue={(v) => formatRate(v)} color="#2563eb" />
 
           <p className="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-900">{tr('shariaNote')}</p>
         </div>
