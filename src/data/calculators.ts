@@ -1184,7 +1184,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'apartment-valuation',
         title: 'Оценка стоимости квартиры',
-        description: 'Оценка квартиры по средним ценам БНС с учётом района, материала, года дома и ремонта',
+        description: 'Рыночная цена квартиры в 20 городах Казахстана: по району, дому и ремонту или по похожим объявлениям',
         category: 'real-estate',
         icon: 'Home',
         component: React.lazy(() => import('../components/calculators/ApartmentValuationCalculator'))

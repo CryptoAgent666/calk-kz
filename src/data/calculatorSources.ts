@@ -441,8 +441,8 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'Krisha.kz — рынок недвижимости', url: 'https://krisha.kz/' },
   ],
   'apartment-valuation': [
-    STAT,
-    { title: 'Krisha.kz — рынок недвижимости', url: 'https://krisha.kz/' },
+    { title: 'Крыша — цены на квартиры за 2026 год', url: 'https://krisha.kz/content/articles/2026/na-skolko-podorozhali-kvartiry-za-2026-god' },
+    { title: 'Нацбанк РК — детерминанты цен на рынке недвижимости (№ 2026-04)', url: 'https://nationalbank.kz/file/download/122080' },
     { title: 'Закон РК «Об оценочной деятельности»', url: 'https://adilet.zan.kz/rus/docs/Z1800000133' },
   ],
   'cost-of-living': [STAT, { title: 'Krisha.kz — рынок недвижимости', url: 'https://krisha.kz/' }],
