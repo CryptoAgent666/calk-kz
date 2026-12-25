@@ -400,8 +400,8 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   ],
   'body-fat': [
     { title: 'U.S. Navy Body Composition (DTIC ADA143890)', url: 'https://apps.dtic.mil/sti/citations/ADA143890' },
-    { title: 'NCBI StatPearls — Body Composition', url: 'https://www.ncbi.nlm.nih.gov/books/NBK547708/' },
-    { title: 'ACE Fitness — Percent Body Fat', url: 'https://www.acefitness.org/resources/everyone/tools-calculators/percent-body-fat-calculator/' },
+    { title: 'Body fat equations vs DXA (Int J Obes, 2025)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11999870/' },
+    { title: 'ACE — Body Fat Percentage Averages', url: 'https://www.acefitness.org/about-ace/press-room/in-the-news/8602/body-fat-percentage-charting-averages-in-men-and-women-very-well-health/' },
   ],
   'sleep': [
     { title: 'NSF Hirshkowitz 2015 — Sleep Time Duration', url: 'https://pubmed.ncbi.nlm.nih.gov/29073412/' },
