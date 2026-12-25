@@ -99,8 +99,8 @@ export const calculatorCategories: CalculatorCategory[] = [
       },
       {
         id: 'property-sale-tax',
-        title: 'Налог при продаже имущества',
-        description: 'ИПН 10% с прироста стоимости при продаже недвижимости и авто',
+        title: 'Налог с продажи квартиры, дома, авто',
+        description: 'ИПН 10% с разницы между ценой продажи и покупки: сроки владения, ДДУ, дата без налога',
         category: 'tax',
         icon: 'Home',
         component: React.lazy(() => import('../components/calculators/PropertySaleTaxCalculator'))

@@ -33,7 +33,7 @@ Calk.kz — платформа с онлайн-калькуляторами, о�
 - /calculator/casino-winnings-tax/ — Калькулятор налогов на выигрыш в казино
 - /calculator/corporate-income-tax/ — КПН для ТОО
 - /calculator/crypto-tax/ — Налог на криптовалюту
-- /calculator/property-sale-tax/ — Налог при продаже имущества
+- /calculator/property-sale-tax/ — Налог с продажи квартиры, дома, авто
 - /calculator/rental-income-tax/ — Налог с аренды
 - /calculator/universal-declaration/ — Всеобщее декларирование (ФНО 250/270)
 - /calculator/unified-payment/ — Единый платёж с ФОТ

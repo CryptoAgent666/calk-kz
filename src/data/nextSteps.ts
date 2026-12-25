@@ -197,6 +197,11 @@ export const NEXT_STEPS: Record<string, NextStep[]> = {
     { id: 'tax-deductions', ru: 'Налоговые вычеты по ИПН', kk: 'ЖТС бойынша салық шегерімдері' },
     reverseNext,
   ],
+  'property-sale-tax': [
+    { id: 'apartment-valuation', ru: 'Сколько стоит квартира в вашем районе', kk: 'Ауданыңызда пәтер қанша тұрады' },
+    { id: 'notary', ru: 'Сколько взять с собой к нотариусу', kk: 'Нотариусқа қанша төлеу керек' },
+    { id: 'property-tax', ru: 'Налог на имущество за год', kk: 'Жылдық мүлік салығы' },
+  ],
   'apartment-valuation': [
     { id: 'fair-rental-price', ru: 'За сколько сдать эту квартиру', kk: 'Бұл пәтерді қаншаға жалға беруге болады' },
     { id: 'property-sale-tax', ru: 'Налог при продаже квартиры', kk: 'Пәтерді сатқандағы салық' },
