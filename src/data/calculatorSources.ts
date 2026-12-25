@@ -364,7 +364,9 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'ГК РК (Особенная часть), раздел 6 — наследственное право', url: 'https://adilet.zan.kz/rus/docs/K990000409_' },
   ],
   'hajj': [
+    { title: 'Министерство хаджа и умры Саудовской Аравии', url: 'https://haj.gov.sa/en/Media-Center/Ministry-News/2026/Ministry-of-Hajj-and-Umrah-Announces-the-Umrah-Season-Calendar-for-1448-AH' },
     { title: 'Духовное управление мусульман Казахстана', url: 'https://www.muftyat.kz/' },
+    { title: 'Закон РК «О туристской деятельности» (adilet.zan.kz)', url: 'https://adilet.zan.kz/rus/docs/Z010000211_' },
   ],
   'islamic-mortgage': [
     { title: 'Закон РК «О банках и банковской деятельности» № 258-VIII, глава 7', url: 'https://adilet.zan.kz/rus/docs/Z2600000258' },
@@ -544,6 +546,8 @@ const SOURCE_TITLE_KK: Record<string, string> = {
   "ДУМК": "ҚМДБ",
   "ДУМК — наследство по шариату": "ҚМДБ — шариғат бойынша мұра",
   "Хадж-комитет ДУМК": "ҚМДБ Қажылық комитеті",
+  "Министерство хаджа и умры Саудовской Аравии": "Сауд Арабиясының Қажылық және умра министрлігі",
+  "Закон РК «О туристской деятельности» (adilet.zan.kz)": "«Туристік қызмет туралы» ҚР Заңы (adilet.zan.kz)",
   "Григорианский календарь — правила": "Григориан күнтізбесі — ережелер",
   "Закон РК «О праздниках в Республике Казахстан» (adilet.zan.kz)": "«Қазақстан Республикасындағы мерекелер туралы» Заң (adilet.zan.kz)",
   "Национальный центр тестирования": "Ұлттық тестілеу орталығы",

@@ -991,7 +991,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'hajj',
         title: 'Калькулятор стоимости Хаджа и Умры',
-        description: 'Расчёт расходов: 3 пакета (эконом / стандарт / люкс), визы, страховка, курбан в Мекке',
+        description: 'Сколько стоит умра и хадж в тенге: туры по классам, прививка, курбан, сколько откладывать в месяц',
         category: 'religious',
         icon: 'MapPin',
         component: React.lazy(() => import('../components/calculators/HajjCalculator'))

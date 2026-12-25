@@ -13,6 +13,7 @@ import calculatorsKk from './locales/kk/calculators.json';
 import legalKk from './locales/kk/legal.json';
 import seoKk from './locales/kk/seo.json';
 import { fuelVars } from '../data/fuelVars';
+import { pilgrimageVars } from '../data/pilgrimagePrices';
 import { formatMrpNumber, MRP_BY_YEAR, MRP_CURRENT_YEAR } from '../data/mrpRates';
 
 const resources = {
@@ -67,6 +68,7 @@ i18n
       // поэтому всё, что стоит в ответах FAQ, должно быть здесь.
       defaultVariables: {
         ...fuelVars, // цены топлива {{fuel92}} и др. — из data/fuelPrices.ts
+        ...pilgrimageVars, // цены умры и хаджа {{umraFrom}} и др. — из data/pilgrimagePrices.ts
         deduction: `${formatMrpNumber(30 * MRP_BY_YEAR[MRP_CURRENT_YEAR])} ₸`, // ИПН: базовый вычет 30 МРП
       },
     },

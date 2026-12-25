@@ -7,6 +7,7 @@
  */
 
 import { fuelVars as V } from './fuelVars';
+import { pilgrimageVars as P } from './pilgrimagePrices';
 
 export interface Example {
   title: string;
@@ -1684,32 +1685,32 @@ const E: Record<string, { ru: Example[]; kk?: Example[] }> = {
   },
   'hajj': {
     ru: [
-      { title: 'Хадж эконом-пакет',
-        scenario: 'Самый дешёвый тур на хадж 2027, отель 3*, с курбаном.',
-        result: '~3,2 млн ₸',
-        details: ['Пакет $6 500 × 456 ₸ = 2 964 000 ₸', '+ курбан $190, страховка $30, расходы на месте $300', 'Итого $7 020 × 456 ₸ ≈ 3 201 000 ₸'] },
-      { title: 'Хадж стандарт',
-        scenario: 'Тур по средней цене 2027 года, отель 4*, гид, с курбаном.',
-        result: '~3,7 млн ₸',
-        details: ['Пакет $7 500 × 456 ₸ = 3 420 000 ₸', '+ $520 курбана, страховки и расходов', 'Итого $8 020 ≈ 3 657 000 ₸'] },
-      { title: 'VIP хадж',
-        scenario: 'Отель 5* у Харама, индивидуальный сервис.',
-        result: '~5,7 млн ₸',
-        details: ['Пакет $12 000 × 456 ₸ = 5 472 000 ₸', '+ $520 курбана, страховки и расходов', 'Итого $12 520 ≈ 5 709 000 ₸'] },
+      { title: 'Умра, один человек',
+        scenario: 'Тур «Стандарт»: отель 4★ или ближе к Хараму.',
+        result: `${P.umraStdTotal} ₸`,
+        details: [`Тур $${P.umraStdUsd} × ${P.tripRate} ₸ = ${P.umraStdTour} ₸`, `+ прививка ${P.tripVaccine} ₸ и $${P.tripPocketUsd} с собой (${P.tripPocketKzt} ₸)`] },
+      { title: 'Умра на двоих, эконом',
+        scenario: 'Супруги, номер на четверых, поездка через год.',
+        result: `${P.umraEcoTotal2} ₸`,
+        details: [`Два тура — ${P.umraEcoTour2} ₸`, `+ прививки и деньги с собой на двоих`, `Откладывать ${P.umraEcoMonthly2} ₸ в месяц`] },
+      { title: 'Хадж 2027, самый дешёвый тур',
+        scenario: 'Один человек, с курбаном в Мекке.',
+        result: `${P.hajjMinTotal} ₸`,
+        details: [`Тур $${P.hajjMinUsd} × ${P.tripRate} ₸ = ${P.hajjMinTour} ₸`, `+ курбан ${P.tripKurbanSar} риалов (${P.tripKurbanKzt} ₸)`, `+ прививка ${P.tripVaccine} ₸ и ${P.tripPocketKzt} ₸ с собой`] },
     ],
     kk: [
-      { title: 'Қажылық эконом-пакет',
-        scenario: '2027 жылғы қажылыққа ең арзан тур, 3* қонақ үй, құрбандықпен.',
-        result: '~3,2 млн ₸',
-        details: ['$6 500 пакет × 456 ₸ = 2 964 000 ₸', '+ құрбандық $190, сақтандыру $30, жергілікті шығын $300', 'Барлығы $7 020 × 456 ₸ ≈ 3 201 000 ₸'] },
-      { title: 'Қажылық стандарт',
-        scenario: '2027 жылғы орташа бағадағы тур, 4* қонақ үй, гид, құрбандықпен.',
-        result: '~3,7 млн ₸',
-        details: ['$7 500 пакет × 456 ₸ = 3 420 000 ₸', '+ құрбандық, сақтандыру және шығын $520', 'Барлығы $8 020 ≈ 3 657 000 ₸'] },
-      { title: 'VIP қажылық',
-        scenario: 'Харам жанындағы 5* қонақ үй, жеке қызмет.',
-        result: '~5,7 млн ₸',
-        details: ['$12 000 пакет × 456 ₸ = 5 472 000 ₸', '+ құрбандық, сақтандыру және шығын $520', 'Барлығы $12 520 ≈ 5 709 000 ₸'] },
+      { title: 'Умра, бір адам',
+        scenario: '«Стандарт» тур: 4★ қонақүй немесе Харамға жақынырақ.',
+        result: `${P.umraStdTotal} ₸`,
+        details: [`Тур $${P.umraStdUsd} × ${P.tripRate} ₸ = ${P.umraStdTour} ₸`, `+ екпе ${P.tripVaccine} ₸ және өзіңізбен бірге $${P.tripPocketUsd} (${P.tripPocketKzt} ₸)`] },
+      { title: 'Екі адамға умра, эконом',
+        scenario: 'Ерлі-зайыптылар, 4 орынды бөлме, сапар бір жылдан кейін.',
+        result: `${P.umraEcoTotal2} ₸`,
+        details: [`Екі тур — ${P.umraEcoTour2} ₸`, `+ екі адамға екпе және өзіңізбен бірге ақша`, `Айына ${P.umraEcoMonthly2} ₸ жинау керек`] },
+      { title: '2027 жылғы қажылық, ең арзан тур',
+        scenario: 'Бір адам, Меккеде құрбандықпен.',
+        result: `${P.hajjMinTotal} ₸`,
+        details: [`Тур $${P.hajjMinUsd} × ${P.tripRate} ₸ = ${P.hajjMinTour} ₸`, `+ құрбандық ${P.tripKurbanSar} риял (${P.tripKurbanKzt} ₸)`, `+ екпе ${P.tripVaccine} ₸ және өзіңізбен бірге ${P.tripPocketKzt} ₸`] },
     ],
   },
   'ramadan-sadaqah': {
