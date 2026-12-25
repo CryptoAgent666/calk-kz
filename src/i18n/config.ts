@@ -13,6 +13,7 @@ import calculatorsKk from './locales/kk/calculators.json';
 import legalKk from './locales/kk/legal.json';
 import seoKk from './locales/kk/seo.json';
 import { fuelVars } from '../data/fuelVars';
+import { formatMrpNumber, MRP_BY_YEAR, MRP_CURRENT_YEAR } from '../data/mrpRates';
 
 const resources = {
   ru: {
@@ -62,8 +63,12 @@ i18n
 
     interpolation: {
       escapeValue: false,
-      // Цены топлива в текстах: {{fuel92}} и др. — из data/fuelPrices.ts
-      defaultVariables: { ...fuelVars },
+      // Значения по умолчанию для текстов. FAQ-разметка (structuredData.ts) переменных не передаёт,
+      // поэтому всё, что стоит в ответах FAQ, должно быть здесь.
+      defaultVariables: {
+        ...fuelVars, // цены топлива {{fuel92}} и др. — из data/fuelPrices.ts
+        deduction: `${formatMrpNumber(30 * MRP_BY_YEAR[MRP_CURRENT_YEAR])} ₸`, // ИПН: базовый вычет 30 МРП
+      },
     },
 
     react: {
