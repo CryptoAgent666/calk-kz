@@ -8180,6 +8180,47 @@
       "verify_method": "calkcheck-primary"
     },
     {
+      "key": "property_sale_exempt_years_ddu_contract",
+      "value": 3,
+      "unit": "years",
+      "law": "НК РК ст. 382 п. 5 пп. 2 и п. 6, ст. 391 п. 2–3 — жильё от застройщика и уступка права по ДДУ: срок от даты договора или покупки права",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [],
+      "status": "current",
+      "used_by": [
+        "PropertySaleTaxCalculator"
+      ],
+      "audit_status": "clean",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
+      "official_value": "3",
+      "verify_note": "Для готового жилья это второе основание («или») рядом с 2 годами от регистрации права. Разъяснения КГД в прессе часто называют только срок от регистрации.",
+      "reverified": "2026-12-26",
+      "verified_date": "2026-12-26",
+      "verify_method": "primary-text"
+    },
+    {
+      "key": "property_sale_transition_years",
+      "value": "право до 01.01.2026: 1 год; ДДУ до 01.01.2026: 2 года от договора",
+      "unit": "years",
+      "law": "НК РК ст. 841–843 — переходные сроки до 01.01.2028",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [],
+      "status": "current",
+      "used_by": [
+        "PropertySaleTaxCalculator"
+      ],
+      "audit_status": "clean",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
+      "official_value": "право до 01.01.2026: 1 год; ДДУ до 01.01.2026: 2 года от договора",
+      "verify_note": "Действует только для продаж до 31.12.2027 включительно.",
+      "changes_next_fy": "С 01.01.2028 — общие сроки: 2 года от регистрации, 3 года от ДДУ (в коде — TRANSITION_END в src/data/propertySaleTax.ts)",
+      "reverified": "2026-12-26",
+      "verified_date": "2026-12-26",
+      "verify_method": "primary-text"
+    },
+    {
       "key": "ipn_declaration_deadline_fno240",
       "value": "31.03",
       "unit": "date (DD.MM next year)",

@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Home, Calculator, TrendingUp, Info, FileText, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { AlertCircle, CalendarClock, CheckCircle2, FileText, Home, Info } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { EmbedWidget } from '../ui/EmbedWidget';
@@ -9,523 +9,326 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
-import { getSources } from '../../data/calculatorSources';
+import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
 import { QuickAnswer } from '../ui/QuickAnswer';
-import { NUMBER_LOCALE } from '../../utils/localeFormat';
-import { MRP } from '../../data/budgetConstants';
+import { getSources } from '../../data/calculatorSources';
+import { propertySaleTaxGuide } from '../../data/guides/property-sale-tax';
+import { BASE_DEDUCTION_MRP, budgetOf, DEAL, deadlines, freeFrom, LIMIT_MRP, saleTax, type SaleKind } from '../../data/propertySaleTax';
+import { pluralize } from '../../utils/pluralize';
+import { formatFixed, formatLongDate, NUMBER_LOCALE, toUiLang } from '../../utils/localeFormat';
 
-interface PropertyType {
-  id: string;
-  labelKey: string;
-  minOwnershipYears: number; // срок владения для освобождения (0 = всегда облагается). Недвижимость: 2 года, но до 01.01.2028 — 1 год, если право зарегистрировано до 01.01.2026 (переходные ст. 841–842 НК). ТС: 1 год.
-  transitional?: boolean; // действует ли переходный срок 1 год (ст. 842: жильё, дача, гараж, паркинг, кладовка, ЛПХ, земля под ИЖС/дачу/ЛПХ/гараж)
-  alwaysTaxable: boolean;
-}
+// Сроки, шкала и даты — в data/propertySaleTax.ts, общие с разбором.
+// Единственное жильё льготы не даёт: в НК-2026 важен только срок владения (ст. 382 п. 5).
+// Наследство — тоже: срок идёт с регистрации права наследника, меняется первоначальная стоимость (ст. 383 п. 5).
+
+type TypeId = 'apartment' | 'house' | 'dacha' | 'garage' | 'land' | 'car' | 'commercial' | 'assignment';
+type Origin = 'bought' | 'inherited' | 'gift' | 'built' | 'nodocs';
+
+const TYPES: Record<TypeId, { kind: SaleKind; label: string; ddu?: boolean; origins: Origin[] }> = {
+  apartment: { kind: 'home', label: 'typeApartment', ddu: true, origins: ['bought', 'inherited', 'gift', 'nodocs'] },
+  house: { kind: 'home', label: 'typeHouse', ddu: true, origins: ['bought', 'built', 'inherited', 'gift', 'nodocs'] },
+  dacha: { kind: 'home', label: 'typeDacha', origins: ['bought', 'built', 'inherited', 'gift', 'nodocs'] },
+  garage: { kind: 'home', label: 'typeGarage', ddu: true, origins: ['bought', 'built', 'inherited', 'gift', 'nodocs'] },
+  land: { kind: 'land', label: 'typeLand', origins: ['bought', 'inherited', 'gift', 'nodocs'] },
+  car: { kind: 'car', label: 'typeCar', origins: ['bought', 'inherited', 'gift'] },
+  commercial: { kind: 'commercial', label: 'typeCommercial', origins: ['bought', 'built', 'inherited', 'gift', 'nodocs'] },
+  assignment: { kind: 'assignment', label: 'typeAssignment', origins: ['bought'] },
+};
+const SOCIAL = [0, 882, 5000];
+
+const formatTenge = (n: number) => `${Math.round(n).toLocaleString(NUMBER_LOCALE)}\u00A0₸`;
+const inputClass = 'w-full px-4 py-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent';
 
 export default function PropertySaleTaxCalculator() {
-  const { t } = useTranslation('calculators');
+  const { t, i18n } = useTranslation('calculators');
+  const lang = toUiLang(i18n.language);
+  const tr = (key: string, options?: Record<string, unknown>) => t(`property-sale-tax.${key}`, options) as string;
 
-  const propertyTypes: PropertyType[] = [
-    // Недвижимость: 2 года для права, зарегистрированного после 01.01.2026; 1 год — если до (ст. 842).
-    // Раньше 2 года применялись ко всему, и квартира 2025 года покупки через 1,5 года «облагалась».
-    { id: 'apartment', labelKey: 'property-sale-tax.typeApartment', minOwnershipYears: 2, alwaysTaxable: false, transitional: true },
-    { id: 'house', labelKey: 'property-sale-tax.typeHouse', minOwnershipYears: 2, alwaysTaxable: false, transitional: true },
-    { id: 'land', labelKey: 'property-sale-tax.typeLand', minOwnershipYears: 2, alwaysTaxable: false, transitional: true },
-    { id: 'dacha', labelKey: 'property-sale-tax.typeDacha', minOwnershipYears: 2, alwaysTaxable: false, transitional: true },
-    { id: 'garage', labelKey: 'property-sale-tax.typeGarage', minOwnershipYears: 2, alwaysTaxable: false, transitional: true },
-    // ТС: срок владения остаётся 1 год (ст. 384 НК РК, изменение 2026 касается только недвижимости)
-    { id: 'car', labelKey: 'property-sale-tax.typeCar', minOwnershipYears: 1, alwaysTaxable: false },
-    { id: 'commercial', labelKey: 'property-sale-tax.typeCommercial', minOwnershipYears: 0, alwaysTaxable: true },
-  ];
+  const [typeId, setTypeId] = useState<TypeId>('apartment');
+  const [originChoice, setOrigin] = useState<Origin>('bought');
+  const [salePrice, setSalePrice] = useState(String(DEAL.sale));
+  const [purchasePrice, setPurchasePrice] = useState(String(DEAL.purchase));
+  const [registered, setRegistered] = useState<string>(DEAL.registered);
+  const [sold, setSold] = useState<string>(DEAL.sold);
+  const [dduChoice, setDdu] = useState(false);
+  const [contract, setContract] = useState('');
+  const [salary, setSalary] = useState('');
+  const [ownBase, setOwnBase] = useState(false);
+  const [socialMrp, setSocialMrp] = useState(0);
 
-  const TAX_RATE = 0.10; // 10% ИПН
-  // Прогрессивная шкала ст. 363 пп. 1 НК РК: 15% с части годового дохода свыше
-  // 8 500 МРП. Порог — по совокупному доходу за год; здесь считаем по одной сделке.
-  const TAX_RATE_HIGH = 0.15;
-  const IPN_THRESHOLD = 8500 * MRP; // 2027: 39 890 500 ₸
+  const type = TYPES[typeId];
+  const origin = type.origins.includes(originChoice) ? originChoice : 'bought';
+  const ddu = Boolean(type.ddu) && origin === 'bought' && dduChoice;
+  const zeroCost = typeId === 'car' && origin === 'gift';
 
-  const [selectedType, setSelectedType] = useState<string>('apartment');
-  const [salePrice, setSalePrice] = useState<string>('25000000');
-  const [purchasePrice, setPurchasePrice] = useState<string>('20000000');
-  const [ownershipYears, setOwnershipYears] = useState<string>('0');
-  const [ownershipMonths, setOwnershipMonths] = useState<string>('8');
-  // Галочки «Единственное жильё» больше нет: такой льготы в НК-2026 нет (ст. 383 — только срок владения),
-  // а на расчёт она и раньше не влияла.
-  const [isInherited, setIsInherited] = useState<boolean>(false);
-  // Право собственности зарегистрировано до 01.01.2026 → переходный срок 1 год (ст. 842 НК).
-  const [registeredBefore2026, setRegisteredBefore2026] = useState<boolean>(false);
-  // Базовый вычет 30 МРП/мес (до 360 МРП/год) — в декларации 270.00, если работодатель его не применял
-  // (НК ст. 401 п. 2 пп. 2, ст. 403, ст. 409 п. 2, ст. 411 п. 1). Раньше налог брался со всего прироста.
-  const [selfBaseDeduction, setSelfBaseDeduction] = useState<boolean>(false);
-  const SELF_BASE_DEDUCTION_ANNUAL = 360 * MRP;
-
-  // Срок декларации о доходах и имуществе (ФНО 270.00) — 15 сентября следующего года
-  // (ст. 418 п. 1 НК РК); ФНО 240.00 с 01.01.2025 упразднена. Текстом, а не «15.09.{год+1}»
-  // от new Date(): с 1 января статика расходилась бы с клиентом, а год продажи не вводится.
-  const getDeclarationDeadline = (): string => t('property-sale-tax.deadlineText');
-
-  // Результаты считаются СИНХРОННО (useMemo ниже), а не через
-  // useState(нули) + useEffect: пререндер сохраняет страницу уже с числами, и
-  // если первый клиентский рендер отдаёт нули — гидратация падает (#418/#425).
-  const computeResults = () => {
-    const sale = parseFloat(salePrice) || 0;
-    const purchase = parseFloat(purchasePrice) || 0;
-    const years = parseFloat(ownershipYears) || 0;
-    const months = parseFloat(ownershipMonths) || 0;
-
-    const gain = sale - purchase;
-    const totalMonths = years * 12 + months;
-
-    const propertyType = propertyTypes.find((p) => p.id === selectedType);
-    const minYears = propertyType ? (propertyType.transitional && registeredBefore2026 ? 1 : propertyType.minOwnershipYears) : 0;
-    if (!propertyType || sale <= 0) {
-      return {
-        gain: 0,
-        isTaxable: false,
-        reasonKey: '',
-        tax: 0,
-        netProfit: 0,
-        effectiveRate: 0,
-        declarationDeadline: getDeclarationDeadline(),
-        recommendation: '',
-      };
-    }
-
-    let isTaxable = true;
-    let reasonKey = '';
-    let recommendation = '';
-
-    // 1. Если прироста нет — налог не платится
-    if (gain <= 0) {
-      isTaxable = false;
-      reasonKey = 'property-sale-tax.exemptNoGain';
-    }
-    // 2. Коммерческая недвижимость — всегда облагается (если есть прирост)
-    else if (propertyType.alwaysTaxable) {
-      isTaxable = true;
-      reasonKey = 'property-sale-tax.taxableCommercial';
-    }
-    // 3. Срок владения больше минимального — освобождение
-    else if (totalMonths >= minYears * 12) {
-      isTaxable = false;
-      reasonKey = 'property-sale-tax.exemptOwnershipPeriod';
-    }
-    // 4. Иначе — облагается
-    else {
-      isTaxable = true;
-      reasonKey = 'property-sale-tax.taxableShortOwnership';
-
-      // Рекомендация: если до окончания льготного срока владения осталось меньше 3 месяцев
-      const monthsLeft = minYears * 12 - totalMonths;
-      if (monthsLeft > 0 && monthsLeft <= 3) {
-        recommendation = 'property-sale-tax.recommendationWait';
-      }
-    }
-
-    // Наследство отдельной льготы не даёт: срок — с регистрации права наследника, цена приобретения —
-    // рыночная стоимость по оценке на дату возникновения права (ст. 383 п. 5 пп. 2, п. 9 пп. 1).
-    // Раньше галочка выводила причину «Освобождение: наследство».
-
-    const baseDeduction = isTaxable && selfBaseDeduction ? Math.min(SELF_BASE_DEDUCTION_ANNUAL, gain) : 0;
-    const taxBase = isTaxable ? gain - baseDeduction : 0;
-    const tax = isTaxable
-      ? Math.round(Math.min(taxBase, IPN_THRESHOLD) * TAX_RATE + Math.max(0, taxBase - IPN_THRESHOLD) * TAX_RATE_HIGH)
-      : 0;
-    const netProfit = sale - purchase - tax;
-    const effectiveRate = sale > 0 ? (tax / sale) * 100 : 0;
-
+  const results = useMemo(() => {
+    const amount = (s: string) => Math.max(0, parseFloat(s) || 0);
+    const soldYear = Number(sold.slice(0, 4)) || Number(DEAL.sold.slice(0, 4));
+    const sale = amount(salePrice);
+    const purchase = zeroCost ? 0 : amount(purchasePrice);
+    const gain = Math.max(0, sale - purchase);
+    const free = freeFrom(type.kind, registered, ddu || type.kind === 'assignment' ? contract : '', sold || DEAL.sold);
+    const exempt = gain > 0 && free !== null && (sold || DEAL.sold) >= free.date;
+    const calc = saleTax({ gain: exempt ? 0 : gain, year: soldYear, salary: amount(salary), ownBase, socialMrp });
     return {
-      gain: Math.round(gain),
-      isTaxable,
-      reasonKey,
-      tax,
-      baseDeduction: Math.round(baseDeduction),
-      taxBase: Math.round(taxBase),
-      netProfit: Math.round(netProfit),
-      effectiveRate: Number(effectiveRate.toFixed(2)),
-      declarationDeadline: getDeclarationDeadline(),
-      recommendation,
+      sale, purchase, gain, free, exempt, ...calc,
+      limit: LIMIT_MRP * budgetOf(soldYear).mrp,
+      baseDeduction: BASE_DEDUCTION_MRP * budgetOf(soldYear).mrp,
+      dates: deadlines(soldYear),
+      profit: sale - purchase - calc.tax,
+      share: sale > 0 ? (calc.tax / sale) * 100 : 0,
     };
-  };
+  }, [type.kind, zeroCost, ddu, salePrice, purchasePrice, registered, contract, sold, salary, ownBase, socialMrp]);
 
-  // Синхронный расчёт: значения готовы уже на ПЕРВОМ рендере, поэтому
-  // клиентская разметка совпадает с пререндеренной и гидратация проходит.
-  const results = useMemo(
-    computeResults,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectedType, salePrice, purchasePrice, ownershipYears, ownershipMonths, isInherited, registeredBefore2026, selfBaseDeduction]
+  const { free, gain, tax, exempt } = results;
+  const date = (d: string) => formatLongDate(d, lang);
+  const years = (n: number) => `${n} ${pluralize(i18n.language, n, 'год', 'года', 'лет')}`;
+  const taxable = gain > 0 && !exempt;
+
+  const reason = gain <= 0
+    ? tr('exemptNoGain')
+    : type.kind === 'commercial'
+      ? tr('taxableCommercial')
+      : !free
+        ? tr('datesMissing')
+        : exempt
+          ? tr('exemptOwnershipPeriod', { term: years(free.years), date: date(free.date) })
+          : tr('taxableShortOwnership', { term: years(free.years) });
+
+  const costKey = ddu || type.kind === 'assignment'
+    ? 'ddu'
+    : origin === 'built' && typeId !== 'house'
+      ? 'builtOther'
+      : origin === 'gift' && (typeId === 'land' || typeId === 'car')
+        ? (typeId === 'land' ? 'giftLand' : 'giftCar')
+        : origin === 'bought' && typeId === 'car'
+          ? 'boughtCar'
+          : origin;
+  const costLabel = tr(`cost.${zeroCost ? 'zero' : origin === 'bought' ? 'bought' : costKey}`);
+
+  const row = (label: string, value: string, hint?: string) => (
+    <div className="bg-gray-50 rounded-lg p-4 flex justify-between items-center gap-3">
+      <div>
+        <div className="text-sm text-gray-700">{label}</div>
+        {hint && <div className="text-xs text-gray-600">{hint}</div>}
+      </div>
+      <span className="text-lg font-bold text-gray-900 whitespace-nowrap">{value}</span>
+    </div>
+  );
+  const priceField = (id: string, label: string, value: string, set: (v: string) => void, hint?: string) => (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
+      <RangeSlider ariaLabel={label} value={parseFloat(value) || 0} onChange={(v) => set(String(v))}
+        min={0} max={200000000} step={100000} formatValue={formatTenge} color="#3b82f6" />
+      <input id={id} type="number" inputMode="numeric" min="0" value={value} onChange={(e) => set(e.target.value)}
+        className={`${inputClass} mt-3`} />
+      {hint && <p className="mt-1 text-xs text-gray-600">{hint}</p>}
+    </div>
+  );
+  const dateField = (id: string, label: string, value: string, set: (v: string) => void, hint?: string) => (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
+      <input id={id} type="date" value={value} onChange={(e) => set(e.target.value)} className={inputClass} />
+      {hint && <p className="mt-1 text-xs text-gray-600">{hint}</p>}
+    </div>
   );
 
-  const formatCurrency = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
-  };
-
-  const generateExportData = () => {
-    if (!salePrice || parseFloat(salePrice) === 0) return null;
-
-    const propertyType = propertyTypes.find((p) => p.id === selectedType);
-
-    return `${t('property-sale-tax.exportTitle')}
-─────────────────────────────
-${t('property-sale-tax.propertyType')}: ${propertyType ? t(propertyType.labelKey) : ''}
-${t('property-sale-tax.salePrice')}: ${formatCurrency(parseFloat(salePrice) || 0)}
-${t('property-sale-tax.purchasePrice')}: ${formatCurrency(parseFloat(purchasePrice) || 0)}
-${t('property-sale-tax.ownershipPeriod')}: ${ownershipYears} ${t('property-sale-tax.years')} ${ownershipMonths} ${t('property-sale-tax.months')}
-
-${t('property-sale-tax.resultsTitle')}:
-─────────────────────────────
-${t('property-sale-tax.gain')}: ${formatCurrency(results.gain)}
-${t('property-sale-tax.taxStatus')}: ${results.isTaxable ? t('property-sale-tax.statusTaxable') : t('property-sale-tax.statusExempt')}
-${t('property-sale-tax.reason')}: ${results.reasonKey ? t(results.reasonKey) : '—'}
-${t('property-sale-tax.taxAmount')}: ${formatCurrency(results.tax)}
-${t('property-sale-tax.netProfit')}: ${formatCurrency(results.netProfit)}
-${t('property-sale-tax.effectiveRate')}: ${results.effectiveRate.toLocaleString(NUMBER_LOCALE)}%
-${t('property-sale-tax.declarationDeadline')}: ${results.declarationDeadline}
-─────────────────────────────
-calk.kz`;
-  };
+  const exportRows = [
+    { label: tr('salePrice'), value: formatTenge(results.sale) },
+    { label: costLabel, value: formatTenge(results.purchase) },
+    { label: tr('gain'), value: formatTenge(gain) },
+    { label: tr('taxStatus'), value: reason },
+    { label: tr('taxAmount'), value: formatTenge(tax) },
+    ...(taxable && free ? [{ label: tr('freeFrom'), value: date(free.date) }] : []),
+    ...(taxable && tax > 0 ? [
+      { label: tr('declareBy'), value: date(results.dates.declare) },
+      { label: tr('payBy'), value: date(results.dates.pay) },
+    ] : []),
+    { label: tr('netProfit'), value: formatTenge(results.profit) },
+  ];
 
   return (
     <div className="max-w-6xl mx-auto">
       <QuickAnswer calculatorId="property-sale-tax" />
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center">
-            <Home className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('property-sale-tax.heading')}</h1>
-            <p className="text-gray-600">{t('property-sale-tax.subtitle')}</p>
-          </div>
+      <div className="mb-8 flex items-center space-x-3">
+        <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
+          <Home className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">{tr('heading')}</h1>
+          <p className="text-gray-600">{tr('subtitle')}</p>
         </div>
       </div>
 
-      {/* Warning banner */}
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
-        <p className="text-amber-800 text-sm">
-          {t('property-sale-tax.warning')}
-        </p>
-      </div>
-
-      {/* Two-column layout */}
       <div className="grid lg:grid-cols-2 gap-8">
-        {/* Left: inputs */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">
-            <Calculator className="w-5 h-5 inline mr-2" />
-            {t('property-sale-tax.parameters')}
-          </h2>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
+          <h2 className="text-xl font-semibold text-gray-900">{tr('parameters')}</h2>
 
-          <div className="space-y-6">
-            {/* Property type */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                <Home className="w-4 h-4 inline mr-1" />
-                {t('property-sale-tax.propertyType')}
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {propertyTypes.map((type) => (
-                  <button
-                    key={type.id}
-                    onClick={() => setSelectedType(type.id)}
-                    className={`px-4 py-2 rounded-lg border-2 text-sm font-medium transition-all ${
-                      selectedType === type.id
-                        ? 'border-blue-500 bg-blue-50 text-blue-700'
-                        : 'border-gray-200 hover:border-gray-300 text-gray-600'
-                    }`}
-                  >
-                    {t(type.labelKey)}
-                  </button>
-                ))}
-              </div>
+          <div>
+            <div className="block text-sm font-medium text-gray-700 mb-3">{tr('propertyType')}</div>
+            <div className="flex flex-wrap gap-2">
+              {(Object.keys(TYPES) as TypeId[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={typeId === id}
+                  onClick={() => setTypeId(id)}
+                  className={`px-4 py-2 rounded-lg border-2 text-sm font-medium text-left transition-colors ${
+                    typeId === id ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 hover:border-gray-300 text-gray-700'
+                  }`}
+                >
+                  {tr(TYPES[id].label)}
+                </button>
+              ))}
             </div>
-
-            {/* Sale price */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                {t('property-sale-tax.salePrice')}
-              </label>
-              <RangeSlider
-                ariaLabel={t('property-sale-tax.salePrice')}
-                value={parseFloat(salePrice) || 0}
-                onChange={(val) => setSalePrice(String(val))}
-                min={100000}
-                max={200000000}
-                step={100000}
-                formatValue={(v) => formatCurrency(v)}
-                color="#3b82f6"
-              />
-              <div className="relative mt-3">
-                <input
-                  type="number"
-                  value={salePrice}
-                  onChange={(e) => setSalePrice(e.target.value)}
-                  placeholder={t('property-sale-tax.enterSalePrice')}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                />
-                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                  <span className="text-gray-500 text-sm">₸</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Purchase price */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                {t('property-sale-tax.purchasePrice')}
-              </label>
-              <RangeSlider
-                ariaLabel={t('property-sale-tax.purchasePrice')}
-                value={parseFloat(purchasePrice) || 0}
-                onChange={(val) => setPurchasePrice(String(val))}
-                min={0}
-                max={200000000}
-                step={100000}
-                formatValue={(v) => formatCurrency(v)}
-                color="#3b82f6"
-              />
-              <div className="relative mt-3">
-                <input
-                  type="number"
-                  value={purchasePrice}
-                  onChange={(e) => setPurchasePrice(e.target.value)}
-                  placeholder={t('property-sale-tax.enterPurchasePrice')}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                />
-                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                  <span className="text-gray-500 text-sm">₸</span>
-                </div>
-              </div>
-              <p className="mt-1 text-xs text-gray-500">{t('property-sale-tax.purchasePriceHint')}</p>
-            </div>
-
-            {/* Ownership period */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                {t('property-sale-tax.ownershipPeriod')}
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="relative">
-                  <input
-                    type="number"
-                    value={ownershipYears}
-                    onChange={(e) => setOwnershipYears(e.target.value)}
-                    min="0"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                  />
-                  <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                    <span className="text-gray-500 text-sm">{t('property-sale-tax.years')}</span>
-                  </div>
-                </div>
-                <div className="relative">
-                  <input
-                    type="number"
-                    value={ownershipMonths}
-                    onChange={(e) => setOwnershipMonths(e.target.value)}
-                    min="0"
-                    max="11"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                  />
-                  <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                    <span className="text-gray-500 text-sm">{t('property-sale-tax.months')}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Checkboxes */}
-            <div className="space-y-3">
-              <label className="flex items-center space-x-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isInherited}
-                  onChange={(e) => setIsInherited(e.target.checked)}
-                  className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                />
-                <span className="text-sm text-gray-700">{t('property-sale-tax.isInherited')}</span>
-              </label>
-              {isInherited && (
-                <p className="text-xs text-gray-500 pl-8">{t('property-sale-tax.inheritedHint')}</p>
-              )}
-              <label className="flex items-center space-x-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={registeredBefore2026}
-                  onChange={(e) => setRegisteredBefore2026(e.target.checked)}
-                  className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                />
-                <span className="text-sm text-gray-700">{t('property-sale-tax.registeredBefore2026')}</span>
-              </label>
-              <p className="text-xs text-gray-500 pl-8">{t('property-sale-tax.registeredBefore2026Hint')}</p>
-              <label className="flex items-center space-x-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={selfBaseDeduction}
-                  onChange={(e) => setSelfBaseDeduction(e.target.checked)}
-                  className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                />
-                <span className="text-sm text-gray-700">{t('rental-income-tax.selfBaseDeduction')}</span>
-              </label>
-              <p className="text-xs text-gray-500 pl-8">{t('rental-income-tax.selfBaseDeductionHint', { amount: formatCurrency(SELF_BASE_DEDUCTION_ANNUAL) })}</p>
-            </div>
+            {typeId === 'assignment' && <p className="mt-2 text-xs text-gray-600">{tr('assignmentHint')}</p>}
+            {typeId === 'commercial' && <p className="mt-2 text-xs text-gray-600">{tr('commercialHint')}</p>}
           </div>
+
+          {type.origins.length > 1 && (
+            <div>
+              <label htmlFor="pst-origin" className="block text-sm font-medium text-gray-700 mb-2">{tr('origin')}</label>
+              <select id="pst-origin" value={origin} onChange={(e) => setOrigin(e.target.value as Origin)} className={inputClass}>
+                {type.origins.map((o) => <option key={o} value={o}>{tr(`origins.${o}`)}</option>)}
+              </select>
+            </div>
+          )}
+
+          {priceField('pst-sale', tr('salePrice'), salePrice, setSalePrice)}
+          {zeroCost
+            ? <p className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900">{tr('costHint.giftCar')}</p>
+            : priceField('pst-cost', costLabel, purchasePrice, setPurchasePrice, tr(`costHint.${costKey}`))}
+
+          {type.ddu && origin === 'bought' && (
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" checked={dduChoice} onChange={(e) => setDdu(e.target.checked)}
+                className="w-5 h-5 mt-0.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500 flex-shrink-0" />
+              <span className="text-sm text-gray-700">{tr('ddu')}</span>
+            </label>
+          )}
+          {(ddu || type.kind === 'assignment') && dateField('pst-contract', tr('contractDate'), contract, setContract, tr('contractDateHint'))}
+          {type.kind !== 'commercial' && type.kind !== 'assignment' &&
+            dateField('pst-registered', tr(typeId === 'car' ? 'registeredCar' : 'registered'), registered, setRegistered,
+              typeId === 'car' ? undefined : tr(origin === 'inherited' ? 'registeredInherited' : 'registeredHint'))}
+          {dateField('pst-sold', tr('soldDate'), sold, setSold)}
+
+          <details className="border border-gray-200 rounded-lg p-4">
+            <summary className="cursor-pointer text-sm font-medium text-gray-800">{tr('incomeTitle')}</summary>
+            <div className="mt-4 space-y-4">
+              <div>
+                <label htmlFor="pst-salary" className="block text-sm font-medium text-gray-700 mb-2">{tr('salary')}</label>
+                <input id="pst-salary" type="number" inputMode="numeric" min="0" placeholder="0" value={salary}
+                  onChange={(e) => setSalary(e.target.value)} className={inputClass} />
+                <p className="mt-1 text-xs text-gray-600">{tr('salaryHint', { limit: formatTenge(results.limit) })}</p>
+              </div>
+              <div>
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input type="checkbox" checked={ownBase} onChange={(e) => setOwnBase(e.target.checked)}
+                    className="w-5 h-5 mt-0.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500 flex-shrink-0" />
+                  <span className="text-sm text-gray-700">{t('rental-income-tax.selfBaseDeduction')}</span>
+                </label>
+                <p className="text-xs text-gray-600 pl-8 mt-1">{t('rental-income-tax.selfBaseDeductionHint', { amount: formatTenge(results.baseDeduction) })}</p>
+              </div>
+              <div>
+                <label htmlFor="pst-social" className="block text-sm font-medium text-gray-700 mb-2">{tr('social')}</label>
+                <select id="pst-social" value={socialMrp} onChange={(e) => setSocialMrp(Number(e.target.value))} className={inputClass}>
+                  {SOCIAL.map((n) => <option key={n} value={n}>{tr(`socialOptions.${n}`)}</option>)}
+                </select>
+                <p className="mt-1 text-xs text-gray-600">{tr('socialHint')}</p>
+              </div>
+            </div>
+          </details>
         </div>
 
-        {/* Right: results */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">
-            <TrendingUp className="w-5 h-5 inline mr-2" />
-            {t('property-sale-tax.resultsTitle')}
-          </h2>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
+          <h2 className="text-xl font-semibold text-gray-900">{tr('resultsTitle')}</h2>
 
-          <div className="space-y-4">
-            {/* Gain */}
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6">
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-lg font-semibold text-gray-900">{t('property-sale-tax.gain')}</span>
-                <span className={`text-2xl font-bold ${results.gain > 0 ? 'text-blue-700' : 'text-gray-500'}`}>
-                  {formatCurrency(results.gain)}
-                </span>
+          {taxable ? (
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-5">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="w-6 h-6 text-yellow-700 flex-shrink-0 mt-0.5" />
+                <div>
+                  <div className="text-lg font-bold text-yellow-900">{tr('statusTaxable')}</div>
+                  <div className="text-sm text-yellow-900 mt-1">{reason}</div>
+                </div>
               </div>
-              <div className="text-sm text-gray-600">
-                {t('property-sale-tax.gainFormula')}
+              <div className="bg-white rounded-lg p-4 mt-3">
+                <div className="text-sm text-gray-600">{tr('taxAmount')}</div>
+                <div className="text-3xl font-bold text-yellow-800">{formatTenge(tax)}</div>
+                <div className="text-xs text-gray-600 mt-1 space-y-0.5">
+                  <div>10% × {formatTenge(results.low)}</div>
+                  {results.high > 0 && <div>15% × {formatTenge(results.high)}</div>}
+                  {results.deduction > 0 && <div>{tr('deductionLine', { amount: formatTenge(results.deduction) })}</div>}
+                </div>
               </div>
             </div>
-
-            {/* Tax status — green or yellow */}
-            {results.isTaxable ? (
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
-                <div className="flex items-start space-x-3 mb-3">
-                  <AlertCircle className="w-6 h-6 text-yellow-600 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <div className="text-lg font-bold text-yellow-800">
-                      {t('property-sale-tax.statusTaxable')}
-                    </div>
-                    <div className="text-sm text-yellow-700 mt-1">
-                      {results.reasonKey ? t(results.reasonKey) : ''}
-                    </div>
-                  </div>
-                </div>
-                <div className="bg-white rounded-lg p-4 mt-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600">{t('property-sale-tax.taxAmount')}</span>
-                    <span className="text-2xl font-bold text-yellow-700">{formatCurrency(results.tax)}</span>
-                  </div>
-                  <div className="text-xs text-gray-500 mt-1">
-                    {results.baseDeduction > 0
-                      ? `10% × (${formatCurrency(results.gain)} − ${formatCurrency(results.baseDeduction)})`
-                      : `10% × ${formatCurrency(results.gain)}`}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="bg-green-50 border border-green-200 rounded-lg p-6">
-                <div className="flex items-start space-x-3">
-                  <CheckCircle2 className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <div className="text-lg font-bold text-green-800">
-                      {t('property-sale-tax.statusExempt')}
-                    </div>
-                    <div className="text-sm text-green-700 mt-1">
-                      {results.reasonKey ? t(results.reasonKey) : ''}
-                    </div>
-                    <div className="text-sm text-green-700 mt-2 font-semibold">
-                      {t('property-sale-tax.taxAmount')}: 0 ₸
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Net profit */}
-            <div className="bg-gray-50 rounded-lg p-4 flex justify-between items-center">
+          ) : (
+            <div className="bg-green-50 border border-green-200 rounded-lg p-5 flex items-start gap-3">
+              <CheckCircle2 className="w-6 h-6 text-green-700 flex-shrink-0 mt-0.5" />
               <div>
-                <div className="text-sm text-gray-600">{t('property-sale-tax.netProfit')}</div>
-                <div className="text-xs text-gray-500">{t('property-sale-tax.netProfitFormula')}</div>
+                <div className="text-lg font-bold text-green-900">{tr('statusExempt')}</div>
+                <div className="text-sm text-green-900 mt-1">{reason}</div>
               </div>
-              <span className="text-lg font-bold text-gray-900">{formatCurrency(results.netProfit)}</span>
             </div>
+          )}
 
-            {/* Effective rate */}
-            <div className="bg-gray-50 rounded-lg p-4 flex justify-between items-center">
-              <div>
-                <div className="text-sm text-gray-600">{t('property-sale-tax.effectiveRate')}</div>
-                <div className="text-xs text-gray-500">{t('property-sale-tax.effectiveRateHint')}</div>
+          {taxable && free && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start gap-3">
+              <CalendarClock className="w-5 h-5 text-blue-700 flex-shrink-0 mt-0.5" />
+              <div className="text-blue-900">
+                <div className="text-sm">{tr('freeFrom')}</div>
+                <div className="text-lg font-bold">{date(free.date)}</div>
+                <div className="text-sm mt-1">{tr('waitSaves', { amount: formatTenge(tax) })}</div>
               </div>
-              <span className="text-lg font-bold text-gray-900">{results.effectiveRate.toLocaleString(NUMBER_LOCALE)}%</span>
             </div>
+          )}
+          {gain > 0 && type.kind === 'home' && free?.basis === 'contract' && (
+            <p className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900">{tr('contractNote')}</p>
+          )}
 
-            {/* Declaration deadline */}
-            {results.isTaxable && (
-              <div className="bg-blue-50 rounded-lg p-4">
-                <div className="flex items-start space-x-2">
-                  <FileText className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <div className="text-sm font-semibold text-blue-900">
-                      {t('property-sale-tax.declarationDeadline')}
-                    </div>
-                    <div className="text-lg font-bold text-blue-700">
-                      {results.declarationDeadline}
-                    </div>
-                    <div className="text-xs text-blue-600 mt-1">
-                      {t('property-sale-tax.declarationForm')}
-                    </div>
-                  </div>
-                </div>
+          {row(tr('gain'), formatTenge(gain), tr('gainFormula'))}
+          {row(tr('netProfit'), formatTenge(results.profit), tr('netProfitFormula'))}
+          {taxable && row(tr('effectiveRate'), `${formatFixed(results.share, 2)}%`)}
+
+          {taxable && tax > 0 ? (
+            <div className="bg-blue-50 rounded-lg p-4 flex items-start gap-3 text-sm text-blue-900">
+              <FileText className="w-5 h-5 text-blue-700 flex-shrink-0 mt-0.5" />
+              <div className="flex-1 space-y-1">
+                <div className="flex justify-between gap-3"><span>{tr('declareBy')}</span><span className="font-semibold text-right">{date(results.dates.declare)}</span></div>
+                <div className="flex justify-between gap-3"><span>{tr('payBy')}</span><span className="font-semibold text-right">{date(results.dates.pay)}</span></div>
+                <p className="text-xs pt-1">{tr('declarationForm')}</p>
               </div>
-            )}
-
-            {/* Recommendation */}
-            {results.recommendation && (
-              <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-                <div className="flex items-start space-x-2">
-                  <Info className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
-                  <div className="text-sm text-purple-800">
-                    {t(results.recommendation)}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Info block */}
-            <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
-              <Info className="w-4 h-4 inline mr-1" />
-              {t('property-sale-tax.infoNote')}
             </div>
-          </div>
+          ) : !taxable && (
+            <p className="bg-gray-50 rounded-lg p-4 text-sm text-gray-700">{tr('noDeclaration')}</p>
+          )}
+
+          <p className="bg-gray-50 rounded-lg p-4 text-sm text-gray-700">
+            <Info className="w-4 h-4 inline mr-1" />
+            {tr('infoNote')}
+          </p>
         </div>
       </div>
 
-      {/* Export buttons */}
       <div className="mt-8">
         <ExportButtons
-          data={generateExportData()}
-          filename={t('property-sale-tax.exportFilename')}
+          data={{ title: tr('title'), subtitle: tr(type.label), sections: [{ title: tr('resultsTitle'), data: exportRows }], footer: 'Calk.kz' }}
+          filename="property-sale-tax"
         />
       </div>
 
-      {/* FAQ */}
+      <NextSteps calculatorId="property-sale-tax" />
+      <PageGuide guide={propertySaleTaxGuide} />
+      <LegalDisclaimer type="tax" />
+      <ExpertBlock />
       <CalculatorExamples calculatorId="property-sale-tax" />
       <MethodologySection calculatorId="property-sale-tax" />
       <FAQSection
-        items={[
-          { question: t('property-sale-tax.faq.q1'), answer: t('property-sale-tax.faq.a1') },
-          { question: t('property-sale-tax.faq.q2'), answer: t('property-sale-tax.faq.a2') },
-          { question: t('property-sale-tax.faq.q3'), answer: t('property-sale-tax.faq.a3') },
-          { question: t('property-sale-tax.faq.q4'), answer: t('property-sale-tax.faq.a4') },
-          { question: t('property-sale-tax.faq.q5'), answer: t('property-sale-tax.faq.a5') }
-        ]}
-      
-          sources={getSources('property-sale-tax')}
-        />
-
-      {/* Expert block */}
-      <LegalDisclaimer type="tax" />
-      <ExpertBlock />
-
-      {/* Embed widget */}
-      <EmbedWidget calculatorId="property-sale-tax" calculatorTitle={t('property-sale-tax.heading')} />
+        items={[1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ question: tr(`faq.q${n}`), answer: tr(`faq.a${n}`) }))}
+        sources={getSources('property-sale-tax')}
+      />
+      <EmbedWidget calculatorId="property-sale-tax" calculatorTitle={tr('title')} />
       <LastUpdated calculatorId="property-sale-tax" />
     </div>
   );
