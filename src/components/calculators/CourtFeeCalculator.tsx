@@ -420,7 +420,7 @@ export default function CourtFeeCalculator() {
           { question: t('court-fee.faq.q5'), answer: t('court-fee.faq.a5') }
         ]}
         sources={[
-          { title: i18n.language === 'kk' ? 'ҚР Салық кодексі (665-бап, 01.01.2026 бастап), соттардағы мемлекеттік баж мөлшерлемелері' : 'Налоговый кодекс РК (ст. 665, с 01.01.2026), ставки госпошлины в судах', url: 'https://egov.kz/cms/ru/articles/court_proceedings/stamp_tax' },
+          { title: i18n.language === 'kk' ? 'ҚР Салық кодексі (665-бап, 01.01.2026 бастап), соттардағы мемлекеттік баж мөлшерлемелері' : 'Налоговый кодекс РК (ст. 665, с 01.01.2026), ставки госпошлины в судах', url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/K2500000214` },
           { title: i18n.language === 'kk' ? 'ҚР сот жүйесі' : 'Судебная система РК', url: 'https://sud.gov.kz/' },
         ]}
       />

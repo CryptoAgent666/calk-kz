@@ -439,7 +439,7 @@ export default function RegistrationFeeCalculator() {
         ]}
         sources={[
           { title: i18n.language === 'kk' ? 'ҚР Салық кодексі — алымдар' : 'Налоговый кодекс РК — сборы', url: 'https://adilet.zan.kz/rus/docs/K2500000214' },
-          { title: i18n.language === 'kk' ? 'Арнайы ХҚКО — КҚ тіркеу' : 'СпецЦОН — регистрация ТС', url: 'https://egov.kz/' },
+          { title: i18n.language === 'kk' ? 'Көлік құралдарын мемлекеттік тіркеу қағидалары (ІІМ № 862 бұйрығы)' : 'Правила государственной регистрации транспортных средств (приказ МВД № 862)', url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/V14C0010056` },
         ]}
       />
 

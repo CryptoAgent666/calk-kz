@@ -24,7 +24,7 @@ const BIRTH_DAYS: Record<BirthType, number> = { normal: 126, complicated: 140, z
 const BIRTH_TYPE_ORDER: BirthType[] = ['normal', 'complicated', 'zone', 'zoneComplicated'];
 
 export default function MaternityBenefitsCalculator() {
-  const { t } = useTranslation('calculators');
+  const { t, i18n } = useTranslation('calculators');
   const [isEmployed, setIsEmployed] = useState<boolean>(true);
   const [averageIncomeForMaternity, setAverageIncomeForMaternity] = useState<string>('300000');
   const [averageIncomeForChildcare, setAverageIncomeForChildcare] = useState<string>('300000');
@@ -902,7 +902,7 @@ export default function MaternityBenefitsCalculator() {
           { question: t('maternity-benefits.faq.q5'), answer: t('maternity-benefits.faq.a5') }
         ]}
         sources={[
-          { title: t('maternity-benefits.sources.egov'), url: 'https://egov.kz/' },
+          { title: t('maternity-benefits.sources.socialCode'), url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/K2300000224` },
           { title: t('maternity-benefits.sources.gfss'), url: 'https://gfss.kz/' },
         ]}
       />

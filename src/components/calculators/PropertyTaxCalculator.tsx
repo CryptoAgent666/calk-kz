@@ -620,7 +620,7 @@ export default function PropertyTaxCalculator() {
         ]}
         sources={[
           { title: i18n.language === 'kk' ? 'ҚР Салық кодексі, 67-тарау (597–603-баптар)' : 'Налоговый кодекс РК, глава 67 (ст. 597–603)', url: i18n.language === 'kk' ? 'https://adilet.zan.kz/kaz/docs/K2500000214' : 'https://adilet.zan.kz/rus/docs/K2500000214' },
-          { title: i18n.language === 'kk' ? 'eGov.kz — мүлік салығы' : 'eGov.kz — Налог на имущество', url: 'https://egov.kz/' },
+          { title: i18n.language === 'kk' ? '«2026–2028 жылдарға арналған республикалық бюджет туралы» ҚР Заңы — АЕК мөлшері' : 'Закон РК «О республиканском бюджете на 2026–2028 годы» — размер МРП', url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/Z2500000239` },
         ]}
       />
 

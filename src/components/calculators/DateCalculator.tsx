@@ -1041,7 +1041,7 @@ export default function DateCalculator() {
           { question: t('date-calculator.faq.q5'), answer: t('date-calculator.faq.a5') }
         ]}
         sources={[
-          { title: i18n.language === 'kk' ? 'ҚР өндірістік күнтізбесі' : 'Производственный календарь РК', url: 'https://egov.kz/' },
+          { title: i18n.language === 'kk' ? '«Қазақстан Республикасындағы мерекелер туралы» Заң — мерекелер мен демалысты ауыстыру' : 'Закон «О праздниках в Республике Казахстан» — праздники и перенос выходных', url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/Z010000267_` },
           { title: i18n.language === 'kk' ? 'ҚР Азаматтық кодексі — мерзімдерді есептеу (172–176-баптар)' : 'Гражданский кодекс РК — исчисление сроков (ст. 172–176)', url: 'https://adilet.zan.kz/rus/docs/K940001000_' },
         ]}
       />

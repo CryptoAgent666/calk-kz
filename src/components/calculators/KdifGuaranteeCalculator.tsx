@@ -220,7 +220,7 @@ ${results.offset > 0 ? `- ${t('kdif-guarantee.offsetLabel')}: ${fmt(results.offs
         items={[1, 2, 3, 4].map((n) => ({ question: t(`kdif-guarantee.faq.q${n}`), answer: t(`kdif-guarantee.faq.a${n}`) }))}
         sources={[
           { title: i18n.language === 'kk' ? 'ҚДКҚ (kdif.kz) — кепілдік сомалары' : 'КФГД (kdif.kz) — суммы гарантии', url: 'https://kdif.kz/' },
-          { title: i18n.language === 'kk' ? 'egov.kz — депозиттерге кепілдік беру жүйесі' : 'egov.kz — система гарантирования депозитов', url: 'https://egov.kz/cms/ru/articles/economics/deposit_guarantee_system' },
+          { title: i18n.language === 'kk' ? '«Депозиттерге міндетті кепілдік беру туралы» ҚР Заңы, 18-бап — кепілдік өтемінің шегі' : 'Закон РК «Об обязательном гарантировании депозитов», ст. 18 — предел возмещения', url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/Z060000169_` },
         ]}
       />
       <LegalDisclaimer type="finance" />
