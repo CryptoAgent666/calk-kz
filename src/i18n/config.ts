@@ -12,6 +12,7 @@ import categoriesKk from './locales/kk/categories.json';
 import calculatorsKk from './locales/kk/calculators.json';
 import legalKk from './locales/kk/legal.json';
 import seoKk from './locales/kk/seo.json';
+import { fuelVars } from '../data/fuelVars';
 
 const resources = {
   ru: {
@@ -61,6 +62,8 @@ i18n
 
     interpolation: {
       escapeValue: false,
+      // Цены топлива в текстах: {{fuel92}} и др. — из data/fuelPrices.ts
+      defaultVariables: { ...fuelVars },
     },
 
     react: {
