@@ -9,6 +9,8 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { wordsToNumber } from '../../utils/wordsToNumber';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { numberToWordsGuide } from '../../data/guides/number-to-words';
 
 interface ConversionResult {
   words: string;
@@ -43,7 +45,7 @@ const VAT_RATE = 16;
 type VatMode = 'none' | 'incl' | 'add';
 // Круглые суммы — под запросы «двести тысяч», «сто пятьдесят тысяч», «миллион на казахском» (GSC 09–12.2026)
 const ROUND_SUMS = [100, 200, 500, 1000, 5000, 10000, 50000, 90000, 100000, 150000, 200000, 250000, 500000, 1000000, 1000000000];
-const REVERSE_EXAMPLES = ['двести тысяч', 'сто пятьдесят тысяч', 'елу', 'елу мың теңге', 'екі жүз елу мың', 'бір миллион'];
+const REVERSE_EXAMPLES = ['двести тысяч', 'сто пятьдесят тысяч', 'елу', 'елу мың теңге', 'екі жүз елу мың', 'полтора миллиона', 'миллион двести'];
 /** 1234567 → «1 234 567» (обычные пробелы, без Intl: одинаково в пререндере и в браузере) */
 const fmtInt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -521,16 +523,21 @@ export default function NumberToWordsCalculator() {
     const maj = Math.floor(abs + 1e-9);
     const min = Math.round((abs - maj) * 100);
     if (maj >= MAX_NUMBER) return { ok: false as const };
-    const raw = `${r.negative ? '-' : ''}${maj}${min ? `.${pad2(min)}` : ''}`;
+    // Без валюты хвостовой ноль не нужен: «алты жарым» — 6,5, а не «шесть целых пятьдесят сотых»
+    const frac = r.money ? pad2(min) : pad2(min).replace(/0$/, '');
+    const raw = `${r.negative ? '-' : ''}${maj}${min ? `.${frac}` : ''}`;
     const say = (lang: Lang) => (r.money
       ? convertCurrency(raw, r.currency ?? 'kzt', lang)
       : convertNumber(raw, lang)?.words) ?? '';
     const symbol = r.money ? ` ${currencyOptions.find((c) => c.id === (r.currency ?? 'kzt'))?.symbol ?? '₸'}` : '';
     return {
       ok: true as const,
-      digits: `${r.negative ? '−' : ''}${fmtInt(maj)}${min ? `,${pad2(min)}` : ''}${symbol}`,
+      digits: `${r.negative ? '−' : ''}${fmtInt(maj)}${min ? `,${frac}` : ''}${symbol}`,
       ru: say('ru'),
       kz: say('kz'),
+      spoken: r.spoken !== null && r.spoken < MAX_NUMBER
+        ? { digits: fmtInt(r.spoken), ru: numberToWords(r.spoken, 'ru'), kz: numberToWords(r.spoken, 'kz') }
+        : null,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wordsInput, gender]);
@@ -975,6 +982,8 @@ export default function NumberToWordsCalculator() {
 
       <NextSteps calculatorId="number-to-words" />
 
+      <PageGuide guide={numberToWordsGuide} />
+
       {/* Обратный режим: пропись → цифры */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
@@ -1019,6 +1028,11 @@ export default function NumberToWordsCalculator() {
               <div className="text-xs text-gray-500">🇰🇿 {t('number-to-words.docKk')}</div>
               <div className="text-sm text-gray-900 break-words">{reverse.kz}</div>
             </div>
+            {reverse.spoken && (
+              <p className="sm:col-span-3 text-sm text-amber-900 bg-amber-50 rounded-lg p-3">
+                {t('number-to-words.reverseSpoken', { digits: reverse.spoken.digits, ru: reverse.spoken.ru, kz: reverse.spoken.kz })}
+              </p>
+            )}
           </div>
         ) : (
           <p className="mt-4 text-sm text-red-600">{t('number-to-words.reverseInvalid')}</p>
