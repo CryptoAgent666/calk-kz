@@ -6,7 +6,7 @@
  *
  * Принципы:
  * - Только авторитетные источники (нормативные акты РК, госорганы, международные стандарты)
- * - Для финансовых/налоговых — НК РК (online.zakon.kz / adilet.zan.kz), eGov, КГД, НБРК, ЕНПФ
+ * - Для финансовых/налоговых — НК РК (adilet.zan.kz), КГД, НБРК, ЕНПФ
  * - Для юридических — ГК РК, СК, Кодекс о браке (adilet.zan.kz)
  * - Для социальных — ТК РК, Закон о пенсиях, ГФСС
  * - Для медицинских — WHO, NIH, CDC, NHLBI, ACOG, NICHD, USDA, EFSA, IOM
@@ -30,7 +30,11 @@ const ADILET_NK = NK_RK;
 const TK_RK = { title: 'Трудовой кодекс РК (adilet.zan.kz)', url: 'https://adilet.zan.kz/rus/docs/K1500000414' };
 const GK_RK = { title: 'Гражданский кодекс РК', url: 'https://adilet.zan.kz/rus/docs/K940001000_' };
 const FAMILY_CODE = { title: 'Кодекс о браке и семье РК', url: 'https://adilet.zan.kz/rus/docs/K1100000518' };
-const EGOV = { title: 'eGov.kz', url: 'https://egov.kz/' };
+// Ссылок на egov.kz здесь нет намеренно: в декабре 2026 портал сменил адреса, и все статьи
+// egov.kz/cms/... стали вести на главную. Источник — статья закона на adilet.zan.kz.
+const SOCIAL_CODE = { title: 'Социальный кодекс РК', url: 'https://adilet.zan.kz/rus/docs/K2300000224' };
+const VEHICLE_RULES = { title: 'Правила государственной регистрации транспортных средств (приказ МВД № 862)', url: 'https://adilet.zan.kz/rus/docs/V14C0010056' };
+const COURT_FEE = { title: 'НК РК, ст. 665 — госпошлина в судах', url: 'https://adilet.zan.kz/rus/docs/K2500000214' };
 const KGD = { title: 'КГД МФ РК', url: 'https://kgd.gov.kz/' };
 const ENPF = { title: 'ЕНПФ', url: 'https://www.enpf.kz/' };
 const NBK = { title: 'Национальный Банк РК', url: 'https://www.nationalbank.kz/' };
@@ -41,16 +45,14 @@ const MFCA = { title: 'МФЦА (AIFC)', url: 'https://aifc.kz/' };
 // ============ Источники по calculatorId ============
 export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   // === НАЛОГИ ===
-  'income-tax': [NK_RK, EGOV, KGD],
+  'income-tax': [NK_RK, KGD],
   'vat': [NK_RK, KGD],
   'vat-threshold': [NK_RK, KGD],
   'vehicle-tax': [
     { title: 'Налоговый кодекс РК, ст. 563–567', url: 'https://adilet.zan.kz/rus/docs/K2500000214' },
-    EGOV,
   ],
   'property-tax': [
     { title: 'Налоговый кодекс РК, гл. 67 — налог на имущество физлиц (ст. 597–604)', url: 'https://adilet.zan.kz/rus/docs/K2500000214' },
-    EGOV,
   ],
   'property-sale-tax': [NK_RK, KGD],
   'luxury-tax': [NK_RK, KGD],
@@ -61,25 +63,27 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   'unified-payment': [NK_RK, KGD],
   'tax-deductions': [NK_RK, KGD],
   'dividend-tax': [NK_RK, KGD],
-  'self-employed': [NK_RK, KGD, EGOV],
+  'self-employed': [NK_RK, KGD, SOCIAL_CODE],
   'mobile-transfers': [KGD, NK_RK],
   'ip-payments': [NK_RK, KGD, ENPF],
-  'enpf-threshold': [ENPF, EGOV],
+  'enpf-threshold': [ENPF, SOCIAL_CODE],
   'gph-tax': [NK_RK, KGD],
   'production-calendar': [
     { title: 'Закон РК «О праздниках в Республике Казахстан» (adilet.zan.kz)', url: 'https://adilet.zan.kz/rus/docs/Z010000267_' },
     TK_RK,
   ],
-  'work-experience': [TK_RK, EGOV],
+  'work-experience': [TK_RK, SOCIAL_CODE],
   'tip-split': [],
-  'mrp-converter': [EGOV],
+  'mrp-converter': [
+    { title: 'Закон РК «О республиканском бюджете на 2027–2029 годы»', url: 'https://adilet.zan.kz/rus/docs/Z2600000258' },
+  ],
   'alcohol-blood': [
     { title: 'КоАП РК, ст. 608 (adilet.zan.kz)', url: 'https://adilet.zan.kz/rus/docs/K1400000235' },
     { title: 'NIH: Alcohol calculations and their uncertainty', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4361698/' },
   ],
   'kdif-guarantee': [
     { title: 'КФГД (kdif.kz)', url: 'https://kdif.kz/' },
-    EGOV,
+    { title: 'Закон РК «Об обязательном гарантировании депозитов», ст. 18', url: 'https://adilet.zan.kz/rus/docs/Z060000169_' },
   ],
   'bad-habits-cost': [
     { title: 'МРЦ на сигареты (adilet.zan.kz)', url: 'https://www.adilet.zan.kz/rus/docs/V2200026923' },
@@ -95,8 +99,11 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'Zakon.kz: нормы потребления тепловой энергии по регионам (приказ Минпромстроя от 17.02.2026)', url: 'https://www.zakon.kz/pravo/6509075-utverzhdeny-normy-potrebleniya-teplovoy-energii-po-regionam-kazakhstana.html' },
     { title: 'АО «Алатау Жарық Компаниясы» — «Энергосбыт»: тарифы для населения', url: 'https://www.esalmaty.kz/ru/home-tariffs' },
   ],
-  'tax-regime-comparison': [NK_RK, KGD, EGOV],
-  'universal-declaration': [NK_RK, KGD, EGOV],
+  'tax-regime-comparison': [NK_RK, KGD, SOCIAL_CODE],
+  'universal-declaration': [
+    { title: 'НК РК, ст. 417–424 — декларации о доходах и об активах', url: 'https://adilet.zan.kz/rus/docs/K2500000214' },
+    KGD,
+  ],
   'ip-simplified': [NK_RK, KGD],
   'excise-tax': [NK_RK, KGD],
 
@@ -110,7 +117,7 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'Приказ № 54 от 20.03.2026 — новая редакция коэффициентов', url: 'https://adilet.zan.kz/rus/docs/V2600038306' },
     { title: 'Оператор РОП', url: 'https://recycle.kz/' },
   ],
-  'registration-fee': [NK_RK, EGOV],
+  'registration-fee': [NK_RK, VEHICLE_RULES],
   'insurance-premium': [
     { title: 'Закон об ОГПО ВТС', url: 'https://adilet.zan.kz/rus/docs/Z030000446_' },
     NBK,
@@ -132,7 +139,7 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   'car-market-value': [
     { title: 'Kolesa.kz — рынок авто', url: 'https://kolesa.kz/' },
   ],
-  'car-transfer': [NK_RK, EGOV],
+  'car-transfer': [NK_RK, VEHICLE_RULES],
   'fuel-cost': [
     { title: 'КазМунайГаз — цены на топливо', url: 'https://www.kmg.kz/' },
   ],
@@ -143,7 +150,6 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'НК РК ст. 667 п. 3 пп. 7 — госпошлина за номера', url: 'https://adilet.zan.kz/rus/docs/K2500000214' },
     { title: 'Правила регистрации ТС (приказ МВД № 862) — выбор, хранение и дубликат номера', url: 'https://adilet.zan.kz/rus/docs/V14C0010056' },
     { title: 'Заказ госномера — услуга на gov.kz', url: 'https://www.gov.kz/services/5126?lang=ru' },
-    EGOV,
   ],
   'tire-size': [
     { title: 'ГОСТ ISO 4000-1-2013 Шины для легковых автомобилей (метрические серии)', url: 'https://new-shop.ksm.kz/catalog/document/57192/' },
@@ -222,10 +228,10 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   'social-assistance': [
     // Закон об АСП Z010000246_ утратил силу с введением Социального кодекса (ст. 263 п. 7)
     { title: 'Социальный кодекс РК, ст. 120–128 — адресная социальная помощь', url: 'https://adilet.zan.kz/rus/docs/K2300000224' },
-    EGOV,
+    { title: 'Приказ Минтруда № 160 — размер черты бедности', url: 'https://adilet.zan.kz/rus/docs/V2300032547' },
   ],
   'gons': [
-    { title: 'Закон об образовательных накоплениях', url: 'https://adilet.zan.kz/rus/docs/Z1300000099' },
+    { title: 'Закон РК «О Государственной образовательной накопительной системе»', url: 'https://adilet.zan.kz/rus/docs/Z1300000067' },
     { title: 'Отбасы банк — ГОНС', url: 'https://hcsbk.kz/' },
   ],
   'alimony': [
@@ -266,14 +272,14 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   ],
   'divorce': [
     FAMILY_CODE,
-    { title: 'eGov — расторжение брака', url: 'https://egov.kz/cms/ru/services/pass012_mki' },
+    COURT_FEE,
     { title: 'Приказ № 175/НҚ — размер оплаты услуг регистрации актов гражданского состояния', url: 'https://adilet.zan.kz/rus/docs/V2300032755' },
   ],
   'property-division': [FAMILY_CODE, GK_RK],
   'statute-limitations': [GK_RK],
   'bankruptcy': [
     { title: 'Закон «О восстановлении платёжеспособности и банкротстве граждан РК» № 178-VII', url: 'https://adilet.zan.kz/rus/docs/Z2200000178' },
-    EGOV,
+    COURT_FEE,
   ],
   'moral-damage': [
     { title: 'ГК РК, ст. 951-952', url: 'https://adilet.zan.kz/rus/docs/K990000409_' },
@@ -371,7 +377,7 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'Григорианский календарь — правила', url: 'https://www.timeanddate.com/calendar/leap-year.html' },
   ],
   'date-calculator': [
-    { title: 'Производственный календарь РК', url: 'https://egov.kz/cms/ru/services/calendar' },
+    { title: 'Закон РК «О праздниках в Республике Казахстан» (adilet.zan.kz)', url: 'https://adilet.zan.kz/rus/docs/Z010000267_' },
     TK_RK,
   ],
 
@@ -512,7 +518,7 @@ const SOURCE_TITLE_KK: Record<string, string> = {
   "Социальный кодекс РК (ст. 206 — базовая пенсия, ст. 207 — пенсионный возраст)": "ҚР Әлеуметтік кодексі (206-бап — базалық зейнетақы, 207-бап — зейнеткерлік жас)",
   "Halyk Life — пенсионные аннуитеты": "Halyk Life — зейнетақы аннуитеттері",
   "Закон о государственной адресной соц. помощи": "Мемлекеттік атаулы әлеуметтік көмек туралы заң",
-  "Закон об образовательных накоплениях": "Білім беру жинақтары туралы заң",
+  "Закон РК «О Государственной образовательной накопительной системе»": "«Мемлекеттік білім беру жинақтау жүйесі туралы» ҚР Заңы",
   "Отбасы банк — ГОНС": "Отбасы банк — МБЖЖ",
   "Судебная практика по алиментам": "Алимент бойынша сот тәжірибесі",
   "Указ Президента о БДО педагогов": "Педагогтердің базалық жалақысы туралы Президент Жарлығы",
@@ -521,7 +527,10 @@ const SOURCE_TITLE_KK: Record<string, string> = {
   "Нотариальная палата РК": "ҚР Нотариаттық палатасы",
   "Закон о нотариате": "Нотариат туралы заң",
   "ГК РК — наследственное право (раздел 6)": "ҚР АК — мұрагерлік құқық (6-бөлім)",
-  "eGov — расторжение брака": "eGov — некені бұзу",
+  "НК РК, ст. 665 — госпошлина в судах": "ҚР СК, 665-бап — соттардағы мемлекеттік баж",
+  "Социальный кодекс РК": "ҚР Әлеуметтік кодексі",
+  "НК РК, ст. 417–424 — декларации о доходах и об активах": "ҚР СК, 417–424-баптар — кірістер мен активтер туралы декларациялар",
+  "Правила государственной регистрации транспортных средств (приказ МВД № 862)": "Көлік құралдарын мемлекеттік тіркеу қағидалары (ІІМ № 862 бұйрығы)",
   "Закон о банкротстве физлиц": "Жеке тұлғалардың банкроттығы туралы заң",
   "ГК РК, ст. 951-952": "ҚР АК, 951-952-баптар",
   "СП РК 5.03-107-2013 Несущие и ограждающие конструкции, п. 4.2 «Бетонные работы»": "ҚР ЕЖ 5.03-107-2013 Күш түсетін және қоршау конструкциялары, 4.2-т. «Бетон жұмыстары»",
@@ -535,7 +544,7 @@ const SOURCE_TITLE_KK: Record<string, string> = {
   "ДУМК — наследство по шариату": "ҚМДБ — шариғат бойынша мұра",
   "Хадж-комитет ДУМК": "ҚМДБ Қажылық комитеті",
   "Григорианский календарь — правила": "Григориан күнтізбесі — ережелер",
-  "Производственный календарь РК": "ҚР өндірістік күнтізбесі",
+  "Закон РК «О праздниках в Республике Казахстан» (adilet.zan.kz)": "«Қазақстан Республикасындағы мерекелер туралы» Заң (adilet.zan.kz)",
   "Национальный центр тестирования": "Ұлттық тестілеу орталығы",
   "МНВО РК": "ҚР ҒЖБМ",
   "Земельный кодекс РК": "ҚР Жер кодексі",
@@ -549,6 +558,17 @@ const SOURCE_TITLE_KK: Record<string, string> = {
   "Типовые правила приёма на обучение (приказ МОН № 600)": "Оқуға қабылдаудың үлгілік қағидалары (БҒМ № 600 бұйрығы)",
   "Правила проведения ЕНТ (приказ МОН № 204)": "ҰБТ өткізу қағидалары (БҒМ № 204 бұйрығы)",
   "Правила присуждения образовательного гранта (ПП РК № 58)": "Білім беру грантын беру қағидалары (ҚР ҮҚ № 58)",
+  "Заказ госномера — услуга на gov.kz": "Мемлекеттік нөмірге тапсырыс — gov.kz қызметі",
+  "Закон «О восстановлении платёжеспособности и банкротстве граждан РК» № 178-VII": "«ҚР азаматтарының төлем қабілеттілігін қалпына келтіру және банкроттығы туралы» № 178-VII Заң",
+  "Закон РК «О республиканском бюджете на 2027–2029 годы»": "«2027–2029 жылдарға арналған республикалық бюджет туралы» ҚР Заңы",
+  "Закон РК «О статусе педагога» — нагрузка 16 часов, доплата в сельской местности": "«Педагог мәртебесі туралы» ҚР Заңы — 16 сағат жүктеме, ауылдық жердегі қосымша ақы",
+  "Закон РК «Об обязательном гарантировании депозитов», ст. 18": "«Депозиттерге міндетті кепілдік беру туралы» ҚР Заңы, 18-бап",
+  "Правила присуждения образовательного гранта (приказ МНВО № 443)": "Білім беру грантын беру қағидалары (ҒЖБМ № 443 бұйрығы)",
+  "Правила регистрации ТС (приказ МВД № 862) — выбор, хранение и дубликат номера": "Көлікті тіркеу қағидалары (ІІМ № 862 бұйрығы) — нөмірді таңдау, сақтау және телнұсқасы",
+  "Приказ Минтруда № 160 — размер черты бедности": "Еңбекминінің № 160 бұйрығы — кедейлік шегінің мөлшері",
+  "Приказ № 175/НҚ — размер оплаты услуг регистрации актов гражданского состояния": "№ 175/НҚ бұйрық — азаматтық хал актілерін тіркеу қызметтерінің ақысы",
+  "Социальный кодекс РК, ст. 120–128 — адресная социальная помощь": "ҚР Әлеуметтік кодексі, 120–128-баптар — атаулы әлеуметтік көмек",
+  "Социальный кодекс РК, ст. 76–85 — выплаты по беременности и родам, по уходу, пособие на рождение": "ҚР Әлеуметтік кодексі, 76–85-баптар — жүктілік пен босану, күтім төлемдері, бала туу жәрдемақысы",
   "Закон РК «Об оценочной деятельности»": "ҚР «Бағалау қызметі туралы» Заңы",
 };
 

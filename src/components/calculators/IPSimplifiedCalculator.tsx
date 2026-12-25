@@ -738,7 +738,7 @@ export default function IPSimplifiedCalculator() {
         ]}
         sources={[
           { title: i18n.language === 'kk' ? 'ҚР Салық кодексі — АСР' : 'Налоговый кодекс РК — СНР', url: 'https://adilet.zan.kz/rus/docs/K2500000214' },
-          { title: i18n.language === 'kk' ? 'Egov.kz — ЖК тіркеу' : 'Egov.kz — Регистрация ИП', url: 'https://egov.kz/' },
+          { title: i18n.language === 'kk' ? 'ҚР Кәсіпкерлік кодексі, 35, 36-баптар — ЖК тіркеу' : 'Предпринимательский кодекс РК, ст. 35, 36 — регистрация ИП', url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/K1500000375` },
         ]}
       />
 

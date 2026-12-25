@@ -460,7 +460,7 @@ export default function VehicleTaxCalculator() {
         ]}
         sources={[
           { title: i18n.language === 'kk' ? 'ҚР Салық кодексі, 563–567-баптар' : 'Налоговый кодекс РК, ст. 563–567', url: 'https://adilet.zan.kz/rus/docs/K2500000214' },
-          { title: i18n.language === 'kk' ? 'eGov.kz — салық төлеу' : 'eGov.kz — Оплата налогов', url: 'https://egov.kz/' },
+          { title: i18n.language === 'kk' ? '«2026–2028 жылдарға арналған республикалық бюджет туралы» ҚР Заңы — АЕК мөлшері' : 'Закон РК «О республиканском бюджете на 2026–2028 годы» — размер МРП', url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/Z2500000239` },
         ]}
       />
 

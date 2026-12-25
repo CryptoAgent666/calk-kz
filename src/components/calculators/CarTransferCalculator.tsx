@@ -519,7 +519,7 @@ export default function CarTransferCalculator() {
         ]}
         sources={[
           { title: i18n.language === 'kk' ? 'ҚР Салық кодексі — КҚ сатудан ЖТС' : 'Налоговый кодекс РК — ИПН с продажи ТС', url: 'https://adilet.zan.kz/rus/docs/K2500000214' },
-          { title: i18n.language === 'kk' ? 'Арнайы ХҚКО — КҚ қайта ресімдеу' : 'СпецЦОН — переоформление ТС', url: 'https://egov.kz/' },
+          { title: i18n.language === 'kk' ? 'Көлік құралдарын мемлекеттік тіркеу қағидалары (ІІМ № 862 бұйрығы)' : 'Правила государственной регистрации транспортных средств (приказ МВД № 862)', url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/V14C0010056` },
         ]}
       />
 

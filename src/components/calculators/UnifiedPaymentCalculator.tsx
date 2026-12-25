@@ -302,8 +302,8 @@ ${t('unified-payment.breakdown')}:
           { question: t('unified-payment.faq.q5'), answer: t('unified-payment.faq.a5') },
         ]}
         sources={[
-          { title: i18n.language === 'kk' ? 'ҚР Салық кодексі' : 'Налоговый кодекс РК', url: 'https://adilet.zan.kz/rus/docs/K2500000214' },
-          { title: i18n.language === 'kk' ? 'Бірыңғай төлем — egov.kz' : 'Единый платёж — egov.kz', url: 'https://egov.kz/' },
+          { title: i18n.language === 'kk' ? 'ҚР Салық кодексі, 820–823-баптар — бірыңғай төлем' : 'Налоговый кодекс РК, ст. 820–823 — единый платёж', url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/K2500000214` },
+          { title: i18n.language === 'kk' ? 'ҚР Әлеуметтік кодексі, 244, 249, 251-баптар — бірыңғай төлемдегі әлеуметтік төлемдердің үлесі' : 'Социальный кодекс РК, ст. 244, 249, 251 — доли социальных платежей в едином платеже', url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/K2300000224` },
         ]}
       />
 

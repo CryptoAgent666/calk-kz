@@ -113,7 +113,7 @@
       "official_value": "70",
       "verify_note": "Черта бедности = не ниже 70% прожиточного минимума. В 2026: 70% × 50851 = 35596 ₸. Подтверждено. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
       "reverified": "2026-06-23",
-      "secondary_source_url": "https://egov.kz/cms/ru/articles/family_support/social_help"
+      "secondary_source_url": "https://adilet.zan.kz/rus/docs/K2300000224"
     },
     {
       "key": "asp_poverty_threshold_pct_of_median",
@@ -139,7 +139,7 @@
       "changes_next_fy": "С 01.01.2027 порядок расчёта черты бедности по регионам закрепляется приказом МТСЗН (Закон № 306-VIII исключает нормы из ст. 120) — перепроверить.",
       "verified_date": "2026-09-27",
       "verify_method": "calkcheck-primary",
-      "secondary_source_url": "https://egov.kz/cms/ru/articles/family_support/social_help"
+      "secondary_source_url": "https://adilet.zan.kz/rus/docs/K2300000224"
     },
     {
       "key": "birth_lumpsum_benefit_1to3_mrp",
@@ -292,7 +292,7 @@
       "key": "gons_max_premium_base_yearly_mrp",
       "value": 100,
       "unit": "MRP",
-      "law": "Закон РК об образовании — ГОНС; 100 МРП/год = ПОТОЛОК самой госпремии (макс. выплата государства), НЕ лимит базы начисления",
+      "law": "Закон РК «О Государственной образовательной накопительной системе» (Z1300000067), ст. 13 п. 1–2: премия государства — не более 100 МРП в год (потолок самой премии, не базы начисления)",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -304,11 +304,11 @@
         "GONSCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://egov.kz/cms/ru/articles/nakop_sistema",
+      "source_url": "https://adilet.zan.kz/rus/docs/Z1300000067",
       "official_value": "100",
-      "verify_note": "100 МРП/год — максимальный РАЗМЕР госпремии ГОНС (432 500 ₸/год), не лимит базы. Правило (egov nakop_sistema): премия = ставка(5%/7%) × сумма вклада с вознаграждением банка, но ≤100 МРП. [wf-сверка 2026-07-19: значение 100 верно, но семантика в коде была перевёрнута — GONSCalculator считал min(взносы,100МРП)×ставка (макс ~5 МРП/год); исправлено на min(база×ставка, 100МРП). confirmed value / fixed code] | calkcheck б14 2026-10-20: Закон о ГОНС в ред. № 153-VIII от 10.01.2025 (с марта 2025) — значение подтверждено (ст. 12 п. 1, ст. 13).",
+      "verify_note": "100 МРП/год — максимальный РАЗМЕР госпремии ГОНС (432 500 ₸/год), не лимит базы. Правило (egov nakop_sistema): премия = ставка(5%/7%) × сумма вклада с вознаграждением банка, но ≤100 МРП. [wf-сверка 2026-07-19: значение 100 верно, но семантика в коде была перевёрнута — GONSCalculator считал min(взносы,100МРП)×ставка (макс ~5 МРП/год); исправлено на min(база×ставка, 100МРП). confirmed value / fixed code] | calkcheck б14 2026-10-20: Закон о ГОНС в ред. № 153-VIII от 10.01.2025 (с марта 2025) — значение подтверждено (ст. 12 п. 1, ст. 13). | 2026-12-25: страница egov.kz снята при обновлении портала (все /cms/ ведут на главную), источник заменён; сверено с текстом ст. 13 (old.adilet).",
       "reverified": "2026-07-19",
-      "verified_date": "2026-10-20"
+      "verified_date": "2026-12-25"
     },
     {
       "key": "gons_min_initial_deposit_mrp",
@@ -336,7 +336,7 @@
       "key": "gons_state_premium_rate_priority",
       "value": 7,
       "unit": "percent",
-      "law": "ГОНС — ставка госпремии для льготных категорий",
+      "law": "Закон РК «О Государственной образовательной накопительной системе» (Z1300000067), ст. 13 п. 2: 7% годовых приоритетным категориям",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -348,17 +348,17 @@
         "GONSCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://egov.kz/cms/ru/articles/nakop_sistema",
+      "source_url": "https://adilet.zan.kz/rus/docs/Z1300000067",
       "official_value": "7",
-      "verify_note": "ГОНС госпремия для льготных категорий (сироты, дети без попечения, дети-инвалиды, из многодетных/малообеспеченных семей) = 7%. Подтверждено на egov.kz для 2026. [wf-сверка 2026-07-19: confirmed_current, adversarial, high conf] | calkcheck б14 2026-10-20: Закон о ГОНС в ред. № 153-VIII от 10.01.2025 (с марта 2025) — значение подтверждено (ст. 12 п. 1, ст. 13).",
+      "verify_note": "ГОНС госпремия для льготных категорий (сироты, дети без попечения, дети-инвалиды, из многодетных/малообеспеченных семей) = 7%. Подтверждено на egov.kz для 2026. [wf-сверка 2026-07-19: confirmed_current, adversarial, high conf] | calkcheck б14 2026-10-20: Закон о ГОНС в ред. № 153-VIII от 10.01.2025 (с марта 2025) — значение подтверждено (ст. 12 п. 1, ст. 13). | 2026-12-25: страница egov.kz снята при обновлении портала (все /cms/ ведут на главную), источник заменён; сверено с текстом ст. 13 (old.adilet).",
       "reverified": "2026-07-19",
-      "verified_date": "2026-10-20"
+      "verified_date": "2026-12-25"
     },
     {
       "key": "gons_state_premium_rate_regular",
       "value": 5,
       "unit": "percent",
-      "law": "ГОНС — ставка госпремии для обычных категорий",
+      "law": "Закон РК «О Государственной образовательной накопительной системе» (Z1300000067), ст. 13 п. 1: 5% годовых",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [
@@ -370,11 +370,11 @@
         "GONSCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://egov.kz/cms/ru/articles/nakop_sistema",
+      "source_url": "https://adilet.zan.kz/rus/docs/Z1300000067",
       "official_value": "5",
-      "verify_note": "ГОНС госпремия для остальных категорий населения РК = 5%. Подтверждено на egov.kz для 2026. [wf-сверка 2026-07-19: confirmed_current, adversarial, high conf] | calkcheck б14 2026-10-20: Закон о ГОНС в ред. № 153-VIII от 10.01.2025 (с марта 2025) — значение подтверждено (ст. 12 п. 1, ст. 13).",
+      "verify_note": "ГОНС госпремия для остальных категорий населения РК = 5%. Подтверждено на egov.kz для 2026. [wf-сверка 2026-07-19: confirmed_current, adversarial, high conf] | calkcheck б14 2026-10-20: Закон о ГОНС в ред. № 153-VIII от 10.01.2025 (с марта 2025) — значение подтверждено (ст. 12 п. 1, ст. 13). | 2026-12-25: страница egov.kz снята при обновлении портала (все /cms/ ведут на главную), источник заменён; сверено с текстом ст. 13 (old.adilet).",
       "reverified": "2026-07-19",
-      "verified_date": "2026-10-20"
+      "verified_date": "2026-12-25"
     },
     {
       "key": "gov_program_7_20_25_rate",
@@ -1121,10 +1121,10 @@
         "DivorceCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://egov.kz/cms/ru/articles/marital_status/divorce-details",
-      "verify_note": "Иск о расторжении брака в суде — 0.3 МРП. Подтверждено egov + НК РК 2026. | calkcheck 2026-09-24: ст. 665 п. 1 пп. 5 — «с исков о расторжении брака – 0,3 МРП» подтверждено агентом; раздел имущества — пп. 1 (1% цены иска, не более 10 000 МРП, без минимума). | calkcheck б16 2026-10-26: сверено по первоисточнику (old.adilet), ссылка/значение исправлены.",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
+      "verify_note": "Иск о расторжении брака в суде — 0.3 МРП. Подтверждено egov + НК РК 2026. | calkcheck 2026-09-24: ст. 665 п. 1 пп. 5 — «с исков о расторжении брака – 0,3 МРП» подтверждено агентом; раздел имущества — пп. 1 (1% цены иска, не более 10 000 МРП, без минимума). | calkcheck б16 2026-10-26: сверено по первоисточнику (old.adilet), ссылка/значение исправлены. | 2026-12-25: страница egov.kz снята при обновлении портала (все /cms/ ведут на главную), источник заменён; 0,3 МРП — ст. 665 п. 1 пп. 5 (old.adilet).",
       "reverified": "2026-09-24",
-      "verified_date": "2026-10-26",
+      "verified_date": "2026-12-25",
       "verify_method": "calkcheck-primary"
     },
     {
@@ -1183,10 +1183,10 @@
         "DivorceCalculator"
       ],
       "audit_status": "representation_variants",
-      "source_url": "https://egov.kz/cms/ru/articles/stamp_tax",
-      "verify_note": "Раздел имущества — имущественный иск: 1% для физлиц (от стоимости спорного имущества). Действует в 2026. | calkcheck б16 2026-10-26: сверено по первоисточнику (old.adilet), ссылка/значение исправлены.",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
+      "verify_note": "Раздел имущества — имущественный иск: 1% для физлиц (от стоимости спорного имущества). Действует в 2026. | calkcheck б16 2026-10-26: сверено по первоисточнику (old.adilet), ссылка/значение исправлены. | 2026-12-25: страница egov.kz снята при обновлении портала (все /cms/ ведут на главную), источник заменён; 1%, не более 10 000 МРП — ст. 665 п. 1 пп. 1 и 5 (old.adilet).",
       "reverified": "2026-06-23",
-      "verified_date": "2026-10-26",
+      "verified_date": "2026-12-25",
       "verify_method": "calkcheck-primary"
     },
     {
@@ -7333,7 +7333,7 @@
       "key": "plate_standard_registration_fee_mrp",
       "value": 2.8,
       "unit": "МРП",
-      "law": "НК РК 2026 (280% МРП за гос. номерной знак при регистрации)",
+      "law": "НК РК 2026 ст. 667 — 2,8 МРП за государственный регистрационный номерной знак на автомобиль",
       "year": "2026",
       "change_frequency": "annual",
       "aliases": [],
@@ -7344,9 +7344,10 @@
       "note": "базовый (стандартный) номер, строка 36 — отдельная позиция вне сетки повышенного спроса, в списке отсутствует",
       "origin": "diff_sweep_2026-06-11",
       "audit_status": "clean",
-      "source_url": "https://egov.kz/cms/ru/services/vehicle/pass_vip_number",
-      "verify_note": "Standard plate issuance = 2.8 МРП for 2026 confirmed (egov.kz official, kolesa.kz, lada.kz). 280% МРП framing in the law field is correct.",
-      "reverified": "2026-06-23"
+      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
+      "verify_note": "Standard plate issuance = 2.8 МРП for 2026 confirmed (egov.kz official, kolesa.kz, lada.kz). 280% МРП framing in the law field is correct. | 2026-12-25: страница egov.kz снята при обновлении портала (все /cms/ ведут на главную), источник заменён; 2,8 МРП — ст. 667 (old.adilet).",
+      "reverified": "2026-06-23",
+      "verified_date": "2026-12-25"
     },
     {
       "key": "land_tax_region_base_rates_full_matrix",
@@ -8129,8 +8130,7 @@
       "audit_status": "clean",
       "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
       "verify_note": "Полный трудовой стаж для солидарной (трудовой) пенсии = 25 лет (мужчины) — учитывается стаж до 01.01.1998; при неполном стаже выплата уменьшается пропорционально. 25 лет — стандартный полный стаж, подтверждён. (Прим.: для женщин по старым нормам 20 лет.) | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
-      "reverified": "2026-06-23",
-      "secondary_source_url": "https://egov.kz/cms/ru/articles/pensionnaya_sistema"
+      "reverified": "2026-06-23"
     },
     {
       "key": "enpf_payout_period_years",
