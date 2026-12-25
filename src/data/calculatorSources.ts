@@ -370,7 +370,9 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   ],
   'islamic-mortgage': [
     { title: 'Закон РК «О банках и банковской деятельности» № 258-VIII, глава 7', url: 'https://adilet.zan.kz/rus/docs/Z2600000258' },
-    { title: 'Zaman Bank', url: 'https://zamanbank.kz/' },
+    { title: 'Закон о жилищных строительных сбережениях, ст. 5 п. 2-1 (Отбасы банк)', url: 'https://adilet.zan.kz/rus/docs/Z000000110_' },
+    { title: 'Zaman Bank: вопросы и ответы о наценке', url: 'https://zamanbank.kz/ru/islamic-finance/otvety-na-voprosy' },
+    { title: 'ДУМК: разъяснение об ипотеке (на казахском)', url: 'https://muftyat.kz/kk/qa/qa-others/2020-08-27/32764-ipotekaga-ui-aluga-bola-ma/' },
   ],
 
   // === МАТЕМАТИКА ===
