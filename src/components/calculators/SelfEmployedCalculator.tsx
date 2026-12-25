@@ -12,6 +12,9 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { selfEmployedGuide } from '../../data/guides/self-employed';
 import LocalizedLink from '../LocalizedLink';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 
@@ -24,8 +27,10 @@ import { NUMBER_LOCALE } from '../../utils/localeFormat';
  * 40 разрешённых видов деятельности (ПП РК от 21.11.2025 № 994).
  * Учёт и уплата — e-Salyq Business; операторы интернет-платформ (такси,
  * доставка) с 01.01.2026 удерживают 4% автоматически (приказ МТСЗН № 319).
- * База 4% при платформенной занятости: НПА прямо не уточняют «до или после
- * комиссии» — расчёт от суммы, начисленной исполнителю (см. сноску в UI).
+ * База 4% при платформенной занятости — полная стоимость заказа, ДО комиссии платформы:
+ * ДГД по Костанайской области (its.1c.kz/news/477164, 09.06.2026): заказ 1 000 ₸ → 40 ₸.
+ * Вычет комиссии предлагали депутаты, правительство не поддержало (декабрь 2026). До 25.12.2026
+ * калькулятор считал 4% после комиссии — платёж был занижен.
  */
 const MRP_2026 = 4325;
 const LIMIT_MRP = 300;
@@ -37,6 +42,21 @@ const COMPONENTS = ['opv', 'opvr', 'so', 'vosms'] as const;
 const MZP_2026 = 85000;
 const SO_BASE_CAP = 7 * MZP_2026; // 595 000 ₸
 
+// Кто что платит. Соцкодекс: ОПВ — ст. 248 п. 3 (пенсионный возраст, I–II группа бессрочно),
+// ОПВР — ст. 248 п. 6 (они же и родившиеся до 01.01.1975), СО — ст. 243 (кроме достигших
+// пенсионного возраста). ВОСМС — Закон об ОСМС, ст. 28 п. 7 и ст. 26 п. 1. Для платформ то же —
+// п. 7 Правил (V2400035173).
+const PAYERS = {
+  standard: ['opv', 'opvr', 'so', 'vosms'],
+  before1975: ['opv', 'so', 'vosms'],
+  vosms: ['opv', 'opvr', 'so'],
+  before1975_vosms: ['opv', 'so'],
+  disability: ['so'],
+  pensioner: [],
+} as const satisfies Record<string, readonly (typeof COMPONENTS)[number][]>;
+type Payer = keyof typeof PAYERS;
+const PAYER_KEYS = Object.keys(PAYERS) as Payer[];
+
 type WorkMode = 'direct' | 'platform';
 
 export default function SelfEmployedCalculator() {
@@ -44,6 +64,9 @@ export default function SelfEmployedCalculator() {
   const [income, setIncome] = useState<string>('400000');
   const [mode, setMode] = useState<WorkMode>('direct');
   const [commission, setCommission] = useState<string>('15');
+  const [payer, setPayer] = useState<Payer>('standard');
+  const paid: readonly string[] = PAYERS[payer];
+  const ratePct = paid.length; // каждый платёж — 1%
 
   // Результаты считаются СИНХРОННО (useMemo ниже), а не через
   // useState(нули) + useEffect: пререндер сохраняет страницу уже с числами, и
@@ -65,23 +88,24 @@ export default function SelfEmployedCalculator() {
       return EMPTY_RESULTS;
     }
     const commissionAmount = gross * (commPct / 100);
-    // База 4% — доход, начисленный исполнителю платформой (после её комиссии)
-    const base = gross - commissionAmount;
-    const onePct = Math.round(base * 0.01);
-    const components = { opv: onePct, opvr: onePct, so: Math.round(Math.min(base, SO_BASE_CAP) * 0.01), vosms: onePct };
+    // База — вся стоимость заказов: комиссию платформы из дохода не вычитают
+    const base = gross;
+    const pay = (c: (typeof COMPONENTS)[number]) =>
+      paid.includes(c) ? Math.round((c === 'so' ? Math.min(base, SO_BASE_CAP) : base) * 0.01) : 0;
+    const components = { opv: pay('opv'), opvr: pay('opvr'), so: pay('so'), vosms: pay('vosms') };
     const payments = components.opv + components.opvr + components.so + components.vosms;
     return {
       base: Math.round(base),
       payments,
       components,
-      soCapped: base > SO_BASE_CAP,
+      soCapped: base > SO_BASE_CAP && paid.includes('so'),
       commissionAmount: Math.round(commissionAmount),
-      net: Math.round(base - payments),
+      net: Math.round(base - commissionAmount - payments),
       overLimit: base > LIMIT_KZT,
     };
   },
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  [income, mode, commission]);
+  [income, mode, commission, payer]);
 
   const formatNumber = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
 
@@ -91,9 +115,10 @@ export default function SelfEmployedCalculator() {
     return `${t('self-employed.parameters')}:
 - ${t('self-employed.incomeLabel')}: ${formatNumber(gross)}
 - ${t('self-employed.modeLabel')}: ${t(`self-employed.mode_${mode}`)}
+- ${t('self-employed.payerLabel')}: ${t(`self-employed.payer_${payer}`)}
 
 ${t('self-employed.results')}:
-- ${t('self-employed.paymentsLabel')} (4%): ${formatNumber(results.payments)}
+- ${t('self-employed.paymentsLabel')} (${ratePct}%): ${formatNumber(results.payments)}
 - ${t('self-employed.netLabel')}: ${formatNumber(results.net)}`;
   };
 
@@ -186,6 +211,23 @@ ${t('self-employed.results')}:
               </div>
             )}
 
+            <div>
+              <label htmlFor="self-employed-payer" className="block text-sm font-medium text-gray-700 mb-2">
+                {t('self-employed.payerLabel')}
+              </label>
+              <select
+                id="self-employed-payer"
+                value={payer}
+                onChange={(e) => setPayer(e.target.value as Payer)}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-colors"
+              >
+                {PAYER_KEYS.map((p) => (
+                  <option key={p} value={p}>{t(`self-employed.payer_${p}`)}</option>
+                ))}
+              </select>
+              <p className="mt-2 text-xs text-gray-500">{t(`self-employed.payerHint_${payer}`)}</p>
+            </div>
+
             <div className="bg-sky-50 rounded-lg p-4">
               <h3 className="text-sm font-medium text-sky-900 mb-2">{t('self-employed.ratesTitle')}</h3>
               <div className="text-xs text-sky-800 space-y-1">
@@ -233,17 +275,21 @@ ${t('self-employed.results')}:
             </div>
 
             <div className="flex justify-between items-center py-2 border-b border-gray-100">
-              <span className="text-gray-600">{t('self-employed.paymentsLabel')} (4%)</span>
-              <span className="font-semibold text-red-600">−{formatNumber(results.payments)}</span>
+              <span className="text-gray-600">{t('self-employed.paymentsLabel')} ({ratePct}%)</span>
+              <span className="font-semibold text-red-600">{results.payments > 0 ? '−' : ''}{formatNumber(results.payments)}</span>
             </div>
 
             <h3 className="text-sm font-semibold text-gray-700 pt-2">{t('self-employed.breakdown')}</h3>
             {COMPONENTS.map((c) => (
               <div key={c} className="flex justify-between items-center py-1.5 border-b border-gray-100">
                 <span className="text-gray-600 text-sm">
-                  {t(`self-employed.${c}`)} <span className="text-xs text-gray-400">(1%)</span>
+                  {t(`self-employed.${c}`)} {paid.includes(c) && <span className="text-xs text-gray-400">(1%)</span>}
                 </span>
-                <span className="font-semibold text-gray-900">{formatNumber(results.components[c])}</span>
+                {paid.includes(c) ? (
+                  <span className="font-semibold text-gray-900">{formatNumber(results.components[c])}</span>
+                ) : (
+                  <span className="text-sm text-emerald-600">{t('self-employed.exempt')}</span>
+                )}
               </div>
             ))}
             {results.soCapped && (
@@ -272,12 +318,14 @@ ${t('self-employed.results')}:
         </div>
       </div>
 
-      {results.payments > 0 && (
+      {results.base > 0 && (
         <div className="mt-8">
           <TaxPieChart
             data={[
               { name: t('self-employed.chartNet'), value: results.net },
-              { name: t('self-employed.chartPayments'), value: results.payments },
+              ...(results.payments > 0
+                ? [{ name: t('self-employed.chartPayments'), value: results.payments }]
+                : []),
               ...(results.commissionAmount > 0
                 ? [{ name: t('self-employed.chartCommission'), value: results.commissionAmount }]
                 : []),
@@ -298,7 +346,7 @@ ${t('self-employed.results')}:
         </div>
       )}
 
-      {results.payments > 0 && (
+      {results.base > 0 && (
         <div className="mt-8">
           <ExportButtons
             data={{
@@ -309,7 +357,11 @@ ${t('self-employed.results')}:
                   title: t('self-employed.export.results'),
                   data: [
                     { label: t('self-employed.incomeLabel'), value: formatNumber(parseFloat(income) || 0) },
-                    { label: t('self-employed.paymentsLabel'), value: formatNumber(results.payments) },
+                    { label: t('self-employed.payerLabel'), value: t(`self-employed.payer_${payer}`) },
+                    ...(results.commissionAmount > 0
+                      ? [{ label: t('self-employed.commissionAmount'), value: formatNumber(results.commissionAmount) }]
+                      : []),
+                    { label: `${t('self-employed.paymentsLabel')} (${ratePct}%)`, value: formatNumber(results.payments) },
                     { label: t('self-employed.opv'), value: formatNumber(results.components.opv) },
                     { label: t('self-employed.opvr'), value: formatNumber(results.components.opvr) },
                     { label: t('self-employed.so'), value: formatNumber(results.components.so) },
@@ -325,6 +377,10 @@ ${t('self-employed.results')}:
         </div>
       )}
 
+      <NextSteps calculatorId="self-employed" />
+
+      <PageGuide guide={selfEmployedGuide} />
+
       <CalculatorExamples calculatorId="self-employed" />
       <MethodologySection calculatorId="self-employed" />
       <FAQSection
@@ -334,9 +390,12 @@ ${t('self-employed.results')}:
           { question: t('self-employed.faq.q3'), answer: t('self-employed.faq.a3') },
           { question: t('self-employed.faq.q4'), answer: t('self-employed.faq.a4') },
           { question: t('self-employed.faq.q5'), answer: t('self-employed.faq.a5') },
+          { question: t('self-employed.faq.q6'), answer: t('self-employed.faq.a6') },
+          { question: t('self-employed.faq.q7'), answer: t('self-employed.faq.a7') },
         ]}
         sources={[
           { title: i18n.language === 'kk' ? 'ҚР Салық кодексі, 77-тарау (718–721-баптар)' : 'НК РК, гл. 77 (ст. 718–721)', url: 'https://adilet.zan.kz/rus/docs/K2500000214' },
+          { title: i18n.language === 'kk' ? 'ҚР Әлеуметтік кодексі (101-1, 102-1, 243, 248-баптар)' : 'Социальный кодекс РК (ст. 101-1, 102-1, 243, 248)', url: 'https://adilet.zan.kz/rus/docs/K2300000224' },
           { title: i18n.language === 'kk' ? 'Рұқсат етілген қызмет түрлері — ҚР ҮҚ № 994' : 'Перечень видов деятельности — ПП РК № 994', url: 'https://adilet.zan.kz/rus/docs/P2500000994' },
         ]}
       />

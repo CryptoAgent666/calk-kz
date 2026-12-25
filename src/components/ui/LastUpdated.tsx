@@ -36,7 +36,7 @@ const LAST_UPDATED: Record<string, string> = {
   'house-heating': '2026-12-02', // calkcheck б26: источник — прейскурант QazaqGaz Aimaq с 01.12.2026
   'ip-payments': '2026-07-11',
   'dividend-tax': '2026-11-04', // calkcheck б24: нерезидент с долей от 25% — шкала 5/15% (ст. 682 п. 1 пп. 6), декларация учредителей > 10%
-  'self-employed': '2026-07-10',
+  'self-employed': '2026-12-25',
   'mobile-transfers': '2026-10-06', // calkcheck 06.10 б6: приказ МФ № 698 (№ 323 утратил силу), штрафы КоАП
   'tax-regime-comparison': '2026-12-02', // calkcheck б28: без розничного налога в графике и SEO, порог расходов 40–60%
   'universal-declaration': '2026-12-02', // calkcheck б25: без 2024 года
