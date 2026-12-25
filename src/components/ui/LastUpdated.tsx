@@ -166,7 +166,7 @@ const LAST_UPDATED: Record<string, string> = {
 
   // === НЕДВИЖИМОСТЬ ===
   'fair-rental-price': '2026-12-02', // calkcheck б28: 6 городов в описании
-  'apartment-valuation': '2026-12-02', // calkcheck б26: газоблок — как кирпичный дом
+  'apartment-valuation': '2026-12-25', // цены за декабрь, районы, расчёт по похожим, разбор на цифрах (PageGuide)
   'cost-of-living': '2026-10-27',
 };
 

@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Home, Building2, MapPin, TrendingUp, Info, Calculator, Ruler, Layers, CheckCircle2 } from 'lucide-react';
+import { Building2, Calculator, CheckCircle2, Home, Info, Layers, MapPin, Ruler, TrendingUp } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { EmbedWidget } from '../ui/EmbedWidget';
@@ -8,156 +9,138 @@ import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { ExportButtons } from '../ui/ExportButtons';
-import { getSources } from '../../data/calculatorSources';
-import { QuickAnswer } from '../ui/QuickAnswer';
-import { formatFixed, NUMBER_LOCALE } from '../../utils/localeFormat';
 import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { QuickAnswer } from '../ui/QuickAnswer';
+import { getSources } from '../../data/calculatorSources';
+import { apartmentValuationGuide } from '../../data/guides/apartment-valuation';
+import {
+  EXAMPLE_ANALOGUES, EXAMPLE_FLAT, HOUSING_CITIES, estimateByAnalogues, estimateFlat, findCity, formatTenge,
+  type Ceiling, type FloorShift, type Material, type Repair, type Zone,
+} from '../../data/housingPrices';
+import { formatFixed, toUiLang } from '../../utils/localeFormat';
 
-// Базовые цены за м² по городам и зонам (₸, 2026)
-interface CityPrices {
-  id: string;
-  labelKey: string;
-  center: number;
-  middle: number;
-  outskirts: number;
-  parking: number;
-}
+type Mode = 'city' | 'analogues';
+const ZONES: Zone[] = ['center', 'middle', 'outskirts'];
+const MATERIALS: Material[] = ['panel', 'brick', 'monolith'];
+const CEILINGS: Ceiling[] = ['low', 'mid', 'high'];
+const REPAIRS: Repair[] = ['rough', 'old', 'normal', 'fresh'];
+const FLOOR_SHIFTS: FloorShift[] = ['same', 'first', 'top'];
+const MLN = 1000000;
 
-// middle — средняя цена перепродажи квартир за м² по БНС за сентябрь 2026 (other — медиана остальных
-// областных центров); center ≈ ×1,4, outskirts ≈ ×0,67. parking — медиана объявлений krisha.kz,
-// октябрь 2026 (Алматы, Астана, Шымкент), в остальных городах ≈ 5 м² жилья по средней цене.
-const cities: CityPrices[] = [
-  { id: 'almaty',    labelKey: 'apartment-valuation.cities.almaty',    center: 1060000, middle: 760000, outskirts: 510000, parking: 5000000 },
-  { id: 'astana',    labelKey: 'apartment-valuation.cities.astana',    center: 1040000, middle: 740000, outskirts: 500000, parking: 3600000 },
-  { id: 'shymkent',  labelKey: 'apartment-valuation.cities.shymkent',  center: 660000,  middle: 470000, outskirts: 310000, parking: 2000000 },
-  { id: 'karaganda', labelKey: 'apartment-valuation.cities.karaganda', center: 570000,  middle: 410000, outskirts: 270000, parking: 2000000 },
-  { id: 'aktobe',    labelKey: 'apartment-valuation.cities.aktobe',    center: 530000,  middle: 380000, outskirts: 250000, parking: 1900000 },
-  { id: 'atyrau',    labelKey: 'apartment-valuation.cities.atyrau',    center: 740000,  middle: 530000, outskirts: 360000, parking: 2600000 },
-  { id: 'other',     labelKey: 'apartment-valuation.cities.other',     center: 560000,  middle: 400000, outskirts: 270000, parking: 2000000 },
-];
+const toNumber = (v: string) => Math.max(0, parseFloat(v.replace(/\s/g, '').replace(',', '.')) || 0);
+const toInt = (v: string, min: number) => Math.max(min, parseInt(v, 10) || min);
+const pct = (share: number) => `${share > 0 ? '+' : ''}${formatFixed(share * 100, 0).replace('-', '−')}%`;
 
-type Zone = 'center' | 'middle' | 'outskirts';
-type Material = 'panel' | 'brick' | 'monolith';
-type Condition = 'none' | 'soviet' | 'cosmetic' | 'modern' | 'luxury';
-
-const materialCoef: Record<Material, number> = { panel: 0.92, brick: 1.05, monolith: 1.10 };
-const conditionCoef: Record<Condition, number> = { none: 0.85, soviet: 0.90, cosmetic: 1.00, modern: 1.10, luxury: 1.20 };
+const inputClass = 'w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent';
+const labelClass = 'block text-sm font-medium text-gray-700 mb-2';
 
 export default function ApartmentValuationCalculator() {
-  const { t } = useTranslation('calculators');
+  const { t, i18n } = useTranslation('calculators');
+  const lang = toUiLang(i18n.language);
+  const tr = (key: string, opts?: Record<string, unknown>) => t(`apartment-valuation.${key}`, opts) as string;
 
-  const [cityId, setCityId] = useState<string>('almaty');
+  const [mode, setMode] = useState<Mode>('city');
+  const [cityId, setCityId] = useState<string>(EXAMPLE_FLAT.cityId);
+  const [districtId, setDistrictId] = useState<string>(EXAMPLE_FLAT.districtId ?? '');
   const [zone, setZone] = useState<Zone>('middle');
-  const [area, setArea] = useState<string>('60');
-  const [floor, setFloor] = useState<string>('5');
-  const [totalFloors, setTotalFloors] = useState<string>('9');
-  const [material, setMaterial] = useState<Material>('brick');
-  const [yearBuilt, setYearBuilt] = useState<string>('2015');
-  const [condition, setCondition] = useState<Condition>('cosmetic');
+  const [area, setArea] = useState<string>(String(EXAMPLE_FLAT.area));
+  const [floor, setFloor] = useState<string>(String(EXAMPLE_FLAT.floor));
+  const [totalFloors, setTotalFloors] = useState<string>(String(EXAMPLE_FLAT.totalFloors));
+  const [material, setMaterial] = useState<Material>(EXAMPLE_FLAT.material);
+  const [year, setYear] = useState<string>(String(EXAMPLE_FLAT.year));
+  const [repair, setRepair] = useState<Repair>(EXAMPLE_FLAT.repair);
+  const [ceiling, setCeiling] = useState<Ceiling>('mid');
+  const [dorm, setDorm] = useState<boolean>(false);
   const [parking, setParking] = useState<boolean>(false);
-  const [storage, setStorage] = useState<boolean>(false);
-  const [balcony, setBalcony] = useState<boolean>(true);
-  const [balconyArea, setBalconyArea] = useState<string>('4');
-  const [highCeiling, setHighCeiling] = useState<boolean>(false);
-  const [bathroomSeparate, setBathroomSeparate] = useState<boolean>(false);
+  const [analogues, setAnalogues] = useState(() => EXAMPLE_ANALOGUES.map((a) => ({
+    price: String(a.price / MLN).replace('.', ','), area: String(a.area),
+  })));
+  const [floorShift, setFloorShift] = useState<FloorShift>('same');
+  const [repairShift, setRepairShift] = useState<Repair>('normal');
 
-  const city = cities.find((c) => c.id === cityId)!;
+  const city = findCity(cityId);
+  const areaNum = toNumber(area);
 
-  const result = useMemo(() => {
-    const a = Math.max(0, parseFloat(area) || 0);
-    const tfl = Math.max(1, parseInt(totalFloors) || 1);
-    const fl = Math.min(tfl, Math.max(1, parseInt(floor) || 1));
-    const year = parseInt(yearBuilt) || 2000;
-    const bArea = Math.max(0, parseFloat(balconyArea) || 0);
+  const flat = useMemo(() => {
+    const total = toInt(totalFloors, 1);
+    return estimateFlat({
+      cityId, districtId, zone, area: areaNum, floor: Math.min(total, toInt(floor, 1)), totalFloors: total,
+      material, year: parseInt(year, 10) || EXAMPLE_FLAT.year, repair, ceiling, dorm, parking,
+    });
+  }, [cityId, districtId, zone, areaNum, floor, totalFloors, material, year, repair, ceiling, dorm, parking]);
 
-    const basePricePerM2 = city[zone];
+  const similar = useMemo(() => estimateByAnalogues(
+    analogues.map((a) => ({ price: toNumber(a.price) * MLN, area: toNumber(a.area) })),
+    areaNum, floorShift, repairShift, cityId,
+  ), [analogues, areaNum, floorShift, repairShift, cityId]);
 
-    // Floor coefficient
-    let floorCoef = 1.00;
-    if (fl === 1 || fl === tfl) floorCoef = 0.92;
-    else if (fl >= 2 && fl <= 5) floorCoef = 1.00;
-    else if (fl >= 6 && fl <= 9) floorCoef = 1.03;
-    else if (fl >= 10) floorCoef = 1.07;
+  const result = mode === 'city' ? flat : similar;
+  const place = flat.district ? `${city[lang]}, ${flat.district[lang]}` : city[lang];
 
-    // Year coefficient
-    let yearCoef = 1.00;
-    if (year < 1970) yearCoef = 0.85;
-    else if (year < 1990) yearCoef = 0.95;
-    else if (year < 2010) yearCoef = 1.00;
-    else if (year < 2020) yearCoef = 1.10;
-    else yearCoef = 1.15;
+  const changeCity = (id: string) => {
+    setCityId(id);
+    setDistrictId('');
+    setZone('middle');
+  };
+  const changeAnalogue = (index: number, key: 'price' | 'area', value: string) => {
+    setAnalogues((list) => list.map((a, i) => (i === index ? { ...a, [key]: value } : a)));
+  };
 
-    const mCoef = materialCoef[material];
-    const cCoef = conditionCoef[condition];
-    const ceilingCoef = highCeiling ? 1.05 : 1.00;
-    const bathroomCoef = bathroomSeparate ? 1.03 : 1.00;
-    const balconyCoef = balcony ? (1 + 0.02 * (bArea / Math.max(a, 1))) : 1.00;
-
-    const totalCoef = mCoef * floorCoef * yearCoef * cCoef * ceilingCoef * bathroomCoef * balconyCoef;
-
-    const baseValue = basePricePerM2 * a;
-    let estimated = baseValue * totalCoef;
-
-    const parkingAdd = parking ? city.parking : 0;
-    const storageAdd = storage ? 200000 : 0;
-    estimated += parkingAdd + storageAdd;
-
-    const pricePerM2 = a > 0 ? estimated / a : 0;
-    const avgZoneValue = basePricePerM2 * a;
-    const diffFromAvg = avgZoneValue > 0 ? ((estimated - avgZoneValue) / avgZoneValue) * 100 : 0;
-
-    return {
-      basePricePerM2,
-      baseValue,
-      estimated: Math.round(estimated),
-      lower: Math.round(estimated * 0.90),
-      upper: Math.round(estimated * 1.10),
-      pricePerM2: Math.round(pricePerM2),
-      avgZoneValue: Math.round(avgZoneValue),
-      diffFromAvg: Number(diffFromAvg.toFixed(1)),
-      sellRecommended: Math.round(estimated * 1.04),
-      buyRecommended: Math.round(estimated * 0.94),
-      coefs: {
-        material: mCoef,
-        floor: floorCoef,
-        year: yearCoef,
-        condition: cCoef,
-        ceiling: ceilingCoef,
-        bathroom: bathroomCoef,
-        balcony: Number(balconyCoef.toFixed(3)),
-        total: Number(totalCoef.toFixed(3)),
-      },
-      extras: { parkingAdd, storageAdd },
-    };
-  }, [city, zone, area, floor, totalFloors, yearBuilt, material, condition, highCeiling, bathroomSeparate, balcony, balconyArea, parking, storage]);
-
-  const fmt = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const options = <T extends string>(list: T[], value: T, set: (v: T) => void, key: string) => (
+    <div className="grid grid-cols-3 gap-2">
+      {list.map((item) => (
+        <button
+          key={item}
+          type="button"
+          aria-pressed={value === item}
+          onClick={() => set(item)}
+          className={`px-2 py-2.5 rounded-lg border-2 text-sm font-medium transition-all ${
+            value === item ? 'border-rose-500 bg-rose-50 text-rose-700' : 'border-gray-200 hover:border-gray-300 text-gray-600'
+          }`}
+        >
+          {tr(`${key}.${item}`)}
+        </button>
+      ))}
+    </div>
+  );
+  const row = (label: ReactNode, value: ReactNode, strong = false) => (
+    <div className={`flex justify-between gap-3 ${strong ? 'border-t pt-1.5 font-semibold text-rose-700' : ''}`}>
+      <span className={strong ? '' : 'text-gray-600'}>{label}</span>
+      <span className="font-medium whitespace-nowrap">{value}</span>
+    </div>
+  );
+  const times = (value: number) => `× ${formatFixed(value, 2)}`;
 
   const generateExportData = () => ({
-    title: t('apartment-valuation.exportTitle'),
+    title: tr('exportTitle'),
     sections: [
       {
-        title: t('apartment-valuation.parametersTitle'),
-        data: [
-          { label: t('apartment-valuation.city'), value: t(city.labelKey) },
-          { label: t('apartment-valuation.zone'), value: t(`apartment-valuation.zones.${zone}`) },
-          { label: t('apartment-valuation.area'), value: `${area} м²` },
-          { label: t('apartment-valuation.floor'), value: `${floor} / ${totalFloors}` },
-          { label: t('apartment-valuation.material'), value: t(`apartment-valuation.materials.${material}`) },
-          { label: t('apartment-valuation.yearBuilt'), value: yearBuilt },
-          { label: t('apartment-valuation.condition'), value: t(`apartment-valuation.conditions.${condition}`) },
+        title: tr('parametersTitle'),
+        data: mode === 'city' ? [
+          { label: tr('city'), value: place },
+          ...(city.districts ? [] : [{ label: tr('zone'), value: tr(`zones.${zone}`) }]),
+          { label: tr('area'), value: `${area} м²` },
+          { label: tr('floor'), value: `${floor} / ${totalFloors}` },
+          { label: tr('material'), value: tr(`materials.${material}`) },
+          { label: tr('yearBuilt'), value: year },
+          { label: tr('condition'), value: tr(`conditions.${repair}`) },
+        ] : [
+          { label: tr('area'), value: `${area} м²` },
+          ...analogues.filter((a) => toNumber(a.price) && toNumber(a.area)).map((a, i) => ({
+            label: tr('analogueN', { n: i + 1 }), value: `${a.price} ${tr('mln')}, ${a.area} м²`,
+          })),
         ],
       },
       {
-        title: t('apartment-valuation.resultsTitle'),
-        data: [
-          { label: t('apartment-valuation.estimated'), value: fmt(result.estimated) },
-          { label: t('apartment-valuation.priceRange'), value: `${fmt(result.lower)} — ${fmt(result.upper)}` },
-          { label: t('apartment-valuation.pricePerM2'), value: fmt(result.pricePerM2) + '/м²' },
-          { label: t('apartment-valuation.diffFromAvg'), value: `${result.diffFromAvg > 0 ? '+' : ''}${result.diffFromAvg.toLocaleString(NUMBER_LOCALE)}%` },
-          { label: t('apartment-valuation.sellRecommended'), value: fmt(result.sellRecommended) },
-          { label: t('apartment-valuation.buyRecommended'), value: fmt(result.buyRecommended) },
-        ],
+        title: tr('resultsTitle'),
+        data: result ? [
+          { label: tr('estimated'), value: formatTenge(result.market) },
+          { label: tr('levelAsk'), value: formatTenge(result.ask) },
+          { label: tr(mode === 'city' ? 'levelLow' : 'levelLowSimilar'), value: formatTenge(result.low) },
+          { label: tr('pricePerM2'), value: formatTenge(result.perM2) },
+          { label: tr('buyRecommended'), value: formatTenge(result.offer) },
+        ] : [],
       },
     ],
     footer: 'calk.kz',
@@ -166,321 +149,266 @@ export default function ApartmentValuationCalculator() {
   return (
     <div className="max-w-6xl mx-auto">
       <QuickAnswer calculatorId="apartment-valuation" />
-      {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-rose-500 to-pink-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 flex-shrink-0 bg-gradient-to-r from-rose-500 to-pink-600 rounded-lg flex items-center justify-center">
             <Home className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('apartment-valuation.heading')}</h1>
-            <p className="text-gray-600">{t('apartment-valuation.subtitle')}</p>
+            <h1 className="text-2xl font-bold text-gray-900">{tr('heading')}</h1>
+            <p className="text-gray-600">{tr('subtitle')}</p>
           </div>
         </div>
-      </div>
-
-      {/* Warning */}
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
-        <p className="text-amber-800 text-sm">{t('apartment-valuation.warning')}</p>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-8">
-        {/* Left: inputs */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-xl font-semibold text-gray-900 mb-6">
             <Calculator className="w-5 h-5 inline mr-2" />
-            {t('apartment-valuation.parametersTitle')}
+            {tr('parametersTitle')}
           </h2>
 
           <div className="space-y-5">
-            {/* City */}
+            <div className="grid grid-cols-2 gap-1 p-1 bg-gray-100 rounded-lg">
+              {(['city', 'analogues'] as Mode[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={mode === m}
+                  onClick={() => setMode(m)}
+                  className={`px-2 py-2.5 rounded-md text-sm font-medium transition-all ${mode === m ? 'bg-white text-rose-700 shadow-sm' : 'text-gray-600'}`}
+                >
+                  {tr(`modes.${m}`)}
+                </button>
+              ))}
+            </div>
+
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="av-city" className={labelClass}>
                 <MapPin className="w-4 h-4 inline mr-1" />
-                {t('apartment-valuation.city')}
+                {tr('city')}
               </label>
-              <select
-                value={cityId}
-                onChange={(e) => setCityId(e.target.value)}
-                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
-              >
-                {cities.map((c) => (
-                  <option key={c.id} value={c.id}>{t(c.labelKey)}</option>
-                ))}
+              <select id="av-city" value={cityId} onChange={(e) => changeCity(e.target.value)} className={inputClass}>
+                {HOUSING_CITIES.map((c) => <option key={c.id} value={c.id}>{c[lang]}</option>)}
               </select>
             </div>
 
-            {/* Zone */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('apartment-valuation.zone')}</label>
-              <div className="grid grid-cols-3 gap-2">
-                {(['center', 'middle', 'outskirts'] as Zone[]).map((z) => (
-                  <button
-                    key={z}
-                    onClick={() => setZone(z)}
-                    className={`px-3 py-2 rounded-lg border-2 text-sm font-medium transition-all ${
-                      zone === z
-                        ? 'border-rose-500 bg-rose-50 text-rose-700'
-                        : 'border-gray-200 hover:border-gray-300 text-gray-600'
-                    }`}
-                  >
-                    {t(`apartment-valuation.zones.${z}`)}
-                  </button>
-                ))}
+            {mode === 'city' && (city.districts ? (
+              <div>
+                <label htmlFor="av-district" className={labelClass}>{tr('district')}</label>
+                <select id="av-district" value={districtId} onChange={(e) => setDistrictId(e.target.value)} className={inputClass}>
+                  <option value="">{tr('districtAny')}</option>
+                  {city.districts.map((d) => <option key={d.id} value={d.id}>{d[lang]}</option>)}
+                </select>
               </div>
-            </div>
+            ) : (
+              <div>
+                <div className={labelClass}>{tr('zone')}</div>
+                {options(ZONES, zone, setZone, 'zones')}
+              </div>
+            ))}
 
-            {/* Area */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="av-area" className={labelClass}>
                 <Ruler className="w-4 h-4 inline mr-1" />
-                {t('apartment-valuation.area')}
+                {tr(mode === 'city' ? 'area' : 'areaOwn')}
               </label>
-              <div className="relative">
-                <input
-                  type="number"
-                  value={area}
-                  onChange={(e) => setArea(e.target.value)}
-                  min="10"
-                  max="500"
-                  step="0.1"
-                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
-                />
-                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                  <span className="text-gray-500 text-sm">м²</span>
+              <input id="av-area" type="text" inputMode="decimal" value={area} onChange={(e) => setArea(e.target.value)} className={inputClass} />
+            </div>
+
+            {mode === 'city' ? (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="av-floor" className={labelClass}>
+                      <Layers className="w-4 h-4 inline mr-1" />
+                      {tr('floor')}
+                    </label>
+                    <input id="av-floor" type="number" min="1" max="60" value={floor} onChange={(e) => setFloor(e.target.value)} className={inputClass} />
+                  </div>
+                  <div>
+                    <label htmlFor="av-floors" className={labelClass}>{tr('totalFloors')}</label>
+                    <input id="av-floors" type="number" min="1" max="60" value={totalFloors} onChange={(e) => setTotalFloors(e.target.value)} className={inputClass} />
+                  </div>
                 </div>
-              </div>
-            </div>
 
-            {/* Floor / total */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <Layers className="w-4 h-4 inline mr-1" />
-                {t('apartment-valuation.floor')}
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <input
-                  type="number"
-                  value={floor}
-                  onChange={(e) => setFloor(e.target.value)}
-                  min="1"
-                  max="60"
-                  placeholder={t('apartment-valuation.floorPlaceholder')}
-                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
-                />
-                <input
-                  type="number"
-                  value={totalFloors}
-                  onChange={(e) => setTotalFloors(e.target.value)}
-                  min="1"
-                  max="60"
-                  placeholder={t('apartment-valuation.totalFloorsPlaceholder')}
-                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
-                />
-              </div>
-            </div>
-
-            {/* Material */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <Building2 className="w-4 h-4 inline mr-1" />
-                {t('apartment-valuation.material')}
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {(['panel', 'brick', 'monolith'] as Material[]).map((m) => (
-                  <button
-                    key={m}
-                    onClick={() => setMaterial(m)}
-                    className={`px-3 py-2 rounded-lg border-2 text-sm font-medium transition-all ${
-                      material === m
-                        ? 'border-rose-500 bg-rose-50 text-rose-700'
-                        : 'border-gray-200 hover:border-gray-300 text-gray-600'
-                    }`}
-                  >
-                    {t(`apartment-valuation.materials.${m}`)}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Year */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('apartment-valuation.yearBuilt')}</label>
-              <input
-                type="number"
-                value={yearBuilt}
-                onChange={(e) => setYearBuilt(e.target.value)}
-                min="1900"
-                max="2030"
-                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
-              />
-            </div>
-
-            {/* Condition */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('apartment-valuation.condition')}</label>
-              <select
-                value={condition}
-                onChange={(e) => setCondition(e.target.value as Condition)}
-                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
-              >
-                {(['none', 'soviet', 'cosmetic', 'modern', 'luxury'] as Condition[]).map((c) => (
-                  <option key={c} value={c}>{t(`apartment-valuation.conditions.${c}`)}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Extras */}
-            <div className="bg-rose-50 rounded-lg p-4 space-y-2">
-              <h3 className="text-sm font-medium text-rose-900 mb-2">{t('apartment-valuation.extras')}</h3>
-              <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                <input type="checkbox" checked={parking} onChange={(e) => setParking(e.target.checked)} className="rounded accent-rose-500" />
-                {t('apartment-valuation.parking')}
-              </label>
-              <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                <input type="checkbox" checked={storage} onChange={(e) => setStorage(e.target.checked)} className="rounded accent-rose-500" />
-                {t('apartment-valuation.storage')}
-              </label>
-              <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                <input type="checkbox" checked={balcony} onChange={(e) => setBalcony(e.target.checked)} className="rounded accent-rose-500" />
-                {t('apartment-valuation.balcony')}
-              </label>
-              {balcony && (
-                <div className="pl-6">
-                  <label className="block text-xs text-gray-600 mb-1">{t('apartment-valuation.balconyArea')}</label>
-                  <input
-                    type="number"
-                    value={balconyArea}
-                    onChange={(e) => setBalconyArea(e.target.value)}
-                    min="0"
-                    max="30"
-                    step="0.5"
-                    className="w-32 px-2 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-rose-500"
-                  />
-                  <span className="ml-2 text-xs text-gray-500">м²</span>
+                <div>
+                  <div className={labelClass}>
+                    <Building2 className="w-4 h-4 inline mr-1" />
+                    {tr('material')}
+                  </div>
+                  {options(MATERIALS, material, setMaterial, 'materials')}
                 </div>
-              )}
-              <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                <input type="checkbox" checked={highCeiling} onChange={(e) => setHighCeiling(e.target.checked)} className="rounded accent-rose-500" />
-                {t('apartment-valuation.highCeiling')}
-              </label>
-              <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                <input type="checkbox" checked={bathroomSeparate} onChange={(e) => setBathroomSeparate(e.target.checked)} className="rounded accent-rose-500" />
-                {t('apartment-valuation.bathroomSeparate')}
-              </label>
-            </div>
+
+                <div>
+                  <label htmlFor="av-year" className={labelClass}>{tr('yearBuilt')}</label>
+                  <input id="av-year" type="number" min="1930" max="2030" value={year} onChange={(e) => setYear(e.target.value)} className={inputClass} />
+                  <p className="text-xs text-gray-500 mt-1">{tr('yearHint')}</p>
+                </div>
+
+                <div>
+                  <label htmlFor="av-repair" className={labelClass}>{tr('condition')}</label>
+                  <select id="av-repair" value={repair} onChange={(e) => setRepair(e.target.value as Repair)} className={inputClass}>
+                    {REPAIRS.map((c) => <option key={c} value={c}>{tr(`conditions.${c}`)}</option>)}
+                  </select>
+                </div>
+
+                <div>
+                  <div className={labelClass}>{tr('ceiling')}</div>
+                  {options(CEILINGS, ceiling, setCeiling, 'ceilings')}
+                </div>
+
+                <div className="bg-rose-50 rounded-lg p-4 space-y-3">
+                  <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                    <input type="checkbox" checked={parking} onChange={(e) => setParking(e.target.checked)} className="rounded accent-rose-500" />
+                    {tr('parking')}
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                    <input type="checkbox" checked={dorm} onChange={(e) => setDorm(e.target.checked)} className="rounded accent-rose-500" />
+                    {tr('dorm')}
+                  </label>
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <div className={labelClass}>{tr('analoguesTitle')}</div>
+                  <p className="text-xs text-gray-500 mb-3">{tr('analoguesHint')}</p>
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-3 text-xs text-gray-600">
+                      <span>{tr('analoguePrice')}</span>
+                      <span>{tr('analogueArea')}</span>
+                    </div>
+                    {analogues.map((a, i) => (
+                      <div key={i} className="grid grid-cols-2 gap-3">
+                        <input
+                          type="text" inputMode="decimal" value={a.price} aria-label={`${tr('analoguePrice')} ${i + 1}`}
+                          onChange={(e) => changeAnalogue(i, 'price', e.target.value)} className={inputClass}
+                        />
+                        <input
+                          type="text" inputMode="decimal" value={a.area} aria-label={`${tr('analogueArea')} ${i + 1}`}
+                          onChange={(e) => changeAnalogue(i, 'area', e.target.value)} className={inputClass}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="av-floor-shift" className={labelClass}>{tr('floorShift')}</label>
+                  <select id="av-floor-shift" value={floorShift} onChange={(e) => setFloorShift(e.target.value as FloorShift)} className={inputClass}>
+                    {FLOOR_SHIFTS.map((f) => <option key={f} value={f}>{tr(`floorShifts.${f}`)}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="av-repair-shift" className={labelClass}>{tr('repairShift')}</label>
+                  <select id="av-repair-shift" value={repairShift} onChange={(e) => setRepairShift(e.target.value as Repair)} className={inputClass}>
+                    {(['normal', 'fresh', 'old', 'rough'] as Repair[]).map((r) => <option key={r} value={r}>{tr(`repairShifts.${r}`)}</option>)}
+                  </select>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Right: results */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-xl font-semibold text-gray-900 mb-6">
             <TrendingUp className="w-5 h-5 inline mr-2" />
-            {t('apartment-valuation.resultsTitle')}
+            {tr('resultsTitle')}
           </h2>
 
-          <div className="space-y-5">
-            {/* Main estimate */}
-            <div className="bg-gradient-to-r from-rose-50 to-pink-50 rounded-lg p-6 border-2 border-rose-200">
-              <div className="text-sm text-rose-700 mb-1">{t('apartment-valuation.estimated')}</div>
-              <div className="text-3xl font-bold text-rose-700">{fmt(result.estimated)}</div>
-              <div className="text-sm text-gray-600 mt-2">
-                {t('apartment-valuation.priceRange')}: {fmt(result.lower)} — {fmt(result.upper)}
+          {result ? (
+            <div className="space-y-5">
+              <div className="bg-gradient-to-r from-rose-50 to-pink-50 rounded-lg p-6 border-2 border-rose-200">
+                <div className="text-sm text-rose-700 mb-1">{tr('estimated')}</div>
+                <div className="text-3xl font-bold text-rose-700">{formatTenge(result.market)}</div>
+                <div className="text-sm text-gray-600 mt-2">{tr('estimatedHint')}</div>
               </div>
-            </div>
 
-            {/* Per m² */}
-            <div className="bg-gray-50 rounded-lg p-4 flex justify-between items-center">
-              <div>
-                <div className="text-sm text-gray-600">{t('apartment-valuation.pricePerM2')}</div>
-                <div className="text-lg font-bold text-gray-900">{fmt(result.pricePerM2)}/м²</div>
+              <div className="bg-gray-50 rounded-lg p-4 space-y-1.5 text-sm">
+                {row(tr(mode === 'city' ? 'levelLow' : 'levelLowSimilar'), formatTenge(result.low))}
+                {row(tr('levelAsk'), formatTenge(result.ask))}
+                {row(tr('pricePerM2'), formatTenge(result.perM2))}
               </div>
-              <Ruler className="w-8 h-8 text-gray-400" />
-            </div>
 
-            {/* Comparison with avg */}
-            <div className={`rounded-lg p-4 ${result.diffFromAvg > 0 ? 'bg-green-50' : result.diffFromAvg < 0 ? 'bg-amber-50' : 'bg-gray-50'}`}>
-              <div className="text-sm text-gray-600 mb-1">{t('apartment-valuation.diffFromAvg')}</div>
-              <div className={`text-lg font-bold ${result.diffFromAvg > 0 ? 'text-green-700' : result.diffFromAvg < 0 ? 'text-amber-700' : 'text-gray-700'}`}>
-                {result.diffFromAvg > 0 ? '+' : ''}{result.diffFromAvg.toLocaleString(NUMBER_LOCALE)}%
-              </div>
-              <div className="text-xs text-gray-500 mt-1">
-                {t('apartment-valuation.avgForZone')}: {fmt(result.avgZoneValue)}
-              </div>
-            </div>
-
-            {/* Coefficients breakdown */}
-            <div className="bg-white border border-gray-200 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-gray-900 mb-3">{t('apartment-valuation.coefBreakdown')}</h3>
-              <div className="space-y-1.5 text-sm">
-                <div className="flex justify-between"><span className="text-gray-600">{t('apartment-valuation.material')}</span><span className="font-medium">× {formatFixed(result.coefs.material, 2)}</span></div>
-                <div className="flex justify-between"><span className="text-gray-600">{t('apartment-valuation.floorCoef')}</span><span className="font-medium">× {formatFixed(result.coefs.floor, 2)}</span></div>
-                <div className="flex justify-between"><span className="text-gray-600">{t('apartment-valuation.yearCoef')}</span><span className="font-medium">× {formatFixed(result.coefs.year, 2)}</span></div>
-                <div className="flex justify-between"><span className="text-gray-600">{t('apartment-valuation.condition')}</span><span className="font-medium">× {formatFixed(result.coefs.condition, 2)}</span></div>
-                <div className="flex justify-between"><span className="text-gray-600">{t('apartment-valuation.ceiling')}</span><span className="font-medium">× {formatFixed(result.coefs.ceiling, 2)}</span></div>
-                <div className="flex justify-between"><span className="text-gray-600">{t('apartment-valuation.bathroom')}</span><span className="font-medium">× {formatFixed(result.coefs.bathroom, 2)}</span></div>
-                <div className="flex justify-between"><span className="text-gray-600">{t('apartment-valuation.balcony')}</span><span className="font-medium">× {formatFixed(result.coefs.balcony, 3)}</span></div>
-                {(result.extras.parkingAdd > 0 || result.extras.storageAdd > 0) && (
-                  <div className="flex justify-between border-t pt-1.5"><span className="text-gray-600">{t('apartment-valuation.extrasTotal')}</span><span className="font-medium">+ {fmt(result.extras.parkingAdd + result.extras.storageAdd)}</span></div>
+              <div className="border border-gray-200 rounded-lg p-4">
+                <h3 className="text-sm font-medium text-gray-900 mb-3">{tr('breakdown')}</h3>
+                <div className="space-y-1.5 text-sm">
+                  {mode === 'city' ? (
+                    <>
+                      {row(`${place}, ₸/м²`, formatTenge(flat.base))}
+                      {row(tr('houseCoef'), times(flat.coefs.house))}
+                      {row(tr('floor'), times(flat.coefs.floor))}
+                      {row(tr('condition'), times(flat.coefs.repair))}
+                      {row(tr('ceiling'), times(flat.coefs.ceiling))}
+                      {flat.coefs.dorm !== 1 && row(tr('dorm'), times(flat.coefs.dorm))}
+                      {row(tr('versusAverage'), pct(flat.total - 1), true)}
+                      {flat.parking > 0 && row(tr('parking'), `+ ${formatTenge(flat.parking)}`)}
+                    </>
+                  ) : similar && (
+                    <>
+                      {row(tr('analoguesUsed'), tr('analoguesUsedValue', { used: similar.usedCount, all: similar.count }))}
+                      {row(tr('analoguesAvg'), formatTenge(similar.avg))}
+                      {similar.floorCoef !== 1 && row(tr('floor'), times(similar.floorCoef))}
+                      {repairShift !== 'normal' && row(tr('condition'), times(similar.repairCoef))}
+                      {row(tr('analoguesSpread'), `${formatFixed(similar.spread * 100, 0)}%`)}
+                    </>
+                  )}
+                </div>
+                {mode === 'analogues' && similar && similar.spread > 0.25 && (
+                  <p className="text-sm text-amber-700 mt-3">{tr('spreadWarning')}</p>
                 )}
-                <div className="flex justify-between border-t pt-1.5 font-semibold text-rose-700"><span>{t('apartment-valuation.totalCoef')}</span><span>× {formatFixed(result.coefs.total, 3)}</span></div>
               </div>
-            </div>
 
-            {/* Recommendations */}
-            <div className="grid grid-cols-1 gap-3">
-              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                <div className="text-sm text-green-700 mb-1 flex items-center">
-                  <CheckCircle2 className="w-4 h-4 mr-1" />
-                  {t('apartment-valuation.sellRecommended')}
+              <div className="grid grid-cols-1 gap-3">
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                  <div className="text-sm text-green-700 mb-1 flex items-center">
+                    <CheckCircle2 className="w-4 h-4 mr-1 flex-shrink-0" />
+                    {tr('sellRecommended')}
+                  </div>
+                  <div className="text-lg font-bold text-green-800">{formatTenge(result.ask)}</div>
+                  <div className="text-xs text-green-700 mt-1">{tr('sellHint')}</div>
                 </div>
-                <div className="text-lg font-bold text-green-800">{fmt(result.sellRecommended)}</div>
-                <div className="text-xs text-green-600 mt-1">{t('apartment-valuation.sellHint')}</div>
-              </div>
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <div className="text-sm text-blue-700 mb-1 flex items-center">
-                  <CheckCircle2 className="w-4 h-4 mr-1" />
-                  {t('apartment-valuation.buyRecommended')}
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <div className="text-sm text-blue-700 mb-1 flex items-center">
+                    <CheckCircle2 className="w-4 h-4 mr-1 flex-shrink-0" />
+                    {tr('buyRecommended')}
+                  </div>
+                  <div className="text-lg font-bold text-blue-800">{formatTenge(result.offer)}</div>
+                  <div className="text-xs text-blue-700 mt-1">{tr('buyHint')}</div>
                 </div>
-                <div className="text-lg font-bold text-blue-800">{fmt(result.buyRecommended)}</div>
-                <div className="text-xs text-blue-600 mt-1">{t('apartment-valuation.buyHint')}</div>
               </div>
-            </div>
 
-            {/* Info */}
-            <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
-              <Info className="w-4 h-4 inline mr-1" />
-              {t('apartment-valuation.infoNote')}
+              <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
+                <Info className="w-4 h-4 inline mr-1" />
+                {tr(mode === 'city' ? 'infoNote' : 'infoNoteSimilar')}
+              </div>
             </div>
-          </div>
+          ) : (
+            <p className="text-gray-600">{tr('empty')}</p>
+          )}
         </div>
       </div>
 
-      <NextSteps calculatorId="apartment-valuation" />
+      <p className="mt-6 text-sm text-gray-600">{tr('warning')}</p>
 
-      {/* Export */}
+      <NextSteps calculatorId="apartment-valuation" />
+      <PageGuide guide={apartmentValuationGuide} />
+
       <div className="mt-8">
         <ExportButtons data={generateExportData()} filename="apartment-valuation" />
       </div>
 
-      {/* FAQ */}
       <CalculatorExamples calculatorId="apartment-valuation" />
       <MethodologySection calculatorId="apartment-valuation" />
       <FAQSection
-        items={[
-          { question: t('apartment-valuation.faq.q1'), answer: t('apartment-valuation.faq.a1') },
-          { question: t('apartment-valuation.faq.q2'), answer: t('apartment-valuation.faq.a2') },
-          { question: t('apartment-valuation.faq.q3'), answer: t('apartment-valuation.faq.a3') },
-          { question: t('apartment-valuation.faq.q4'), answer: t('apartment-valuation.faq.a4') },
-          { question: t('apartment-valuation.faq.q5'), answer: t('apartment-valuation.faq.a5') },
-        ]}
-      
-          sources={getSources('apartment-valuation')}
-        />
+        items={[1, 2, 3, 4, 5, 6].map((i) => ({ question: tr(`faq.q${i}`), answer: tr(`faq.a${i}`) }))}
+        sources={getSources('apartment-valuation')}
+      />
 
       <LegalDisclaimer type="finance" />
       <ExpertBlock />
-      <EmbedWidget calculatorId="apartment-valuation" calculatorTitle={t('apartment-valuation.heading')} />
+      <EmbedWidget calculatorId="apartment-valuation" calculatorTitle={tr('heading')} />
       <LastUpdated calculatorId="apartment-valuation" />
     </div>
   );
