@@ -774,7 +774,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'wallpaper',
         title: 'Калькулятор обоев',
-        description: 'Расчёт рулонов обоев по периметру, высоте потолка и раппорту с припуском на подрезку',
+        description: 'Сколько рулонов нужно на комнату, квартиру или одну стену: ширина 1,06 и 0,53 м, раппорт, клей и стоимость',
         category: 'construction',
         icon: 'Square',
         component: React.lazy(() => import('../components/calculators/WallpaperCalculator'))
