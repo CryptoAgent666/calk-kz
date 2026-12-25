@@ -125,7 +125,7 @@ Calk.kz — платформа с онлайн-калькуляторами, о�
 - /calculator/brick/ — Калькулятор кирпича
 - /calculator/wallpaper/ — Калькулятор обоев
 - /calculator/flooring/ — Калькулятор напольного покрытия
-- /calculator/insulation/ — Калькулятор утепления дома
+- /calculator/insulation/ — Калькулятор утеплителя
 
 ### Коммунальные услуги
 - /calculator/electricity/ — Счет за электроэнергию

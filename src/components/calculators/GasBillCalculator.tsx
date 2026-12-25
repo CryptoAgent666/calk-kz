@@ -10,16 +10,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart, ComparisonBarChart } from '../ui/ChartComponents';
 import { formatFixed } from '../../utils/localeFormat';
 import { NextSteps } from '../ui/NextSteps';
-
-interface CityGasData {
-  id: string;
-  nameKey: string;
-  tariffPerCubicMeter: number;
-  averageMonthlyConsumption: {
-    apartment: number;
-    house: number;
-  };
-}
+import { GAS_TARIFFS } from '../../data/gasTariffs';
 
 export default function GasBillCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -39,68 +30,11 @@ export default function GasBillCalculator() {
     recommendationKey: ''
   };
 
-  // Цены розничной реализации товарного газа для населения (1 группа),
-  // АО «QazaqGaz Aimaq», прайс с 01.10.2026 (сверено 06.10.2026), «с учётом тарифа на транспортировку».
-  // Официальный прайс публикуется БЕЗ НДС — здесь приведено С НДС 16%, потому что
-  // калькулятор показывает сумму к оплате потребителем.
-  // Проверено Tier-2 23.08.2026: до этого все восемь значений были неверны, причём
-  // в обе стороны (Алматы занижена вдвое, Атырау завышена втрое), а порядок городов
-  // по дороговизне был обратен реальному.
-  const cityGasData: CityGasData[] = [
-    {
-      id: 'astana',
-      nameKey: 'calculators:gas.cityAstana',
-      tariffPerCubicMeter: 54.81, // 47 250,00 тг/1000 м3 без НДС (с 01.10.2026)
-      averageMonthlyConsumption: { apartment: 25, house: 45 }
-    },
-    {
-      id: 'almaty',
-      nameKey: 'calculators:gas.cityAlmaty',
-      tariffPerCubicMeter: 62.75, // 54 095,11 тг/1000 м3 без НДС (с 01.10.2026)
-      averageMonthlyConsumption: { apartment: 30, house: 55 }
-    },
-    {
-      id: 'shymkent',
-      nameKey: 'calculators:gas.cityShymkent',
-      tariffPerCubicMeter: 60.07, // 51 782,66 тг/1000 м3 без НДС
-      averageMonthlyConsumption: { apartment: 28, house: 50 }
-    },
-    {
-      id: 'aktobe',
-      nameKey: 'calculators:gas.cityAktobe',
-      tariffPerCubicMeter: 19.10, // 16 466,94 тг/1000 м3 без НДС
-      averageMonthlyConsumption: { apartment: 32, house: 60 }
-    },
-    {
-      id: 'karaganda',
-      nameKey: 'calculators:gas.cityKaraganda',
-      tariffPerCubicMeter: 54.81, // 47 250,00 тг/1000 м3 без НДС
-      averageMonthlyConsumption: { apartment: 35, house: 65 }
-    },
-    // Павлодар убран: Павлодарская область не газифицирована — у QazaqGaz Aimaq
-    // нет такого филиала, сетевого газа в регионе не существует.
-    {
-      id: 'atyrau',
-      nameKey: 'calculators:gas.cityAtyrau',
-      tariffPerCubicMeter: 17.90, // 15 431,30 тг/1000 м3 без НДС с 01.10.2026 (было 11 691,95 → 13,56)
-      averageMonthlyConsumption: { apartment: 28, house: 50 }
-    },
-    {
-      id: 'other',
-      nameKey: 'calculators:gas.otherRegions',
-      // Единой цены «для прочих регионов» не публикуется: QazaqGaz Aimaq утверждает
-      // её отдельно по каждому филиалу. Здесь — среднее по шести филиалам выше;
-      // в интерфейсе подписано как ориентир, а не как утверждённый тариф. Пересчитано 26.10.2026.
-      tariffPerCubicMeter: 44.91,
-      averageMonthlyConsumption: { apartment: 30, house: 50 }
-    }
-  ];
-
   // Самый дорогой и самый дешёвый считаем ИЗ таблицы, а не хардкодим: раньше тут
   // стояли Астана 49,20 как «самый дорогой» и Алматы 27,69 как «самый дешёвый» —
   // после сверки с прайсом QazaqGaz Aimaq оба числа оказались неверными, а города
   // перепутаны местами (реально дороже всего Алматы, дешевле всего Атырау).
-  const rankedCities = cityGasData.filter(c => c.id !== 'other');
+  const rankedCities = GAS_TARIFFS.filter(c => c.id !== 'other');
   const mostExpensiveCity = rankedCities.reduce((a, b) => b.tariffPerCubicMeter > a.tariffPerCubicMeter ? b : a);
   const cheapestCity = rankedCities.reduce((a, b) => b.tariffPerCubicMeter < a.tariffPerCubicMeter ? b : a);
 
@@ -111,7 +45,7 @@ export default function GasBillCalculator() {
       return EMPTY_RESULTS;
     }
 
-    const selectedCity = cityGasData.find(c => c.id === city);
+    const selectedCity = GAS_TARIFFS.find(c => c.id === city);
     if (!selectedCity) return EMPTY_RESULTS;
 
     const tariff = selectedCity.tariffPerCubicMeter;
@@ -159,7 +93,7 @@ export default function GasBillCalculator() {
     return tariff.toFixed(2).replace('.', ',') + ' ₸/м³';
   };
 
-  const selectedCityData = cityGasData.find(c => c.id === city);
+  const selectedCityData = GAS_TARIFFS.find(c => c.id === city);
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -191,7 +125,7 @@ export default function GasBillCalculator() {
                 onChange={(e) => setCity(e.target.value)}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
               >
-                {cityGasData.map((cityOption) => (
+                {GAS_TARIFFS.map((cityOption) => (
                   <option key={cityOption.id} value={cityOption.id}>
                     {t(cityOption.nameKey)}
                   </option>
@@ -417,7 +351,7 @@ export default function GasBillCalculator() {
       {/* Диаграмма сравнения тарифов */}
       <div className="mt-8">
         <ComparisonBarChart
-          data={cityGasData.filter(c => c.id !== 'other').map(c => ({
+          data={GAS_TARIFFS.filter(c => c.id !== 'other').map(c => ({
             name: t(c.nameKey).replace(/^г\.\s*/i, ''),
             tariff: c.tariffPerCubicMeter,
             avgBill: c.tariffPerCubicMeter * c.averageMonthlyConsumption.apartment
@@ -446,7 +380,7 @@ export default function GasBillCalculator() {
               </tr>
             </thead>
             <tbody>
-              {cityGasData.filter(city => city.id !== 'other').map((cityData) => {
+              {GAS_TARIFFS.filter(city => city.id !== 'other').map((cityData) => {
                 const avgApartmentBill = cityData.tariffPerCubicMeter * cityData.averageMonthlyConsumption.apartment;
                 return (
                   <tr key={cityData.id} className={`border-b border-gray-100 ${city === cityData.id ? 'bg-orange-50' : ''}`}>
