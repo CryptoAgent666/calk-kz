@@ -766,7 +766,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'brick',
         title: 'Калькулятор кирпича',
-        description: 'Расчёт количества кирпича, газоблока, раствора, клея и стоимости стены с учётом проёмов и толщины кладки',
+        description: 'Сколько кирпича и блоков нужно на стену или на дом: раствор, клей, облицовка, вес и стоимость',
         category: 'construction',
         icon: 'Layers',
         component: React.lazy(() => import('../components/calculators/BrickCalculator'))

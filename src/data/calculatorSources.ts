@@ -298,6 +298,8 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   ],
   'brick': [
     { title: 'СП РК 5.03-107-2013 Несущие и ограждающие конструкции, п. 4.7 «Каменные конструкции»', url: 'https://new-shop.ksm.kz/media/egfntd/ntdgo/SP_RK_5.03-107-2013.pdf' },
+    { title: 'ТНКСН РК 8.07-06-2019 Кладка стен и перегородок: расход кирпича, блоков, раствора', url: 'https://new-shop.ksm.kz/media/egfntd/ntdgo/2_8_07_06_2019.pdf' },
+    { title: 'ГОСТ 530-2012 Кирпич и камень керамические: размеры и форматы', url: 'https://meganorm.ru/Data2/1/4293782/4293782555.htm' },
   ],
   'wallpaper': [],
   'flooring': [],

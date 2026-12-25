@@ -1,350 +1,352 @@
-import React, { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Square } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
+import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { ExportButtons } from '../ui/ExportButtons';
+import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
 import { RangeSlider } from '../ui/RangeSlider';
-import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { getSources } from '../../data/calculatorSources';
+import { brickGuide } from '../../data/guides/brick';
+import {
+  binder, BRICK_TYPES, FACING, FACING_TYPES, facingLayer, gluePerM3, HOUSE, houseAreas, MASONRY, masonryLayer, mortarPerM3,
+  PARTITION_MM, perM2, perM3, RESERVE, SEISMIC_RATIO, unitFor, wallOption, WALLS,
+  type BrickType, type FacingType, type Layer, type Masonry,
+} from '../../data/brickMasonry';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
 
-type BrickType = 'single' | 'oneAndHalf' | 'double' | 'block' | 'gasBlock';
+type Mode = 'wall' | 'house';
+const MODES: Mode[] = ['wall', 'house'];
 
-// Швы кладки из кирпича и камней правильной формы — СП РК 5.03-107-2013, п. 4.7.1.3
-const JOINT_H_M = 0.012; // горизонтальный
-const JOINT_V_M = 0.010; // вертикальный
-// Шов на клею — 2 мм (там же, п. 4.7.6.4; пункт о силикатных блоках, отдельного для газобетона в СП РК нет)
-const JOINT_GLUE_M = 0.002;
-
-// Раствор для кирпича — по геометрии швов + 10% на потери: одинарный кирпич в стене в 1 кирпич
-// даёт ≈ 0,24 м³ на 1 м³ кладки (как типовая норма 0,24–0,25), полуторный ≈ 0,21, двойной ≈ 0,17.
-// Прежняя норма 0,25 для всех завышала раствор полуторному и двойному на 25–65%.
-const BRICK_MORTAR_LOSS = 1.1;
-const CEMENT_KG_PER_M3 = 320;  // кг цемента М400 на 1 м³ раствора
-const SAND_KG_PER_M3 = 1200;
-const CEMENT_PRICE = 45;       // ₸/кг — как в калькуляторе бетона (мешок 50 кг ≈ 2 250 ₸)
-const SAND_PRICE = 5;          // ₸/кг
-// Клей для газоблока: 1,2–1,4 кг сухой смеси на 1 м² шва на каждый мм толщины
-// (техописание Ceresit CT 21 для Казахстана), берём верхнюю границу
-const GLUE_KG_PER_M2_MM = 1.4;
-const GLUE_BAG_KG = 25;
-const GLUE_BAG_PRICE = 1800;   // ₸ за мешок 25 кг (Алматы, 10.2026: 1 100–1 850 ₸)
-
-interface BrickSpec {
-  length: number;  // мм
-  width: number;
-  height: number;
-  perM3: number;   // шт на 1 м³ кладки с учётом швов
-  price: number;   // ₸/шт
-  glue?: boolean;  // кладка на клею
-}
-
-const BRICKS: Record<BrickType, BrickSpec> = {
-  single:        { length: 250, width: 120, height: 65, perM3: 384, price: 80 },   // 1 / (0,26 × 0,13 × 0,077)
-  oneAndHalf:    { length: 250, width: 120, height: 88, perM3: 296, price: 110 },  // 1 / (0,26 × 0,13 × 0,100)
-  double:        { length: 250, width: 120, height: 140, perM3: 195, price: 150 }, // 2,1НФ по ГОСТ 530: 1 / (0,26 × 0,13 × 0,152)
-  block:         { length: 390, width: 190, height: 188, perM3: 62, price: 320 },  // 1 / (0,40 × 0,20 × 0,20)
-  // Газоблок 600×300×200 — ~1 050–1 100 ₸ (Алматы, 10.2026: gazoblok-almaty.kz 1 099, OLX 1 050; ALSAPA D600 от 32 000 ₸/м³)
-  gasBlock:      { length: 600, width: 300, height: 200, perM3: 27, price: 1050, glue: true }, // 1 / (0,602 × 0,30 × 0,202)
+const DEFAULT_MM: Record<Mode, Record<Masonry, number>> = {
+  wall: { brick: 250, block: 190, gasBlock: 300 },
+  house: { brick: HOUSE.outerMm, block: 390, gasBlock: 300 },
 };
+const DEFAULT_INNER_MM: Record<Masonry, number> = { brick: HOUSE.innerMm, block: 190, gasBlock: 300 };
+const WALL_GRID: Record<Masonry, string> = { brick: 'grid-cols-4', block: 'grid-cols-3', gasBlock: 'grid-cols-4' };
 
-type Masonry = 'brick' | 'block' | 'gasBlock';
-const MASONRY: Record<BrickType, Masonry> = {
-  single: 'brick', oneAndHalf: 'brick', double: 'brick', block: 'block', gasBlock: 'gasBlock',
+const DEFAULT_FIELDS = {
+  wallLength: '10', wallHeight: '3', wallOpenings: '0',
+  length: String(HOUSE.length), width: String(HOUSE.width), floors: String(HOUSE.floors), height: String(HOUSE.height),
+  openings: String(HOUSE.openings), gables: String(HOUSE.gables), inner: String(HOUSE.inner), partitions: String(HOUSE.partitions),
 };
+type FieldName = keyof typeof DEFAULT_FIELDS;
 
-// Толщина стены и сколько изделий в ней поперёк. label — ключ brick.thicknessLabels.*, без него подпись «N мм».
-interface WallOption { mm: number; across: number; label?: string }
-const WALLS: Record<Masonry, WallOption[]> = {
-  // Кирпичей по ширине (120 мм) с продольными швами 10 мм: 120 / 250 / 380 / 510 мм
-  brick: [
-    { mm: 120, across: 1, label: 'half' },
-    { mm: 250, across: 2, label: 'one' },
-    { mm: 380, across: 3, label: 'oneAndHalf' },
-    { mm: 510, across: 4, label: 'two' },
-  ],
-  // Керамзитоблок шириной 190 мм: в один блок или в два с продольным швом 10 мм
-  block: [
-    { mm: 190, across: 1, label: 'block190' },
-    { mm: 390, across: 2, label: 'block390' },
-  ],
-  // Газоблок кладут в один блок: ширину блока берут по толщине стены, лицо у всех 600 × 200 мм
-  gasBlock: [200, 250, 300, 375, 400].map(mm => ({ mm, across: 1 })),
-};
-const DEFAULT_WALL_MM: Record<Masonry, number> = { brick: 250, block: 190, gasBlock: 300 };
-const WALL_GRID: Record<Masonry, string> = {
-  brick: 'grid-cols-4', block: 'grid-cols-2', gasBlock: 'grid-cols-3 sm:grid-cols-5',
-};
+const inputClass = 'w-full px-3 py-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-orange-500 focus:border-transparent';
+const chip = (active: boolean) =>
+  `px-1 py-2 min-h-[44px] rounded-lg border text-sm ${active ? 'bg-orange-700 text-white border-orange-700' : 'bg-white text-gray-800 border-gray-300'}`;
 
-// Газоблок под выбранную толщину: ширина = толщине стены, цена — пропорционально объёму блока
-function sizedSpec(type: BrickType, wallMm: number): BrickSpec {
-  const spec = BRICKS[type];
-  if (type !== 'gasBlock') return spec;
-  return {
-    ...spec,
-    width: wallMm,
-    perM3: Math.round(1 / ((spec.length / 1000 + JOINT_GLUE_M) * (wallMm / 1000) * (spec.height / 1000 + JOINT_GLUE_M))),
-    price: Math.round(spec.price * wallMm / spec.width),
-  };
-}
+const toNumber = (s: string) => Math.max(0, parseFloat(s) || 0);
+const int = (n: number) => Math.round(n).toLocaleString(NUMBER_LOCALE);
+const upTo = (n: number, digits: number) => n.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: digits });
+const tenge = (n: number) => `${int(n)}\u00A0₸`;
 
-// Изделий на 1 м² лица стены: одно изделие со швами занимает (длина + верт. шов) × (высота + гориз. шов),
-// across — сколько их в толщине стены
-function perSquareMeter(spec: BrickSpec, wall: WallOption): number {
-  const jv = spec.glue ? JOINT_GLUE_M : JOINT_V_M;
-  const jh = spec.glue ? JOINT_GLUE_M : JOINT_H_M;
-  return wall.across / ((spec.length / 1000 + jv) * (spec.height / 1000 + jh));
-}
-
-// Раствор, м³ на 1 м³ кладки — по геометрии: всё, что в стене не изделие, — шов.
-// Керамзитоблок: швы 12/10 мм дают ≈ 0,084 в стене 190 мм и ≈ 0,107 в стене 390 мм.
-// Кирпич: та же геометрия + 10% на потери (заполнение пустот, подрезка).
-function mortarPerM3(masonry: Masonry, spec: BrickSpec, wall: WallOption, perM2: number): number {
-  const unitM3 = (spec.length / 1000) * (spec.width / 1000) * (spec.height / 1000);
-  const joints = 1 - perM2 * unitM3 / (wall.mm / 1000);
-  return masonry === 'brick' ? joints * BRICK_MORTAR_LOSS : joints;
-}
-
-// Клей, кг на 1 м³ кладки в один блок. Площадь швов в 1 м³ = 1/L + 1/H (м²) — формула техописания CT 21.
-// Для 600×200 со швом 2 мм — 18,7 кг, от толщины стены не зависит
-function glueKgPerM3(spec: BrickSpec): number {
-  return (1000 / spec.length + 1000 / spec.height) * JOINT_GLUE_M * 1000 * GLUE_KG_PER_M2_MM;
+interface Group {
+  key: 'wall' | 'outer' | 'inner' | 'partitions';
+  mm: number;
+  layer: Layer;
 }
 
 export default function BrickCalculator() {
   const { t } = useTranslation('calculators');
-  const [brickType, setBrickType] = useState<BrickType>('single');
-  const [wallMm, setWallMm] = useState<Record<Masonry, number>>(DEFAULT_WALL_MM);
-  const [wallLength, setWallLength] = useState<string>('10');
-  const [wallHeight, setWallHeight] = useState<string>('3');
-  const [doors, setDoors] = useState<string>('0'); // м²
-  const [windows, setWindows] = useState<string>('0');
-  const [reserve, setReserve] = useState<string>('5');
+  const tr = (key: string, options?: Record<string, unknown>) => t(`brick.${key}`, options) as string;
 
-  const masonry = MASONRY[brickType];
-  const wall = WALLS[masonry].find(o => o.mm === wallMm[masonry]) ?? WALLS[masonry][0];
-  const spec = sizedSpec(brickType, wall.mm);
-  const perM2 = perSquareMeter(spec, wall);
-  const glue = !!spec.glue;
-  const mortarRate = glue ? 0 : mortarPerM3(masonry, spec, wall, perM2); // м³ на 1 м³ кладки
-  const glueRate = glue ? glueKgPerM3(spec) : 0;                         // кг на 1 м³ кладки
+  const [mode, setMode] = useState<Mode>('wall');
+  const [type, setType] = useState<BrickType>('single');
+  const [wallMm, setWallMm] = useState(DEFAULT_MM);
+  const [innerMm, setInnerMm] = useState(DEFAULT_INNER_MM);
+  const [fields, setFields] = useState(DEFAULT_FIELDS);
+  const [reserve, setReserve] = useState(RESERVE);
+  const [facing, setFacing] = useState<FacingType | ''>('');
+  const [prices, setPrices] = useState<Record<string, string>>({});
 
-  const results = useMemo(() => {
-    const l = parseFloat(wallLength) || 0;
-    const h = parseFloat(wallHeight) || 0;
-    const d = parseFloat(doors) || 0;
-    const w = parseFloat(windows) || 0;
-    const r = parseFloat(reserve) || 0;
-    const th = wall.mm / 1000;
+  const masonry = MASONRY[type];
+  const mm = wallMm[mode][masonry];
+  const unit = unitFor(type, mm);
+  const glue = type === 'gasBlock';
+  const value = (name: FieldName) => toNumber(fields[name]);
 
-    if (l <= 0 || h <= 0) return null;
+  // Цена вводится за изделие основной стены, у блоков другой ширины она пересчитывается по объёму
+  const priceKey = `${type}-${unit.width}`;
+  const priceText = prices[priceKey] ?? String(unit.price);
+  const priceFor = (otherMm: number) => (toNumber(priceText) * unitFor(type, otherMm).width) / unit.width;
+  const facingPriceText = facing ? prices[facing] ?? String(FACING[facing].price) : '';
 
-    const wallArea = l * h - d - w; // м²
-    if (wallArea <= 0) return null;
+  const groups: Group[] = [];
+  let facingArea = 0;
+  let floorArea = 0;
+  if (mode === 'wall') {
+    const area = Math.max(0, value('wallLength') * value('wallHeight') - value('wallOpenings'));
+    groups.push({ key: 'wall', mm, layer: masonryLayer(type, mm, area, reserve) });
+    facingArea = area;
+  } else {
+    const areas = houseAreas({
+      length: value('length'), width: value('width'), floors: value('floors'), height: value('height'),
+      openings: value('openings'), gables: value('gables'), inner: value('inner'), partitions: value('partitions'),
+    }, mm, facing || undefined);
+    groups.push({ key: 'outer', mm, layer: masonryLayer(type, mm, areas.outer, reserve) });
+    groups.push({ key: 'inner', mm: innerMm[masonry], layer: masonryLayer(type, innerMm[masonry], areas.inner, reserve) });
+    groups.push({ key: 'partitions', mm: PARTITION_MM[masonry], layer: masonryLayer(type, PARTITION_MM[masonry], areas.partitions, reserve) });
+    facingArea = areas.facing;
+    floorArea = areas.floorArea;
+  }
+  const facingWall = facing ? facingLayer(facing, facingArea, reserve) : null;
 
-    const volume = wallArea * th; // м³
+  const layers = [...groups.map((g) => g.layer), ...(facingWall ? [facingWall] : [])];
+  const sum = (key: keyof Layer) => layers.reduce((total, layer) => total + layer[key], 0);
+  const pieces = groups.reduce((total, g) => total + g.layer.pieces, 0);
+  const area = groups.reduce((total, g) => total + g.layer.area, 0);
+  const volume = groups.reduce((total, g) => total + g.layer.volume, 0);
+  const mortar = sum('mortar');
+  const mix = binder(mortar, sum('glue'));
+  const cementKg = Math.round(mix.cementKg);
+  const piecesPrice = groups.reduce((total, g) => total + g.layer.pieces * priceFor(g.mm), 0);
+  const facingPrice = facingWall ? facingWall.pieces * toNumber(facingPriceText) : 0;
+  const total = piecesPrice + facingPrice + mix.price;
+  const ready = pieces > 0;
 
-    // Кирпич и блоки — по лицевой площади (perSquareMeter). Через м³ × шт/м³ кирпича выходило
-    // на 2–8 % меньше: шт/м³ закладывает шов и по толщине, а в стене в полкирпича продольного шва нет.
-    const brickCount = Math.ceil(wallArea * perM2 * (1 + r / 100));
+  const mainWall = groups[0].layer.area > 0;
+  const bearing = mode === 'house' && masonry === 'brick';
+  const tooHigh = bearing && mm > 120 && value('height') / (mm / 1000) > SEISMIC_RATIO + 1e-9;
 
-    // Кирпич и керамзитоблок — на цементно-песчаном растворе, газоблок — на клею
-    const mortarVolume = volume * mortarRate;
-    const cementKg = mortarVolume * CEMENT_KG_PER_M3;
-    const sandKg = mortarVolume * SAND_KG_PER_M3;
-    const glueKg = volume * glueRate;
-    const glueBags = Math.ceil(glueKg / GLUE_BAG_KG);
+  const sizeOf = (thickness: number) => {
+    const u = unitFor(type, thickness);
+    return `${u.length}×${u.width}×${u.height}`;
+  };
+  const thicknessLabel = (o: { mm: number; label?: string }) => (o.label ? tr(`thicknessLabels.${o.label}`) : tr('thicknessMm', { mm: o.mm }));
 
-    const brickPrice = brickCount * spec.price;
-    const cementPrice = cementKg * CEMENT_PRICE;
-    const sandPrice = sandKg * SAND_PRICE;
-    const gluePrice = glueBags * GLUE_BAG_PRICE;
-    const totalPrice = brickPrice + cementPrice + sandPrice + gluePrice;
+  const field = (name: FieldName, hint?: string) => (
+    <div>
+      <label htmlFor={`brick-${name}`} className="block text-sm font-medium text-gray-700 mb-1">{tr(name)}</label>
+      <input id={`brick-${name}`} type="number" inputMode="decimal" min="0" step="any" value={fields[name]}
+        onChange={(e) => setFields((prev) => ({ ...prev, [name]: e.target.value }))} className={inputClass} />
+      {hint && <p className="mt-1 text-xs text-gray-600">{hint}</p>}
+    </div>
+  );
+  const priceField = (id: string, label: string, text: string, key: string, hint?: string) => (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      <input id={id} type="number" inputMode="numeric" min="0" step="any" value={text}
+        onChange={(e) => setPrices((prev) => ({ ...prev, [key]: e.target.value }))} className={inputClass} />
+      {hint && <p className="mt-1 text-xs text-gray-600">{hint}</p>}
+    </div>
+  );
+  const row = (label: string, text: string, hint?: string) => (
+    <div className="bg-gray-50 rounded-lg p-3 flex justify-between items-center gap-3">
+      <span className="min-w-0">
+        <span className="block text-gray-800">{label}</span>
+        {hint && <span className="block text-xs text-gray-600">{hint}</span>}
+      </span>
+      <span className="font-semibold text-gray-900 text-right">{text}</span>
+    </div>
+  );
 
-    // Вес стены (ориентир для фундамента)
-    const density = brickType === 'gasBlock' ? 500 : brickType === 'block' ? 1200 : 1800; // кг/м³
-    const wallWeight = volume * density;
-
-    return {
-      wallArea: formatFixed(wallArea, 2),
-      volume: formatFixed(volume, 3),
-      brickCount,
-      mortarVolume: formatFixed(mortarVolume, 3),
-      cementKg: Math.round(cementKg),
-      sandKg: Math.round(sandKg),
-      cementBags: Math.ceil(cementKg / 50),
-      glueKg: Math.round(glueKg),
-      glueBags,
-      brickPrice: Math.round(brickPrice),
-      totalPrice: Math.round(totalPrice),
-      wallWeight: Math.round(wallWeight),
-    };
-  }, [brickType, wall, perM2, mortarRate, glueRate, spec.price, wallLength, wallHeight, doors, windows, reserve]);
+  const glueText = tr('glueAmount', { kg: int(sum('glue')), bags: mix.glueBags });
+  const exportRows = [
+    ...groups.filter((g) => g.layer.pieces > 0).map((g) => ({
+      label: `${tr(`groups.${g.key}`)} (${sizeOf(g.mm)})`, value: tr('pcs', { n: int(g.layer.pieces) }),
+    })),
+    ...(facingWall ? [{ label: tr('facingLine'), value: tr('pcs', { n: int(facingWall.pieces) }) }] : []),
+    ...(glue ? [{ label: tr('glue'), value: glueText }] : []),
+    ...(mortar > 0 ? [
+      { label: tr('mortar'), value: `${formatFixed(mortar, 2)} м³` },
+      { label: tr('cement'), value: `${int(cementKg)} кг` },
+      { label: tr('sand'), value: `${int(mix.sandKg)} кг` },
+    ] : []),
+    { label: tr('estimatedCost'), value: tenge(total) },
+  ];
 
   return (
     <div className="max-w-4xl mx-auto">
       <QuickAnswer calculatorId="brick" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-orange-600 to-red-700 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 flex-shrink-0 bg-gradient-to-r from-orange-600 to-red-700 rounded-lg flex items-center justify-center">
           <Square className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('brick.title')}</h1>
-          <p className="text-gray-600">{t('brick.subtitle')}</p>
+          <h1 className="text-2xl font-bold text-gray-900">{tr('title')}</h1>
+          <p className="text-gray-600">{tr('subtitle')}</p>
         </div>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
-          <h2 className="text-xl font-semibold">{t('brick.parameters')}</h2>
+          <h2 className="text-xl font-semibold text-gray-900">{tr('parameters')}</h2>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('brick.brickType')}</label>
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label={tr('modeLabel')}>
+            {MODES.map((m) => (
+              <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
+                className={`${chip(mode === m)} font-medium`}>
+                {tr(`modes.${m}`)}
+              </button>
+            ))}
+          </div>
+
+          <div role="group" aria-labelledby="brick-type">
+            <div id="brick-type" className="block text-sm font-medium text-gray-700 mb-2">{tr('brickType')}</div>
             <div className="space-y-2">
-              {(Object.keys(BRICKS) as BrickType[]).map(b => {
-                const s = sizedSpec(b, wallMm[MASONRY[b]]);
-                // Штук на 1 м³ — в той стене, что выбрана для этого вида кладки: в стене в 1 кирпич
-                // одинарного выходит ≈ 400, а не табличные 384 (там шов заложен и по толщине).
-                const bw = WALLS[MASONRY[b]].find(o => o.mm === wallMm[MASONRY[b]]) ?? WALLS[MASONRY[b]][0];
-                const n = Math.round(perSquareMeter(s, bw) / (bw.mm / 1000));
+              {BRICK_TYPES.map((b) => {
+                const own = wallMm[mode][MASONRY[b]];
+                const u = unitFor(b, own);
                 return (
-                  <button key={b} onClick={() => setBrickType(b)}
-                    className={`w-full p-3 rounded-lg border text-left text-sm ${brickType === b ? 'bg-orange-50 border-orange-500' : 'bg-white border-gray-300'}`}>
-                    <div className="font-medium">{t(`brick.types.${b}`)}</div>
-                    <div className="text-xs text-gray-500">{t('brick.specLine', { l: s.length, w: s.width, h: s.height, n, price: s.price })}</div>
+                  <button key={b} type="button" aria-pressed={type === b} onClick={() => setType(b)}
+                    className={`w-full p-3 rounded-lg border text-left text-sm ${type === b ? 'bg-orange-50 border-orange-500' : 'bg-white border-gray-300'}`}>
+                    <span className="block font-medium text-gray-900">{tr(`types.${b}`)}</span>
+                    <span className="block text-xs text-gray-600">{tr('specLine', { l: u.length, w: u.width, h: u.height, n: Math.round(perM3(b, own)) })}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('brick.thickness')}</label>
+          <div role="group" aria-labelledby="brick-thickness">
+            <div id="brick-thickness" className="block text-sm font-medium text-gray-700 mb-2">{tr(mode === 'house' ? 'outerThickness' : 'thickness')}</div>
             <div className={`grid ${WALL_GRID[masonry]} gap-2`}>
-              {WALLS[masonry].map(o => (
-                <button key={o.mm} onClick={() => setWallMm(prev => ({ ...prev, [masonry]: o.mm }))}
-                  className={`p-2 rounded-lg border text-sm ${wall.mm === o.mm ? 'bg-orange-600 text-white border-orange-600' : 'bg-white border-gray-300'}`}>
-                  {o.label ? t(`brick.thicknessLabels.${o.label}`) : t('brick.thicknessMm', { mm: o.mm })}
+              {WALLS[masonry].map((o) => (
+                <button key={o.mm} type="button" aria-pressed={mm === o.mm} className={chip(mm === o.mm)}
+                  onClick={() => setWallMm((prev) => ({ ...prev, [mode]: { ...prev[mode], [masonry]: o.mm } }))}>
+                  {thicknessLabel(o)}
                 </button>
               ))}
             </div>
-            <div className="text-xs text-gray-500 mt-1">
-              {t('brick.thicknessHint', {
-                m: (wall.mm / 1000).toLocaleString(NUMBER_LOCALE),
-                n: perM2.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: perM2 < 20 ? 1 : 0 }),
-              })}
+            <div className="text-xs text-gray-600 mt-1">
+              {tr('thicknessHint', { mm: wallOption(type, mm).mm, n: upTo(perM2(type, mm), perM2(type, mm) < 20 ? 1 : 0) })}
             </div>
           </div>
 
-          <RangeSlider label={t('brick.wallLength')} value={parseFloat(wallLength) || 0} onChange={v => setWallLength(String(v))}
-            min={1} max={100} step={0.5} formatValue={v => `${v} м`} />
-          <RangeSlider label={t('brick.wallHeight')} value={parseFloat(wallHeight) || 0} onChange={v => setWallHeight(String(v))}
-            min={1} max={10} step={0.1} formatValue={v => `${v} м`} />
-          <RangeSlider label={t('brick.doors')} value={parseFloat(doors) || 0} onChange={v => setDoors(String(v))}
-            min={0} max={20} step={0.5} formatValue={v => `${v} м²`} />
-          <RangeSlider label={t('brick.windows')} value={parseFloat(windows) || 0} onChange={v => setWindows(String(v))}
-            min={0} max={30} step={0.5} formatValue={v => `${v} м²`} />
-          <RangeSlider label={t('brick.reserve')} value={parseFloat(reserve) || 0} onChange={v => setReserve(String(v))}
-            min={0} max={15} step={1} formatValue={v => `${v}%`} />
+          {mode === 'wall' ? (
+            <div className="grid grid-cols-2 gap-4 items-end">
+              {field('wallLength')}
+              {field('wallHeight')}
+              <div className="col-span-2">{field('wallOpenings')}</div>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-4 items-end">
+                {field('length')}
+                {field('width')}
+                {field('floors')}
+                {field('height')}
+              </div>
+              {field('openings', tr('openingsHint'))}
+              <div className="grid grid-cols-2 gap-4 items-end">
+                {field('inner')}
+                <div>
+                  <label htmlFor="brick-inner-mm" className="block text-sm font-medium text-gray-700 mb-1">{tr('innerThickness')}</label>
+                  <select id="brick-inner-mm" value={innerMm[masonry]} className={inputClass}
+                    onChange={(e) => setInnerMm((prev) => ({ ...prev, [masonry]: Number(e.target.value) }))}>
+                    {WALLS[masonry].filter((o) => o.mm > PARTITION_MM[masonry]).map((o) => <option key={o.mm} value={o.mm}>{tr('thicknessMm', { mm: o.mm })}</option>)}
+                  </select>
+                </div>
+              </div>
+              {field('partitions', tr('partitionsHint', { mm: PARTITION_MM[masonry] }))}
+              {field('gables', tr('gablesHint'))}
+            </>
+          )}
+
+          {priceField('brick-price', tr('price'), priceText, priceKey, tr('priceHint', { size: `${unit.length}×${unit.width}×${unit.height}` }))}
+
+          <div>
+            <label htmlFor="brick-facing" className="block text-sm font-medium text-gray-700 mb-1">{tr('facing')}</label>
+            <select id="brick-facing" value={facing} onChange={(e) => setFacing(e.target.value as FacingType | '')} className={inputClass}>
+              <option value="">{tr('facingNone')}</option>
+              {FACING_TYPES.map((f) => <option key={f} value={f}>{tr(`facingTypes.${f}`)}</option>)}
+            </select>
+          </div>
+          {facing && priceField('brick-facing-price', tr('facingPrice'), facingPriceText, facing)}
+
+          <RangeSlider label={tr('reserve')} value={reserve} onChange={setReserve} min={0} max={15} step={1} formatValue={(v) => `${v}%`} />
         </div>
 
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
-          <h2 className="text-xl font-semibold">{t('brick.resultsTitle')}</h2>
+          <h2 className="text-xl font-semibold text-gray-900">{tr('resultsTitle')}</h2>
 
-          {results && (
+          {!ready || !mainWall ? (
+            <p className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-900">{tr('emptyNote')}</p>
+          ) : (
             <>
-              <div className="bg-gradient-to-r from-orange-50 to-red-50 rounded-lg p-6 border border-orange-200">
-                <div className="text-sm text-gray-600">{t('brick.brickCount')}</div>
-                <div className="text-4xl font-bold text-orange-700">{results.brickCount.toLocaleString(NUMBER_LOCALE)}</div>
-                <div className="text-xs text-gray-500 mt-1">{t('brick.wallArea')}: {results.wallArea} м² • {t('brick.volume')}: {results.volume} м³</div>
+              <div className="bg-gradient-to-r from-orange-50 to-red-50 rounded-lg p-5 border border-orange-200">
+                <div className="text-sm text-gray-700">{tr(masonry === 'brick' ? 'brickCount' : 'blockCount')}</div>
+                <div className="text-4xl font-bold text-orange-800">{int(pieces)}</div>
+                <div className="text-xs text-gray-600 mt-1">
+                  {tr('wallArea')}: {formatFixed(area, 1)} м² • {tr('volume')}: {formatFixed(volume, 1)} м³
+                  {mode === 'house' && <> • {tr('floorArea')}: {upTo(floorArea, 1)} м²</>}
+                </div>
               </div>
 
               <div className="space-y-2 text-sm">
-                <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
-                  <span>🧱 {t('brick.bricks')}</span>
-                  <span className="font-semibold">{results.brickPrice.toLocaleString(NUMBER_LOCALE)} ₸</span>
-                </div>
-                {glue ? (
-                  <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
-                    <span>🪣 {t('brick.glue')}</span>
-                    <span className="font-semibold">{t('brick.glueAmount', { kg: results.glueKg.toLocaleString(NUMBER_LOCALE), bags: results.glueBags })}</span>
+                {mode === 'house' && groups.filter((g) => g.layer.pieces > 0).map((g) => (
+                  <div key={g.key}>
+                    {row(tr(`groups.${g.key}`), tr('pcs', { n: int(g.layer.pieces) }),
+                      `${formatFixed(g.layer.area, 1)} м² • ${masonry === 'brick' ? tr('thicknessMm', { mm: g.mm }) : sizeOf(g.mm)}`)}
                   </div>
-                ) : (
+                ))}
+                {row(tr(masonry === 'brick' ? 'bricks' : 'blocks'), tenge(piecesPrice))}
+                {facingWall && row(tr('facingLine'), tr('pcs', { n: int(facingWall.pieces) }), `${formatFixed(facingWall.area, 1)} м² • ${tenge(facingPrice)}`)}
+                {glue && row(tr('glue'), glueText, tr('glueRate', { kg: upTo(gluePerM3(type), 1) }))}
+                {mortar > 0 && (
                   <>
-                    <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
-                      <span>🥣 {t('brick.mortar')}</span>
-                      <span className="font-semibold">{results.mortarVolume} м³</span>
-                    </div>
-                    <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
-                      <span>🏭 {t('brick.cement')}</span>
-                      <span className="font-semibold">{results.cementKg} кг ({results.cementBags} {t('brick.bags')})</span>
-                    </div>
-                    <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
-                      <span>🏖 {t('brick.sand')}</span>
-                      <span className="font-semibold">{results.sandKg} кг</span>
-                    </div>
+                    {row(tr('mortar'), `${formatFixed(mortar, 2)} м³`, glue ? undefined : tr('mortarRate', { m3: upTo(mortarPerM3(type, mm), 2) }))}
+                    {row(tr('cement'), `${int(cementKg)} кг`, tr('bags', { n: int(Math.ceil(cementKg / 50)) }))}
+                    {row(tr('sand'), `${int(mix.sandKg)} кг`)}
                   </>
                 )}
-                <div className="text-xs text-gray-500">
-                  {glue
-                    ? t('brick.glueRate', { kg: glueRate.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: 1 }) })
-                    : t('brick.mortarRate', { m3: mortarRate.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: 3 }) })}
-                </div>
               </div>
 
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                <div className="text-sm text-amber-900">{t('brick.estimatedCost')}</div>
-                <div className="text-2xl font-bold text-amber-700">{results.totalPrice.toLocaleString(NUMBER_LOCALE)} ₸</div>
+                <div className="text-sm text-amber-900">{tr('estimatedCost')}</div>
+                <div className="text-2xl font-bold text-amber-800">{tenge(total)}</div>
+                <div className="text-xs text-amber-900 mt-1">{tr('costPerM2', { amount: tenge(total / area) })}</div>
               </div>
 
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-900">
-                💡 {t('brick.wallWeight')}: {formatFixed(results.wallWeight / 1000, 1)} т ({t('brick.foundationNote')})
-              </div>
+              {tooHigh && (
+                <p className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-900">
+                  {tr('seismicNote', { mm, max: upTo((mm / 1000) * SEISMIC_RATIO, 2) })}
+                </p>
+              )}
+              {bearing && mm === 120 && (
+                <p className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-900">{tr('thinNote')}</p>
+              )}
+
+              <p className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-900">
+                {tr('wallWeight', { t: formatFixed(sum('weight') / 1000, 1) })}
+              </p>
             </>
           )}
         </div>
       </div>
 
-      {results && (
+      {ready && mainWall && (
         <div className="mt-8">
           <ExportButtons
             data={{
-              title: t('brick.title'),
-              subtitle: t(`brick.types.${brickType}`),
-              sections: [{ title: t('brick.resultsTitle'), data: [
-                { label: t('brick.brickCount'), value: `${results.brickCount} ${t('common:exportDoc.pcs')}` },
-                ...(glue ? [
-                  { label: t('brick.glue'), value: t('brick.glueAmount', { kg: results.glueKg.toLocaleString(NUMBER_LOCALE), bags: results.glueBags }) },
-                ] : [
-                  { label: t('brick.cement'), value: `${results.cementKg} кг` },
-                  { label: t('brick.sand'), value: `${results.sandKg} кг` },
-                ]),
-                { label: t('brick.estimatedCost'), value: `${results.totalPrice.toLocaleString(NUMBER_LOCALE)} ₸` },
-              ]}],
-              footer: 'Calk.kz'
+              title: tr('title'),
+              subtitle: `${tr(`modes.${mode}`)}: ${tr(`types.${type}`)}`,
+              sections: [{ title: tr('resultsTitle'), data: exportRows }],
+              footer: 'Calk.kz',
             }}
             filename="brick"
           />
         </div>
       )}
 
+      <NextSteps calculatorId="brick" />
+      <PageGuide guide={brickGuide} />
       <LegalDisclaimer type="construction" />
       <ExpertBlock />
+      <CalculatorExamples calculatorId="brick" />
       <MethodologySection calculatorId="brick" />
-      <FAQSection items={[
-        { question: t('brick.faq.q1'), answer: t('brick.faq.a1') },
-        { question: t('brick.faq.q2'), answer: t('brick.faq.a2') },
-        { question: t('brick.faq.q3'), answer: t('brick.faq.a3') },
-        { question: t('brick.faq.q4'), answer: t('brick.faq.a4') },
-        { question: t('brick.faq.q5'), answer: t('brick.faq.a5') },
-      ]} 
-          sources={getSources('brick')}
-        />
-      <EmbedWidget calculatorId="brick" calculatorTitle={t('brick.title')} />
+      <FAQSection
+        items={[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ question: tr(`faq.q${n}`), answer: tr(`faq.a${n}`) }))}
+        sources={getSources('brick')}
+      />
+      <EmbedWidget calculatorId="brick" calculatorTitle={tr('title')} />
       <LastUpdated calculatorId="brick" />
     </div>
   );
