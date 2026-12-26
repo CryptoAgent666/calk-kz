@@ -121,7 +121,7 @@ const build: PageGuide = (lang, f) => {
       heading: `${f.num(SUM)} доллар теңгемен қанша: төрт жағдай — төрт бағам`,
       intro: `Бір сома әр жағдайда әртүрлі бағаммен есептеледі. ${f.num(SUM)} $ мысалында көрейік.`,
       steps: [
-        { title: `Бүгінгі ресми бағаммен (${TODAY.date})`, calc: `${f.num(SUM)} × ${r(TODAY.usd)}`, value: m(SUM * TODAY.usd), law: '№ 242 қағидалар, 3-т.' },
+        { title: `ҚРҰБ-ның ${TODAY.date} күнгі ресми бағамымен`, calc: `${f.num(SUM)} × ${r(TODAY.usd)}`, value: m(SUM * TODAY.usd), law: '№ 242 қағидалар, 3-т.' },
         { title: `${lastYear} жылғы 31 желтоқсандағы бағаммен — мысалы, жыл соңындағы қалдықты бағалау үшін`, calc: `${f.num(SUM)} × ${r(yearEnd)}`, value: m(SUM * yearEnd) },
         { title: `${lastYear} жылғы орташа бағаммен — жеке тұлғаның декларациясы үшін`, calc: `${f.num(SUM)} × ${r(avg)}`, value: m(SUM * avg), law: 'ҚР СК, 405-бап 3-т.' },
         { title: 'Айырбас пунктіне тапсырғанда', calc: `${f.num(SUM)} × ${r(officeUsd[2])} (сатып алу бағамы, Алматы, ${TODAY.date})`, value: m(SUM * officeUsd[2]) },
@@ -180,7 +180,7 @@ const build: PageGuide = (lang, f) => {
     heading: `Сколько тенге в ${f.num(SUM)} долларов: четыре случая — четыре курса`,
     intro: `Одну и ту же сумму в разных случаях пересчитывают по разному курсу. Разберём на ${f.num(SUM)} $.`,
     steps: [
-      { title: `По официальному курсу на сегодня (${TODAY.date})`, calc: `${f.num(SUM)} × ${r(TODAY.usd)}`, value: m(SUM * TODAY.usd), law: 'Правила № 242, п. 3' },
+      { title: `По официальному курсу НБРК на ${TODAY.date}`, calc: `${f.num(SUM)} × ${r(TODAY.usd)}`, value: m(SUM * TODAY.usd), law: 'Правила № 242, п. 3' },
       { title: `По курсу на 31 декабря ${lastYear} года — например, чтобы оценить остаток на конец года`, calc: `${f.num(SUM)} × ${r(yearEnd)}`, value: m(SUM * yearEnd) },
       { title: `По среднему курсу за ${lastYear} год — для декларации физлица`, calc: `${f.num(SUM)} × ${r(avg)}`, value: m(SUM * avg), law: 'НК РК, ст. 405 п. 3' },
       { title: 'Если сдать в обменник', calc: `${f.num(SUM)} × ${r(officeUsd[2])} (курс покупки, Алматы, ${TODAY.date})`, value: m(SUM * officeUsd[2]) },
