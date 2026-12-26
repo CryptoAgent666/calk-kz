@@ -73,7 +73,7 @@ export default function CostOfLivingCalculator() {
   const diff = result1.total - result2.total;
   const diffPercent = result2.total > 0 ? Math.abs((diff / result2.total) * 100) : 0;
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const categories = ['rent', 'utilities', 'groceries', 'transport', 'dining', 'internet'] as const;
 
@@ -105,11 +105,10 @@ export default function CostOfLivingCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="cost-of-living" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-teal-500 to-cyan-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-teal-500 to-cyan-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <MapPin className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -118,6 +117,8 @@ export default function CostOfLivingCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="cost-of-living" />
 
       {/* Warning */}
       <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
@@ -129,8 +130,8 @@ export default function CostOfLivingCalculator() {
         <div className="grid md:grid-cols-4 gap-4">
           {/* City 1 */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('cost-living.city1')}</label>
-            <select
+            <label htmlFor="cost-of-living-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('cost-living.city1')}</label>
+            <select id="cost-of-living-f1"
               value={city1}
               onChange={(e) => setCity1(e.target.value)}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
@@ -143,8 +144,8 @@ export default function CostOfLivingCalculator() {
 
           {/* City 2 */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('cost-living.city2')}</label>
-            <select
+            <label htmlFor="cost-of-living-f2" className="block text-sm font-medium text-gray-700 mb-2">{t('cost-living.city2')}</label>
+            <select id="cost-of-living-f2"
               value={city2}
               onChange={(e) => setCity2(e.target.value)}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
@@ -157,8 +158,8 @@ export default function CostOfLivingCalculator() {
 
           {/* Rent type */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('cost-living.rentType')}</label>
-            <select
+            <label htmlFor="cost-of-living-f3" className="block text-sm font-medium text-gray-700 mb-2">{t('cost-living.rentType')}</label>
+            <select id="cost-of-living-f3"
               value={rentType}
               onChange={(e) => setRentType(e.target.value as RentType)}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
@@ -171,8 +172,8 @@ export default function CostOfLivingCalculator() {
 
           {/* Family size */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('cost-living.familySize')}</label>
-            <input
+            <label htmlFor="cost-of-living-f4" className="block text-sm font-medium text-gray-700 mb-2">{t('cost-living.familySize')}</label>
+            <input id="cost-of-living-f4"
               type="number"
               value={familySize}
               onChange={(e) => setFamilySize(e.target.value)}

@@ -86,13 +86,12 @@ export default function OvertimeCalculator() {
     };
   }, [monthlySalary, hours, workType, monthHours, takeTimeOff]);
 
-  const formatNumber = (n: number) => n.toLocaleString('ru-KZ') + ' ₸';
+  const formatNumber = (n: number) => n.toLocaleString('ru-KZ') + '\u00A0₸';
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="overtime" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-rose-600 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-rose-600 rounded-lg flex items-center justify-center flex-shrink-0">
           <Clock className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -100,6 +99,8 @@ export default function OvertimeCalculator() {
           <p className="text-gray-600">{t('overtime.subtitle')}</p>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="overtime" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
@@ -130,8 +131,8 @@ export default function OvertimeCalculator() {
             onChange={v => setHours(String(v))} min={1} max={24} step={1} formatValue={v => `${v} ч`} />
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('overtime.monthHours')}</label>
-            <input type="number" value={monthHours} onChange={e => setMonthHours(e.target.value)}
+            <label htmlFor="overtime-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('overtime.monthHours')}</label>
+            <input id="overtime-f1" type="number" value={monthHours} onChange={e => setMonthHours(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
           </div>
 

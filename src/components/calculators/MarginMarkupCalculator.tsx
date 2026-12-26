@@ -169,7 +169,6 @@ export default function MarginMarkupCalculator() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <QuickAnswer calculatorId="margin-markup" />
       <div className="mb-8 flex items-center space-x-3">
         <div className="w-10 h-10 flex-shrink-0 bg-gradient-to-r from-lime-600 to-green-700 rounded-lg flex items-center justify-center">
           <TrendingUp className="w-5 h-5 text-white" aria-hidden="true" />
@@ -179,6 +178,8 @@ export default function MarginMarkupCalculator() {
           <p className="text-gray-600">{tr('subtitle')}</p>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="margin-markup" />
 
       <div className="mb-6 grid grid-cols-2 gap-2" role="group" aria-label={tr('viewLabel')}>
         {VIEWS.map((v) => (

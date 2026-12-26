@@ -53,7 +53,6 @@ export default function TimeToWordsCalculator() {
   const [style, setStyle] = useState<'formal' | 'colloquial' | 'both'>('formal');
   const [history, setHistory] = useState<ConversionHistory[]>([]);
 
-
   // Словари числительных для времени
   const timeNumbers = {
     ru: {
@@ -416,10 +415,9 @@ export default function TimeToWordsCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="time-to-words" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Clock className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -428,6 +426,8 @@ export default function TimeToWordsCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="time-to-words" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Input Section */}
@@ -1030,7 +1030,7 @@ export default function TimeToWordsCalculator() {
 
         <div className="grid md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-red-50 rounded-lg">
-            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">📻</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('time-to-words.radioTV')}</h3>
@@ -1040,7 +1040,7 @@ export default function TimeToWordsCalculator() {
           </div>
 
           <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🎓</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('time-to-words.education')}</h3>
@@ -1050,7 +1050,7 @@ export default function TimeToWordsCalculator() {
           </div>
 
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🤖</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('time-to-words.automation')}</h3>

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { Scale, Calculator, Users, Heart, AlertTriangle, Info, BookOpen, Star, Crown, Building, DollarSign, Target, Gavel, BarChart3 } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { ExpertBlock } from '../ui/ExpertBlock';
@@ -259,7 +260,7 @@ export default function IslamicInheritanceCalculator() {
   };
 
   const formatNumber = (num: number) => {
-    return Math.round(num).toLocaleString('ru-KZ') + ' ₸';
+    return Math.round(num).toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   // Синхронный расчёт: значения готовы уже на ПЕРВОМ рендере, поэтому
@@ -327,10 +328,9 @@ export default function IslamicInheritanceCalculator() {
 
   return (
     <div className="max-w-7xl mx-auto">
-      <QuickAnswer calculatorId="islamic-inheritance" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Scale className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -340,14 +340,16 @@ export default function IslamicInheritanceCalculator() {
         </div>
       </div>
 
+      <QuickAnswer calculatorId="islamic-inheritance" />
+
       {/* Critical Warning */}
-      <div className="mb-8 bg-red-50 border border-red-200 rounded-xl p-6">
+      <TopNote className="mb-8 bg-red-50 border border-red-200 rounded-xl p-6">
         <div className="flex items-start space-x-3">
           <AlertTriangle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-lg font-semibold text-red-900 mb-2">
+            <h2 className="text-lg font-semibold text-red-900 mb-2">
               {t('islamic-inheritance.criticalWarningTitle')}
-            </h3>
+            </h2>
             <div className="text-red-800 space-y-2">
               <p>{t('islamic-inheritance.criticalWarningText1')}</p>
               <p>{t('islamic-inheritance.criticalWarningText2')}</p>
@@ -355,7 +357,7 @@ export default function IslamicInheritanceCalculator() {
             </div>
           </div>
         </div>
-      </div>
+      </TopNote>
 
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Input Section */}
@@ -376,7 +378,7 @@ export default function IslamicInheritanceCalculator() {
                   min={1000000}
                   max={500000000}
                   step={5000000}
-                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                   color="#10b981"
                 />
                 <div className="relative mt-3">
@@ -826,7 +828,7 @@ export default function IslamicInheritanceCalculator() {
 
         <div className="grid md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <BookOpen className="w-8 h-8 text-green-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('islamic-inheritance.quranTitle')}</h3>
@@ -836,7 +838,7 @@ export default function IslamicInheritanceCalculator() {
           </div>
 
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <Star className="w-8 h-8 text-blue-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('islamic-inheritance.sunnahTitle')}</h3>
@@ -846,7 +848,7 @@ export default function IslamicInheritanceCalculator() {
           </div>
 
           <div className="text-center p-6 bg-teal-50 rounded-lg">
-            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <Crown className="w-8 h-8 text-teal-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('islamic-inheritance.ijmaTitle')}</h3>
@@ -979,7 +981,7 @@ export default function IslamicInheritanceCalculator() {
 
         <div className="grid md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-emerald-50 rounded-lg">
-            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <Heart className="w-8 h-8 text-emerald-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('islamic-inheritance.justiceTitle')}</h3>
@@ -989,7 +991,7 @@ export default function IslamicInheritanceCalculator() {
           </div>
 
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <Users className="w-8 h-8 text-blue-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('islamic-inheritance.familyCareTitle')}</h3>
@@ -999,7 +1001,7 @@ export default function IslamicInheritanceCalculator() {
           </div>
 
           <div className="text-center p-6 bg-teal-50 rounded-lg">
-            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <Target className="w-8 h-8 text-teal-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('islamic-inheritance.socialStabilityTitle')}</h3>
@@ -1130,7 +1132,7 @@ export default function IslamicInheritanceCalculator() {
                   title: t('islamic-inheritance.distributionTitle'),
                   data: results.heirs.map(heir => ({
                     label: heir.name,
-                    value: `${heir.amount.toLocaleString(NUMBER_LOCALE)} ₸ (${formatFixed(heir.percentage, 1)}%)`
+                    value: `${heir.amount.toLocaleString(NUMBER_LOCALE)}\u00A0₸ (${formatFixed(heir.percentage, 1)}%)`
                   }))
                 }
               ],

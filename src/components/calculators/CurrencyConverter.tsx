@@ -182,7 +182,7 @@ ${t('currency-converter.exportSource')}`;
   const header = (
     <div className="mb-8">
       <div className="flex items-center space-x-3 mb-4">
-        <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-blue-500 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-blue-500 rounded-lg flex items-center justify-center flex-shrink-0">
           <DollarSign className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -221,7 +221,7 @@ ${t('currency-converter.exportSource')}`;
           <div className="flex items-start space-x-3">
             <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-lg font-semibold text-amber-900 mb-2">{t('currency-converter.warning')}</h3>
+              <h2 className="text-lg font-semibold text-amber-900 mb-2">{t('currency-converter.warning')}</h2>
               <p className="text-amber-800">{t(error, { date: formatShortDate(FALLBACK_RATES_DATE) })}</p>
             </div>
           </div>
@@ -263,10 +263,10 @@ ${t('currency-converter.exportSource')}`;
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="currency-converter-f1" className="block text-sm font-medium text-gray-700 mb-2">
                   {t('currency-converter.fromCurrency')}
                 </label>
-                <select
+                <select id="currency-converter-f1"
                   value={fromCurrency}
                   onChange={(e) => setFromCurrency(e.target.value)}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
@@ -290,10 +290,10 @@ ${t('currency-converter.exportSource')}`;
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="currency-converter-f2" className="block text-sm font-medium text-gray-700 mb-2">
                   {t('currency-converter.toCurrency')}
                 </label>
-                <select
+                <select id="currency-converter-f2"
                   value={toCurrency}
                   onChange={(e) => setToCurrency(e.target.value)}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
@@ -457,7 +457,7 @@ ${t('currency-converter.exportSource')}`;
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('currency-converter.currentRatesTitle')}</h2>
 
-        <div className="overflow-x-auto">
+        <div className="table-scroll">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200">
@@ -480,7 +480,7 @@ ${t('currency-converter.exportSource')}`;
                       </div>
                     </td>
                     <td className="py-3 px-4 text-center font-semibold">
-                      {rate > 0 ? formatRate(rate) + ' ₸' : '—'}
+                      {rate > 0 ? formatRate(rate) + '\u00A0₸' : '—'}
                     </td>
                   </tr>
                 );
@@ -509,7 +509,7 @@ ${t('currency-converter.exportSource')}`;
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🇺🇸→🇰🇿</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('currency-converter.popularPairs.usdKzt')}</h3>
@@ -517,12 +517,12 @@ ${t('currency-converter.exportSource')}`;
               {t('currency-converter.popularPairs.usdKztDesc')}
             </p>
             <div className="text-lg font-bold text-blue-600 mt-2">
-              1 USD = {formatFixed(getRate('USD', 'KZT'), 2)} ₸
+              1 USD = {formatFixed(getRate('USD', 'KZT'), 2)}&nbsp;₸
             </div>
           </div>
 
           <div className="text-center p-6 bg-teal-50 rounded-lg">
-            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🇪🇺→🇰🇿</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('currency-converter.popularPairs.eurKzt')}</h3>
@@ -530,12 +530,12 @@ ${t('currency-converter.exportSource')}`;
               {t('currency-converter.popularPairs.eurKztDesc')}
             </p>
             <div className="text-lg font-bold text-teal-600 mt-2">
-              1 EUR = {formatFixed(getRate('EUR', 'KZT'), 2)} ₸
+              1 EUR = {formatFixed(getRate('EUR', 'KZT'), 2)}&nbsp;₸
             </div>
           </div>
 
           <div className="text-center p-6 bg-red-50 rounded-lg">
-            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🇷🇺→🇰🇿</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('currency-converter.popularPairs.rubKzt')}</h3>
@@ -543,7 +543,7 @@ ${t('currency-converter.exportSource')}`;
               {t('currency-converter.popularPairs.rubKztDesc')}
             </p>
             <div className="text-lg font-bold text-red-600 mt-2">
-              1 RUB = {formatFixed(getRate('RUB', 'KZT'), 2)} ₸
+              1 RUB = {formatFixed(getRate('RUB', 'KZT'), 2)}&nbsp;₸
             </div>
           </div>
         </div>

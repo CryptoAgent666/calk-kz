@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Receipt, Calculator, AlertTriangle, CheckCircle, Calendar, TrendingUp, Info, Target, Building, FileText, BarChart3 } from 'lucide-react';
 import SharePrintButtons from '../SharePrintButtons';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { PageGuide } from '../ui/PageGuide';
@@ -154,7 +155,7 @@ export default function VATThresholdCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const formatMRP = (mrpAmount: number) => {
@@ -227,10 +228,9 @@ ${t('vat-threshold.yearEndProjection')}: ${formatNumber(results.projectedYearEnd
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="vat-threshold" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Receipt className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -240,13 +240,15 @@ ${t('vat-threshold.yearEndProjection')}: ${formatNumber(results.projectedYearEnd
         </div>
       </div>
 
-      <div className="mb-8 bg-orange-50 border border-orange-200 rounded-xl p-6">
+      <QuickAnswer calculatorId="vat-threshold" />
+
+      <TopNote className="mb-8 bg-orange-50 border border-orange-200 rounded-xl p-6">
         <div className="flex items-start space-x-3">
           <Info className="w-6 h-6 text-orange-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-lg font-semibold text-orange-900 mb-2">
+            <h2 className="text-lg font-semibold text-orange-900 mb-2">
               {t('vat-threshold.infoTitle', { year: calculationYear })}
-            </h3>
+            </h2>
             <div className="text-orange-800 space-y-2">
               <p>
                 {t('vat-threshold.infoText1', { threshold: formatMRP(thresholdMrpForYear) })}
@@ -257,7 +259,7 @@ ${t('vat-threshold.yearEndProjection')}: ${formatNumber(results.projectedYearEnd
             </div>
           </div>
         </div>
-      </div>
+      </TopNote>
 
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
@@ -380,7 +382,7 @@ ${t('vat-threshold.yearEndProjection')}: ${formatNumber(results.projectedYearEnd
             </div>
 
             {results.monthlyBreakdown.some(m => m.amount > 0) && (
-              <div className="mt-6 overflow-x-auto">
+              <div className="mt-6 table-scroll">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-gray-200">
@@ -699,9 +701,9 @@ ${t('vat-threshold.yearEndProjection')}: ${formatNumber(results.projectedYearEnd
                 {
                   title: t('common:exportDoc.results'),
                   data: [
-                    { label: t('vat-threshold.exportDoc.turnover'), value: `${results.currentTotal.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('vat-threshold.exportDoc.threshold'), value: `${results.thresholdAmount.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('vat-threshold.exportDoc.remaining'), value: `${results.remainingToThreshold.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('vat-threshold.exportDoc.turnover'), value: `${results.currentTotal.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('vat-threshold.exportDoc.threshold'), value: `${results.thresholdAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('vat-threshold.exportDoc.remaining'), value: `${results.remainingToThreshold.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

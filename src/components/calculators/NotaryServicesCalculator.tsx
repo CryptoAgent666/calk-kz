@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { FileSignature, Calculator, Users, Building, MapPin, Info, AlertTriangle, BarChart3 } from 'lucide-react';
 import { FAQSection } from '../ui/FAQSection';
 import { PageGuide } from '../ui/PageGuide';
@@ -216,7 +217,7 @@ export default function NotaryServicesCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const formatMRP = (mrpAmount: number) => {
@@ -227,7 +228,7 @@ export default function NotaryServicesCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <FileSignature className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -237,19 +238,19 @@ export default function NotaryServicesCalculator() {
         </div>
       </div>
 
-      <div className="mb-8 bg-blue-50 border border-blue-200 rounded-xl p-6">
+      <TopNote className="mb-8 bg-blue-50 border border-blue-200 rounded-xl p-6">
         <div className="flex items-start space-x-3">
           <Info className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-lg font-semibold text-blue-900 mb-2">
+            <h2 className="text-lg font-semibold text-blue-900 mb-2">
               {t('notary.dualStructure')}
-            </h3>
+            </h2>
             <p className="text-blue-800">
               {t('notary.dualStructureDesc')}
             </p>
           </div>
         </div>
-      </div>
+      </TopNote>
 
       <QuickAnswer calculatorId="notary" />
       <div className="grid lg:grid-cols-2 gap-8">
@@ -394,7 +395,7 @@ export default function NotaryServicesCalculator() {
                   min={100000}
                   max={100000000}
                   step={100000}
-                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                   color="#8b5cf6"
                 />
                 <div className="relative mt-3">
@@ -484,7 +485,7 @@ export default function NotaryServicesCalculator() {
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('notary.popularServices')}</h2>
 
-        <div className="overflow-x-auto">
+        <div className="table-scroll">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200">
@@ -572,15 +573,15 @@ export default function NotaryServicesCalculator() {
                   title: t('common:exportDoc.parameters'),
                   data: [
                     { label: t('notary.exportDoc.service'), value: notaryServices[serviceType as keyof typeof notaryServices]?.name ?? '' },
-                    { label: t('notary.exportDoc.propertyValue'), value: `${parseFloat(propertyValue || '0').toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('notary.exportDoc.propertyValue'), value: `${parseFloat(propertyValue || '0').toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 },
                 {
                   title: t('common:exportDoc.results'),
                   data: [
-                    { label: t('common:exportDoc.stateFee'), value: `${results.stateFee.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('notary.exportDoc.technical'), value: `${results.technicalServiceFee.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('common:exportDoc.total'), value: `${results.totalCost.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('common:exportDoc.stateFee'), value: `${results.stateFee.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('notary.exportDoc.technical'), value: `${results.technicalServiceFee.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('common:exportDoc.total'), value: `${results.totalCost.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

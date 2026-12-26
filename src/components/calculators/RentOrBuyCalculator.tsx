@@ -265,7 +265,7 @@ export default function RentOrBuyCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const formatPercent = (num: number) => {
@@ -281,7 +281,7 @@ export default function RentOrBuyCalculator() {
 
     return (
       <div className="bg-gray-50 rounded-lg p-4">
-        <h4 className="text-sm font-medium text-gray-700 mb-3">{t('rent-vs-buy.comparisonChart.title')}</h4>
+        <h3 className="text-sm font-medium text-gray-700 mb-3">{t('rent-vs-buy.comparisonChart.title')}</h3>
         <div className="space-y-2">
           {results.yearlyData.map((data, index) => {
             const ownershipWidth = (data.cumulativeOwnership / maxValue) * 100;
@@ -330,7 +330,7 @@ export default function RentOrBuyCalculator() {
     <div className="max-w-7xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-teal-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Building className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -361,7 +361,7 @@ export default function RentOrBuyCalculator() {
                   min={10000000}
                   max={200000000}
                   step={5000000}
-                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                   color="#3b82f6"
                 />
                 <div className="relative mt-3">
@@ -881,7 +881,7 @@ export default function RentOrBuyCalculator() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <BarChart3 className="w-8 h-8 text-blue-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('rent-vs-buy.marketContext.mortgageRates')}</h3>
@@ -895,7 +895,7 @@ export default function RentOrBuyCalculator() {
           </div>
 
           <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <TrendingUp className="w-8 h-8 text-green-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('rent-vs-buy.marketContext.propertyGrowth')}</h3>
@@ -907,7 +907,7 @@ export default function RentOrBuyCalculator() {
           </div>
 
           <div className="text-center p-6 bg-teal-50 rounded-lg">
-            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <Percent className="w-8 h-8 text-teal-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('rent-vs-buy.marketContext.rentGrowth')}</h3>
@@ -950,17 +950,17 @@ export default function RentOrBuyCalculator() {
                 {
                   title: t('rent-vs-buy.propertyDetails.title'),
                   data: [
-                    { label: t('rent-vs-buy.propertyDetails.propertyPrice'), value: `${parseFloat(propertyPrice).toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('rent-vs-buy.propertyDetails.monthlyRent'), value: `${parseFloat(monthlyRent).toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('rent-vs-buy.propertyDetails.propertyPrice'), value: `${parseFloat(propertyPrice).toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('rent-vs-buy.propertyDetails.monthlyRent'), value: `${parseFloat(monthlyRent).toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                     { label: t('rent-vs-buy.propertyDetails.analysisPeriod'), value: `${analysisYears} ${pluralize(i18n.language, parseInt(analysisYears) || 0, 'год', 'года', 'лет')}` },
                   ]
                 },
                 {
                   title: t('rent-vs-buy.financialSummary.title'),
                   data: [
-                    { label: `${t('rent-vs-buy.financialSummary.buyingScenario')}: ${t('rent-vs-buy.financialSummary.netCost')}`, value: `${results.netOwnershipCost.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: `${t('rent-vs-buy.financialSummary.rentingScenario')}: ${t('rent-vs-buy.financialSummary.totalCost')}`, value: `${results.totalRentingCost.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('rent-vs-buy.recommendation.savings'), value: `${Math.round(Math.abs(results.difference)).toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: `${t('rent-vs-buy.financialSummary.buyingScenario')}: ${t('rent-vs-buy.financialSummary.netCost')}`, value: `${results.netOwnershipCost.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: `${t('rent-vs-buy.financialSummary.rentingScenario')}: ${t('rent-vs-buy.financialSummary.totalCost')}`, value: `${results.totalRentingCost.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('rent-vs-buy.recommendation.savings'), value: `${Math.round(Math.abs(results.difference)).toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

@@ -139,7 +139,7 @@ export default function WaterBillCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₸';
+    return num.toLocaleString('ru-KZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\u00A0₸';
   };
 
   const formatRate = (rate: number) => {
@@ -150,10 +150,9 @@ export default function WaterBillCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="water" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Droplets className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -162,6 +161,8 @@ export default function WaterBillCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="water" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
@@ -459,7 +460,7 @@ export default function WaterBillCalculator() {
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('water.tariffComparison')} ({t('water.year2026')})</h2>
 
-        <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <div className="table-scroll -mx-4 sm:mx-0">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200">

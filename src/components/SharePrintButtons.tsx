@@ -91,7 +91,7 @@ export default function SharePrintButtons({
         <button
           onClick={handleCopy}
           disabled={disabled}
-          className={`inline-flex items-center space-x-2 px-3 sm:px-4 py-2 rounded-lg font-medium transition-all ${
+          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center space-x-2 px-3 sm:px-4 py-2 rounded-lg font-medium transition-all ${
             disabled
               ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
               : copySuccess
@@ -99,6 +99,7 @@ export default function SharePrintButtons({
               : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
           }`}
           title={t('buttons.copyResults')}
+          aria-label={t('buttons.copyResults')}
         >
           {copySuccess ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
           <span className="hidden sm:inline">{copySuccess ? t('buttons.copied') : t('buttons.copy')}</span>
@@ -108,12 +109,13 @@ export default function SharePrintButtons({
         <button
           onClick={handleDownload}
           disabled={disabled}
-          className={`inline-flex items-center space-x-2 px-3 sm:px-4 py-2 rounded-lg font-medium transition-colors ${
+          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center space-x-2 px-3 sm:px-4 py-2 rounded-lg font-medium transition-colors ${
             disabled
               ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
               : 'bg-green-100 text-green-700 hover:bg-green-200'
           }`}
           title={t('buttons.downloadResults')}
+          aria-label={t('buttons.downloadResults')}
         >
           <Download className="w-4 h-4" />
           <span className="hidden sm:inline">{t('buttons.download')}</span>
@@ -124,7 +126,7 @@ export default function SharePrintButtons({
         <button
           onClick={handleShare}
           disabled={disabled}
-          className={`inline-flex items-center space-x-2 px-3 sm:px-4 py-2 rounded-lg font-medium transition-all ${
+          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center space-x-2 px-3 sm:px-4 py-2 rounded-lg font-medium transition-all ${
             disabled
               ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
               : urlCopySuccess
@@ -132,6 +134,7 @@ export default function SharePrintButtons({
               : 'bg-orange-100 text-orange-700 hover:bg-orange-200'
           }`}
           title={t('buttons.shareLink')}
+          aria-label={t('buttons.shareLink')}
         >
           {urlCopySuccess ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
           <span className="hidden sm:inline">{urlCopySuccess ? t('buttons.linkCopied') : t('buttons.share')}</span>

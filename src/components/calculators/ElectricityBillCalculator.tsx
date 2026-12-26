@@ -114,7 +114,7 @@ export default function ElectricityBillCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₸';
+    return num.toLocaleString('ru-KZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\u00A0₸';
   };
 
   const formatRate = (rate: number) => {
@@ -128,7 +128,7 @@ export default function ElectricityBillCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Zap className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -346,7 +346,7 @@ export default function ElectricityBillCalculator() {
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('electricity.tariffComparison')} ({t('electricity.year2026')})</h2>
 
-        <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <div className="table-scroll -mx-4 sm:mx-0">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200">
@@ -435,7 +435,7 @@ export default function ElectricityBillCalculator() {
                   title: t('common:exportDoc.results'),
                   data: [
                     { label: t('electricity.exportDoc.consumption'), value: `${consumption} ${t('common:exportDoc.kwh')}` },
-                    { label: t('electricity.exportDoc.toPay'), value: `${results.totalAmount.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('electricity.exportDoc.toPay'), value: `${results.totalAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

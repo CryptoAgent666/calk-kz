@@ -49,7 +49,7 @@ export function TaxPieChart({
   title,
   showLegend = true,
   height = 300,
-  formatValue = (v) => v.toLocaleString('ru-KZ') + ' ₸'
+  formatValue = (v) => v.toLocaleString('ru-KZ') + '\u00A0₸'
 }: PieChartProps) {
   const total = data.reduce((sum, item) => sum + item.value, 0);
 
@@ -71,7 +71,7 @@ export function TaxPieChart({
   return (
     <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
       {title && (
-        <h4 className="text-lg font-semibold text-gray-800 mb-4 text-center">{title}</h4>
+        <h3 className="text-lg font-semibold text-gray-800 mb-4 text-center">{title}</h3>
       )}
       <ResponsiveContainer width="100%" height={height}>
         <PieChart>
@@ -160,7 +160,7 @@ export function ComparisonBarChart({
   return (
     <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
       {title && (
-        <h4 className="text-lg font-semibold text-gray-800 mb-4 text-center">{title}</h4>
+        <h3 className="text-lg font-semibold text-gray-800 mb-4 text-center">{title}</h3>
       )}
       <ResponsiveContainer width="100%" height={height}>
         <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
@@ -228,7 +228,7 @@ export function TrendLineChart({
   return (
     <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
       {title && (
-        <h4 className="text-lg font-semibold text-gray-800 mb-4 text-center">{title}</h4>
+        <h3 className="text-lg font-semibold text-gray-800 mb-4 text-center">{title}</h3>
       )}
       <ResponsiveContainer width="100%" height={height}>
         <ChartComponent data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>

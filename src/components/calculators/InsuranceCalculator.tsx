@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Shield, Calculator, ChevronRight, ChevronLeft, Users, MapPin, Car, Award, Info, AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
@@ -211,7 +212,7 @@ export default function InsuranceCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const addDriver = () => {
@@ -267,7 +268,7 @@ export default function InsuranceCalculator() {
     <div className="max-w-4xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-teal-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Shield className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -279,7 +280,7 @@ export default function InsuranceCalculator() {
 
       <QuickAnswer calculatorId="insurance-premium" />
 
-      <div className="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-6">
+      <TopNote className="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-6">
         <div className="flex items-start space-x-3">
           <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
           <p className="text-amber-800">
@@ -288,7 +289,7 @@ export default function InsuranceCalculator() {
               : 'Расчёт ведётся по ст. 19 Закона № 446-II. Страховщик вправе отклонить поправочный коэффициент региона на ±10% (п. 3-1), поэтому цена конкретного полиса может отличаться от расчётной в этих пределах.'}
           </p>
         </div>
-      </div>
+      </TopNote>
 
       {/* Progress Bar */}
       <div className="mb-8">
@@ -296,14 +297,14 @@ export default function InsuranceCalculator() {
           {steps.map((step, index) => (
             <div key={index} className="flex items-center">
               <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium ${
-                currentStep > index + 1 ? 'bg-green-500 text-white' :
-                currentStep === index + 1 ? 'bg-blue-500 text-white' :
+                currentStep > index + 1 ? 'bg-green-700 text-white' :
+                currentStep === index + 1 ? 'bg-blue-600 text-white' :
                 'bg-gray-200 text-gray-600'
               }`}>
                 {currentStep > index + 1 ? '✓' : index + 1}
               </div>
               {index < steps.length - 1 && (
-                <div className={`w-16 h-1 mx-2 ${
+                <div className={`w-6 sm:w-16 h-1 mx-1 sm:mx-2 ${
                   currentStep > index + 1 ? 'bg-green-500' : 'bg-gray-200'
                 }`} />
               )}
@@ -470,7 +471,7 @@ export default function InsuranceCalculator() {
                     {drivers.length > 1 && (
                       <button
                         onClick={() => removeDriver(driver.id)}
-                        className="text-red-500 hover:text-red-700 text-sm"
+                        className="text-red-600 hover:text-red-700 text-sm"
                       >
                         {t('insurance-premium.removeDriver')}
                       </button>
@@ -482,7 +483,7 @@ export default function InsuranceCalculator() {
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         {t('insurance-premium.ageLabel')}
                       </label>
-                      <input
+                      <input aria-label={t('insurance-premium.ageLabel')}
                         type="number"
                         value={driver.age}
                         onChange={(e) => updateDriver(driver.id, 'age', parseInt(e.target.value) || 0)}
@@ -496,7 +497,7 @@ export default function InsuranceCalculator() {
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         {t('insurance-premium.experienceLabel')}
                       </label>
-                      <input
+                      <input aria-label={t('insurance-premium.experienceLabel')}
                         type="number"
                         value={driver.experience}
                         onChange={(e) => updateDriver(driver.id, 'experience', parseInt(e.target.value) || 0)}
@@ -713,7 +714,7 @@ export default function InsuranceCalculator() {
             disabled={!canProceed()}
             className={`flex items-center space-x-2 px-6 py-3 rounded-lg transition-colors ${
               canProceed()
-                ? 'bg-blue-500 text-white hover:bg-blue-600'
+                ? 'bg-blue-600 text-white hover:bg-blue-700'
                 : 'bg-gray-100 text-gray-400 cursor-not-allowed'
             }`}
           >
@@ -723,7 +724,7 @@ export default function InsuranceCalculator() {
         ) : (
           <button
             onClick={() => setCurrentStep(1)}
-            className="flex items-center space-x-2 px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
+            className="flex items-center space-x-2 px-6 py-3 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors"
           >
             <span>{t('insurance-premium.newCalculation')}</span>
           </button>
@@ -775,7 +776,7 @@ export default function InsuranceCalculator() {
                 {
                   title: t('insurance-premium.export.results'),
                   data: [
-                    { label: t('insurance-premium.export.premium'), value: `${results.finalPremium.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('insurance-premium.export.premium'), value: `${results.finalPremium.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                     { label: t('insurance-premium.export.bonusMalusClass'), value: bonusMalusClasses.find(b => b.class === bonusMalusClass)?.description ?? bonusMalusClass },
                   ]
                 }

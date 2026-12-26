@@ -121,7 +121,7 @@ export default function VacationPayCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   return (
@@ -129,7 +129,7 @@ export default function VacationPayCalculator() {
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Palmtree className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -162,7 +162,7 @@ export default function VacationPayCalculator() {
                 min={100000}
                 max={3000000}
                 step={50000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#10b981"
               />
               <input
@@ -197,7 +197,7 @@ export default function VacationPayCalculator() {
 
             {/* Vacation days */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="vacationDays" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('vacation-pay.vacationDays')}
               </label>
               <input
@@ -220,10 +220,10 @@ export default function VacationPayCalculator() {
             {/* Дата начала отпуска — необязательна. С ней оплачиваемые рабочие
                 дни считаются точно по производственному календарю (п. 7 Правил). */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="vacation-pay-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('vacation-pay.vacationStart')}
               </label>
-              <input
+              <input id="vacation-pay-f1"
                 type="date"
                 value={vacationStart}
                 onChange={(e) => setVacationStart(e.target.value)}
@@ -333,7 +333,7 @@ export default function VacationPayCalculator() {
                   <span className="text-gray-600">
                     {t('vacation-pay.paidWorkingDays')}
                     {!results.isExactDays && (
-                      <span className="ml-1 text-xs text-gray-400">{t('vacation-pay.approx')}</span>
+                      <span className="ml-1 text-xs text-gray-500">{t('vacation-pay.approx')}</span>
                     )}
                   </span>
                   <span className="font-semibold text-gray-900">{results.paidWorkingDays.toLocaleString(NUMBER_LOCALE)}</span>
@@ -467,12 +467,12 @@ export default function VacationPayCalculator() {
           <ExportButtons
             data={{
               title: t('vacation-pay.export.title'),
-              subtitle: `${results.netVacationPay.toLocaleString(NUMBER_LOCALE)} ₸ ${t('vacation-pay.export.netLabel')}`,
+              subtitle: `${results.netVacationPay.toLocaleString(NUMBER_LOCALE)}\u00A0₸ ${t('vacation-pay.export.netLabel')}`,
               sections: [
                 {
                   title: t('vacation-pay.export.inputSection'),
                   data: [
-                    { label: t('vacation-pay.monthlyIncome'), value: `${(parseFloat(monthlyIncome) || 0).toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('vacation-pay.monthlyIncome'), value: `${(parseFloat(monthlyIncome) || 0).toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                     { label: t('vacation-pay.workMonths'), value: `${workMonths}` },
                     { label: t('vacation-pay.vacationDays'), value: `${vacationDays}` },
                   ]
@@ -480,13 +480,13 @@ export default function VacationPayCalculator() {
                 {
                   title: t('vacation-pay.export.resultSection'),
                   data: [
-                    { label: t('vacation-pay.averageDailyPay'), value: `${results.averageDailyPay.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('vacation-pay.grossVacationPay'), value: `${results.grossVacationPay.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('vacation-pay.opv'), value: `${results.opv.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('vacation-pay.vosms'), value: `${results.vosms.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('vacation-pay.ipn'), value: `${results.ipn.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('vacation-pay.totalDeductions'), value: `${results.totalDeductions.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('vacation-pay.netVacationPay'), value: `${results.netVacationPay.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('vacation-pay.averageDailyPay'), value: `${results.averageDailyPay.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('vacation-pay.grossVacationPay'), value: `${results.grossVacationPay.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('vacation-pay.opv'), value: `${results.opv.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('vacation-pay.vosms'), value: `${results.vosms.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('vacation-pay.ipn'), value: `${results.ipn.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('vacation-pay.totalDeductions'), value: `${results.totalDeductions.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('vacation-pay.netVacationPay'), value: `${results.netVacationPay.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

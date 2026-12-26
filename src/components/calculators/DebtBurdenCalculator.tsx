@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { Scale, Calculator, Plus, Trash2, AlertTriangle, CheckCircle, Info, CreditCard } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
@@ -142,11 +143,10 @@ ${t('debt-burden.calculatedOn')} calk.kz`;
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="debt-burden" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Scale className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -156,16 +156,18 @@ ${t('debt-burden.calculatedOn')} calk.kz`;
         </div>
       </div>
 
+      <QuickAnswer calculatorId="debt-burden" />
+
       {/* Warning banner */}
-      <div className="mb-6 bg-amber-50 border border-amber-200 rounded-lg p-4">
+      <TopNote className="mb-6 bg-amber-50 border border-amber-200 rounded-lg p-4">
         <div className="flex items-start space-x-3">
           <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-sm font-semibold text-amber-900">{t('debt-burden.warningTitle')}</h3>
+            <h2 className="text-sm font-semibold text-amber-900">{t('debt-burden.warningTitle')}</h2>
             <p className="text-sm text-amber-800 mt-1">{t('debt-burden.warningText')}</p>
           </div>
         </div>
-      </div>
+      </TopNote>
 
       <div className="grid lg:grid-cols-2 gap-6 lg:gap-8">
         {/* Left column - Inputs */}
@@ -175,7 +177,7 @@ ${t('debt-burden.calculatedOn')} calk.kz`;
             <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('debt-burden.incomeSection')}</h2>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="debt-burden-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('debt-burden.incomeLabel')}
               </label>
               <RangeSlider
@@ -190,7 +192,7 @@ ${t('debt-burden.calculatedOn')} calk.kz`;
               />
               <div className="mt-2">
                 <div className="relative">
-                  <input
+                  <input id="debt-burden-f1"
                     type="number"
                     value={income}
                     onChange={(e) => setIncome(e.target.value)}
@@ -240,7 +242,7 @@ ${t('debt-burden.calculatedOn')} calk.kz`;
                       <label className="block text-xs text-gray-500 mb-1">
                         {t('debt-burden.creditName')}
                       </label>
-                      <input
+                      <input aria-label={t('debt-burden.creditName')}
                         type="text"
                         value={credit.name}
                         onChange={(e) => updateCredit(credit.id, 'name', e.target.value)}
@@ -253,7 +255,7 @@ ${t('debt-burden.calculatedOn')} calk.kz`;
                         {t('debt-burden.monthlyPayment')}
                       </label>
                       <div className="relative">
-                        <input
+                        <input aria-label={t('debt-burden.monthlyPayment')}
                           type="number"
                           value={credit.payment}
                           onChange={(e) => updateCredit(credit.id, 'payment', e.target.value)}
@@ -385,6 +387,7 @@ ${t('debt-burden.calculatedOn')} calk.kz`;
                   <div className="relative mb-4">
                     <input
                       type="number"
+                      aria-label={t('debt-burden.newCreditPlaceholder')}
                       value={newCreditPayment}
                       onChange={(e) => setNewCreditPayment(e.target.value)}
                       className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"

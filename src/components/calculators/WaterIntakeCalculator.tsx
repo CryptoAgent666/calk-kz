@@ -60,9 +60,8 @@ export default function WaterIntakeCalculator() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <QuickAnswer calculatorId="water-intake" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-sky-500 to-blue-600 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-sky-500 to-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
           <Droplets className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -70,6 +69,8 @@ export default function WaterIntakeCalculator() {
           <p className="text-gray-600">{t('water-intake.subtitle')}</p>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="water-intake" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
@@ -95,11 +96,11 @@ export default function WaterIntakeCalculator() {
             <label className="block text-sm font-medium text-gray-700 mb-2">{t('water-intake.climate')}</label>
             <div className="flex gap-2">
               <button onClick={() => setClimate('normal')}
-                className={`flex-1 p-3 rounded-lg border ${climate === 'normal' ? 'bg-sky-600 text-white border-sky-600' : 'bg-white border-gray-300'}`}>
+                className={`flex-1 p-3 rounded-lg border ${climate === 'normal' ? 'bg-sky-700 text-white border-sky-600' : 'bg-white border-gray-300'}`}>
                 🌤 {t('water-intake.normal')}
               </button>
               <button onClick={() => setClimate('hot')}
-                className={`flex-1 p-3 rounded-lg border ${climate === 'hot' ? 'bg-sky-600 text-white border-sky-600' : 'bg-white border-gray-300'}`}>
+                className={`flex-1 p-3 rounded-lg border ${climate === 'hot' ? 'bg-sky-700 text-white border-sky-600' : 'bg-white border-gray-300'}`}>
                 ☀️ {t('water-intake.hot')}
               </button>
             </div>

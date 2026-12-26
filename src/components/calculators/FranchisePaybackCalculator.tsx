@@ -28,7 +28,7 @@ function MoneyInput({ label, value, onChange, suffix, step, hint }: MoneyInputPr
     <div>
       <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
       <div className="relative">
-        <input
+        <input aria-label={label}
           type="number"
           step={step}
           value={value}
@@ -136,7 +136,7 @@ export default function FranchisePaybackCalculator() {
     [paushal, equipment, training, startStock, revenue, royalty, marketingFee, opex, taxMode]
   );
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const getRating = (): { key: string; color: string; bg: string; border: string } => {
     if (results.paybackMonths <= 0 || results.monthlyProfit <= 0)
@@ -197,7 +197,7 @@ export default function FranchisePaybackCalculator() {
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-violet-500 to-purple-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-violet-500 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Briefcase className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -414,7 +414,7 @@ export default function FranchisePaybackCalculator() {
             <div className="bg-blue-50 rounded-lg p-4 flex justify-between items-center">
               <div>
                 <div className="text-sm text-blue-600">{t('franchise-payback.monthlyProfit')}</div>
-                <div className="text-xs text-blue-500">{t('franchise-payback.margin')}: {dec(results.margin)}%</div>
+                <div className="text-xs text-blue-600">{t('franchise-payback.margin')}: {dec(results.margin)}%</div>
               </div>
               <span className="text-xl font-bold text-blue-700">{formatCurrency(results.monthlyProfit)}</span>
             </div>
@@ -437,7 +437,7 @@ export default function FranchisePaybackCalculator() {
                 <div className="text-sm text-purple-600">{t('franchise-payback.depositCompare')}</div>
                 <span className="text-base font-bold text-purple-700">{formatCurrency(results.depositYearly)}</span>
               </div>
-              <div className="text-xs text-purple-500">
+              <div className="text-xs text-purple-600">
                 {t('franchise-payback.depositHint', { rate: DEPOSIT_RATE })}
               </div>
             </div>

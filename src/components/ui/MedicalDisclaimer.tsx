@@ -61,7 +61,7 @@ export function MedicalDisclaimer({
               key={index}
               className="flex items-start gap-3 bg-white p-3 rounded-lg border border-teal-100"
             >
-              <div className="flex-shrink-0 w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center font-bold text-xs">
+              <div className="flex-shrink-0 w-7 h-7 bg-teal-700 text-white rounded-full flex items-center justify-center font-bold text-xs">
                 {index + 1}
               </div>
               <div className="flex-1 min-w-0">

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { Building2, Calculator, TrendingUp, Info, Percent, Wallet, Coins } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
@@ -105,7 +106,7 @@ export default function CorporateIncomeTaxCalculator() {
   );
 
   const formatCurrency = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const generateExportData = () => {
@@ -137,11 +138,10 @@ calk.kz`;
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="corporate-income-tax" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-blue-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Building2 className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -151,12 +151,14 @@ calk.kz`;
         </div>
       </div>
 
+      <QuickAnswer calculatorId="corporate-income-tax" />
+
       {/* Warning banner */}
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <p className="text-amber-800 text-sm">
           {t('corporate-income-tax.warning')}
         </p>
-      </div>
+      </TopNote>
 
       {/* Two-column layout */}
       <div className="grid lg:grid-cols-2 gap-8">
@@ -193,11 +195,11 @@ calk.kz`;
 
             {/* Gross income */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="corporate-income-tax-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 <Wallet className="w-4 h-4 inline mr-1" />
                 {t('corporate-income-tax.grossIncome')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('corporate-income-tax.grossIncome')}
                 value={parseFloat(grossIncome) || 0}
                 onChange={(val) => setGrossIncome(String(val))}
                 min={0}
@@ -207,7 +209,7 @@ calk.kz`;
                 color="#6366f1"
               />
               <div className="relative mt-3">
-                <input
+                <input id="corporate-income-tax-f1"
                   type="number"
                   value={grossIncome}
                   onChange={(e) => setGrossIncome(e.target.value)}
@@ -222,11 +224,11 @@ calk.kz`;
 
             {/* Deductions */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="corporate-income-tax-f2" className="block text-sm font-medium text-gray-700 mb-2">
                 <Coins className="w-4 h-4 inline mr-1" />
                 {t('corporate-income-tax.deductions')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('corporate-income-tax.deductions')}
                 value={parseFloat(deductions) || 0}
                 onChange={(val) => setDeductions(String(val))}
                 min={0}
@@ -236,7 +238,7 @@ calk.kz`;
                 color="#6366f1"
               />
               <div className="relative mt-3">
-                <input
+                <input id="corporate-income-tax-f2"
                   type="number"
                   value={deductions}
                   onChange={(e) => setDeductions(e.target.value)}
@@ -251,11 +253,11 @@ calk.kz`;
 
             {/* Past losses */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="corporate-income-tax-f3" className="block text-sm font-medium text-gray-700 mb-2">
                 <TrendingUp className="w-4 h-4 inline mr-1" />
                 {t('corporate-income-tax.pastLosses')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('corporate-income-tax.pastLosses')}
                 value={parseFloat(pastLosses) || 0}
                 onChange={(val) => setPastLosses(String(val))}
                 min={0}
@@ -265,7 +267,7 @@ calk.kz`;
                 color="#6366f1"
               />
               <div className="relative mt-3">
-                <input
+                <input id="corporate-income-tax-f3"
                   type="number"
                   value={pastLosses}
                   onChange={(e) => setPastLosses(e.target.value)}
@@ -296,6 +298,7 @@ calk.kz`;
                 <div className="relative">
                   <input
                     type="number"
+                    aria-label={t('corporate-income-tax.enterDividends')}
                     value={dividends}
                     onChange={(e) => setDividends(e.target.value)}
                     placeholder={t('corporate-income-tax.enterDividends')}
@@ -321,11 +324,11 @@ calk.kz`;
             {/* Royalties — налог у источника только при выплате нерезиденту */}
             {hasDividends && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="corporate-income-tax-f4" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('corporate-income-tax.royalties')}
               </label>
               <div className="relative">
-                <input
+                <input id="corporate-income-tax-f4"
                   type="number"
                   value={royalties}
                   onChange={(e) => setRoyalties(e.target.value)}
@@ -402,7 +405,7 @@ calk.kz`;
               <div className="flex justify-between items-center">
                 <div>
                   <div className="text-sm text-blue-600">{t('corporate-income-tax.monthlyAdvance')}</div>
-                  <div className="text-xs text-blue-500">{t('corporate-income-tax.monthlyAdvanceHint')}</div>
+                  <div className="text-xs text-blue-600">{t('corporate-income-tax.monthlyAdvanceHint')}</div>
                 </div>
                 <span className="text-xl font-bold text-blue-700">{formatCurrency(results.monthlyAdvance)}</span>
               </div>
@@ -413,7 +416,7 @@ calk.kz`;
               <div className="flex justify-between items-center">
                 <div>
                   <div className="text-sm text-green-600">{t('corporate-income-tax.netProfit')}</div>
-                  <div className="text-xs text-green-500">{t('corporate-income-tax.netProfitHint')}</div>
+                  <div className="text-xs text-green-600">{t('corporate-income-tax.netProfitHint')}</div>
                 </div>
                 <span className="text-xl font-bold text-green-700">{formatCurrency(results.netProfit)}</span>
               </div>

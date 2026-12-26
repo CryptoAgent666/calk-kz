@@ -173,11 +173,11 @@ export default function MrpAmountPage() {
         <div className="flex flex-wrap gap-2 mb-4">
           {MRP_AMOUNTS.map((a) => (
             a.n === n ? (
-              <span key={a.n} className="px-3 py-1.5 rounded-lg border border-cyan-500 bg-cyan-50 text-cyan-700 text-sm font-medium">
+              <span key={a.n} className="inline-flex min-h-[44px] items-center px-3 rounded-lg border border-cyan-500 bg-cyan-50 text-cyan-700 text-sm font-medium">
                 {mrpLabel(a.n)}{NBSP}{unit}
               </span>
             ) : (
-              <LocalizedLink key={a.n} to={`/mrp/${mrpSlug(a.n)}/`} className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 text-sm hover:bg-gray-50">
+              <LocalizedLink key={a.n} to={`/mrp/${mrpSlug(a.n)}/`} className="inline-flex min-h-[44px] items-center px-3 rounded-lg border border-gray-200 text-gray-700 text-sm hover:bg-gray-50">
                 {mrpLabel(a.n)}{NBSP}{unit}
               </LocalizedLink>
             )

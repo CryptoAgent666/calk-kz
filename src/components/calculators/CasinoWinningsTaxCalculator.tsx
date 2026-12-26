@@ -149,7 +149,7 @@ export default function CasinoWinningsTaxCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const addWinningEntry = () => {
@@ -245,10 +245,9 @@ ${results.requiresSelfDeclaration ? `\n⚠️ ${t('casino-winnings-tax.declarati
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="casino-winnings-tax" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <DollarSign className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -257,6 +256,8 @@ ${results.requiresSelfDeclaration ? `\n⚠️ ${t('casino-winnings-tax.declarati
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="casino-winnings-tax" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
@@ -287,6 +288,7 @@ ${results.requiresSelfDeclaration ? `\n⚠️ ${t('casino-winnings-tax.declarati
               <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
+                  aria-label={t('casino-winnings-tax.multipleWinnings')}
                   checked={multipleMode}
                   onChange={(e) => setMultipleMode(e.target.checked)}
                   className="sr-only peer"
@@ -298,7 +300,7 @@ ${results.requiresSelfDeclaration ? `\n⚠️ ${t('casino-winnings-tax.declarati
             {!multipleMode ? (
               <>
                 <div>
-                  <label className="flex items-center space-x-2 text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="casino-winnings-tax-f1" className="flex items-center space-x-2 text-sm font-medium text-gray-700 mb-2">
                     <span>{t('casino-winnings-tax.winningAmount')}</span>
                     <div className="group relative">
                       <Info className="w-4 h-4 text-gray-400 cursor-help" />
@@ -308,15 +310,16 @@ ${results.requiresSelfDeclaration ? `\n⚠️ ${t('casino-winnings-tax.declarati
                     </div>
                   </label>
                   <RangeSlider
+                    ariaLabel={t('casino-winnings-tax.winningAmount')}
                     value={parseFloat(winningAmount) || 0}
                     onChange={(val) => setWinningAmount(String(val))}
                     min={10000}
                     max={10000000}
                     step={50000}
-                    formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                    formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                     color="#f59e0b"
                   />
-                  <input
+                  <input id="casino-winnings-tax-f1"
                     type="number"
                     value={winningAmount}
                     onChange={(e) => setWinningAmount(e.target.value)}
@@ -326,7 +329,7 @@ ${results.requiresSelfDeclaration ? `\n⚠️ ${t('casino-winnings-tax.declarati
                 </div>
 
                 <div>
-                  <label className="flex items-center space-x-2 text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="casino-winnings-tax-f2" className="flex items-center space-x-2 text-sm font-medium text-gray-700 mb-2">
                     <span>{t('casino-winnings-tax.stakeAmount')}</span>
                     <div className="group relative">
                       <Info className="w-4 h-4 text-gray-400 cursor-help" />
@@ -335,7 +338,7 @@ ${results.requiresSelfDeclaration ? `\n⚠️ ${t('casino-winnings-tax.declarati
                       </div>
                     </div>
                   </label>
-                  <input
+                  <input id="casino-winnings-tax-f2"
                     type="number"
                     value={stakeAmount}
                     onChange={(e) => setStakeAmount(e.target.value)}
@@ -345,11 +348,11 @@ ${results.requiresSelfDeclaration ? `\n⚠️ ${t('casino-winnings-tax.declarati
                 </div>
 
                 <div>
-                  <label className="flex items-center space-x-2 text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="casino-winnings-tax-f3" className="flex items-center space-x-2 text-sm font-medium text-gray-700 mb-2">
                     <Calendar className="w-4 h-4" />
                     <span>{t('casino-winnings-tax.winningDate')}</span>
                   </label>
-                  <input
+                  <input id="casino-winnings-tax-f3"
                     type="date"
                     value={winningDate}
                     onChange={(e) => setWinningDate(e.target.value)}
@@ -387,6 +390,7 @@ ${results.requiresSelfDeclaration ? `\n⚠️ ${t('casino-winnings-tax.declarati
                       <div className="space-y-2">
                         <input
                           type="number"
+                          aria-label={t('casino-winnings-tax.winningAmountPlaceholder')}
                           value={entry.amount}
                           onChange={(e) => updateWinningEntry(entry.id, 'amount', e.target.value)}
                           placeholder={t('casino-winnings-tax.winningAmountPlaceholder')}
@@ -394,6 +398,7 @@ ${results.requiresSelfDeclaration ? `\n⚠️ ${t('casino-winnings-tax.declarati
                         />
                         <input
                           type="number"
+                          aria-label={t('casino-winnings-tax.stakeAmountPlaceholder')}
                           value={entry.stake}
                           onChange={(e) => updateWinningEntry(entry.id, 'stake', e.target.value)}
                           placeholder={t('casino-winnings-tax.stakeAmountPlaceholder')}
@@ -401,6 +406,7 @@ ${results.requiresSelfDeclaration ? `\n⚠️ ${t('casino-winnings-tax.declarati
                         />
                         <input
                           type="date"
+                          aria-label={t('casino-winnings-tax.winningDate')}
                           value={entry.date}
                           onChange={(e) => updateWinningEntry(entry.id, 'date', e.target.value)}
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:border-transparent"
@@ -418,6 +424,7 @@ ${results.requiresSelfDeclaration ? `\n⚠️ ${t('casino-winnings-tax.declarati
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input
                     type="checkbox"
+                  aria-label={t('casino-winnings-tax.taxResident')}
                     checked={isResident}
                     onChange={(e) => setIsResident(e.target.checked)}
                     className="sr-only peer"
@@ -431,6 +438,7 @@ ${results.requiresSelfDeclaration ? `\n⚠️ ${t('casino-winnings-tax.declarati
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input
                     type="checkbox"
+                  aria-label={t('casino-winnings-tax.gameInKz')}
                     checked={locationInKz}
                     onChange={(e) => setLocationInKz(e.target.checked)}
                     className="sr-only peer"
@@ -695,9 +703,9 @@ ${results.requiresSelfDeclaration ? `\n⚠️ ${t('casino-winnings-tax.declarati
                 {
                   title: t('casino-winnings-tax.calculationResults'),
                   data: [
-                    { label: t('casino-winnings-tax.grossWinning'), value: `${results.grossWinning.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('casino-winnings-tax.netAmount'), value: `${results.netAmount.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('casino-winnings-tax.tax'), value: `${results.taxAmount.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('casino-winnings-tax.grossWinning'), value: `${results.grossWinning.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('casino-winnings-tax.netAmount'), value: `${results.netAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('casino-winnings-tax.tax'), value: `${results.taxAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

@@ -117,9 +117,8 @@ export default function StatuteLimitationsCalculator() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <QuickAnswer calculatorId="statute-limitations" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-slate-600 to-gray-700 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-slate-600 to-gray-700 rounded-lg flex items-center justify-center flex-shrink-0">
           <Clock className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -128,25 +127,24 @@ export default function StatuteLimitationsCalculator() {
         </div>
       </div>
 
+      <QuickAnswer calculatorId="statute-limitations" />
+
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">{t('statute-limitations.category')}</label>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
             {categories.map(c => (
               <button key={c} onClick={() => setCategory(c)}
-                className={`p-3 rounded-lg border text-sm text-left ${category === c ? 'bg-slate-700 text-white border-slate-700' : 'bg-white border-gray-300'}`}>
+                className={`p-3 rounded-lg border text-sm text-left hyphens-auto break-words ${category === c ? 'bg-slate-700 text-white border-slate-700' : 'bg-white border-gray-300'}`}>
                 <div className="font-medium">{t(`statute-limitations.categories.${c}`)}</div>
-                <div className={`text-xs ${category === c ? 'text-slate-200' : 'text-gray-500'}`}>
-                  {RULES[c].noLimit ? t('statute-limitations.noLimitShort') : RULES[c].years ? `${RULES[c].years} ${t('statute-limitations.years')}` : `${RULES[c].months} ${t('statute-limitations.months')}`}
-                </div>
               </button>
             ))}
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">{t('statute-limitations.eventDate')}</label>
-          <input type="date" value={eventDate} onChange={e => setEventDate(e.target.value)}
+          <label htmlFor="statute-limitations-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('statute-limitations.eventDate')}</label>
+          <input id="statute-limitations-f1" type="date" value={eventDate} onChange={e => setEventDate(e.target.value)}
             className="w-full px-4 py-3 border border-gray-300 rounded-lg" />
           <p className="text-xs text-gray-500 mt-1">{t('statute-limitations.eventDateHint')}</p>
         </div>

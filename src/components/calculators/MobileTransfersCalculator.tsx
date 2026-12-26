@@ -59,7 +59,7 @@ export default function MobileTransfersCalculator() {
     [senders, amounts]
   );
 
-  const formatNumber = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatNumber = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const setMonthValue = (arr: string[], setter: (v: string[]) => void, idx: number, value: string) => {
     const next = [...arr];
@@ -84,7 +84,7 @@ export default function MobileTransfersCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-violet-500 to-purple-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-violet-500 to-purple-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Smartphone className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -123,7 +123,7 @@ export default function MobileTransfersCalculator() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs text-gray-500 mb-1">{t('mobile-transfers.sendersLabel')}</label>
-                    <input
+                    <input aria-label={t('mobile-transfers.sendersLabel')}
                       type="number"
                       min="0"
                       value={senders[idx]}
@@ -133,7 +133,7 @@ export default function MobileTransfersCalculator() {
                   </div>
                   <div>
                     <label className="block text-xs text-gray-500 mb-1">{t('mobile-transfers.amountLabel')}</label>
-                    <input
+                    <input aria-label={t('mobile-transfers.amountLabel')}
                       type="number"
                       min="0"
                       value={amounts[idx]}

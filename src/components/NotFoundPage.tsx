@@ -64,7 +64,7 @@ export default function NotFoundPage({ onNavigateHome: _onNavigateHome }: NotFou
         <p className="text-lg sm:text-xl text-gray-600 mb-2 leading-relaxed">
           {t('common:notFound.message', 'К сожалению, запрашиваемая страница не существует или была перемещена.')}
         </p>
-        <p className="text-sm text-gray-400 mb-8">
+        <p className="text-sm text-gray-500 mb-8">
           Проверьте адрес или воспользуйтесь навигацией ниже
         </p>
 

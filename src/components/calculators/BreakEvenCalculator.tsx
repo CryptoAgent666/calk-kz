@@ -104,7 +104,7 @@ export default function BreakEvenCalculator() {
     [price, variableCost, fixedCost, expectedVolume, taxRate]
   );
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const getRecommendation = () => {
     if (!results.valid) {
@@ -125,6 +125,7 @@ export default function BreakEvenCalculator() {
   const rec = getRecommendation();
 
   const numberInput = (
+    label: string,
     value: string,
     setValue: (v: string) => void,
     min: number,
@@ -137,6 +138,7 @@ export default function BreakEvenCalculator() {
       <RangeSlider
         value={parseFloat(value) || 0}
         onChange={(val) => setValue(String(val))}
+        ariaLabel={label}
         min={min}
         max={max}
         step={step}
@@ -148,6 +150,7 @@ export default function BreakEvenCalculator() {
           type="number"
           value={value}
           onChange={(e) => setValue(e.target.value)}
+          aria-label={label}
           className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-colors"
         />
         <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
@@ -194,7 +197,7 @@ calk.kz`;
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-sky-500 to-blue-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-sky-500 to-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <TrendingUp className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -225,14 +228,14 @@ calk.kz`;
                 <Wallet className="w-4 h-4 inline mr-1" />
                 {t('break-even.pricePerUnit')}
               </label>
-              {numberInput(price, setPrice, 100, 200000, 100, '₸', (v) => `${v.toLocaleString('ru-KZ')} ₸`)}
+              {numberInput(t('break-even.pricePerUnit'), price, setPrice, 100, 200000, 100, '₸', (v) => `${v.toLocaleString('ru-KZ')}\u00A0₸`)}
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 {t('break-even.variableCost')}
               </label>
-              {numberInput(variableCost, setVariableCost, 0, 150000, 100, '₸', (v) => `${v.toLocaleString('ru-KZ')} ₸`)}
+              {numberInput(t('break-even.variableCost'), variableCost, setVariableCost, 0, 150000, 100, '₸', (v) => `${v.toLocaleString('ru-KZ')}\u00A0₸`)}
               <p className="text-xs text-gray-500 mt-1">{t('break-even.variableCostHint')}</p>
             </div>
 
@@ -240,7 +243,7 @@ calk.kz`;
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 {t('break-even.fixedCost')}
               </label>
-              {numberInput(fixedCost, setFixedCost, 0, 10000000, 10000, `₸${t('break-even.perMonth')}`, (v) => `${v.toLocaleString('ru-KZ')} ₸`)}
+              {numberInput(t('break-even.fixedCost'), fixedCost, setFixedCost, 0, 10000000, 10000, `₸ ${t('break-even.perMonth')}`, (v) => `${v.toLocaleString('ru-KZ')}\u00A0₸`)}
               <p className="text-xs text-gray-500 mt-1">{t('break-even.fixedCostHint')}</p>
             </div>
 
@@ -249,12 +252,13 @@ calk.kz`;
                 {t('break-even.expectedVolume')}
               </label>
               {numberInput(
+                t('break-even.expectedVolume'),
                 expectedVolume,
                 setExpectedVolume,
                 0,
                 5000,
                 10,
-                `${t('break-even.unit')}${t('break-even.perMonth')}`,
+                `${t('break-even.unit')} ${t('break-even.perMonth')}`,
                 (v) => `${v} ${t('break-even.unit')}`,
               )}
             </div>
@@ -331,7 +335,7 @@ calk.kz`;
                   <div className="text-sm text-indigo-600">{t('break-even.safetyMargin')}</div>
                   {/* Запас прочности в деньгах: ожидаемая выручка минус выручка в точке безубыточности.
                       Раньше здесь выводилась сама ожидаемая выручка (2 000 000 ₸ при запасе 37,5%). */}
-                  <div className="text-xs text-indigo-500">{results.valid ? formatCurrency(Math.max(0, results.expectedRevenue - results.breakEvenRevenue)) : '—'}</div>
+                  <div className="text-xs text-indigo-600">{results.valid ? formatCurrency(Math.max(0, results.expectedRevenue - results.breakEvenRevenue)) : '—'}</div>
                 </div>
                 <span className={`text-xl font-bold ${
                   results.safetyMargin >= 30 ? 'text-emerald-700' : results.safetyMargin >= 10 ? 'text-sky-700' : 'text-rose-700'

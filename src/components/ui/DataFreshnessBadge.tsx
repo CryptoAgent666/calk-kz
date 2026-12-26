@@ -31,22 +31,22 @@ export function DataFreshnessBadge({ categoryId, calculatorId }: DataFreshnessBa
   const updated = calculatorId ? getLastUpdated(calculatorId) : undefined;
 
   return (
-    <div className="mb-6 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs text-emerald-800">
+    <div className="mb-4 inline-flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs text-emerald-800">
       <span className="inline-flex items-center gap-1.5 font-medium">
         <BadgeCheck className="h-3.5 w-3.5 flex-shrink-0" />
         {kk ? `Деректер ${DATA_YEAR} жылға өзекті` : `Данные актуальны на ${DATA_YEAR} год`}
       </span>
       {showConstants && (
         <>
-          <span className="text-emerald-300" aria-hidden="true">•</span>
-          <span>{kk ? 'АЕК' : 'МРП'} {fmt(MRP)} ₸</span>
-          <span className="text-emerald-300" aria-hidden="true">•</span>
-          <span>{kk ? 'ЕТЖ' : 'МЗП'} {fmt(MZP)} ₸</span>
+          <span className="hidden text-emerald-300 sm:inline" aria-hidden="true">•</span>
+          <span>{kk ? 'АЕК' : 'МРП'} {fmt(MRP)}&nbsp;₸</span>
+          <span className="hidden text-emerald-300 sm:inline" aria-hidden="true">•</span>
+          <span>{kk ? 'ЕТЖ' : 'МЗП'} {fmt(MZP)}&nbsp;₸</span>
         </>
       )}
       {updated && (
         <>
-          <span className="text-emerald-300" aria-hidden="true">•</span>
+          <span className="hidden text-emerald-300 sm:inline" aria-hidden="true">•</span>
           <span>
             {kk ? 'Жаңартылды' : 'Обновлено'}{' '}
             <time dateTime={updated}>{formatLongDate(updated, kk ? 'kk' : 'ru')}</time>

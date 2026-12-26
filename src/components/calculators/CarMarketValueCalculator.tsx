@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { Car, Calculator, TrendingDown, TrendingUp, Info, MapPin, Tag, FileText } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
@@ -125,7 +126,7 @@ export default function CarMarketValueCalculator() {
     [newPrice, year, mileage, condition, region, body, isDamaged, docs]
   );
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const generateExportData = () => {
     if (results.marketValue === 0) return null;
@@ -169,10 +170,9 @@ calk.kz`;
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="car-market-value" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-slate-500 to-gray-700 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-slate-500 to-gray-700 rounded-lg flex items-center justify-center flex-shrink-0">
             <Car className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -182,9 +182,11 @@ calk.kz`;
         </div>
       </div>
 
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <QuickAnswer calculatorId="car-market-value" />
+
+      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <p className="text-amber-800 text-sm">{t('car-market-value.warning')}</p>
-      </div>
+      </TopNote>
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
@@ -202,9 +204,9 @@ calk.kz`;
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('car-market-value.newPrice')}</label>
+              <label htmlFor="car-market-value-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('car-market-value.newPrice')}</label>
               <div className="relative">
-                <input type="number" value={newPrice} onChange={(e) => setNewPrice(e.target.value)}
+                <input id="car-market-value-f1" type="number" value={newPrice} onChange={(e) => setNewPrice(e.target.value)}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-slate-500 focus:border-transparent" />
                 <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                   <span className="text-gray-500 text-sm">₸</span>
@@ -213,22 +215,22 @@ calk.kz`;
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('car-market-value.year')}</label>
+              <label htmlFor="car-market-value-f2" className="block text-sm font-medium text-gray-700 mb-2">{t('car-market-value.year')}</label>
               <RangeSlider
                 ariaLabel={t('car-market-value.year')} value={parseInt(year) || 2020} onChange={(v) => setYear(String(v))}
                 min={1990} max={CURRENT_YEAR} step={1} formatValue={(v) => String(v)} color="#475569" />
-              <input type="number" value={year} onChange={(e) => setYear(e.target.value)} min={1990} max={CURRENT_YEAR}
+              <input id="car-market-value-f2" type="number" value={year} onChange={(e) => setYear(e.target.value)} min={1990} max={CURRENT_YEAR}
                 className="mt-3 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-slate-500 focus:border-transparent" />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('car-market-value.mileage')}</label>
+              <label htmlFor="car-market-value-f3" className="block text-sm font-medium text-gray-700 mb-2">{t('car-market-value.mileage')}</label>
               <RangeSlider
                 ariaLabel={t('car-market-value.mileage')} value={parseFloat(mileage) || 0} onChange={(v) => setMileage(String(v))}
                 min={0} max={400000} step={1000}
                 formatValue={(v) => `${v.toLocaleString('ru-KZ')} ${t('car-market-value.km')}`} color="#475569" />
               <div className="relative mt-3">
-                <input type="number" value={mileage} onChange={(e) => setMileage(e.target.value)}
+                <input id="car-market-value-f3" type="number" value={mileage} onChange={(e) => setMileage(e.target.value)}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-slate-500 focus:border-transparent" />
                 <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                   <span className="text-gray-500 text-sm">{t('car-market-value.km')}</span>
@@ -306,12 +308,12 @@ calk.kz`;
               <div className="bg-green-50 rounded-lg p-4">
                 <div className="text-xs text-green-600">{t('car-market-value.sellPrice')}</div>
                 <div className="text-sm font-bold text-green-700">{formatCurrency(results.sellPrice)}</div>
-                <div className="text-xs text-green-500 mt-1">−10%</div>
+                <div className="text-xs text-green-600 mt-1">−10%</div>
               </div>
               <div className="bg-blue-50 rounded-lg p-4">
                 <div className="text-xs text-blue-600">{t('car-market-value.buyPrice')}</div>
                 <div className="text-sm font-bold text-blue-700">{formatCurrency(results.buyPrice)}</div>
-                <div className="text-xs text-blue-500 mt-1">−5%</div>
+                <div className="text-xs text-blue-600 mt-1">−5%</div>
               </div>
             </div>
 

@@ -224,7 +224,7 @@ export default function IPSimplifiedCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const handleDeclaredIncomeChange = (value: number) => {
@@ -234,7 +234,6 @@ export default function IPSimplifiedCalculator() {
 
   return (
     <div className="max-w-7xl mx-auto">
-      <QuickAnswer calculatorId="ip-simplified" />
 
       {/* Кросс-ссылка на быстрый калькулятор «платежи за себя» (без работников) */}
       <div className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-blue-100 bg-blue-50 px-4 py-2 text-sm text-blue-800">
@@ -246,7 +245,7 @@ export default function IPSimplifiedCalculator() {
 
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-teal-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Briefcase className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -255,6 +254,8 @@ export default function IPSimplifiedCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="ip-simplified" />
 
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Input Section */}
@@ -275,7 +276,7 @@ export default function IPSimplifiedCalculator() {
                   min={500000}
                   max={50000000}
                   step={500000}
-                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                   color="#3b82f6"
                 />
                 <div className="relative mt-3">
@@ -395,7 +396,7 @@ export default function IPSimplifiedCalculator() {
                     step={5000}
                     value={declaredIncome}
                     onChange={(e) => handleDeclaredIncomeChange(parseInt(e.target.value))}
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer range-thumb text-blue-600"
                   />
 
                   <div className="flex justify-between text-xs text-gray-500">
@@ -676,7 +677,7 @@ export default function IPSimplifiedCalculator() {
                 {
                   title: t('ip-simplified.incomeAndEmployees'),
                   data: [
-                    { label: t('ip-simplified.semiannualIncome'), value: `${parseFloat(semiannualIncome || '0').toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('ip-simplified.semiannualIncome'), value: `${parseFloat(semiannualIncome || '0').toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                     { label: t('ip-simplified.numberOfEmployees'), value: results.employees.count },
                     ...(results.employees.count > 0 ? [
                       { label: t('ip-simplified.totalEmployeeSalaries'), value: formatNumber(results.employees.payroll) },
@@ -688,9 +689,9 @@ export default function IPSimplifiedCalculator() {
                   // называлась «Годовые итоги».
                   title: t('ip-simplified.incomeTaxes'),
                   data: [
-                    { label: t('ip-simplified.ipnTax'), value: `${results.ipnTax.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('ip-simplified.socialTax'), value: `${results.socialTax.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('ip-simplified.totalTax'), value: `${results.totalTax.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('ip-simplified.ipnTax'), value: `${results.ipnTax.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('ip-simplified.socialTax'), value: `${results.socialTax.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('ip-simplified.totalTax'), value: `${results.totalTax.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 },
                 ...(results.employees.count > 0 ? [{

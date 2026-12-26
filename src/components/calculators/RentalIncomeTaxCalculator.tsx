@@ -55,8 +55,6 @@ export default function RentalIncomeTaxCalculator() {
   const [selfBaseDeduction, setSelfBaseDeduction] = useState<boolean>(false);
   const SELF_BASE_DEDUCTION_ANNUAL = 360 * MRP;
 
-
-
   const calculateForRegime = (
     regime: TaxRegime,
     taxableIncome: number,
@@ -168,7 +166,7 @@ export default function RentalIncomeTaxCalculator() {
     [monthlyRent, rentalMonths, utilitiesIncluded, utilitiesAmount, selectedRegime, propertyType, selfBaseDeduction]
   );
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   // Самозанятые: лимит проверяется по МЕСЯЧНОМУ доходу (300 МРП/мес, ст. 718 НК РК), не по полугодию.
   const patentLimitExceeded = (parseFloat(monthlyRent) || 0) > SELF_EMPLOYED_LIMIT_MONTHLY;
@@ -213,11 +211,10 @@ calk.kz`;
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="rental-income-tax" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Home className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -226,6 +223,8 @@ calk.kz`;
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="rental-income-tax" />
 
       {/* Warning banner */}
       <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
@@ -247,21 +246,21 @@ calk.kz`;
           <div className="space-y-6">
             {/* Monthly rent */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="rental-income-tax-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 <Wallet className="w-4 h-4 inline mr-1" />
                 {t('rental-income-tax.monthlyRent')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('rental-income-tax.monthlyRent')}
                 value={parseFloat(monthlyRent) || 0}
                 onChange={(val) => setMonthlyRent(String(val))}
                 min={20000}
                 max={2000000}
                 step={10000}
-                formatValue={(v) => `${v.toLocaleString('ru-KZ')} ₸`}
+                formatValue={(v) => `${v.toLocaleString('ru-KZ')}\u00A0₸`}
                 color="#3b82f6"
               />
               <div className="relative mt-3">
-                <input
+                <input id="rental-income-tax-f1"
                   type="number"
                   value={monthlyRent}
                   onChange={(e) => setMonthlyRent(e.target.value)}
@@ -353,11 +352,11 @@ calk.kz`;
               <p className="text-xs text-gray-500 mb-3">{t('rental-income-tax.utilitiesHint')}</p>
               {utilitiesIncluded && (
                 <div>
-                  <label className="block text-xs text-gray-600 mb-1">
+                  <label htmlFor="rental-income-tax-f2" className="block text-xs text-gray-600 mb-1">
                     {t('rental-income-tax.utilitiesAmount')}
                   </label>
                   <div className="relative">
-                    <input
+                    <input id="rental-income-tax-f2"
                       type="number"
                       value={utilitiesAmount}
                       onChange={(e) => setUtilitiesAmount(e.target.value)}
@@ -494,7 +493,7 @@ calk.kz`;
           <h2 className="text-xl font-semibold text-gray-900 mb-4">
             {t('rental-income-tax.comparisonTitle')}
           </h2>
-          <div className="overflow-x-auto">
+          <div className="table-scroll">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200 text-left">
@@ -517,7 +516,7 @@ calk.kz`;
                       <td className="py-3 px-2 font-medium text-gray-900">
                         {t(`rental-income-tax.regime.${row.regime}`)}
                         {isBest && (
-                          <span className="ml-2 text-xs bg-green-600 text-white px-2 py-0.5 rounded">
+                          <span className="ml-2 text-xs bg-green-700 text-white px-2 py-0.5 rounded">
                             {t('rental-income-tax.best')}
                           </span>
                         )}

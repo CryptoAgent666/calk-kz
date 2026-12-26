@@ -66,7 +66,7 @@ export default function UnifiedPaymentCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' \u20B8';
+    return num.toLocaleString('ru-KZ') + '\u00A0\u20B8';
   };
 
   const generateExportData = () => {
@@ -104,7 +104,7 @@ ${t('unified-payment.breakdown')}:
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Receipt className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -140,7 +140,7 @@ ${t('unified-payment.breakdown')}:
                 min={100000}
                 max={3000000}
                 step={50000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} \u20B8`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0\u20B8`}
                 color="#6366f1"
               />
               <input
@@ -209,7 +209,7 @@ ${t('unified-payment.breakdown')}:
                   <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }} />
                   <span className="text-gray-600">
                     {t(`unified-payment.${item.key}`)}
-                    <span className="text-xs text-gray-400 ml-1">({formatFixed(item.share * 100, 1)}%)</span>
+                    <span className="text-xs text-gray-500 ml-1">({formatFixed(item.share * 100, 1)}%)</span>
                   </span>
                 </div>
                 <span className="font-semibold text-gray-900">{formatNumber(item.value)}</span>

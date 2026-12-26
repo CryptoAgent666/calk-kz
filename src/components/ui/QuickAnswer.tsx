@@ -1,5 +1,7 @@
-import { Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { glueNumbers } from '../../utils/glueNumbers';
 import { fuelVars as V } from '../../data/fuelVars';
 import { pilgrimageVars as P } from '../../data/pilgrimagePrices';
 import { housingVars as H } from '../../data/housingPrices';
@@ -40,8 +42,8 @@ const QUICK_ANSWERS: Record<string, { ru: string; kk: string }> = {
 
   // === ФИНАНСЫ ===
   'credit': {
-    ru: 'Платёж по кредиту считается по формуле аннуитета: P × r × (1+r)^n / ((1+r)^n − 1), где P — сумма, r — месячная ставка, n — количество месяцев. Калькулятор считает по номинальной ставке; комиссии и страховку банк включает в ГЭСВ, поэтому предложения сравнивайте по ГЭСВ (предел — 46% по беззалоговым займам).',
-    kk: 'Несие төлемі аннуитет формуласы бойынша есептеледі: P × r × (1+r)^n / ((1+r)^n − 1), мұндағы P — сома, r — айлық ставка, n — айлар саны. Калькулятор номиналды мөлшерлеме бойынша есептейді; комиссия мен сақтандыруды банк ЖТСМ-ге қосады, сондықтан ұсыныстарды ЖТСМ бойынша салыстырыңыз (шегі — кепілсіз қарыздар бойынша 46%).',
+    ru: 'Кредит 1 000 000 ₸ на 24 месяца под 20% годовых — это 50 896 ₸ в месяц и около 221 500 ₸ переплаты. Платёж считается по формуле аннуитета: P × r × (1+r)^n / ((1+r)^n − 1), где P — сумма, r — месячная ставка, n — количество месяцев. Калькулятор считает по номинальной ставке; комиссии и страховку банк включает в ГЭСВ, поэтому предложения сравнивайте по ГЭСВ (предел — 46% по беззалоговым займам).',
+    kk: '1 000 000 ₸ несиені 24 айға жылдық 20% мөлшерлемемен алсаңыз, айына 50 896 ₸ төлейсіз, артық төлем — шамамен 221 500 ₸. Төлем аннуитет формуласы бойынша есептеледі: P × r × (1+r)^n / ((1+r)^n − 1), мұндағы P — сома, r — айлық ставка, n — айлар саны. Калькулятор номиналды мөлшерлеме бойынша есептейді; комиссия мен сақтандыруды банк ЖТСМ-ге қосады, сондықтан ұсыныстарды ЖТСМ бойынша салыстырыңыз (шегі — кепілсіз қарыздар бойынша 46%).',
   },
   'deposit': {
     ru: 'Вознаграждение по вкладам физлиц в банках РК не облагается ИПН (ст. 430 НК РК), банк выплачивает его без удержания. Гарантия КФГД — до 20 млн ₸ по сберегательным вкладам в тенге, до 10 млн ₸ по прочим тенговым и до 5 млн ₸ по валютным, всего не более 20 млн ₸ на один банк. Вклады на 12–13 месяцев в сентябре 2026 дают около 14–16,5% ГЭСВ, сберегательные на 3 месяца — до ~19%.',
@@ -570,23 +572,37 @@ interface QuickAnswerProps {
 
 export function QuickAnswer({ calculatorId }: QuickAnswerProps) {
   const { i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
   const lang = i18n.language === 'kk' ? 'kk' : 'ru';
   const data = QUICK_ANSWERS[calculatorId];
   if (!data) return null;
-  const text = data[lang];
+  const text = glueNumbers(data[lang]);
   const label = lang === 'kk' ? 'Қысқаша жауап' : 'Быстрый ответ';
 
   return (
-    <div className="mb-6 p-5 bg-gradient-to-r from-blue-50 to-cyan-50 border border-blue-200 rounded-xl">
+    <div className="mb-6 px-4 py-3 sm:p-5 bg-gradient-to-r from-blue-50 to-cyan-50 border border-blue-200 rounded-xl">
       <div className="flex items-start gap-3">
-        <div className="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+        <div className="hidden sm:flex flex-shrink-0 w-8 h-8 bg-blue-100 rounded-lg items-center justify-center">
           <Sparkles className="w-4 h-4 text-blue-600" />
         </div>
-        <div className="flex-1">
-          <div className="text-xs font-semibold text-blue-900 uppercase tracking-wide mb-1">
-            {label}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <div className="text-xs font-semibold text-blue-900 uppercase tracking-wide">
+              {label}
+            </div>
+            {/* На телефоне — три строки: ответ целиком занимал до 500 px над формой.
+                Текст всегда в разметке, на широком экране виден полностью. */}
+            <button
+              type="button"
+              onClick={() => setOpen(!open)}
+              aria-expanded={open}
+              className="-my-3 -mr-2 flex min-h-[44px] items-center gap-1 px-2 text-xs font-medium text-blue-700 sm:hidden print:hidden"
+            >
+              <span>{open ? (lang === 'kk' ? 'Жию' : 'Свернуть') : (lang === 'kk' ? 'Толық' : 'Полностью')}</span>
+              <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
           </div>
-          <p className="text-sm text-blue-950 leading-relaxed">{text}</p>
+          <p className={`text-sm text-blue-950 leading-relaxed ${open ? '' : 'line-clamp-3 sm:line-clamp-none print:line-clamp-none'}`}>{text}</p>
         </div>
       </div>
     </div>

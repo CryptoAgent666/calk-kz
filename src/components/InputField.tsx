@@ -78,6 +78,8 @@ export default function InputField({
           type={type}
           value={value}
           onChange={handleChange}
+          aria-label={label}
+          aria-invalid={hasError ? true : undefined}
           placeholder={placeholder}
           min={min}
           max={max}

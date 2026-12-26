@@ -127,7 +127,7 @@ export default function CourtFeeCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const formatMRP = (mrpAmount: number) => {
@@ -138,7 +138,7 @@ export default function CourtFeeCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Scale className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -228,7 +228,7 @@ export default function CourtFeeCalculator() {
                   min={100000}
                   max={100000000}
                   step={500000}
-                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                   color="#6366f1"
                 />
                 <div className="relative mt-3">
@@ -354,7 +354,7 @@ export default function CourtFeeCalculator() {
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('court-fee.feeRatesTable')}</h2>
 
-        <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <div>
           <div>
             <h3 className="text-lg font-semibold text-gray-800 mb-4">{t('court-fee.propertyClaimsTable')}</h3>
             <div className="space-y-2">
@@ -449,8 +449,8 @@ export default function CourtFeeCalculator() {
                   title: t('common:exportDoc.results'),
                   data: [
                     { label: t('court-fee.exportDoc.caseType'), value: claimType === 'property' ? t('court-fee.exportDoc.property') : t('court-fee.exportDoc.nonProperty') },
-                    { label: t('court-fee.exportDoc.claimAmount'), value: `${parseFloat(claimAmount || '0').toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('common:exportDoc.stateFee'), value: `${results.feeAmount.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('court-fee.exportDoc.claimAmount'), value: `${parseFloat(claimAmount || '0').toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('common:exportDoc.stateFee'), value: `${results.feeAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

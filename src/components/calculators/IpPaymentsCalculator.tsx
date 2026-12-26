@@ -59,7 +59,7 @@ export default function IpPaymentsCalculator() {
     [declaredIncome, actualIncome, bornBefore1975]
   );
 
-  const formatNumber = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatNumber = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const generateExportData = () => {
     if (results.selfTotal <= 0) return '';
@@ -84,7 +84,7 @@ ${t('ip-payments.results')}:
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-green-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-green-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Banknote className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -117,7 +117,7 @@ ${t('ip-payments.results')}:
           <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('ip-payments.parameters')}</h2>
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('ip-payments.declaredLabel')}</label>
+              <label htmlFor="ip-payments-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('ip-payments.declaredLabel')}</label>
               <RangeSlider
                 ariaLabel={t('ip-payments.declaredLabel')}
                 value={parseFloat(declaredIncome) || 0}
@@ -125,10 +125,10 @@ ${t('ip-payments.results')}:
                 min={MZP}
                 max={1000000}
                 step={5000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#10b981"
               />
-              <input
+              <input id="ip-payments-f1"
                 type="number"
                 value={declaredIncome}
                 onChange={(e) => setDeclaredIncome(e.target.value)}
@@ -138,7 +138,7 @@ ${t('ip-payments.results')}:
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('ip-payments.actualLabel')}</label>
+              <label htmlFor="ip-payments-f2" className="block text-sm font-medium text-gray-700 mb-2">{t('ip-payments.actualLabel')}</label>
               <RangeSlider
                 ariaLabel={t('ip-payments.actualLabel')}
                 value={parseFloat(actualIncome) || 0}
@@ -146,10 +146,10 @@ ${t('ip-payments.results')}:
                 min={0}
                 max={5000000}
                 step={50000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#10b981"
               />
-              <input
+              <input id="ip-payments-f2"
                 type="number"
                 value={actualIncome}
                 onChange={(e) => setActualIncome(e.target.value)}

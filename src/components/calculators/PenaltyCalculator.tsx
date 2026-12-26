@@ -145,7 +145,7 @@ export default function PenaltyCalculator() {
   }, [penaltyType]);
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const selectedPenaltyType = penaltyTypes.find(type => type.id === penaltyType);
@@ -154,7 +154,7 @@ export default function PenaltyCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <AlertTriangle className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -208,7 +208,7 @@ export default function PenaltyCalculator() {
                 min={10000}
                 max={10000000}
                 step={10000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#ef4444"
               />
               <div className="relative mt-3">
@@ -443,7 +443,7 @@ export default function PenaltyCalculator() {
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('penalty.penaltyRatesReference')}</h2>
 
-        <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <div className="table-scroll -mx-4 sm:mx-0">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200">
@@ -499,7 +499,7 @@ export default function PenaltyCalculator() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-red-50 rounded-lg">
-            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <FileText className="w-8 h-8 text-red-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('penalty.taxesAndContributions')}</h3>
@@ -509,7 +509,7 @@ export default function PenaltyCalculator() {
           </div>
 
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🏠</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('penalty.utilitiesServices')}</h3>
@@ -519,7 +519,7 @@ export default function PenaltyCalculator() {
           </div>
 
           <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">📋</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('penalty.commercialContracts')}</h3>
@@ -627,10 +627,10 @@ export default function PenaltyCalculator() {
                 {
                   title: t('common:exportDoc.results'),
                   data: [
-                    { label: t('penalty.exportDoc.debt'), value: `${(parseFloat(debtAmount) || 0).toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('penalty.exportDoc.debt'), value: `${(parseFloat(debtAmount) || 0).toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                     { label: t('penalty.exportDoc.overdueDays'), value: daysOverdue },
-                    { label: t('penalty.exportDoc.penalty'), value: `${results.totalPenalty.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('penalty.exportDoc.totalToPay'), value: `${results.totalToPay.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('penalty.exportDoc.penalty'), value: `${results.totalPenalty.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('penalty.exportDoc.totalToPay'), value: `${results.totalToPay.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

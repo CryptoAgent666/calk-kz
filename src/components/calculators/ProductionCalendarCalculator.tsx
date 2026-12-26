@@ -224,7 +224,7 @@ ${t('production-calendar.results')}:
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <CalendarDays className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -241,8 +241,8 @@ ${t('production-calendar.results')}:
           <div className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('production-calendar.startLabel')}</label>
-                <input
+                <label htmlFor="production-calendar-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('production-calendar.startLabel')}</label>
+                <input id="production-calendar-f1"
                   type="date"
                   value={startDate}
                   min={`${FIRST_YEAR}-01-01`}
@@ -252,8 +252,8 @@ ${t('production-calendar.results')}:
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('production-calendar.endLabel')}</label>
-                <input
+                <label htmlFor="production-calendar-f2" className="block text-sm font-medium text-gray-700 mb-2">{t('production-calendar.endLabel')}</label>
+                <input id="production-calendar-f2"
                   type="date"
                   value={endDate}
                   min={`${FIRST_YEAR}-01-01`}
@@ -383,7 +383,7 @@ ${t('production-calendar.results')}:
             ))}
           </div>
         </div>
-        <div className="overflow-x-auto">
+        <div className="table-scroll">
           <table className="w-full text-sm tabular-nums">
             <thead>
               <tr className="border-b border-gray-200 text-left text-xs sm:text-sm text-gray-600 align-bottom">
@@ -419,7 +419,7 @@ ${t('production-calendar.results')}:
         </div>
 
         <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">{t('production-calendar.holidaysTitle', { year: tableYear })}</h2>
-        <div className="overflow-x-auto">
+        <div className="table-scroll">
           <table className="w-full text-sm tabular-nums">
             <thead>
               <tr className="border-b border-gray-200 text-left text-xs sm:text-sm text-gray-600 align-bottom">

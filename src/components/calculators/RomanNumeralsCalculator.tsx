@@ -57,7 +57,7 @@ const EXAMPLES: { n: number; label: string }[] = [
 ];
 
 export default function RomanNumeralsCalculator() {
-  const { t } = useTranslation('calculators');
+  const { t, i18n } = useTranslation('calculators');
   const [mode, setMode] = useState<'toRoman' | 'fromRoman'>('toRoman');
   const [arabicInput, setArabicInput] = useState<string>('2026');
   const [romanInput, setRomanInput] = useState<string>('MMXXVI');
@@ -86,9 +86,8 @@ export default function RomanNumeralsCalculator() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <QuickAnswer calculatorId="roman-numerals" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-600 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-600 rounded-lg flex items-center justify-center flex-shrink-0">
           <Hash className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -97,30 +96,32 @@ export default function RomanNumeralsCalculator() {
         </div>
       </div>
 
+      <QuickAnswer calculatorId="roman-numerals" />
+
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
         <div className="flex gap-2">
           <button onClick={() => setMode('toRoman')}
-            className={`flex-1 p-3 rounded-lg border ${mode === 'toRoman' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-gray-700 border-gray-300'}`}>
+            className={`flex-1 p-3 rounded-lg border ${mode === 'toRoman' ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-gray-700 border-gray-300'}`}>
             {t('roman-numerals.toRoman')}
           </button>
           <button onClick={() => setMode('fromRoman')}
-            className={`flex-1 p-3 rounded-lg border ${mode === 'fromRoman' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-gray-700 border-gray-300'}`}>
+            className={`flex-1 p-3 rounded-lg border ${mode === 'fromRoman' ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-gray-700 border-gray-300'}`}>
             {t('roman-numerals.fromRoman')}
           </button>
         </div>
 
         {mode === 'toRoman' ? (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('roman-numerals.arabicInput')}</label>
-            <input type="number" value={arabicInput} onChange={e => setArabicInput(e.target.value)}
+            <label htmlFor="roman-numerals-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('roman-numerals.arabicInput')}</label>
+            <input id="roman-numerals-f1" type="number" value={arabicInput} onChange={e => setArabicInput(e.target.value)}
               min="1" max="3999"
               className="w-full px-4 py-3 text-lg border border-gray-300 rounded-lg text-center font-mono" />
             <p className="text-xs text-gray-500 mt-1">{t('roman-numerals.rangeHint')}</p>
           </div>
         ) : (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('roman-numerals.romanInput')}</label>
-            <input type="text" value={romanInput} onChange={e => setRomanInput(e.target.value.toUpperCase())}
+            <label htmlFor="roman-numerals-f2" className="block text-sm font-medium text-gray-700 mb-2">{t('roman-numerals.romanInput')}</label>
+            <input id="roman-numerals-f2" type="text" value={romanInput} onChange={e => setRomanInput(e.target.value.toUpperCase())}
               className="w-full px-4 py-3 text-lg border border-gray-300 rounded-lg text-center font-mono uppercase" />
             <p className="text-xs text-gray-500 mt-1">{t('roman-numerals.validChars')}: I V X L C D M</p>
           </div>
@@ -134,7 +135,8 @@ export default function RomanNumeralsCalculator() {
             <div className="flex items-center justify-center gap-3">
               <div className="text-4xl font-bold text-amber-700 font-mono">{result.value}</div>
               <button onClick={handleCopy}
-                className="p-2 bg-white rounded-lg border border-amber-300 hover:bg-amber-50">
+                aria-label={i18n.language === 'kk' ? 'Көшіру' : 'Копировать'}
+                className="p-3 bg-white rounded-lg border border-amber-300 hover:bg-amber-50">
                 <Copy className="w-4 h-4 text-amber-700" />
               </button>
             </div>
@@ -143,7 +145,7 @@ export default function RomanNumeralsCalculator() {
         </div>
 
         <div>
-          <h3 className="font-medium text-gray-900 mb-3">{t('roman-numerals.examples')}</h3>
+          <h2 className="font-medium text-gray-900 mb-3">{t('roman-numerals.examples')}</h2>
           <div className="grid grid-cols-3 gap-2">
             {EXAMPLES.map(ex => (
               <button key={ex.n}
@@ -157,7 +159,7 @@ export default function RomanNumeralsCalculator() {
         </div>
 
         <div className="bg-blue-50 rounded-lg p-4">
-          <h3 className="font-medium text-blue-900 mb-2">{t('roman-numerals.reference')}</h3>
+          <h2 className="font-medium text-blue-900 mb-2">{t('roman-numerals.reference')}</h2>
           <div className="grid grid-cols-4 gap-2 text-sm font-mono text-blue-900">
             <div>I = 1</div><div>V = 5</div><div>X = 10</div><div>L = 50</div>
             <div>C = 100</div><div>D = 500</div><div>M = 1000</div>

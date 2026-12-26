@@ -16,12 +16,12 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
   const { t } = useTranslation('common');
 
   return (
-    <nav aria-label="Breadcrumb" className="mb-6">
-      <ol className="flex flex-wrap items-center space-x-2 text-sm">
+    <nav aria-label="Breadcrumb" className="mb-3">
+      <ol className="flex items-center gap-x-2 text-sm sm:flex-wrap">
         <li className="flex items-center">
           <LocalizedLink
             to="/"
-            className="flex items-center text-gray-500 hover:text-blue-600 transition-colors"
+            className="flex min-h-[44px] items-center text-gray-500 hover:text-blue-600 transition-colors"
             aria-label={t('navigation.homePage')}
           >
             <Home className="w-4 h-4" />
@@ -29,14 +29,16 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
         </li>
 
         {items.map((item, index) => (
-          <li key={index} className="flex items-center space-x-2">
-            <ChevronRight className="w-4 h-4 text-gray-400" />
+          // Текущая страница на телефоне не нужна: сразу под крошками стоит её заголовок,
+          // а вторая строка отодвигала калькулятор вниз.
+          <li key={index} className={`min-w-0 items-center gap-x-2 ${index === items.length - 1 ? 'hidden sm:flex' : 'flex'}`}>
+            <ChevronRight className="w-4 h-4 flex-shrink-0 text-gray-400" />
             {item.path && index < items.length - 1 ? (
               <LocalizedLink
                 to={item.path}
-                className="text-gray-500 hover:text-blue-600 transition-colors"
+                className="flex min-h-[44px] min-w-0 items-center text-gray-500 hover:text-blue-600 transition-colors"
               >
-                {item.label}
+                <span className="truncate">{item.label}</span>
               </LocalizedLink>
             ) : (
               <span className="text-gray-900 font-medium" aria-current="page">

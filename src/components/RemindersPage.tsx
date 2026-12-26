@@ -71,7 +71,7 @@ export default function RemindersPage() {
       </button>
 
       <div className="flex items-center space-x-3 mb-6">
-        <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
           <Bell className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -182,7 +182,7 @@ export default function RemindersPage() {
             </div>
           )}
 
-          <p className="mt-6 text-center text-xs text-gray-400">{t('common:reminders.note')}</p>
+          <p className="mt-6 text-center text-xs text-gray-500">{t('common:reminders.note')}</p>
         </>
       )}
     </div>

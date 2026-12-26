@@ -142,7 +142,7 @@ export default function SeverancePayCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const ipnRateLabel = results.taxableIncome > IPN_ANNUAL_THRESHOLD ? '10-15%' : '10%';
@@ -206,11 +206,10 @@ ${t('severance-pay.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="severance-pay" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <UserMinus className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -219,6 +218,8 @@ ${t('severance-pay.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="severance-pay" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Left: Input card */}
@@ -231,7 +232,7 @@ ${t('severance-pay.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
           <div className="space-y-6">
             {/* Monthly Income */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="severance-pay-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('severance-pay.monthlyIncomeLabel')}
               </label>
               <RangeSlider
@@ -241,10 +242,10 @@ ${t('severance-pay.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
                 min={100000}
                 max={3000000}
                 step={50000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#f97316"
               />
-              <input
+              <input id="severance-pay-f1"
                 type="number"
                 value={monthlyIncome}
                 onChange={(e) => setMonthlyIncome(e.target.value)}
@@ -257,10 +258,10 @@ ${t('severance-pay.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
 
             {/* Work Months */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="severance-pay-f2" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('severance-pay.workMonthsLabel')}
               </label>
-              <input
+              <input id="severance-pay-f2"
                 type="number"
                 value={workMonths}
                 onChange={(e) => setWorkMonths(Math.max(1, Math.min(360, parseInt(e.target.value) || 1)))}
@@ -274,10 +275,10 @@ ${t('severance-pay.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
 
             {/* Used Vacation Days */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="severance-pay-f3" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('severance-pay.usedVacationDaysLabel')}
               </label>
-              <input
+              <input id="severance-pay-f3"
                 type="number"
                 value={usedVacationDays}
                 // Предел — дни, заработанные за стаж (стаж до 360 мес.); раньше было 100, и при стаже 10 лет
@@ -602,23 +603,23 @@ ${t('severance-pay.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
                 {
                   title: t('severance-pay.exportAccruals'),
                   data: [
-                    { label: t('severance-pay.vacationCompensation'), value: `${results.vacationCompensation.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('severance-pay.severancePay'), value: `${results.severancePay.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('severance-pay.grossTotal'), value: `${results.grossTotal.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('severance-pay.vacationCompensation'), value: `${results.vacationCompensation.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('severance-pay.severancePay'), value: `${results.severancePay.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('severance-pay.grossTotal'), value: `${results.grossTotal.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 },
                 {
                   title: t('severance-pay.deductionsTitle'),
                   data: [
-                    { label: t('severance-pay.opv'), value: `${results.opv.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('severance-pay.vosms'), value: `${results.vosms.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('severance-pay.ipn'), value: `${results.ipn.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('severance-pay.opv'), value: `${results.opv.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('severance-pay.vosms'), value: `${results.vosms.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('severance-pay.ipn'), value: `${results.ipn.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 },
                 {
                   title: t('severance-pay.finalPayment'),
                   data: [
-                    { label: t('severance-pay.netTotal'), value: `${results.netTotal.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('severance-pay.netTotal'), value: `${results.netTotal.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

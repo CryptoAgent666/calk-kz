@@ -111,7 +111,7 @@ ${t('alcohol-blood.zeroToleranceNote')}`;
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-fuchsia-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-fuchsia-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Wine className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -167,12 +167,12 @@ ${t('alcohol-blood.zeroToleranceNote')}`;
                   <div key={i} className="flex items-end gap-2 rounded-lg border border-gray-200 p-3">
                     <div className="flex-1">
                       <label className="block text-xs text-gray-500 mb-1">{t('alcohol-blood.volumeMl')}</label>
-                      <input type="number" value={d.volume} onChange={(e) => upd(i, 'volume', e.target.value)}
+                      <input aria-label={t('alcohol-blood.volumeMl')} type="number" value={d.volume} onChange={(e) => upd(i, 'volume', e.target.value)}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
                     </div>
                     <div className="flex-1">
                       <label className="block text-xs text-gray-500 mb-1">{t('alcohol-blood.abvPercent')}</label>
-                      <input type="number" value={d.abv} onChange={(e) => upd(i, 'abv', e.target.value)}
+                      <input aria-label={t('alcohol-blood.abvPercent')} type="number" value={d.abv} onChange={(e) => upd(i, 'abv', e.target.value)}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
                     </div>
                     {drinks.length > 1 && (

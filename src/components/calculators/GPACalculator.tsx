@@ -95,7 +95,7 @@ function gpaToClassification(gpa: number): 'excellent' | 'good' | 'satisfactory'
 }
 
 export default function GPACalculator() {
-  const { t } = useTranslation('calculators');
+  const { t, i18n } = useTranslation('calculators');
   const [subjects, setSubjects] = useState<Subject[]>(() => [
     { id: 1, name: t('gpa.defaultSubjects.math'), grade: '85', credits: '5' },
     { id: 2, name: t('gpa.defaultSubjects.cs'), grade: '92', credits: '6' },
@@ -151,7 +151,7 @@ export default function GPACalculator() {
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-purple-600 to-indigo-700 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-purple-600 to-indigo-700 rounded-lg flex items-center justify-center flex-shrink-0">
           <BookOpen className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -163,11 +163,11 @@ export default function GPACalculator() {
       <QuickAnswer calculatorId="gpa" />
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
-        <div className="grid grid-cols-12 gap-2 text-xs font-medium text-gray-600 px-2">
-          <div className="col-span-5">{t('gpa.subject')}</div>
-          <div className="col-span-3">{t('gpa.grade')} (0-100)</div>
-          <div className="col-span-2">{t('gpa.credits')}</div>
-          <div className="col-span-2">GPA</div>
+        <div className="grid grid-cols-[minmax(0,1fr)_3.25rem_3.25rem_2.5rem_2rem] sm:grid-cols-12 gap-1.5 sm:gap-2 items-end text-xs font-medium text-gray-600">
+          <div className="sm:col-span-5">{t('gpa.subject')}</div>
+          <div className="sm:col-span-3 text-center">{t('gpa.grade')} <span className="hidden sm:inline">(0–100)</span></div>
+          <div className="sm:col-span-2 text-center">{t('gpa.credits')}</div>
+          <div className="sm:col-span-1 text-center">GPA</div>
         </div>
 
         {subjects.map(s => {
@@ -176,17 +176,17 @@ export default function GPACalculator() {
           const gpa = hasScore ? gradeToGPA(score) : 0;
           const letter = hasScore ? gradeToLetter(score) : '';
           return (
-            <div key={s.id} className="grid grid-cols-12 gap-2 items-center">
-              <input value={s.name} onChange={e => updateSubject(s.id, 'name', e.target.value)}
-                className="col-span-5 px-2 py-2 border border-gray-300 rounded text-sm" />
-              <input type="number" min="0" max="100" value={s.grade} onChange={e => updateSubject(s.id, 'grade', e.target.value)}
-                className="col-span-3 px-2 py-2 border border-gray-300 rounded text-sm text-center" />
-              <input type="number" min="1" max="10" value={s.credits} onChange={e => updateSubject(s.id, 'credits', e.target.value)}
-                className="col-span-2 px-2 py-2 border border-gray-300 rounded text-sm text-center" />
-              <div className="col-span-1 text-sm text-gray-700 text-center">
-                {hasScore ? `${formatFixed(gpa, 2)} (${letter})` : ''}
+            <div key={s.id} className="grid grid-cols-[minmax(0,1fr)_3.25rem_3.25rem_2.5rem_2rem] sm:grid-cols-12 gap-1.5 sm:gap-2 items-center">
+              <input aria-label={t('gpa.subject')} value={s.name} onChange={e => updateSubject(s.id, 'name', e.target.value)}
+                className="sm:col-span-5 min-w-0 min-h-[44px] px-2 py-2 border border-gray-300 rounded text-sm" />
+              <input aria-label={t('gpa.grade')} type="number" min="0" max="100" value={s.grade} onChange={e => updateSubject(s.id, 'grade', e.target.value)}
+                className="sm:col-span-3 min-w-0 min-h-[44px] px-1 py-2 border border-gray-300 rounded text-sm text-center" />
+              <input aria-label={t('gpa.credits')} type="number" min="1" max="10" value={s.credits} onChange={e => updateSubject(s.id, 'credits', e.target.value)}
+                className="sm:col-span-2 min-w-0 min-h-[44px] px-1 py-2 border border-gray-300 rounded text-sm text-center" />
+              <div className="sm:col-span-1 text-sm leading-tight text-gray-700 text-center">
+                {hasScore && <>{formatFixed(gpa, 2)}<span className="block text-xs text-gray-500">{letter}</span></>}
               </div>
-              <button onClick={() => removeSubject(s.id)} className="col-span-1 text-red-500 hover:text-red-700">
+              <button onClick={() => removeSubject(s.id)} aria-label={`${i18n.language === 'kk' ? 'Жою' : 'Удалить'}: ${s.name}`} className="sm:col-span-1 flex min-h-[44px] items-center justify-center text-red-500 hover:text-red-700">
                 <X className="w-4 h-4" />
               </button>
             </div>

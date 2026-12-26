@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { Moon, Calculator, Users, Calendar, Heart, Star, Info, AlertTriangle, Gift, Clock, Book, Target, BarChart3 } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
@@ -97,7 +98,7 @@ export default function RamadanSadaqahCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const calculationTypes = [
@@ -145,10 +146,9 @@ export default function RamadanSadaqahCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="ramadan-sadaqah" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-teal-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Moon className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -158,14 +158,16 @@ export default function RamadanSadaqahCalculator() {
         </div>
       </div>
 
+      <QuickAnswer calculatorId="ramadan-sadaqah" />
+
       {/* Ramadan Context */}
-      <div className="mb-8 bg-gradient-to-r from-blue-50 to-teal-50 border border-blue-200 rounded-xl p-6">
+      <TopNote className="mb-8 bg-gradient-to-r from-blue-50 to-teal-50 border border-blue-200 rounded-xl p-6">
         <div className="flex items-start space-x-3">
           <Moon className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-lg font-semibold text-blue-900 mb-2">
+            <h2 className="text-lg font-semibold text-blue-900 mb-2">
               {t('ramadan-sadaqah.ramadanYear', { year: results.ramadanInfo.currentYear })}
-            </h3>
+            </h2>
             <div className="text-blue-800 space-y-2">
               <p>
                 <strong>{t('ramadan-sadaqah.fitrSadaqah')}</strong> {t('ramadan-sadaqah.fitrSadaqahExplanation')}
@@ -181,7 +183,7 @@ export default function RamadanSadaqahCalculator() {
             </div>
           </div>
         </div>
-      </div>
+      </TopNote>
 
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Input Section */}
@@ -226,7 +228,7 @@ export default function RamadanSadaqahCalculator() {
                     <Users className="w-4 h-4 inline mr-1" />
                     {t('ramadan-sadaqah.familyMembersLabel')}
                   </label>
-                  <RangeSlider
+                  <RangeSlider ariaLabel={t('ramadan-sadaqah.familyMembersLabel')}
                     value={parseFloat(familyMembers) || 1}
                     onChange={(val) => setFamilyMembers(String(val))}
                     min={1}
@@ -412,9 +414,9 @@ export default function RamadanSadaqahCalculator() {
                 <div className="flex items-start space-x-2">
                   <Clock className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-medium text-yellow-900 mb-1">
+                    <h3 className="font-medium text-yellow-900 mb-1">
                       {t('ramadan-sadaqah.paymentDeadlines')}
-                    </h4>
+                    </h3>
                     <div className="text-yellow-800 text-sm space-y-1">
                       <p>• <strong>{t('ramadan-sadaqah.fitrSadaqah')}:</strong> {t('ramadan-sadaqah.beforePrayerDeadline')}</p>
                       <p>• <strong>{t('ramadan-sadaqah.fidyaSadaqah')}:</strong> {t('ramadan-sadaqah.anytimePayment')}</p>
@@ -638,7 +640,7 @@ export default function RamadanSadaqahCalculator() {
 
         <div className="grid md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🕌</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('ramadan-sadaqah.throughMosques')}</h3>
@@ -648,7 +650,7 @@ export default function RamadanSadaqahCalculator() {
           </div>
 
           <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🤝</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('ramadan-sadaqah.charitableFunds')}</h3>
@@ -658,7 +660,7 @@ export default function RamadanSadaqahCalculator() {
           </div>
 
           <div className="text-center p-6 bg-teal-50 rounded-lg">
-            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">👨‍👩‍👧‍👦</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('ramadan-sadaqah.directlyToFamilies')}</h3>
@@ -922,7 +924,7 @@ export default function RamadanSadaqahCalculator() {
 
        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🤝</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('ramadan-sadaqah.socialCohesion')}</h3>
@@ -932,7 +934,7 @@ export default function RamadanSadaqahCalculator() {
           </div>
 
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">💰</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('ramadan-sadaqah.economicSupport')}</h3>
@@ -942,7 +944,7 @@ export default function RamadanSadaqahCalculator() {
           </div>
 
           <div className="text-center p-6 bg-teal-50 rounded-lg">
-            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">✨</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('ramadan-sadaqah.spiritualPurification')}</h3>
@@ -984,9 +986,9 @@ export default function RamadanSadaqahCalculator() {
                 {
                   title: t('ramadan-sadaqah.calculationResults'),
                   data: [
-                    { label: t('ramadan-sadaqah.fitrSadaqah'), value: `${results.fitrSadaqahAmount.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('ramadan-sadaqah.fidyaSadaqah'), value: `${results.fidyaSadaqahAmount.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('ramadan-sadaqah.totalSadaqah'), value: `${results.totalSadaqahAmount.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('ramadan-sadaqah.fitrSadaqah'), value: `${results.fitrSadaqahAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('ramadan-sadaqah.fidyaSadaqah'), value: `${results.fidyaSadaqahAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('ramadan-sadaqah.totalSadaqah'), value: `${results.totalSadaqahAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

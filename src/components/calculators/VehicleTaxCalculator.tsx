@@ -139,13 +139,13 @@ export default function VehicleTaxCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   // Доля годовой суммы бывает с тиынами (16 475 / 2 = 8 237,50) — показываем их, а не округляем.
   const formatPartial = (num: number) => {
     const digits = Number.isInteger(num) ? 0 : 2;
-    return num.toLocaleString(NUMBER_LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits }) + ' ₸';
+    return num.toLocaleString(NUMBER_LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits }) + '\u00A0₸';
   };
 
   const formatMRP = (rate: number) => {
@@ -156,7 +156,7 @@ export default function VehicleTaxCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-rose-500 to-pink-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-rose-500 to-pink-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Car className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -489,7 +489,7 @@ export default function VehicleTaxCalculator() {
                   data: [
                     { label: t('vehicle-tax.vehicleType'), value: t(`vehicle-tax.vehicleType_${vehicleType}`) },
                     ...(vehicleType === 'car' ? [{ label: t('vehicle-tax.engineVolume'), value: `${engineVolume} ${t('vehicle-tax.engineVolumeUnit')}` }] : []),
-                    { label: t('vehicle-tax.toPayBy'), value: `${results.finalAmount.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('vehicle-tax.toPayBy'), value: `${results.finalAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

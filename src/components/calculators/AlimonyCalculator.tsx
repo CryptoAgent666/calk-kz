@@ -124,7 +124,7 @@ export default function AlimonyCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const getChildrenText = (count: number) => {
@@ -170,7 +170,7 @@ ${t('alimony.exportAlimonyCalc')}
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Heart className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -198,7 +198,7 @@ ${t('alimony.exportAlimonyCalc')}
                 min={100000}
                 max={2000000}
                 step={50000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#ec4899"
               />
               <div className="relative mt-3">
@@ -577,9 +577,9 @@ ${t('alimony.exportAlimonyCalc')}
                 {
                   title: t('common:exportDoc.results'),
                   data: [
-                    { label: t('alimony.exportDoc.income'), value: `${results.netIncome.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('alimony.exportDoc.income'), value: `${results.netIncome.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                     { label: t('alimony.exportDoc.percent'), value: `${results.alimonyRate.toLocaleString(NUMBER_LOCALE)}%` }, // alimonyRate уже в процентах (25, 33,33, 50): ×100 давал «2500%»
-                    { label: t('alimony.exportDoc.monthly'), value: `${results.alimonyAmount.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('alimony.exportDoc.monthly'), value: `${results.alimonyAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

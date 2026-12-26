@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { FileText, Calculator, AlertTriangle, CheckCircle2, XCircle, Calendar, Info, Users } from 'lucide-react';
 import { FAQSection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
@@ -107,7 +108,7 @@ export default function UniversalDeclarationCalculator() {
     [status, reportYear, firstDeclaration, income, ipnWithheld, hasOtherIncome, hasForeignProperty, hasForeignAccounts]
   );
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const generateExportData = () => {
     const statusLabel = t(statusOptions.find((s) => s.id === status)?.labelKey || '');
@@ -146,11 +147,10 @@ export default function UniversalDeclarationCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="universal-declaration" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <FileText className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -160,13 +160,15 @@ export default function UniversalDeclarationCalculator() {
         </div>
       </div>
 
+      <QuickAnswer calculatorId="universal-declaration" />
+
       {/* Warning */}
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <p className="text-amber-800 text-sm flex items-start">
           <AlertTriangle className="w-4 h-4 mr-2 mt-0.5 flex-shrink-0" />
           {t('universal-declaration.warning')}
         </p>
-      </div>
+      </TopNote>
 
       {/* Two-column layout */}
       <div className="grid lg:grid-cols-2 gap-8">
@@ -226,11 +228,11 @@ export default function UniversalDeclarationCalculator() {
 
             {/* Income */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="universal-declaration-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('universal-declaration.income')}
               </label>
               <div className="relative">
-                <input
+                <input id="universal-declaration-f1"
                   type="number"
                   value={income}
                   onChange={(e) => setIncome(e.target.value)}

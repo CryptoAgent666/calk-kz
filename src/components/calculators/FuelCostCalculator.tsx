@@ -139,13 +139,13 @@ export default function FuelCostCalculator() {
 ${t('fuel-cost.fuelType')}: ${fuel ? t(fuel.labelKey) : ''}
 ${t('fuel-cost.distance')}: ${distance} ${t('fuel-cost.km')}${roundTrip ? ` × 2 (${t('fuel-cost.roundTrip')})` : ''}
 ${t('fuel-cost.consumption')}: ${consumption} ${t('fuel-cost.lPer100km')}
-${t('fuel-cost.pricePerLiter')}: ${fuelPrice} ₸
+${t('fuel-cost.pricePerLiter')}: ${fuelPrice}\u00A0₸
 
 ${t('fuel-cost.resultsTitle')}:
 ─────────────────────────────
 ${t('fuel-cost.fuelNeeded')}: ${results.fuelNeeded.toLocaleString(NUMBER_LOCALE)} ${t('fuel-cost.liters')}
 ${t('fuel-cost.tripCost')}: ${formatCurrency(results.tripCost)}${people > 1 ? `\n${t('fuel-cost.perPerson', { n: people })}: ${formatCurrency(results.perPerson)}` : ''}
-${t('fuel-cost.costPerKm')}: ${results.costPerKm.toLocaleString('ru-KZ')} ₸/${t('fuel-cost.km')}${results.totalKm <= REGULAR_TRIP_KM ? `
+${t('fuel-cost.costPerKm')}: ${results.costPerKm.toLocaleString('ru-KZ')}\u00A0₸/${t('fuel-cost.km')}${results.totalKm <= REGULAR_TRIP_KM ? `
 ${t('fuel-cost.monthlyCost')}: ${formatCurrency(results.monthlyCost)}
 ${t('fuel-cost.yearlyCost')}: ${formatCurrency(results.yearlyCost)}` : ''}
 ─────────────────────────────
@@ -157,7 +157,7 @@ calk.kz`;
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Fuel className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -204,7 +204,7 @@ calk.kz`;
                         : 'border-gray-200 hover:border-gray-300 text-gray-600'
                     }`}
                   >
-                    {`${t(fuel.labelKey)} · ${priceOf(city, fuel.id)} ₸`}
+                    {`${t(fuel.labelKey)} · ${priceOf(city, fuel.id)}\u00A0₸`}
                   </button>
                 ))}
               </div>
@@ -276,11 +276,11 @@ calk.kz`;
 
             {/* Distance */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="fuel-cost-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 <MapPin className="w-4 h-4 inline mr-1" />
                 {t('fuel-cost.distance')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('fuel-cost.distance')}
                 value={parseFloat(distance) || 0}
                 onChange={(val) => changeDistance(String(val))}
                 min={10}
@@ -290,7 +290,7 @@ calk.kz`;
                 color="#10b981"
               />
               <div className="relative mt-3">
-                <input
+                <input id="fuel-cost-f1"
                   type="number"
                   value={distance}
                   onChange={(e) => changeDistance(e.target.value)}
@@ -334,11 +334,11 @@ calk.kz`;
 
             {/* Consumption */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="fuel-cost-f2" className="block text-sm font-medium text-gray-700 mb-2">
                 <Car className="w-4 h-4 inline mr-1" />
                 {t('fuel-cost.consumption')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('fuel-cost.consumption')}
                 value={parseFloat(consumption) || 0}
                 onChange={(val) => setConsumption(String(val))}
                 min={4}
@@ -348,7 +348,7 @@ calk.kz`;
                 color="#10b981"
               />
               <div className="relative mt-3">
-                <input
+                <input id="fuel-cost-f2"
                   type="number"
                   value={consumption}
                   onChange={(e) => setConsumption(e.target.value)}
@@ -391,7 +391,7 @@ calk.kz`;
                   <button
                     type="button"
                     onClick={() => setConsumption(String(ownConsumption))}
-                    className="mt-3 w-full px-3 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+                    className="mt-3 w-full px-3 py-2 bg-green-700 text-white rounded-lg text-sm font-medium hover:bg-green-800 transition-colors"
                   >
                     {t('fuel-cost.ownApply', { value: ownConsumption.toLocaleString(NUMBER_LOCALE) })}
                   </button>
@@ -442,7 +442,7 @@ calk.kz`;
             <div className="bg-gray-50 rounded-lg p-4 flex justify-between items-center">
               <div>
                 <div className="text-sm text-gray-600">{t('fuel-cost.costPerKm')}</div>
-                <div className="text-lg font-bold text-gray-900">{results.costPerKm.toLocaleString('ru-KZ')} ₸/{t('fuel-cost.km')}</div>
+                <div className="text-lg font-bold text-gray-900">{results.costPerKm.toLocaleString('ru-KZ')}&nbsp;₸/{t('fuel-cost.km')}</div>
               </div>
               <Car className="w-8 h-8 text-gray-400" />
             </div>
@@ -455,7 +455,7 @@ calk.kz`;
                   <div className="flex justify-between items-center">
                     <div>
                       <div className="text-sm text-blue-600">{t('fuel-cost.monthlyCost')}</div>
-                      <div className="text-xs text-blue-500">({results.totalKm.toLocaleString(NUMBER_LOCALE)} {t('fuel-cost.km')} × 22 {t('fuel-cost.workDays')})</div>
+                      <div className="text-xs text-blue-600">({results.totalKm.toLocaleString(NUMBER_LOCALE)} {t('fuel-cost.km')} × 22 {t('fuel-cost.workDays')})</div>
                     </div>
                     <span className="text-xl font-bold text-blue-700 whitespace-nowrap">{formatCurrency(results.monthlyCost)}</span>
                   </div>
@@ -466,7 +466,7 @@ calk.kz`;
                   <div className="flex justify-between items-center">
                     <div>
                       <div className="text-sm text-purple-600">{t('fuel-cost.yearlyCost')}</div>
-                      <div className="text-xs text-purple-500">(x 12 {t('fuel-cost.months')})</div>
+                      <div className="text-xs text-purple-600">(x 12 {t('fuel-cost.months')})</div>
                     </div>
                     <span className="text-xl font-bold text-purple-700 whitespace-nowrap">{formatCurrency(results.yearlyCost)}</span>
                   </div>

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { Car, Calculator, TrendingUp, Info, Percent, Building2, User, Shield } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
@@ -141,7 +142,7 @@ export default function AutoLeasingCalculator() {
     [carPrice, downPaymentPct, termMonths, annualRate, creditRate, residualPct, includeKasko]
   );
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const generateExportData = () => ({
     title: t('auto-leasing.exportTitle'),
@@ -189,7 +190,7 @@ export default function AutoLeasingCalculator() {
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Car className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -200,9 +201,9 @@ export default function AutoLeasingCalculator() {
       </div>
 
       {/* Warning banner */}
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <p className="text-amber-800 text-sm">{t('auto-leasing.warning')}</p>
-      </div>
+      </TopNote>
 
       {/* Two-column layout */}
       <QuickAnswer calculatorId="auto-leasing" />
@@ -217,12 +218,12 @@ export default function AutoLeasingCalculator() {
           <div className="space-y-6">
             {/* Car price */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="auto-leasing-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 <Car className="w-4 h-4 inline mr-1" />
                 {t('auto-leasing.carPrice')}
               </label>
               <div className="relative">
-                <input
+                <input id="auto-leasing-f1"
                   type="number"
                   value={carPrice}
                   onChange={(e) => setCarPrice(e.target.value)}
@@ -296,7 +297,7 @@ export default function AutoLeasingCalculator() {
                 <Percent className="w-4 h-4 inline mr-1" />
                 {t('auto-leasing.rate')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('auto-leasing.rate')}
                 value={annualRate}
                 onChange={setAnnualRate}
                 min={15}

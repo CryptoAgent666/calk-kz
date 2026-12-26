@@ -31,7 +31,7 @@ export default function FavoritesPage() {
       </button>
 
       <div className="flex items-center space-x-3 mb-6">
-        <div className="w-10 h-10 bg-gradient-to-r from-amber-400 to-orange-500 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-amber-400 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
           <Star className="w-5 h-5 text-white fill-white" />
         </div>
         <div>
@@ -81,7 +81,7 @@ export default function FavoritesPage() {
         </div>
       )}
 
-      <p className="mt-6 text-center text-xs text-gray-400">{t('common:favorites.privacyNote')}</p>
+      <p className="mt-6 text-center text-xs text-gray-500">{t('common:favorites.privacyNote')}</p>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Heart, Calculator, DollarSign, Coins, TrendingUp, Info, AlertTriangle, Star, Target, Building, Gift, BarChart3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
@@ -109,7 +110,7 @@ export default function ZakatCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   // Нисаб для примеров — золото по цене по умолчанию (85 г × 52 862 ₸ = 4 493 270 ₸).
@@ -134,7 +135,7 @@ export default function ZakatCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Heart className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -145,13 +146,13 @@ export default function ZakatCalculator() {
       </div>
 
       {/* Islamic Context */}
-      <div className="mb-8 bg-green-50 border border-green-200 rounded-xl p-6">
+      <TopNote className="mb-8 bg-green-50 border border-green-200 rounded-xl p-6">
         <div className="flex items-start space-x-3">
           <Star className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-lg font-semibold text-green-900 mb-2">
+            <h2 className="text-lg font-semibold text-green-900 mb-2">
               {t('zakat.contextTitle')}
-            </h3>
+            </h2>
             <div className="text-green-800 space-y-2">
               <p>
                 {t('zakat.contextDescription')}
@@ -162,7 +163,7 @@ export default function ZakatCalculator() {
             </div>
           </div>
         </div>
-      </div>
+      </TopNote>
 
       <QuickAnswer calculatorId="zakat" />
       <div className="grid lg:grid-cols-2 gap-8">
@@ -182,10 +183,11 @@ export default function ZakatCalculator() {
                 <RangeSlider
                   value={parseFloat(cashSavings) || 0}
                   onChange={(val) => setCashSavings(String(val))}
+                  ariaLabel={t('zakat.cashSavings')}
                   min={0}
                   max={50000000}
                   step={100000}
-                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                   color="#10b981"
                 />
                 <div className="relative mt-3">
@@ -249,7 +251,7 @@ export default function ZakatCalculator() {
                             type="number"
                             value={goldPricePerGram}
                             onChange={(e) => setGoldPricePerGram(e.target.value)}
-                            placeholder={t('zakat.pricePerGram')}
+                            placeholder={t('zakat.pricePerGram')} aria-label={t('zakat.pricePerGram')}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors"
                           />
                           <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
@@ -285,7 +287,7 @@ export default function ZakatCalculator() {
                             type="number"
                             value={silverPricePerGram}
                             onChange={(e) => setSilverPricePerGram(e.target.value)}
-                            placeholder={t('zakat.pricePerGram')}
+                            placeholder={t('zakat.pricePerGram')} aria-label={t('zakat.pricePerGram')}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors"
                           />
                           <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
@@ -780,7 +782,7 @@ export default function ZakatCalculator() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">📅</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('zakat.regularityTitle')}</h3>
@@ -790,7 +792,7 @@ export default function ZakatCalculator() {
           </div>
 
           <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">📊</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('zakat.recordKeepingTitle')}</h3>
@@ -800,7 +802,7 @@ export default function ZakatCalculator() {
           </div>
 
           <div className="text-center p-6 bg-teal-50 rounded-lg">
-            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🤝</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('zakat.recipientSelectionTitle')}</h3>
@@ -1056,10 +1058,10 @@ export default function ZakatCalculator() {
                 {
                   title: t('zakat.calculation'),
                   data: [
-                    { label: t('zakat.totalAssets'), value: `${results.totalAssets.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('zakat.totalDebts'), value: `${results.totalDebts.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('zakat.applicableNisab'), value: `${results.applicableNisab.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: `${t('zakat.zakat')} (2,5%)`, value: `${results.zakatAmount.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('zakat.totalAssets'), value: `${results.totalAssets.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('zakat.totalDebts'), value: `${results.totalDebts.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('zakat.applicableNisab'), value: `${results.applicableNisab.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: `${t('zakat.zakat')} (2,5%)`, value: `${results.zakatAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

@@ -123,7 +123,7 @@ ${results.payments.length > 12 ? `${t('credit.andMore')} ${results.payments.leng
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   // Данные для круговой диаграммы
@@ -236,7 +236,7 @@ ${results.payments.length > 12 ? `${t('credit.andMore')} ${results.payments.leng
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <CreditCard className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -301,14 +301,16 @@ ${results.payments.length > 12 ? `${t('credit.andMore')} ${results.payments.leng
                   type="number"
                   value={loanAmount}
                   onChange={(e) => setLoanAmount(Number(e.target.value) || 0)}
-                  className="px-2 py-1.5 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  aria-label={i18n.language === 'kk' ? 'Сома' : 'Сумма'}
+                  className="w-full min-w-0 min-h-[44px] px-2 py-1.5 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500"
                   placeholder={i18n.language === 'kk' ? 'Сома' : 'Сумма'}
                 />
                 <input
                   type="number"
                   value={interestRate}
                   onChange={(e) => setInterestRate(Number(e.target.value) || 0)}
-                  className="px-2 py-1.5 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  aria-label={i18n.language === 'kk' ? 'Мөлшерлеме' : 'Ставка'}
+                  className="w-full min-w-0 min-h-[44px] px-2 py-1.5 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500"
                   placeholder={i18n.language === 'kk' ? 'Мөлшерлеме' : 'Ставка'}
                   step="0.1"
                 />
@@ -316,7 +318,8 @@ ${results.payments.length > 12 ? `${t('credit.andMore')} ${results.payments.leng
                   type="number"
                   value={loanTerm}
                   onChange={(e) => setLoanTerm(Number(e.target.value) || 0)}
-                  className="px-2 py-1.5 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  aria-label={i18n.language === 'kk' ? 'Мерзім' : 'Срок'}
+                  className="w-full min-w-0 min-h-[44px] px-2 py-1.5 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500"
                   placeholder={i18n.language === 'kk' ? 'Мерзім' : 'Срок'}
                 />
               </div>
@@ -325,9 +328,9 @@ ${results.payments.length > 12 ? `${t('credit.andMore')} ${results.payments.leng
         </div>
 
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-6">
             <h2 className="text-xl font-semibold text-gray-900">{t('credit.results.title')}</h2>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
               <button
                 onClick={() => setShowCharts(!showCharts)}
                 className={`p-2 rounded-lg transition-colors ${showCharts ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}`}

@@ -84,7 +84,7 @@ export default function RefinancingCalculator() {
   };
 
   const formatNumber = (num: number) => {
-    return Math.round(num).toLocaleString('ru-KZ') + ' ₸';
+    return Math.round(num).toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const generateExportData = () => {
@@ -179,7 +179,7 @@ ${t('refinancing.export.calculator')}: Calk.kz`;
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <RefreshCw className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -580,15 +580,15 @@ ${t('refinancing.export.calculator')}: Calk.kz`;
                 {
                   title: t('refinancing.chart.currentLoan'),
                   data: [
-                    { label: t('refinancing.chart.monthlyPayment'), value: `${Math.round(results.currentMonthlyPayment).toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('refinancing.chart.totalInterest'), value: `${Math.round(results.currentTotalInterest).toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('refinancing.chart.monthlyPayment'), value: `${Math.round(results.currentMonthlyPayment).toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('refinancing.chart.totalInterest'), value: `${Math.round(results.currentTotalInterest).toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 },
                 {
                   title: t('refinancing.chart.refinancing'),
                   data: [
-                    { label: t('refinancing.chart.newPayment'), value: `${Math.round(results.newMonthlyPayment).toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('refinancing.chart.savings'), value: `${Math.round(results.totalSavings).toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('refinancing.chart.newPayment'), value: `${Math.round(results.newMonthlyPayment).toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('refinancing.chart.savings'), value: `${Math.round(results.totalSavings).toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

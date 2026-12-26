@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { Home, Calculator, AlertTriangle, Info, Building, BarChart3 } from 'lucide-react';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
@@ -232,7 +233,7 @@ export default function PropertyTaxCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const selectedPropertyType = propertyTypes.find(type => type.id === propertyType);
@@ -241,7 +242,7 @@ export default function PropertyTaxCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Home className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -251,13 +252,13 @@ export default function PropertyTaxCalculator() {
         </div>
       </div>
 
-      <div className="mb-8 bg-amber-50 border border-amber-200 rounded-xl p-6">
+      <TopNote className="mb-8 bg-amber-50 border border-amber-200 rounded-xl p-6">
         <div className="flex items-start space-x-3">
           <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-lg font-semibold text-amber-900 mb-2">
+            <h2 className="text-lg font-semibold text-amber-900 mb-2">
               {t('property-tax.warningTitle')}
-            </h3>
+            </h2>
             <div className="text-amber-800 space-y-2">
               <p>
                 {t('property-tax.warningText1')}
@@ -268,7 +269,7 @@ export default function PropertyTaxCalculator() {
             </div>
           </div>
         </div>
-      </div>
+      </TopNote>
 
       <QuickAnswer calculatorId="property-tax" />
 
@@ -363,10 +364,10 @@ export default function PropertyTaxCalculator() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="property-tax-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('property-tax.capitalityGroup')}
               </label>
-              <select
+              <select id="property-tax-f1"
                 value={capitalityGroup}
                 onChange={(e) => setCapitalityGroup(e.target.value)}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
@@ -514,7 +515,7 @@ export default function PropertyTaxCalculator() {
                 </span>
               </div>
               <div className="text-xs text-blue-700">
-                {t('property-tax.wear')}: {results.wearPercent}% • {t('property-tax.wearCoeff')}: {results.wearCoeff.toLocaleString(NUMBER_LOCALE)} • {t('property-tax.zoneCoeff')}: {results.zoneCoeff}
+                {t('property-tax.wear')}: {results.wearPercent.toLocaleString(NUMBER_LOCALE)}% • {t('property-tax.wearCoeff')}: {results.wearCoeff.toLocaleString(NUMBER_LOCALE)} • {t('property-tax.zoneCoeff')}: {results.zoneCoeff.toLocaleString(NUMBER_LOCALE)}
               </div>
               {results.wearExceeded && (
                 <div className="text-xs text-blue-700 mt-1">{t('property-tax.wearExceededNote')}</div>
@@ -585,7 +586,7 @@ export default function PropertyTaxCalculator() {
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('property-tax.progressiveTaxRates')}</h2>
 
-        <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <div className="table-scroll -mx-4 sm:mx-0">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200">
@@ -649,8 +650,8 @@ export default function PropertyTaxCalculator() {
                   title: t('common:exportDoc.results'),
                   data: [
                     { label: t('property-tax.exportDoc.type'), value: selectedPropertyType ? t(selectedPropertyType.nameKey) : '' },
-                    { label: t('property-tax.exportDoc.assessed'), value: `${results.taxBase?.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('property-tax.exportDoc.annual'), value: `${results.finalAmount.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('property-tax.exportDoc.assessed'), value: `${results.taxBase?.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('property-tax.exportDoc.annual'), value: `${results.finalAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

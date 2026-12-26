@@ -17,6 +17,13 @@
   body {
     font-variant-numeric: tabular-nums;
   }
+
+  /* Ячейка сетки не шире колонки. По умолчанию (min-width: auto) поле или длинное
+     число распирали карточку, и на телефоне её правый край уходил за экран
+     (ИПН, кредит, ипотека, госпошлина — 12.2026). :where — чтобы min-w-* были сильнее. */
+  :where(main .grid) > * {
+    min-width: 0;
+  }
   
   /* Улучшение отображения на малых экранах */
   .container {
@@ -88,6 +95,42 @@
     align-items: center;
   }
 }
+
+/* Кружок ползунка 24 px вместо стандартных 16: на телефоне в него трудно было попасть.
+   Цвет — currentColor, его задаёт RangeSlider. */
+.range-thumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 3px solid #fff;
+  background: currentColor;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.range-thumb::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 3px solid #fff;
+  background: currentColor;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.range-thumb:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px #1d4ed8; }
+.range-thumb:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px #1d4ed8; }
+
+/* Таблица шире экрана: тень у края подсказывает, что её можно листать вбок.
+   Белые «крышки» едут вместе с содержимым и закрывают тень у начала и конца. */
+.table-scroll {
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)) left center / 32px 100% no-repeat local,
+    linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) right center / 32px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(15, 23, 42, 0.22), rgba(15, 23, 42, 0)) left center / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(15, 23, 42, 0.22), rgba(15, 23, 42, 0)) right center / 12px 100% no-repeat scroll;
+}
+
 /* Появление нижней плашки «Убрать рекламу» (RemoveAdsBar) */
 @keyframes calk-slide-up {
   from { transform: translateY(16px); opacity: 0; }

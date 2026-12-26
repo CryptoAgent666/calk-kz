@@ -83,15 +83,15 @@ export default function MrpConverterCalculator() {
     const a = parseFloat(amount) || 0;
     if (a <= 0) return '';
     return direction === 'toKzt'
-      ? `${fmt(a)} ${unitName} = ${fmt(result)} ₸ (${yearLabel})`
-      : `${fmt(a)} ₸ = ${fmtUnits(result)} ${unitName} (${yearLabel})`;
+      ? `${fmt(a)} ${unitName} = ${fmt(result)}\u00A0₸ (${yearLabel})`
+      : `${fmt(a)}\u00A0₸ = ${fmtUnits(result)} ${unitName} (${yearLabel})`;
   };
 
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <ArrowLeftRight className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -115,7 +115,7 @@ export default function MrpConverterCalculator() {
                     unit === u ? 'border-cyan-500 bg-cyan-50 text-cyan-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50'
                   }`}
                 >
-                  {t(`mrp-converter.unit_${u}`)} — {fmt(u === 'mrp' ? MRP : MZP)} ₸
+                  {t(`mrp-converter.unit_${u}`)} — {fmt(u === 'mrp' ? MRP : MZP)}&nbsp;₸
                 </button>
               ))}
             </div>
@@ -135,10 +135,10 @@ export default function MrpConverterCalculator() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="mrp-converter-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 {direction === 'toKzt' ? t('mrp-converter.amountUnits', { unit: unitName }) : t('mrp-converter.amountKzt')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={direction === 'toKzt' ? t('mrp-converter.amountUnits', { unit: unitName }) : t('mrp-converter.amountKzt')}
                 value={parseFloat(amount) || 0}
                 onChange={(v) => setAmount(String(v))}
                 min={1}
@@ -147,7 +147,7 @@ export default function MrpConverterCalculator() {
                 formatValue={(v) => fmt(v)}
                 color="#06b6d4"
               />
-              <input
+              <input id="mrp-converter-f1"
                 type="number" value={amount} onChange={(e) => setAmount(e.target.value)}
                 className="w-full mt-3 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-colors"
               />
@@ -171,7 +171,7 @@ export default function MrpConverterCalculator() {
             <div className="flex items-center space-x-2">
               <Calculator className="w-5 h-5 text-cyan-600" />
               <span className="text-2xl font-bold text-cyan-700">
-                {direction === 'toKzt' ? `${fmt(result)} ₸` : `${fmtUnits(result)} ${unitName}`}
+                {direction === 'toKzt' ? `${fmt(result)}\u00A0₸` : `${fmtUnits(result)} ${unitName}`}
               </span>
             </div>
           </div>
@@ -204,7 +204,7 @@ export default function MrpConverterCalculator() {
                   </td>
                   {TABLE_YEARS.map((y) => (
                     <td key={y} className={`py-1 pl-2 text-right ${y === CURRENT_YEAR ? 'font-medium text-gray-900' : 'text-gray-700'}`}>
-                      {fmt(n * YEAR_RATES[y][unit])} ₸
+                      {fmt(n * YEAR_RATES[y][unit])}&nbsp;₸
                     </td>
                   ))}
                 </tr>
@@ -217,7 +217,7 @@ export default function MrpConverterCalculator() {
             {HISTORY.map((h) => (
               <div key={h.year} className="flex justify-between border-b border-gray-100 py-1 text-sm">
                 <span className="text-gray-600">{h.year}</span>
-                <span className="text-gray-900">{t('mrp-converter.unit_mrp')} {fmt(h.mrp)} ₸ · {t('mrp-converter.unit_mzp')} {fmt(h.mzp)} ₸</span>
+                <span className="text-gray-900">{t('mrp-converter.unit_mrp')} {fmt(h.mrp)}&nbsp;₸ · {t('mrp-converter.unit_mzp')} {fmt(h.mzp)}&nbsp;₸</span>
               </div>
             ))}
           </div>
@@ -244,8 +244,8 @@ export default function MrpConverterCalculator() {
                 title: t('mrp-converter.export.results'),
                 data: [
                   { label: `${fmt(parseFloat(amount) || 0)} ${direction === 'toKzt' ? unitName : '₸'}`, value: `${fmt(result)} ${direction === 'toKzt' ? '₸' : unitName}` },
-                  { label: t('mrp-converter.unit_mrp'), value: `${fmt(MRP)} ₸` },
-                  { label: t('mrp-converter.unit_mzp'), value: `${fmt(MZP)} ₸` },
+                  { label: t('mrp-converter.unit_mrp'), value: `${fmt(MRP)}\u00A0₸` },
+                  { label: t('mrp-converter.unit_mzp'), value: `${fmt(MZP)}\u00A0₸` },
                 ],
               }],
               footer: t('mrp-converter.export.footer'),

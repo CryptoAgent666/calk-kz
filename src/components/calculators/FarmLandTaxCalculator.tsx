@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { Wheat, Info, AlertTriangle, Sprout, Tractor, Scale } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
@@ -128,7 +129,7 @@ export default function FarmLandTaxCalculator() {
   }, [landArea, bonityScore, zone, payer, unused]);
 
   const formatTenge = (num: number) =>
-    num.toLocaleString('ru-KZ', { maximumFractionDigits: 2 }) + ' ₸';
+    num.toLocaleString('ru-KZ', { maximumFractionDigits: 2 }) + '\u00A0₸';
 
   const zoneName = t(`farm-land-tax.zones.${zone}.name`);
   const scoreLabel = results.isOver100
@@ -137,10 +138,9 @@ export default function FarmLandTaxCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="farm-land-tax" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-lime-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-lime-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Wheat className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -150,21 +150,23 @@ export default function FarmLandTaxCalculator() {
         </div>
       </div>
 
+      <QuickAnswer calculatorId="farm-land-tax" />
+
       {/* Important Info */}
-      <div className="mb-8 bg-green-50 border border-green-200 rounded-xl p-6">
+      <TopNote className="mb-8 bg-green-50 border border-green-200 rounded-xl p-6">
         <div className="flex items-start space-x-3">
           <Info className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-lg font-semibold text-green-900 mb-2">
+            <h2 className="text-lg font-semibold text-green-900 mb-2">
               {t('farm-land-tax.infoBox.title')}
-            </h3>
+            </h2>
             <div className="text-green-800 space-y-2">
               <p>{t('farm-land-tax.infoBox.description1')}</p>
               <p>{t('farm-land-tax.infoBox.description2')}</p>
             </div>
           </div>
         </div>
-      </div>
+      </TopNote>
 
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Input Section */}
@@ -384,7 +386,7 @@ export default function FarmLandTaxCalculator() {
         <h2 className="text-xl font-semibold text-gray-900 mb-2">{t('farm-land-tax.ratesTable.title')}</h2>
         <p className="text-sm text-gray-600 mb-6">{t('farm-land-tax.ratesTable.subtitle')}</p>
 
-        <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <div className="table-scroll -mx-4 sm:mx-0">
           <table className="w-full min-w-[380px]">
             <thead>
               <tr className="border-b border-gray-200">

@@ -88,7 +88,7 @@ export default function CashFlowGapCalculator() {
     [monthlyRevenue, monthlyExpenses, dso, dpo, dio]
   );
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const tips: string[] = [];
   const dsoNum = parseFloat(dso) || 0;
@@ -135,11 +135,10 @@ calk.kz`;
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="cash-flow-gap" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Wallet className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -148,6 +147,8 @@ calk.kz`;
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="cash-flow-gap" />
 
       {/* Warning banner */}
       <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
@@ -169,12 +170,12 @@ calk.kz`;
           <div className="space-y-6">
             {/* Monthly revenue */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="cash-flow-gap-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 <Building2 className="w-4 h-4 inline mr-1" />
                 {t('cash-flow-gap.monthlyRevenue')}
               </label>
               <div className="relative">
-                <input
+                <input id="cash-flow-gap-f1"
                   type="number"
                   value={monthlyRevenue}
                   onChange={(e) => setMonthlyRevenue(e.target.value)}
@@ -190,11 +191,11 @@ calk.kz`;
 
             {/* Monthly expenses */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="cash-flow-gap-f2" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('cash-flow-gap.monthlyExpenses')}
               </label>
               <div className="relative">
-                <input
+                <input id="cash-flow-gap-f2"
                   type="number"
                   value={monthlyExpenses}
                   onChange={(e) => setMonthlyExpenses(e.target.value)}
@@ -214,7 +215,7 @@ calk.kz`;
                 <Clock className="w-4 h-4 inline mr-1" />
                 {t('cash-flow-gap.dso')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('cash-flow-gap.dso')}
                 value={parseFloat(dso) || 0}
                 onChange={(v) => setDso(String(v))}
                 min={0}
@@ -232,7 +233,7 @@ calk.kz`;
                 <Clock className="w-4 h-4 inline mr-1" />
                 {t('cash-flow-gap.dpo')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('cash-flow-gap.dpo')}
                 value={parseFloat(dpo) || 0}
                 onChange={(v) => setDpo(String(v))}
                 min={0}
@@ -250,7 +251,7 @@ calk.kz`;
                 <Clock className="w-4 h-4 inline mr-1" />
                 {t('cash-flow-gap.dio')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('cash-flow-gap.dio')}
                 value={parseFloat(dio) || 0}
                 onChange={(v) => setDio(String(v))}
                 min={0}
@@ -321,7 +322,7 @@ calk.kz`;
             <div className="bg-blue-50 rounded-lg p-4 flex justify-between items-center">
               <div>
                 <div className="text-sm text-blue-600">{t('cash-flow-gap.recommended')}</div>
-                <div className="text-xs text-blue-500">{t('cash-flow-gap.recommendedDesc')}</div>
+                <div className="text-xs text-blue-600">{t('cash-flow-gap.recommendedDesc')}</div>
               </div>
               <span className="text-xl font-bold text-blue-700">
                 {formatCurrency(results.recommended)}

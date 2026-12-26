@@ -144,7 +144,7 @@ export default function Layout({
             {/* Mobile menu button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors flex-shrink-0"
+              className="lg:hidden p-3 -mr-3 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors flex-shrink-0"
              aria-label={isMobileMenuOpen ? t('common:navigation.close') : t('common:navigation.open')}
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -152,7 +152,7 @@ export default function Layout({
           </div>
 
           {/* Search Bar - Mobile (under header) */}
-          <div className="md:hidden px-4 pb-4">
+          <div className="md:hidden pb-4">
             <SearchBar
               searchTerm={searchTerm}
               onSearchChange={onSearchChange}
@@ -161,8 +161,8 @@ export default function Layout({
         </div>
 
         {/* Mobile Menu Overlay */}
-        <div className={`lg:hidden fixed inset-0 z-50 transition-opacity duration-300 ${
-          isMobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        <div className={`lg:hidden fixed inset-0 z-50 transition-all duration-300 ${
+          isMobileMenuOpen ? 'visible opacity-100 pointer-events-auto' : 'invisible opacity-0 pointer-events-none'
         }`}>
           {/* Background Overlay */}
           <div 
@@ -189,7 +189,7 @@ export default function Layout({
                 </div>
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+                  className="p-3 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
                  aria-label={t('common:navigation.close')}
                 >
                   <X className="w-5 h-5" />
@@ -201,7 +201,7 @@ export default function Layout({
                 <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">
                   Язык / Тіл
                 </h3>
-                <LanguageSwitcher />
+                <LanguageSwitcher full />
               </div>
 
               {/* Search in Mobile Menu */}
@@ -246,8 +246,8 @@ export default function Layout({
                     }`}
                   >
                     <Home className="w-5 h-5" />
-                    <span className="font-medium">{t('common:navigation.homePage')}</span>
-                    <ChevronRight className="w-4 h-4 ml-auto" />
+                    <span className="flex-1 text-left font-medium">{t('common:navigation.homePage')}</span>
+                    <ChevronRight className="w-4 h-4 flex-shrink-0 text-gray-400" />
                   </LocalizedLink>
 
                   <LocalizedLink
@@ -256,8 +256,8 @@ export default function Layout({
                     className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-colors"
                   >
                     <History className="w-5 h-5" />
-                    <span className="font-medium">{t('common:history.title')}</span>
-                    <ChevronRight className="w-4 h-4 ml-auto" />
+                    <span className="flex-1 text-left font-medium">{t('common:history.title')}</span>
+                    <ChevronRight className="w-4 h-4 flex-shrink-0 text-gray-400" />
                   </LocalizedLink>
 
                   <LocalizedLink
@@ -266,8 +266,8 @@ export default function Layout({
                     className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-colors"
                   >
                     <Star className="w-5 h-5" />
-                    <span className="font-medium">{t('common:favorites.title')}</span>
-                    <ChevronRight className="w-4 h-4 ml-auto" />
+                    <span className="flex-1 text-left font-medium">{t('common:favorites.title')}</span>
+                    <ChevronRight className="w-4 h-4 flex-shrink-0 text-gray-400" />
                   </LocalizedLink>
 
                   {mounted && remindersAvailable() && (
@@ -277,8 +277,8 @@ export default function Layout({
                       className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-colors"
                     >
                       <Bell className="w-5 h-5" />
-                      <span className="font-medium">{t('common:reminders.title')}</span>
-                      <ChevronRight className="w-4 h-4 ml-auto" />
+                      <span className="flex-1 text-left font-medium">{t('common:reminders.title')}</span>
+                      <ChevronRight className="w-4 h-4 flex-shrink-0 text-gray-400" />
                     </LocalizedLink>
                   )}
                 </div>
@@ -329,8 +329,8 @@ export default function Layout({
                         className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-colors"
                       >
                         <Info className="w-5 h-5 text-blue-600" />
-                        <span className="font-medium">{t('common:navigation.about')}</span>
-                        <ChevronRight className="w-4 h-4 ml-auto" />
+                        <span className="flex-1 text-left font-medium">{t('common:navigation.about')}</span>
+                        <ChevronRight className="w-4 h-4 flex-shrink-0 text-gray-400" />
                       </LocalizedLink>
 
                       <LocalizedLink
@@ -339,8 +339,8 @@ export default function Layout({
                         className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-colors"
                       >
                         <Phone className="w-5 h-5 text-green-600" />
-                        <span className="font-medium">{t('common:navigation.contact')}</span>
-                        <ChevronRight className="w-4 h-4 ml-auto" />
+                        <span className="flex-1 text-left font-medium">{t('common:navigation.contact')}</span>
+                        <ChevronRight className="w-4 h-4 flex-shrink-0 text-gray-400" />
                       </LocalizedLink>
 
                       <LocalizedLink
@@ -349,8 +349,8 @@ export default function Layout({
                         className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-colors"
                       >
                         <Shield className="w-5 h-5 text-purple-600" />
-                        <span className="font-medium">{t('common:navigation.privacy')}</span>
-                        <ChevronRight className="w-4 h-4 ml-auto" />
+                        <span className="flex-1 text-left font-medium">{t('common:navigation.privacy')}</span>
+                        <ChevronRight className="w-4 h-4 flex-shrink-0 text-gray-400" />
                       </LocalizedLink>
 
                       <LocalizedLink
@@ -359,8 +359,8 @@ export default function Layout({
                         className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-colors"
                       >
                         <FileText className="w-5 h-5 text-indigo-600" />
-                        <span className="font-medium">{t('common:navigation.userAgreement')}</span>
-                        <ChevronRight className="w-4 h-4 ml-auto" />
+                        <span className="flex-1 text-left font-medium">{t('common:navigation.userAgreement')}</span>
+                        <ChevronRight className="w-4 h-4 flex-shrink-0 text-gray-400" />
                       </LocalizedLink>
                     </div>
                   </div>
@@ -373,7 +373,7 @@ export default function Layout({
                   <p className="text-xs text-gray-500">
                     {t('common:footer.copyright', { year: __BUILD_DATE__.slice(0, 4) })}
                   </p>
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-gray-500 mt-1">
                     {t('common:footer.description')}
                   </p>
                 </div>

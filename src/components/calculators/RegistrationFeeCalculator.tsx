@@ -144,7 +144,7 @@ export default function RegistrationFeeCalculator() {
   };
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   // Синхронный расчёт (не useState+useEffect): пререндер сохраняет страницу с
@@ -165,10 +165,9 @@ export default function RegistrationFeeCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="registration-fee" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <FileCheck className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -177,6 +176,8 @@ export default function RegistrationFeeCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="registration-fee" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Input Section */}
@@ -412,10 +413,10 @@ export default function RegistrationFeeCalculator() {
                 {
                   title: t('registration-fee.export.results'),
                   data: [
-                    { label: t('registration-fee.chart.registrationFee'), value: `${results.registrationFee.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('registration-fee.chart.certificate'), value: `${results.certificateFee.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('registration-fee.chart.plates'), value: `${results.platesFee.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('registration-fee.export.total'), value: `${results.totalFee.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('registration-fee.chart.registrationFee'), value: `${results.registrationFee.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('registration-fee.chart.certificate'), value: `${results.certificateFee.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('registration-fee.chart.plates'), value: `${results.platesFee.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('registration-fee.export.total'), value: `${results.totalFee.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

@@ -179,10 +179,9 @@ export default function AgeCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="age" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Cake className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -191,6 +190,8 @@ export default function AgeCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="age" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Input */}

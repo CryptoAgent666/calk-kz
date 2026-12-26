@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Shield, Calculator, Users, DollarSign, TrendingUp, Info, AlertTriangle, Clock, Target, Heart, CheckCircle, XCircle, BarChart3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { ExpertBlock } from '../ui/ExpertBlock';
@@ -273,7 +274,7 @@ export default function PensionAnnuityCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const selectedCompany = insuranceCompanies.find(c => c.id === insuranceCompany);
@@ -282,7 +283,7 @@ export default function PensionAnnuityCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Shield className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -293,13 +294,13 @@ export default function PensionAnnuityCalculator() {
       </div>
 
       {/* Important Warning */}
-      <div className="mb-8 bg-amber-50 border border-amber-200 rounded-xl p-6">
+      <TopNote className="mb-8 bg-amber-50 border border-amber-200 rounded-xl p-6">
         <div className="flex items-start space-x-3">
           <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-lg font-semibold text-amber-900 mb-2">
+            <h2 className="text-lg font-semibold text-amber-900 mb-2">
               {t('pension-annuity.warning.title')}
-            </h3>
+            </h2>
             <div className="text-amber-800 space-y-2">
               <p>
                 {t('pension-annuity.warning.paragraph1')}
@@ -310,7 +311,7 @@ export default function PensionAnnuityCalculator() {
             </div>
           </div>
         </div>
-      </div>
+      </TopNote>
 
       <QuickAnswer calculatorId="pension-annuity" />
       <div className="grid lg:grid-cols-2 gap-8">
@@ -389,7 +390,7 @@ export default function PensionAnnuityCalculator() {
                 min={1000000}
                 max={50000000}
                 step={500000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#3b82f6"
               />
               <div className="relative mt-3">
@@ -779,7 +780,7 @@ export default function PensionAnnuityCalculator() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <Users className="w-8 h-8 text-blue-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('pension-annuity.longevityContext.men.title')}</h3>
@@ -791,7 +792,7 @@ export default function PensionAnnuityCalculator() {
           </div>
 
           <div className="text-center p-6 bg-pink-50 rounded-lg">
-            <div className="w-16 h-16 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <Heart className="w-8 h-8 text-pink-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('pension-annuity.longevityContext.women.title')}</h3>
@@ -803,7 +804,7 @@ export default function PensionAnnuityCalculator() {
           </div>
 
           <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <TrendingUp className="w-8 h-8 text-green-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('pension-annuity.longevityContext.trends.title')}</h3>
@@ -902,15 +903,15 @@ export default function PensionAnnuityCalculator() {
                   title: t('common:exportDoc.parameters'),
                   data: [
                     { label: t('common:exportDoc.age'), value: `${age} ${pluralize(i18n.language, Number(age) || 0, 'год', 'года', 'лет')}` },
-                    { label: t('pension-annuity.exportDoc.accumulations'), value: `${parseFloat(currentAccumulations || '0').toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('pension-annuity.exportDoc.accumulations'), value: `${parseFloat(currentAccumulations || '0').toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                     { label: t('pension-annuity.exportDoc.insurer'), value: selectedCompany?.name ?? '' },
                   ]
                 },
                 {
                   title: t('common:exportDoc.results'),
                   data: [
-                    { label: t('pension-annuity.exportDoc.monthly'), value: `${results.monthlyAnnuityPayment.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('pension-annuity.exportDoc.yearly'), value: `${(results.monthlyAnnuityPayment * 12).toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('pension-annuity.exportDoc.monthly'), value: `${results.monthlyAnnuityPayment.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('pension-annuity.exportDoc.yearly'), value: `${(results.monthlyAnnuityPayment * 12).toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

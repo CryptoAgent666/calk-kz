@@ -95,7 +95,7 @@ export default function FancyPlatesCalculator() {
       ? t('fancy-plates.hint.company')
       : t(`fancy-plates.hint.${parsed.status}`);
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const generateExportData = () => {
     if (!results || !selected) return null;
@@ -118,11 +118,10 @@ export default function FancyPlatesCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="fancy-plates" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-yellow-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-yellow-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Star className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -131,6 +130,8 @@ export default function FancyPlatesCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="fancy-plates" />
 
       {/* Two-column */}
       <div className="grid lg:grid-cols-2 gap-8">
@@ -232,7 +233,7 @@ export default function FancyPlatesCalculator() {
               <div className="bg-amber-50 rounded-lg p-4 flex justify-between items-center">
                 <div>
                   <div className="text-sm text-amber-600">{t('fancy-plates.feeInMRP')}</div>
-                  <div className="text-xs text-amber-500">{`1 ${mrpUnit} = `}{formatCurrency(MRP)}</div>
+                  <div className="text-xs text-amber-600">{`1 ${mrpUnit} = `}{formatCurrency(MRP)}</div>
                 </div>
                 <span className="text-2xl font-bold text-amber-700">{results.mrp.toLocaleString(NUMBER_LOCALE)} {mrpUnit}</span>
               </div>
@@ -283,7 +284,7 @@ export default function FancyPlatesCalculator() {
       {/* Full table */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('fancy-plates.referenceTable')}</h3>
-        <div className="overflow-x-auto">
+        <div className="table-scroll">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200">

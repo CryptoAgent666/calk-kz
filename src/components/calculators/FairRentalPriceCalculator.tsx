@@ -101,7 +101,7 @@ export default function FairRentalPriceCalculator() {
     return { monthly, pricePerM2, low, high, yearly, dailyMin, dailyMax, paybackYears, yieldPercent };
   }, [city, location, area, rooms, furniture, appliances, floor, condition, parking, transport, apartmentPrice]);
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   // Оценка рынка: сравнение с базовой средней ставкой района
   const marketBase = city[location] * (parseFloat(area) || 0);
@@ -137,11 +137,10 @@ export default function FairRentalPriceCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="fair-rental-price" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-teal-500 to-cyan-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-teal-500 to-cyan-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Home className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -150,6 +149,8 @@ export default function FairRentalPriceCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="fair-rental-price" />
 
       {/* Warning */}
       <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
@@ -164,8 +165,8 @@ export default function FairRentalPriceCalculator() {
         </h2>
         <div className="grid md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.city')}</label>
-            <select
+            <label htmlFor="fair-rental-price-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.city')}</label>
+            <select id="fair-rental-price-f1"
               value={cityId}
               onChange={(e) => setCityId(e.target.value)}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
@@ -176,8 +177,8 @@ export default function FairRentalPriceCalculator() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.location')}</label>
-            <select
+            <label htmlFor="fair-rental-price-f2" className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.location')}</label>
+            <select id="fair-rental-price-f2"
               value={location}
               onChange={(e) => setLocation(e.target.value as Location)}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
@@ -188,8 +189,8 @@ export default function FairRentalPriceCalculator() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.area')} (м²)</label>
-            <input
+            <label htmlFor="fair-rental-price-f3" className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.area')} (м²)</label>
+            <input id="fair-rental-price-f3"
               type="number"
               value={area}
               onChange={(e) => setArea(e.target.value)}
@@ -199,8 +200,8 @@ export default function FairRentalPriceCalculator() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.rooms')}</label>
-            <select
+            <label htmlFor="fair-rental-price-f4" className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.rooms')}</label>
+            <select id="fair-rental-price-f4"
               value={rooms}
               onChange={(e) => setRooms(e.target.value as Rooms)}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
@@ -213,8 +214,8 @@ export default function FairRentalPriceCalculator() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.furniture')}</label>
-            <select
+            <label htmlFor="fair-rental-price-f5" className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.furniture')}</label>
+            <select id="fair-rental-price-f5"
               value={furniture}
               onChange={(e) => setFurniture(e.target.value as Furniture)}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
@@ -226,8 +227,8 @@ export default function FairRentalPriceCalculator() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.appliances')}</label>
-            <select
+            <label htmlFor="fair-rental-price-f6" className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.appliances')}</label>
+            <select id="fair-rental-price-f6"
               value={appliances}
               onChange={(e) => setAppliances(e.target.value as Appliances)}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
@@ -238,8 +239,8 @@ export default function FairRentalPriceCalculator() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.floor')}</label>
-            <select
+            <label htmlFor="fair-rental-price-f7" className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.floor')}</label>
+            <select id="fair-rental-price-f7"
               value={floor}
               onChange={(e) => setFloor(e.target.value as FloorLevel)}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
@@ -251,8 +252,8 @@ export default function FairRentalPriceCalculator() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.condition')}</label>
-            <select
+            <label htmlFor="fair-rental-price-f8" className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.condition')}</label>
+            <select id="fair-rental-price-f8"
               value={condition}
               onChange={(e) => setCondition(e.target.value as Condition)}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
@@ -265,8 +266,8 @@ export default function FairRentalPriceCalculator() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.parking')}</label>
-            <select
+            <label htmlFor="fair-rental-price-f9" className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.parking')}</label>
+            <select id="fair-rental-price-f9"
               value={parking}
               onChange={(e) => setParking(e.target.value as Parking)}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
@@ -277,8 +278,8 @@ export default function FairRentalPriceCalculator() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.transport')}</label>
-            <select
+            <label htmlFor="fair-rental-price-f10" className="block text-sm font-medium text-gray-700 mb-2">{t('fair-rental-price.transport')}</label>
+            <select id="fair-rental-price-f10"
               value={transport}
               onChange={(e) => setTransport(e.target.value as Transport)}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
@@ -289,10 +290,10 @@ export default function FairRentalPriceCalculator() {
             </select>
           </div>
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              {t('fair-rental-price.apartmentPrice')} <span className="text-gray-400">({t('fair-rental-price.optional')})</span>
+            <label htmlFor="fair-rental-price-f11" className="block text-sm font-medium text-gray-700 mb-2">
+              {t('fair-rental-price.apartmentPrice')} <span className="text-gray-500">({t('fair-rental-price.optional')})</span>
             </label>
-            <input
+            <input id="fair-rental-price-f11"
               type="text"
               value={apartmentPrice}
               onChange={(e) => setApartmentPrice(e.target.value.replace(/[^\d\s]/g, ''))}

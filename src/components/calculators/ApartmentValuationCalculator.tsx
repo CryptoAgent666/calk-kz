@@ -148,7 +148,6 @@ export default function ApartmentValuationCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="apartment-valuation" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
           <div className="w-10 h-10 flex-shrink-0 bg-gradient-to-r from-rose-500 to-pink-600 rounded-lg flex items-center justify-center">
@@ -160,6 +159,8 @@ export default function ApartmentValuationCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="apartment-valuation" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">

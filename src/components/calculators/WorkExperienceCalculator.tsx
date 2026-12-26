@@ -106,7 +106,7 @@ export default function WorkExperienceCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-slate-500 to-gray-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-slate-500 to-gray-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Briefcase className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -128,7 +128,7 @@ export default function WorkExperienceCalculator() {
                   <div className="mb-2 flex items-center justify-between">
                     <span className="text-sm font-semibold text-gray-700">{t('work-experience.period')} {i + 1}</span>
                     <div className="flex items-center gap-2">
-                      {r && <span className="text-xs text-gray-400">{t('work-experience.totalFmt', { y: r.y, m: r.m, d: r.d })}</span>}
+                      {r && <span className="text-xs text-gray-500">{t('work-experience.totalFmt', { y: r.y, m: r.m, d: r.d })}</span>}
                       {periods.length > 1 && (
                         <button onClick={() => del(i)} aria-label={t('work-experience.remove')} className="p-1 text-gray-400 hover:text-red-600">
                           <Trash2 className="h-4 w-4" />
@@ -139,12 +139,12 @@ export default function WorkExperienceCalculator() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs text-gray-500 mb-1">{t('work-experience.fromLabel')}</label>
-                      <input type="date" value={p.from} onChange={(e) => upd(i, 'from', e.target.value)}
+                      <input aria-label={t('work-experience.fromLabel')} type="date" value={p.from} onChange={(e) => upd(i, 'from', e.target.value)}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent" />
                     </div>
                     <div>
                       <label className="block text-xs text-gray-500 mb-1">{t('work-experience.toLabel')}</label>
-                      <input type="date" value={p.to} onChange={(e) => upd(i, 'to', e.target.value)}
+                      <input aria-label={t('work-experience.toLabel')} type="date" value={p.to} onChange={(e) => upd(i, 'to', e.target.value)}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent" />
                     </div>
                   </div>

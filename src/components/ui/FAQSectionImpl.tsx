@@ -1,3 +1,4 @@
+import { glueNumbers } from '../../utils/glueNumbers';
 import React, { useState } from 'react';
 import { ChevronDown, HelpCircle, ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -47,7 +48,9 @@ export function FAQSection({
               className="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm"
             >
               <button
+                type="button"
                 onClick={() => toggleItem(index)}
+                aria-expanded={openIndex === index}
                 className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 transition-colors"
               >
                 <span className="font-medium text-gray-800 pr-4">{item.question}</span>
@@ -57,12 +60,16 @@ export function FAQSection({
                 />
               </button>
 
+              {/* Высота — по содержимому (0fr → 1fr). Было max-h-96: на телефоне ответы
+                  длиннее ~500 знаков обрезались, у 53 страниц (12.2026). */}
               <div
-                className={`overflow-hidden transition-all duration-300 ease-in-out
-                  ${openIndex === index ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}
+                className={`grid transition-all duration-300 ease-in-out
+                  ${openIndex === index ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
               >
-                <div className="p-4 pt-0 text-gray-600 leading-relaxed border-t border-gray-100">
-                  {item.answer}
+                <div className="min-h-0 overflow-hidden">
+                  <div className="px-4 py-3 text-gray-600 leading-relaxed border-t border-gray-100">
+                    {typeof item.answer === 'string' ? glueNumbers(item.answer) : item.answer}
+                  </div>
                 </div>
               </div>
             </div>
@@ -126,14 +133,17 @@ export function MethodologySection({
   return (
     <div className="mt-6 print:hidden">
       <button
+        type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium transition-colors"
+        aria-expanded={isExpanded}
+        className="flex min-h-[44px] items-center gap-2 text-left text-blue-600 hover:text-blue-800 font-medium transition-colors"
       >
         <span>{displayTitle}</span>
         <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
       </button>
 
-      <div className={`overflow-hidden transition-all duration-500 ${isExpanded ? 'max-h-[1000px] opacity-100 mt-4' : 'max-h-0 opacity-0'}`}>
+      <div className={`grid transition-all duration-500 ${isExpanded ? 'grid-rows-[1fr] opacity-100 mt-2' : 'grid-rows-[0fr] opacity-0'}`}>
+        <div className="min-h-0 overflow-hidden">
         <div className="bg-gray-50 rounded-xl p-5 border border-gray-200">
           <div className="space-y-4">
             {resolvedSteps.map((step) => (
@@ -153,6 +163,7 @@ export function MethodologySection({
               </div>
             ))}
           </div>
+        </div>
         </div>
       </div>
     </div>

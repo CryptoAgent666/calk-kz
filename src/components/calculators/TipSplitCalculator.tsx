@@ -41,7 +41,7 @@ export default function TipSplitCalculator() {
     [bill, tipPercent, people, serviceIncluded]
   );
 
-  const fmt = (n: number) => n.toLocaleString('ru-KZ') + ' ₸';
+  const fmt = (n: number) => n.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const generateExportData = () => {
     const b = parseFloat(bill) || 0;
@@ -61,7 +61,7 @@ ${t('tip-split.results')}:
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <HandHeart className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -77,16 +77,16 @@ ${t('tip-split.results')}:
           <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('tip-split.parameters')}</h2>
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('tip-split.billLabel')}</label>
+              <label htmlFor="tip-split-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('tip-split.billLabel')}</label>
               <RangeSlider
                 ariaLabel={t('tip-split.billLabel')}
                 value={parseFloat(bill) || 0}
                 onChange={(v) => setBill(String(v))}
                 min={1000} max={200000} step={500}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#ec4899"
               />
-              <input
+              <input id="tip-split-f1"
                 type="number" value={bill} onChange={(e) => setBill(e.target.value)}
                 className="w-full mt-3 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-colors"
               />
@@ -123,7 +123,7 @@ ${t('tip-split.results')}:
             </label>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('tip-split.peopleLabel')}</label>
+              <label htmlFor="tip-split-f2" className="block text-sm font-medium text-gray-700 mb-2">{t('tip-split.peopleLabel')}</label>
               <RangeSlider
                 ariaLabel={t('tip-split.peopleLabel')}
                 value={parseInt(people) || 1}
@@ -132,7 +132,7 @@ ${t('tip-split.results')}:
                 formatValue={(v) => `${v}`}
                 color="#ec4899"
               />
-              <input
+              <input id="tip-split-f2"
                 type="number" min="1" value={people} onChange={(e) => setPeople(e.target.value)}
                 className="w-full mt-3 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-colors"
               />

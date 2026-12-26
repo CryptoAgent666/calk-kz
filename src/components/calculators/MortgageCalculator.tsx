@@ -313,7 +313,7 @@ export default function MortgageCalculator() {
   };
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const formatPercent = (num: number) => {
@@ -381,7 +381,7 @@ export default function MortgageCalculator() {
     <div className="max-w-7xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-blue-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-blue-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Home className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -398,26 +398,33 @@ export default function MortgageCalculator() {
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
             <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('mortgage.programSelection')}</h2>
 
-            <div className="space-y-4">
+            <div className="space-y-2 sm:space-y-4">
               {mortgagePrograms.map((program) => (
                 <div
                   key={program.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={selectedProgram === program.id}
                   onClick={() => setSelectedProgram(program.id)}
-                  className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedProgram(program.id); }
+                  }}
+                  className={`p-3 sm:p-4 rounded-lg border-2 cursor-pointer transition-all ${
                     selectedProgram === program.id
                       ? 'border-blue-500 bg-blue-50'
                       : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
                   }`}
                 >
-                  <div className="flex justify-between items-start mb-2">
+                  <div className="flex justify-between items-start gap-3 sm:mb-2">
                     <h3 className="font-semibold text-gray-900">{t(program.nameKey)}</h3>
                     <div className="text-right">
                       <div className="text-lg font-bold text-green-600">{formatPercent(program.nominalRate)}</div>
                       <div className="text-xs text-gray-500">{t('mortgage.nominalRate')}</div>
                     </div>
                   </div>
-                  <p className="text-gray-600 text-sm mb-2">{t(program.descriptionKey)}</p>
-                  <div className="flex flex-wrap gap-4 text-xs text-gray-500">
+                  {/* На телефоне условия раскрыты только у выбранной программы: полный список занимал полтора экрана до полей. */}
+                  <p className={`text-gray-600 text-sm mb-2 ${selectedProgram === program.id ? '' : 'max-sm:hidden'}`}>{t(program.descriptionKey)}</p>
+                  <div className={`flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 ${selectedProgram === program.id ? '' : 'max-sm:hidden'}`}>
                     {/* Целые фразы с плейсхолдерами: склейка по русскому порядку слов давала в kk «Мерзімі дейін 25 жыл». */}
                     <span>• {t('mortgage.cardDownPayment', { p: program.minDownPaymentPercent })}</span>
                     <span>• {t('mortgage.cardTerm', { n: program.maxTermYears })}</span>
@@ -426,7 +433,7 @@ export default function MortgageCalculator() {
                       : <span>• {t('mortgage.cardLoanUpTo', { sum: formatNumber(program.maxLoanAmount.almaty) })}</span>}
                   </div>
                   {program.restrictionsKey && (
-                    <div className="mt-2 text-xs text-amber-600 bg-amber-50 p-2 rounded">
+                    <div className={`mt-2 text-xs text-amber-600 bg-amber-50 p-2 rounded ${selectedProgram === program.id ? '' : 'max-sm:hidden'}`}>
                       {t(program.restrictionsKey)}
                     </div>
                   )}
@@ -608,9 +615,9 @@ export default function MortgageCalculator() {
 
           {selectedProgram && results.isEligible && (
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-6">
                 <h2 className="text-xl font-semibold text-gray-900">{t('mortgage.calculationResults')}</h2>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
                   <button
                     onClick={() => setShowCharts(!showCharts)}
                     className={`p-2 rounded-lg transition-colors ${showCharts ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
@@ -713,7 +720,7 @@ export default function MortgageCalculator() {
         <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('mortgage.programsComparison')}</h2>
 
-          <div className="overflow-x-auto -mx-4 sm:mx-0">
+          <div className="table-scroll -mx-4 sm:mx-0">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-200">
@@ -828,7 +835,7 @@ export default function MortgageCalculator() {
         <div className="space-y-6">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             <div className="text-center p-4 bg-blue-50 rounded-lg">
-              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3 flex-shrink-0">
                 <span className="text-blue-600 font-bold">1</span>
               </div>
               <h3 className="font-semibold text-gray-900 mb-2">{t('mortgage.step1_title')}</h3>
@@ -838,7 +845,7 @@ export default function MortgageCalculator() {
             </div>
 
             <div className="text-center p-4 bg-green-50 rounded-lg">
-              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3 flex-shrink-0">
                 <span className="text-green-600 font-bold">2</span>
               </div>
               <h3 className="font-semibold text-gray-900 mb-2">{t('mortgage.step2_title')}</h3>
@@ -848,7 +855,7 @@ export default function MortgageCalculator() {
             </div>
 
             <div className="text-center p-4 bg-teal-50 rounded-lg">
-              <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-3">
+              <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-3 flex-shrink-0">
                 <span className="text-teal-600 font-bold">3</span>
               </div>
               <h3 className="font-semibold text-gray-900 mb-2">{t('mortgage.step3_title')}</h3>
@@ -858,7 +865,7 @@ export default function MortgageCalculator() {
             </div>
 
             <div className="text-center p-4 bg-orange-50 rounded-lg">
-              <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
+              <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3 flex-shrink-0">
                 <span className="text-orange-600 font-bold">4</span>
               </div>
               <h3 className="font-semibold text-gray-900 mb-2">{t('mortgage.step4_title')}</h3>
@@ -1024,7 +1031,7 @@ export default function MortgageCalculator() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <Building className="w-8 h-8 text-blue-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('mortgage.primaryMarket')}</h3>
@@ -1036,7 +1043,7 @@ export default function MortgageCalculator() {
           </div>
 
           <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <Home className="w-8 h-8 text-green-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('mortgage.secondaryMarket')}</h3>
@@ -1048,7 +1055,7 @@ export default function MortgageCalculator() {
           </div>
 
           <div className="text-center p-6 bg-teal-50 rounded-lg">
-            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <TrendingUp className="w-8 h-8 text-teal-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('mortgage.investmentAttractiveness')}</h3>

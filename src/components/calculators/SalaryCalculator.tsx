@@ -115,7 +115,7 @@ export default function SalaryCalculator() {
   };
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
   const fmtCell = (num: number) => num.toLocaleString('ru-KZ');
   const employeeLabel = (row: SalaryRow, idx: number) => row.name.trim() || t('salary.multi.exportEmployee', { n: idx + 1 });
@@ -186,15 +186,15 @@ ${totalsText}`;
       }
     : {
         title: t('salary.export.title'),
-        subtitle: `${results.netSalary.toLocaleString(NUMBER_LOCALE)} ₸ ${t('salary.export.netSalaryLabel')}`,
+        subtitle: `${results.netSalary.toLocaleString(NUMBER_LOCALE)}\u00A0₸ ${t('salary.export.netSalaryLabel')}`,
         sections: [
           {
             title: t('salary.export.results'),
             data: [
-              { label: t('salary.accrued'), value: `${parseFloat(grossSalary || '0').toLocaleString(NUMBER_LOCALE)} ₸` },
-              { label: t('salary.incomeTax'), value: `${results.incomeTax.toLocaleString(NUMBER_LOCALE)} ₸` },
-              { label: t('salary.opv'), value: `${results.opv.toLocaleString(NUMBER_LOCALE)} ₸` },
-              { label: t('salary.netSalary'), value: `${results.netSalary.toLocaleString(NUMBER_LOCALE)} ₸` },
+              { label: t('salary.accrued'), value: `${parseFloat(grossSalary || '0').toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+              { label: t('salary.incomeTax'), value: `${results.incomeTax.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+              { label: t('salary.opv'), value: `${results.opv.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+              { label: t('salary.netSalary'), value: `${results.netSalary.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
             ]
           }
         ],
@@ -207,7 +207,7 @@ ${totalsText}`;
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Wallet className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -256,7 +256,7 @@ ${totalsText}`;
                 min={100000}
                 max={3000000}
                 step={50000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#3b82f6"
               />
               <input
@@ -564,7 +564,7 @@ ${totalsText}`;
           </label>
         </div>
 
-        <div className="overflow-x-auto -mx-6 px-6">
+        <div className="table-scroll -mx-6 px-6">
           <table className="min-w-full text-sm" id="salaryMultiTable">
             <thead>
               <tr className="text-xs text-gray-500 border-b border-gray-200">

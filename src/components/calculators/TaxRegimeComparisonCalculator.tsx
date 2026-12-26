@@ -128,7 +128,7 @@ export default function TaxRegimeComparisonCalculator() {
     return available.reduce((best, curr) => (curr.total < best.total ? curr : best));
   }, [results]);
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const chartData = useMemo(() => {
     return results.filter((r) => r.regimeKey !== 'retail').map((r) => ({
@@ -165,11 +165,10 @@ export default function TaxRegimeComparisonCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="tax-regime-comparison" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Briefcase className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -178,6 +177,8 @@ export default function TaxRegimeComparisonCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="tax-regime-comparison" />
 
       {/* Warning */}
       <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
@@ -196,7 +197,7 @@ export default function TaxRegimeComparisonCalculator() {
           <div className="space-y-6">
             {/* Monthly revenue */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="tax-regime-comparison-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('tax-regime.monthlyRevenue')}
               </label>
               <RangeSlider
@@ -210,7 +211,7 @@ export default function TaxRegimeComparisonCalculator() {
                 color="#6366f1"
               />
               <div className="relative mt-3">
-                <input
+                <input id="tax-regime-comparison-f1"
                   type="number"
                   value={monthlyRevenue}
                   onChange={(e) => setMonthlyRevenue(e.target.value)}
@@ -224,7 +225,7 @@ export default function TaxRegimeComparisonCalculator() {
 
             {/* Monthly expenses */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="tax-regime-comparison-f2" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('tax-regime.monthlyExpenses')}
               </label>
               <RangeSlider
@@ -238,7 +239,7 @@ export default function TaxRegimeComparisonCalculator() {
                 color="#6366f1"
               />
               <div className="relative mt-3">
-                <input
+                <input id="tax-regime-comparison-f2"
                   type="number"
                   value={monthlyExpenses}
                   onChange={(e) => setMonthlyExpenses(e.target.value)}
@@ -331,7 +332,7 @@ export default function TaxRegimeComparisonCalculator() {
                       ? 'border-green-300 bg-green-50/50'
                       : r.available
                       ? 'border-gray-100 bg-gray-50'
-                      : 'border-gray-100 bg-gray-50 opacity-60'
+                      : 'border-dashed border-gray-300 bg-white'
                   }`}
                 >
                   <div className="flex justify-between items-start mb-2">

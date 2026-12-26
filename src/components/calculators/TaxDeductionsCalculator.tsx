@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { Receipt, Info, AlertTriangle, TrendingUp, FileText, CheckCircle, ShieldCheck, XCircle } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
@@ -94,7 +95,7 @@ export default function TaxDeductionsCalculator() {
     [monthlyIncome, socialCategory, applyBaseDeduction]
   );
 
-  const formatNumber = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatNumber = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
   const formatPercent = (num: number) => formatFixed(num, 2) + '%';
 
   const cancelledDeductions: string[] = [
@@ -114,10 +115,9 @@ export default function TaxDeductionsCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="tax-deductions" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-blue-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-blue-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Receipt className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -126,6 +126,8 @@ export default function TaxDeductionsCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="tax-deductions" />
 
       {/* Дисклеймер: что отменено с 2026 */}
       <div className="mb-8 bg-red-50 border border-red-200 rounded-xl p-6">
@@ -149,20 +151,20 @@ export default function TaxDeductionsCalculator() {
         </div>
       </div>
 
-      <div className="mb-8 bg-blue-50 border border-blue-200 rounded-xl p-6">
+      <TopNote className="mb-8 bg-blue-50 border border-blue-200 rounded-xl p-6">
         <div className="flex items-start space-x-3">
           <Info className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-lg font-semibold text-blue-900 mb-2">
+            <h2 className="text-lg font-semibold text-blue-900 mb-2">
               {t('tax-deductions.importantInfo.title')}
-            </h3>
+            </h2>
             <div className="text-blue-800 space-y-2 text-sm">
               <p dangerouslySetInnerHTML={{ __html: t('tax-deductions.importantInfo.description1') }} />
               <p dangerouslySetInnerHTML={{ __html: t('tax-deductions.importantInfo.description2') }} />
             </div>
           </div>
         </div>
-      </div>
+      </TopNote>
 
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Ввод */}
@@ -178,7 +180,7 @@ export default function TaxDeductionsCalculator() {
                 max={5000000}
                 step={5000}
                 label={t('tax-deductions.inputSection.monthlyIncome.label')}
-                formatValue={(v) => `${v.toLocaleString('ru-KZ')} ₸`}
+                formatValue={(v) => `${v.toLocaleString('ru-KZ')}\u00A0₸`}
                 color="#3b82f6"
               />
               <div className="relative mt-3">
@@ -186,6 +188,7 @@ export default function TaxDeductionsCalculator() {
                   type="number"
                   value={monthlyIncome}
                   onChange={(e) => setMonthlyIncome(Number(e.target.value) || 0)}
+                  aria-label={t('tax-deductions.inputSection.monthlyIncome.placeholder')}
                   placeholder={t('tax-deductions.inputSection.monthlyIncome.placeholder')}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
                 />
@@ -365,7 +368,7 @@ export default function TaxDeductionsCalculator() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div className="border border-gray-200 rounded-lg p-4">
             <div className="flex items-center space-x-3 mb-3">
-              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
                 <ShieldCheck className="w-5 h-5 text-blue-600" />
               </div>
               <div>
@@ -378,7 +381,7 @@ export default function TaxDeductionsCalculator() {
 
           <div className="border border-gray-200 rounded-lg p-4">
             <div className="flex items-center space-x-3 mb-3">
-              <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
                 <ShieldCheck className="w-5 h-5 text-green-600" />
               </div>
               <div>
@@ -391,7 +394,7 @@ export default function TaxDeductionsCalculator() {
 
           <div className="border border-gray-200 rounded-lg p-4">
             <div className="flex items-center space-x-3 mb-3">
-              <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center flex-shrink-0">
                 <TrendingUp className="w-5 h-5 text-orange-600" />
               </div>
               <div>
@@ -404,7 +407,7 @@ export default function TaxDeductionsCalculator() {
 
           <div className="border border-gray-200 rounded-lg p-4">
             <div className="flex items-center space-x-3 mb-3">
-              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
                 <Receipt className="w-5 h-5 text-purple-600" />
               </div>
               <div>

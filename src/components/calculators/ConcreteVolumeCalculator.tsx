@@ -102,7 +102,7 @@ export default function ConcreteVolumeCalculator() {
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-gray-600 to-slate-700 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-gray-600 to-slate-700 rounded-lg flex items-center justify-center flex-shrink-0">
           <Package className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -200,7 +200,7 @@ export default function ConcreteVolumeCalculator() {
 
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
                 <div className="text-sm text-amber-900">{t('concrete.estimatedCost')}</div>
-                <div className="text-2xl font-bold text-amber-700">{results.totalPrice.toLocaleString('ru-KZ')} ₸</div>
+                <div className="text-2xl font-bold text-amber-700">{results.totalPrice.toLocaleString('ru-KZ')}&nbsp;₸</div>
                 <div className="text-xs text-amber-800">{t('concrete.costNote')}</div>
               </div>
             </>

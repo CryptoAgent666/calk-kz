@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Clock, Calculator, Users, DollarSign, TrendingUp, Info, AlertTriangle, Building, PiggyBank, BarChart3 } from 'lucide-react';
 import SharePrintButtons from '../SharePrintButtons';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { TaxPieChart, TrendLineChart } from '../ui/ChartComponents';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
@@ -160,7 +161,7 @@ export default function PensionCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const generateExportData = () => {
@@ -191,7 +192,7 @@ ${results.estimatedAccumulationsAtRetirement > 0 ? `- ${t('pension.estimatedAccu
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-teal-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Clock className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -202,19 +203,19 @@ ${results.estimatedAccumulationsAtRetirement > 0 ? `- ${t('pension.estimatedAccu
       </div>
 
       {/* Warning */}
-      <div className="mb-8 bg-amber-50 border border-amber-200 rounded-xl p-6">
+      <TopNote className="mb-8 bg-amber-50 border border-amber-200 rounded-xl p-6">
         <div className="flex items-start space-x-3">
           <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-lg font-semibold text-amber-900 mb-2">
+            <h2 className="text-lg font-semibold text-amber-900 mb-2">
               {t('pension.warningTitle')}
-            </h3>
+            </h2>
             <p className="text-amber-800">
               {t('pension.warningText')}
             </p>
           </div>
         </div>
-      </div>
+      </TopNote>
 
       <QuickAnswer calculatorId="pension" />
 
@@ -523,10 +524,10 @@ ${results.estimatedAccumulationsAtRetirement > 0 ? `- ${t('pension.estimatedAccu
                 {
                   title: t('common:exportDoc.results'),
                   data: [
-                    { label: t('pension.exportDoc.base'), value: `${results.basePension.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('pension.exportDoc.solidarity'), value: `${results.solidarityPension.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('pension.exportDoc.accumulative'), value: `${results.accumulativePension.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('common:exportDoc.total'), value: `${results.totalMonthlyPension.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('pension.exportDoc.base'), value: `${results.basePension.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('pension.exportDoc.solidarity'), value: `${results.solidarityPension.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('pension.exportDoc.accumulative'), value: `${results.accumulativePension.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('common:exportDoc.total'), value: `${results.totalMonthlyPension.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

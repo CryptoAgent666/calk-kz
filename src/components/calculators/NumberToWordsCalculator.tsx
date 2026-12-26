@@ -549,7 +549,7 @@ export default function NumberToWordsCalculator() {
   }), []);
 
   const numberTable = (rows: { n: number; ru: string; kz: string }[]) => (
-    <div className="overflow-x-auto">
+    <div className="table-scroll">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-gray-500 border-b border-gray-200">
@@ -573,10 +573,9 @@ export default function NumberToWordsCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="number-to-words" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-teal-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Type className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -585,6 +584,8 @@ export default function NumberToWordsCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="number-to-words" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Input Section */}
@@ -1266,7 +1267,7 @@ export default function NumberToWordsCalculator() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-green-50 rounded-lg p-4">
-            <h4 className="font-semibold text-green-900 mb-3">✅ {t('number-to-words.requiredFor')}</h4>
+            <h3 className="font-semibold text-green-900 mb-3">✅ {t('number-to-words.requiredFor')}</h3>
             <div className="space-y-1 text-sm text-green-800">
               <div>• {t('number-to-words.requiredDoc1')}</div>
               <div>• {t('number-to-words.requiredDoc2')}</div>
@@ -1278,7 +1279,7 @@ export default function NumberToWordsCalculator() {
           </div>
 
           <div className="bg-blue-50 rounded-lg p-4">
-            <h4 className="font-semibold text-blue-900 mb-3">📝 {t('number-to-words.standardPhrases')}</h4>
+            <h3 className="font-semibold text-blue-900 mb-3">📝 {t('number-to-words.standardPhrases')}</h3>
             <div className="space-y-2 text-sm text-blue-800">
               <div className="bg-white p-2 rounded text-xs">
                 <strong>{t('number-to-words.example')}:</strong> {t('number-to-words.phraseExample1')}

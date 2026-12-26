@@ -369,19 +369,19 @@ export function ExportButtons({
   }
 
   return (
-    <div className="flex flex-wrap gap-3 print:hidden">
+    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3 print:hidden">
       <button
         onClick={exportToPDF}
         disabled={exportingPDF}
-        className="flex items-center gap-2 px-4 py-2 bg-red-50 text-red-700 rounded-lg 
+        className="flex min-h-[44px] items-center justify-center gap-2 px-3 py-2 text-sm leading-tight sm:px-4 sm:text-base bg-red-50 text-red-700 rounded-lg 
                    hover:bg-red-100 transition-colors disabled:opacity-50"
       >
         {exportingPDF ? (
-          <Loader2 className="w-4 h-4 animate-spin" />
+          <Loader2 className="w-4 h-4 flex-shrink-0 animate-spin" />
         ) : exported === 'pdf' ? (
-          <Check className="w-4 h-4" />
+          <Check className="w-4 h-4 flex-shrink-0" />
         ) : (
-          <FileDown className="w-4 h-4" />
+          <FileDown className="w-4 h-4 flex-shrink-0" />
         )}
         <span>{t('export.downloadPDF')}</span>
       </button>
@@ -389,35 +389,35 @@ export function ExportButtons({
       <button
         onClick={exportToExcel}
         disabled={exportingExcel}
-        className="flex items-center gap-2 px-4 py-2 bg-green-50 text-green-700 rounded-lg 
+        className="flex min-h-[44px] items-center justify-center gap-2 px-3 py-2 text-sm leading-tight sm:px-4 sm:text-base bg-green-50 text-green-700 rounded-lg 
                    hover:bg-green-100 transition-colors disabled:opacity-50"
       >
         {exportingExcel ? (
-          <Loader2 className="w-4 h-4 animate-spin" />
+          <Loader2 className="w-4 h-4 flex-shrink-0 animate-spin" />
         ) : exported === 'excel' ? (
-          <Check className="w-4 h-4" />
+          <Check className="w-4 h-4 flex-shrink-0" />
         ) : (
-          <FileSpreadsheet className="w-4 h-4" />
+          <FileSpreadsheet className="w-4 h-4 flex-shrink-0" />
         )}
         <span>{t('export.downloadExcel')}</span>
       </button>
       
       <button
         onClick={copyForExcel}
-        className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-lg
+        className="flex min-h-[44px] items-center justify-center gap-2 px-3 py-2 text-sm leading-tight sm:px-4 sm:text-base bg-emerald-50 text-emerald-700 rounded-lg
                    hover:bg-emerald-100 transition-colors"
       >
-        {exported === 'tsv' ? <Check className="w-4 h-4" /> : <ClipboardCopy className="w-4 h-4" />}
+        {exported === 'tsv' ? <Check className="w-4 h-4 flex-shrink-0" /> : <ClipboardCopy className="w-4 h-4 flex-shrink-0" />}
         <span>{exported === 'tsv' ? t('export.copiedForExcel') : t('export.copyForExcel')}</span>
       </button>
 
       {canPrint && (
         <button
           onClick={handlePrint}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-lg
+          className="flex min-h-[44px] items-center justify-center gap-2 px-3 py-2 text-sm leading-tight sm:px-4 sm:text-base bg-blue-50 text-blue-700 rounded-lg
                      hover:bg-blue-100 transition-colors"
         >
-          <Printer className="w-4 h-4" />
+          <Printer className="w-4 h-4 flex-shrink-0" />
           <span>{t('export.print')}</span>
         </button>
       )}

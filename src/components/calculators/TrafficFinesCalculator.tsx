@@ -91,7 +91,7 @@ export default function TrafficFinesCalculator() {
     return selected.penaltyKey ?? null;
   }, [selected, isRepeat]);
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const generateExportData = () => {
     if (!selected) return null;
@@ -125,11 +125,10 @@ export default function TrafficFinesCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="traffic-fines" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <AlertTriangle className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -138,6 +137,8 @@ export default function TrafficFinesCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="traffic-fines" />
 
       {/* Info banner */}
       <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4">
@@ -163,6 +164,7 @@ export default function TrafficFinesCalculator() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label={t('traffic-fines.searchPlaceholder')}
               placeholder={t('traffic-fines.searchPlaceholder')}
               className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent transition-colors"
             />
@@ -248,7 +250,7 @@ export default function TrafficFinesCalculator() {
                   <div className="bg-orange-50 rounded-lg p-4 flex justify-between items-center">
                     <div>
                       <div className="text-sm text-orange-600">{t('traffic-fines.fineInMRP')}</div>
-                      <div className="text-xs text-orange-500">{`1 ${mrpUnit} = `}{formatCurrency(MRP)}</div>
+                      <div className="text-xs text-orange-600">{`1 ${mrpUnit} = `}{formatCurrency(MRP)}</div>
                     </div>
                     <span className="text-2xl font-bold text-orange-700">{fineInMRP} {mrpUnit}</span>
                   </div>
@@ -327,7 +329,7 @@ export default function TrafficFinesCalculator() {
       {/* Reference table */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('traffic-fines.referenceTable')}</h3>
-        <div className="overflow-x-auto">
+        <div className="table-scroll">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200">

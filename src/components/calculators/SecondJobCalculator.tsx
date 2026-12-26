@@ -87,13 +87,12 @@ export default function SecondJobCalculator() {
     return { p, s, totalGross, totalNet, totalTax, effectiveRate, totalDailyHours, hoursExceeded };
   }, [primary, secondary, type, primaryDailyHours, secondaryDailyHours]);
 
-  const formatNumber = (n: number) => Math.round(n).toLocaleString('ru-KZ') + ' ₸';
+  const formatNumber = (n: number) => Math.round(n).toLocaleString('ru-KZ') + '\u00A0₸';
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="second-job" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
           <Briefcase className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -101,6 +100,8 @@ export default function SecondJobCalculator() {
           <p className="text-gray-600">{t('second-job.subtitle')}</p>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="second-job" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
@@ -116,11 +117,11 @@ export default function SecondJobCalculator() {
             <label className="block text-sm font-medium text-gray-700 mb-2">{t('second-job.type')}</label>
             <div className="flex gap-2">
               <button onClick={() => setType('internal')}
-                className={`flex-1 p-3 rounded-lg border text-sm ${type === 'internal' ? 'bg-cyan-600 text-white border-cyan-600' : 'bg-white text-gray-700 border-gray-300'}`}>
+                className={`flex-1 p-3 rounded-lg border text-sm ${type === 'internal' ? 'bg-cyan-700 text-white border-cyan-600' : 'bg-white text-gray-700 border-gray-300'}`}>
                 {t('second-job.internal')}
               </button>
               <button onClick={() => setType('external')}
-                className={`flex-1 p-3 rounded-lg border text-sm ${type === 'external' ? 'bg-cyan-600 text-white border-cyan-600' : 'bg-white text-gray-700 border-gray-300'}`}>
+                className={`flex-1 p-3 rounded-lg border text-sm ${type === 'external' ? 'bg-cyan-700 text-white border-cyan-600' : 'bg-white text-gray-700 border-gray-300'}`}>
                 {t('second-job.external')}
               </button>
             </div>

@@ -152,7 +152,7 @@ export default function MaternityBenefitsCalculator() {
 
   const formatNumber = (num: number) => {
     const locale = NUMBER_LOCALE; // не 'kk-KZ': ICU браузера → разный текст, см. utils/localeFormat
-    return num.toLocaleString(locale) + ' ₸';
+    return num.toLocaleString(locale) + '\u00A0₸';
   };
 
   const formatMRP = (mrpAmount: number) => {
@@ -163,7 +163,7 @@ export default function MaternityBenefitsCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Baby className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -270,7 +270,7 @@ export default function MaternityBenefitsCalculator() {
                   min={100000}
                   max={2000000}
                   step={50000}
-                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                   color="#ec4899"
                 />
                 <div className="relative mt-3">
@@ -653,13 +653,13 @@ export default function MaternityBenefitsCalculator() {
             </h3>
             <div className="space-y-3 text-sm text-pink-800">
               <div className="flex items-start space-x-2">
-                <div className="w-6 h-6 bg-pink-200 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold text-pink-700">30</div>
+                <div className="w-6 h-6 bg-pink-200 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold text-pink-800">30</div>
                 <div>
                   <strong>{t('maternity-benefits.week30')}</strong> - {t('maternity-benefits.week30Description')}
                 </div>
               </div>
               <div className="flex items-start space-x-2">
-                <div className="w-6 h-6 bg-pink-200 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold text-pink-700">27</div>
+                <div className="w-6 h-6 bg-pink-200 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold text-pink-800">27</div>
                 <div>
                   <strong>{t('maternity-benefits.week28')}</strong> - {t('maternity-benefits.week28Description')}
                 </div>
@@ -788,7 +788,7 @@ export default function MaternityBenefitsCalculator() {
 
         <div className="grid md:grid-cols-3 gap-4 mb-6">
           <div className="bg-green-50 rounded-lg p-4 border border-green-100">
-            <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mb-3">
+            <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mb-3 flex-shrink-0">
               <CheckCircle className="w-5 h-5 text-green-600" />
             </div>
             <h3 className="font-semibold text-green-900 mb-2">{t('maternity-benefits.jobSecurity')}</h3>
@@ -798,7 +798,7 @@ export default function MaternityBenefitsCalculator() {
           </div>
 
           <div className="bg-blue-50 rounded-lg p-4 border border-blue-100">
-            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mb-3">
+            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mb-3 flex-shrink-0">
               <CheckCircle className="w-5 h-5 text-blue-600" />
             </div>
             <h3 className="font-semibold text-blue-900 mb-2">{t('maternity-benefits.dismissalProhibition')}</h3>
@@ -808,7 +808,7 @@ export default function MaternityBenefitsCalculator() {
           </div>
 
           <div className="bg-amber-50 rounded-lg p-4 border border-amber-100">
-            <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center mb-3">
+            <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center mb-3 flex-shrink-0">
               <CheckCircle className="w-5 h-5 text-amber-600" />
             </div>
             <h3 className="font-semibold text-amber-900 mb-2">{t('maternity-benefits.earlyReturn')}</h3>
@@ -853,7 +853,7 @@ export default function MaternityBenefitsCalculator() {
         <h3 className="text-lg font-semibold text-pink-900 mb-4">{t('maternity-benefits.stepByStepGuide')}</h3>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="text-center p-4 bg-white rounded-lg border border-pink-100">
-            <div className="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-3">
+            <div className="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-3 flex-shrink-0">
               <span className="text-pink-600 font-bold">1</span>
             </div>
             <h4 className="font-semibold text-gray-900 mb-1 text-sm">{t('maternity-benefits.step1Title')}</h4>
@@ -862,7 +862,7 @@ export default function MaternityBenefitsCalculator() {
             </p>
           </div>
           <div className="text-center p-4 bg-white rounded-lg border border-pink-100">
-            <div className="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-3">
+            <div className="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-3 flex-shrink-0">
               <span className="text-pink-600 font-bold">2</span>
             </div>
             <h4 className="font-semibold text-gray-900 mb-1 text-sm">{t('maternity-benefits.step2Title')}</h4>
@@ -871,7 +871,7 @@ export default function MaternityBenefitsCalculator() {
             </p>
           </div>
           <div className="text-center p-4 bg-white rounded-lg border border-pink-100">
-            <div className="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-3">
+            <div className="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-3 flex-shrink-0">
               <span className="text-pink-600 font-bold">3</span>
             </div>
             <h4 className="font-semibold text-gray-900 mb-1 text-sm">{t('maternity-benefits.step3Title')}</h4>
@@ -880,7 +880,7 @@ export default function MaternityBenefitsCalculator() {
             </p>
           </div>
           <div className="text-center p-4 bg-white rounded-lg border border-pink-100">
-            <div className="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-3">
+            <div className="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-3 flex-shrink-0">
               <span className="text-pink-600 font-bold">4</span>
             </div>
             <h4 className="font-semibold text-gray-900 mb-1 text-sm">{t('maternity-benefits.step4Title')}</h4>
@@ -934,9 +934,9 @@ export default function MaternityBenefitsCalculator() {
                 {
                   title: t('maternity-benefits.results'),
                   data: [
-                    { label: t('maternity-benefits.maternityLumpSum'), value: `${results.maternityBenefit.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('maternity-benefits.birthLumpSumBenefit'), value: `${results.birthBenefit.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('maternity-benefits.totalFirst15Years'), value: `${results.totalFirstYearBenefits.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('maternity-benefits.maternityLumpSum'), value: `${results.maternityBenefit.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('maternity-benefits.birthLumpSumBenefit'), value: `${results.birthBenefit.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('maternity-benefits.totalFirst15Years'), value: `${results.totalFirstYearBenefits.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

@@ -236,7 +236,7 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-blue-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-blue-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Activity className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -268,7 +268,7 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
                     }}
                     className={`px-3 py-2 text-sm font-medium transition-colors ${
                       heightUnit === 'cm'
-                        ? 'bg-blue-500 text-white'
+                        ? 'bg-blue-600 text-white'
                         : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                     } rounded-l-lg`}
                   >
@@ -281,7 +281,7 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
                     }}
                     className={`px-3 py-2 text-sm font-medium transition-colors ${
                       heightUnit === 'm'
-                        ? 'bg-blue-500 text-white'
+                        ? 'bg-blue-600 text-white'
                         : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                     } rounded-r-lg`}
                   >
@@ -291,6 +291,7 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
               </div>
 
               <RangeSlider
+                ariaLabel={t('bmi.height')}
                 value={parseFloat(height) || (heightUnit === 'cm' ? 170 : 1.7)}
                 onChange={(val) => setHeight(String(val))}
                 min={heightUnit === 'cm' ? 100 : 1.0}
@@ -484,7 +485,7 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
       <div className="mt-6 sm:mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('bmi.classificationsTable')}</h2>
 
-        <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <div className="table-scroll -mx-4 sm:mx-0">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200">
@@ -543,7 +544,7 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
 
        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           <div className="text-center p-4 sm:p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🥗</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2 text-sm sm:text-base">{t('bmi.balancedDiet')}</h3>
@@ -553,7 +554,7 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
           </div>
 
           <div className="text-center p-4 sm:p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <Activity className="w-8 h-8 text-blue-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2 text-sm sm:text-base">{t('bmi.regularActivity')}</h3>
@@ -563,7 +564,7 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
           </div>
 
           <div className="text-center p-4 sm:p-6 bg-teal-50 rounded-lg sm:col-span-2 lg:col-span-1">
-            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">😴</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2 text-sm sm:text-base">{t('bmi.healthyLifestyle')}</h3>

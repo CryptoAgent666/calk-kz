@@ -164,9 +164,8 @@ export default function PasswordGeneratorCalculator() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <QuickAnswer calculatorId="password-generator" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-green-600 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-green-600 rounded-lg flex items-center justify-center flex-shrink-0">
           <Key className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -175,11 +174,13 @@ export default function PasswordGeneratorCalculator() {
         </div>
       </div>
 
+      <QuickAnswer calculatorId="password-generator" />
+
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
         <div className="bg-gray-900 rounded-lg p-5 flex items-center gap-3">
           <div className="flex-1 font-mono text-lg text-green-400 break-all">{password || '...'}</div>
           <button onClick={() => handleCopy(password)}
-            className="p-3 bg-green-600 rounded-lg text-white hover:bg-green-700">
+            className="p-3 bg-green-700 rounded-lg text-white hover:bg-green-800">
             <Copy className="w-5 h-5" />
           </button>
           <button onClick={regenerate}
@@ -205,8 +206,8 @@ export default function PasswordGeneratorCalculator() {
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('password-gen.length')}: {length}</label>
-            <input type="range" min="4" max="64" value={length}
+            <label htmlFor="password-generator-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('password-gen.length')}: {length}</label>
+            <input id="password-generator-f1" type="range" min="4" max="64" value={length}
               onChange={e => setLength(parseInt(e.target.value))}
               className="w-full" />
           </div>
@@ -236,8 +237,8 @@ export default function PasswordGeneratorCalculator() {
           </label>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('password-gen.count')}: {count}</label>
-            <input type="range" min="1" max="20" value={count}
+            <label htmlFor="password-generator-f2" className="block text-sm font-medium text-gray-700 mb-2">{t('password-gen.count')}: {count}</label>
+            <input id="password-generator-f2" type="range" min="1" max="20" value={count}
               onChange={e => setCount(parseInt(e.target.value))}
               className="w-full" />
           </div>

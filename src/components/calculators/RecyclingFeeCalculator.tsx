@@ -123,7 +123,7 @@ export default function RecyclingFeeCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const formatCoefficient = (k: number) => k.toLocaleString('ru-RU');
@@ -147,10 +147,10 @@ export default function RecyclingFeeCalculator() {
             className={`flex items-center gap-2 text-sm py-2 px-3 rounded ${index === 0 ? 'bg-green-50' : 'bg-gray-50'}`}
           >
             <span className="flex-1 text-gray-700">{band.description}</span>
-            <span className={`w-14 shrink-0 text-right ${origin === 'other' ? 'font-semibold text-gray-900' : 'text-gray-400'}`}>
+            <span className={`w-14 shrink-0 text-right ${origin === 'other' ? 'font-semibold text-gray-900' : 'text-gray-500'}`}>
               {formatCoefficient(band.k1)}
             </span>
-            <span className={`w-14 shrink-0 text-right ${origin === 'eaeu' ? 'font-semibold text-gray-900' : 'text-gray-400'}`}>
+            <span className={`w-14 shrink-0 text-right ${origin === 'eaeu' ? 'font-semibold text-gray-900' : 'text-gray-500'}`}>
               {formatCoefficient(band.k2)}
             </span>
           </div>
@@ -163,7 +163,7 @@ export default function RecyclingFeeCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Recycle className="w-5 h-5 text-white" />
           </div>
           <div>

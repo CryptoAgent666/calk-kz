@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { Calculator, Plus, Minus, FileText, Copy, Download, Trash2, RotateCcw, Info, AlertTriangle, Receipt, DollarSign, BarChart3 } from 'lucide-react';
 import InputField from '../InputField';
 import SharePrintButtons from '../SharePrintButtons';
@@ -295,7 +296,7 @@ ${t('vat.export.formula')}: ${results.formula}`;
     return num.toLocaleString('ru-KZ', {
       minimumFractionDigits: precision,
       maximumFractionDigits: precision
-    }) + ' ₸';
+    }) + '\u00A0₸';
   };
 
   // Синхронный расчёт: значения готовы уже на ПЕРВОМ рендере, поэтому
@@ -349,7 +350,7 @@ ${t('vat.export.formula')}: ${results.formula}`;
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Receipt className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -359,13 +360,13 @@ ${t('vat.export.formula')}: ${results.formula}`;
         </div>
       </div>
 
-      <div className="mb-8 bg-blue-50 border border-blue-200 rounded-xl p-6">
+      <TopNote className="mb-8 bg-blue-50 border border-blue-200 rounded-xl p-6">
         <div className="flex items-start space-x-3">
           <Info className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-lg font-semibold text-blue-900 mb-2">
+            <h2 className="text-lg font-semibold text-blue-900 mb-2">
               {t('vat.info.title')}
-            </h3>
+            </h2>
             <div className="text-blue-800 space-y-1 text-sm">
               <p>• <strong>{t('vat.info.standardRate.label')}:</strong> {t('vat.info.standardRate.description')}</p>
               <p>• <strong>{t('vat.info.zeroRate.label')}:</strong> {t('vat.info.zeroRate.description')}</p>
@@ -374,7 +375,7 @@ ${t('vat.export.formula')}: ${results.formula}`;
             </div>
           </div>
         </div>
-      </div>
+      </TopNote>
 
       <QuickAnswer calculatorId="vat" />
 
@@ -419,13 +420,13 @@ ${t('vat.export.formula')}: ${results.formula}`;
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     {calculationType === 'add' ? t('vat.input.amountWithoutVat') : t('vat.input.amountWithVat')}
                   </label>
-                  <RangeSlider
+                  <RangeSlider ariaLabel={calculationType === 'add' ? t('vat.input.amountWithoutVat') : t('vat.input.amountWithVat')}
                     value={parseFloat(amount) || 0}
                     onChange={(val) => setAmount(String(val))}
                     min={1000}
                     max={10000000}
                     step={10000}
-                    formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                    formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                     color="#22c55e"
                   />
                 </div>
@@ -516,6 +517,7 @@ ${t('vat.export.formula')}: ${results.formula}`;
                         type="text"
                         value={newItemDescription}
                         onChange={(e) => setNewItemDescription(e.target.value)}
+                        aria-label={t('vat.bulk.itemDescription')}
                         placeholder={t('vat.bulk.itemDescription')}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors"
                       />
@@ -526,6 +528,7 @@ ${t('vat.export.formula')}: ${results.formula}`;
                           type="number"
                           value={newItemAmount}
                           onChange={(e) => setNewItemAmount(e.target.value)}
+                          aria-label={t('vat.bulk.amountWithoutVat')}
                           placeholder={t('vat.bulk.amountWithoutVat')}
                           step={`0.${'0'.repeat(precision - 1)}1`}
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors"
@@ -539,6 +542,7 @@ ${t('vat.export.formula')}: ${results.formula}`;
                       <select
                         value={newItemVatRate}
                         onChange={(e) => setNewItemVatRate(e.target.value)}
+                        aria-label={i18n.language === 'kk' ? 'ҚҚС мөлшерлемесі' : 'Ставка НДС'}
                         className="flex-1 px-3 py-2 border border-gray-300 rounded-l-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors text-sm"
                       >
                         {vatRates.map((rate) => (
@@ -552,7 +556,7 @@ ${t('vat.export.formula')}: ${results.formula}`;
                         disabled={!newItemDescription || !newItemAmount}
                         className={`px-4 py-2 rounded-r-lg transition-colors ${
                           newItemDescription && newItemAmount
-                            ? 'bg-green-500 text-white hover:bg-green-600'
+                            ? 'bg-green-700 text-white hover:bg-green-600'
                             : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                         }`}
                       >
@@ -568,7 +572,7 @@ ${t('vat.export.formula')}: ${results.formula}`;
                       <h3 className="font-semibold text-gray-900">{t('vat.bulk.itemList')}</h3>
                       <button
                         onClick={() => setItems([])}
-                        className="text-sm text-red-500 hover:text-red-700 transition-colors"
+                        className="text-sm text-red-600 hover:text-red-700 transition-colors"
                       >
                         {t('vat.bulk.clearAll')}
                       </button>
@@ -643,14 +647,14 @@ ${t('vat.export.formula')}: ${results.formula}`;
                   </div>
 
                   <div className="bg-gray-50 rounded-lg p-4">
-                    <h4 className="text-sm font-medium text-gray-700 mb-2">{t('vat.result.formula')}</h4>
+                    <h3 className="text-sm font-medium text-gray-700 mb-2">{t('vat.result.formula')}</h3>
                     <div className="font-mono text-sm text-gray-900 bg-white p-3 rounded border">
                       {results.formula}
                     </div>
                   </div>
 
                   <div className="bg-blue-50 rounded-lg p-4">
-                    <h4 className="text-sm font-medium text-blue-700 mb-3">{t('vat.result.structure')}</h4>
+                    <h3 className="text-sm font-medium text-blue-700 mb-3">{t('vat.result.structure')}</h3>
                     <div className="space-y-2">
                       <div className="flex items-center">
                         <div className="w-full bg-gray-200 rounded-full h-3 mr-3">
@@ -707,7 +711,7 @@ ${t('vat.export.formula')}: ${results.formula}`;
                   </div>
 
                   <div className="bg-blue-50 rounded-lg p-4">
-                    <h4 className="text-sm font-medium text-blue-900 mb-2">{t('vat.bulk.statistics')}</h4>
+                    <h3 className="text-sm font-medium text-blue-900 mb-2">{t('vat.bulk.statistics')}</h3>
                     <div className="text-sm text-blue-800 space-y-1">
                       <div>{t('vat.bulk.itemCount')}: <strong>{bulkResults.itemCount}</strong></div>
                       <div>{t('vat.bulk.averageRate')}: <strong>{formatFixed(bulkResults.averageVatRate, 2)}%</strong></div>
@@ -823,7 +827,7 @@ ${t('vat.export.formula')}: ${results.formula}`;
 
        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🛒</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('vat.examples.retail.title')}</h3>
@@ -836,7 +840,7 @@ ${t('vat.export.formula')}: ${results.formula}`;
           </div>
 
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🏢</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('vat.examples.business.title')}</h3>
@@ -849,7 +853,7 @@ ${t('vat.export.formula')}: ${results.formula}`;
           </div>
 
           <div className="text-center p-6 bg-teal-50 rounded-lg">
-            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">📋</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('vat.examples.mixed.title')}</h3>
@@ -947,9 +951,9 @@ ${t('vat.export.formula')}: ${results.formula}`;
                 {
                   title: t('common:exportDoc.results'),
                   data: [
-                    { label: t('vat.exportDoc.withoutVat'), value: `${results.amountWithoutVat.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('vat.exportDoc.vat'), value: `${results.vatAmount.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('vat.exportDoc.withVat'), value: `${results.amountWithVat.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('vat.exportDoc.withoutVat'), value: `${results.amountWithoutVat.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('vat.exportDoc.vat'), value: `${results.vatAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('vat.exportDoc.withVat'), value: `${results.amountWithVat.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

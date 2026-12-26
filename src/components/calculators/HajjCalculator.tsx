@@ -93,7 +93,6 @@ export default function HajjCalculator() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <QuickAnswer calculatorId="hajj" />
       <div className="mb-8 flex items-center space-x-3">
         <div className="w-10 h-10 bg-gradient-to-r from-emerald-600 to-green-700 rounded-lg flex items-center justify-center flex-shrink-0">
           <MapPin className="w-5 h-5 text-white" />
@@ -103,6 +102,8 @@ export default function HajjCalculator() {
           <p className="text-gray-600">{t('hajj.subtitle')}</p>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="hajj" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
@@ -115,7 +116,7 @@ export default function HajjCalculator() {
                 <button key={id} type="button" aria-pressed={tripType === id} onClick={() => setTripType(id)}
                   className={`flex-1 p-3 rounded-lg border text-left ${tripType === id ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white border-gray-300'}`}>
                   <div className="font-semibold">{id === 'umra' ? '🌙' : '🕋'} {t(`hajj.${id}`)}</div>
-                  <div className="text-xs opacity-80 mt-1">{t(`hajj.${id}Hint`)}</div>
+                  <div className="text-xs opacity-90 mt-1">{t(`hajj.${id}Hint`)}</div>
                 </button>
               ))}
             </div>
