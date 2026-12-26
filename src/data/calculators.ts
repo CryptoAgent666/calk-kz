@@ -1103,7 +1103,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'sleep',
         title: 'Калькулятор сна',
-        description: 'Циклы сна и оптимальное время отхода ко сну и пробуждения',
+        description: 'Во сколько лечь и вставать, норма сна по возрасту, режим дня малыша',
         category: 'health',
         icon: 'Moon',
         component: React.lazy(() => import('../components/calculators/SleepCalculator'))

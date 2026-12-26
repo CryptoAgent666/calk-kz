@@ -426,9 +426,11 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'ACE — Body Fat Percentage Averages', url: 'https://www.acefitness.org/about-ace/press-room/in-the-news/8602/body-fat-percentage-charting-averages-in-men-and-women-very-well-health/' },
   ],
   'sleep': [
-    { title: 'NSF Hirshkowitz 2015 — Sleep Time Duration', url: 'https://pubmed.ncbi.nlm.nih.gov/29073412/' },
-    { title: 'CDC — Sleep', url: 'https://www.cdc.gov/sleep/about/index.html' },
-    { title: 'NHLBI — Sleep Health', url: 'https://www.nhlbi.nih.gov/health/sleep' },
+    { title: 'National Sleep Foundation — Sleep Time Duration Recommendations (2015)', url: 'https://pubmed.ncbi.nlm.nih.gov/29073412/' },
+    { title: 'AASM — How Much Sleep Children Need', url: 'https://sleepeducation.org/how-much-sleep-children-need/' },
+    { title: 'NHLBI (NIH) — Sleep Phases and Stages', url: 'https://www.nhlbi.nih.gov/health/sleep/stages-of-sleep' },
+    { title: 'NHLBI (NIH) — Insomnia', url: 'https://www.nhlbi.nih.gov/health/insomnia' },
+    { title: 'Sleep Duration From Infancy to Adolescence (Pediatrics, 2003)', url: 'https://pubmed.ncbi.nlm.nih.gov/12563055/' },
   ],
   'water-intake': [
     { title: 'WHO — Drinking Water', url: 'https://www.who.int/teams/environment-climate-change-and-health/water-sanitation-and-health/water-safety-and-quality/drinking-water' },
