@@ -355,8 +355,13 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   'time-to-words': [],
   'age': [],
   'pet-age': [
-    { title: 'AAHA — Canine Life Stage Guidelines', url: 'https://www.aaha.org/resources/life-stage-canine-2019/' },
-    { title: 'AAFP-AAHA — Feline Life Stage Guidelines', url: 'https://www.aaha.org/resources/2021-aaha-aafp-feline-life-stage-guidelines/' },
+    { title: 'Zoetis Diagnostics — таблица возраста собак и кошек', url: 'https://www.zoetisdiagnostics.com/us/assets/Resources/PDF/Pet-Age-Poster.pdf' },
+    { title: 'AAHA — этапы жизни собаки, руководство 2019 года', url: 'https://www.aaha.org/resources/life-stage-canine-2019/' },
+    { title: 'AAHA/AAFP — этапы жизни кошки, руководство 2021 года', url: 'https://www.aaha.org/resources/2021-aaha-aafp-feline-life-stage-guidelines/' },
+    { title: 'Scientific Reports, 2024 — сроки жизни пород собак', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10834484/' },
+    { title: 'Scientific Reports, 2022 — сколько ещё живут собаки каждого возраста', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9050668/' },
+    { title: 'Journal of Feline Medicine and Surgery, 2024 — сроки жизни кошек', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11156239/' },
+    { title: 'Закон об ответственном обращении с животными, ст. 11 — учёт и чип', url: 'https://adilet.zan.kz/rus/docs/Z2100000097' },
   ],
   'roman-numerals': [
     { title: 'Типовые учебные программы РК (приказ № 399): римские числа до 12, 2 класс', url: 'https://adilet.zan.kz/rus/docs/V2200029767' },
