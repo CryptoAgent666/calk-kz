@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { clampInput } from '../../utils/clampInput';
 import { toIsoDateLocal, isWorkingDay } from '../../utils/workingTime';
 import { Calendar, Calculator, Plus, Minus, Clock, Info, RotateCcw, Copy, Download, ArrowRight, CalendarDays, BarChart3 } from 'lucide-react';
 import { FAQSection } from '../ui/FAQSection';
@@ -519,7 +520,7 @@ export default function DateCalculator() {
                         type="number"
                         id="years"
                         value={years}
-                        onChange={(e) => setYears(e.target.value)}
+                        onChange={(e) => setYears(clampInput(e.target.value, 1000))}
                         placeholder="0"
                         min="0"
                         max="1000"
@@ -535,7 +536,7 @@ export default function DateCalculator() {
                         type="number"
                         id="months"
                         value={months}
-                        onChange={(e) => setMonths(e.target.value)}
+                        onChange={(e) => setMonths(clampInput(e.target.value, 12000))}
                         placeholder="0"
                         min="0"
                         max="12"
@@ -551,7 +552,7 @@ export default function DateCalculator() {
                         type="number"
                         id="days"
                         value={days}
-                        onChange={(e) => setDays(e.target.value)}
+                        onChange={(e) => setDays(clampInput(e.target.value, 366000))}
                         placeholder="0"
                         min="0"
                         max="366"

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { clampInput } from '../../utils/clampInput';
 import { CreditCard, TrendingDown, Calendar, BarChart3 } from 'lucide-react';
 import InputField from '../InputField';
 import SharePrintButtons from '../SharePrintButtons';
@@ -18,6 +19,8 @@ import { formatFixed } from '../../utils/localeFormat';
 import { NextSteps } from '../ui/NextSteps';
 import { PageGuide } from '../ui/PageGuide';
 import { creditGuide } from '../../data/guides/credit';
+
+const MAX_TERM_MONTHS = 600; // 50 лет
 
 export default function CreditCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -74,7 +77,8 @@ ${results.payments.slice(0, 12).map(p =>
 ${results.payments.length > 12 ? `${t('credit.andMore')} ${results.payments.length - 12} ${t('credit.payments')}` : ''}`;
   };
 
-  const calculateCredit = (amount: number, rate: number, term: number) => {
+  const calculateCredit = (amount: number, rate: number, rawTerm: number) => {
+    const term = Math.min(rawTerm, MAX_TERM_MONTHS); // сценарии сравнения вводятся отдельным полем
     if (amount <= 0 || rate <= 0 || term <= 0) {
       return { monthlyPayment: 0, totalPayment: 0, totalInterest: 0, payments: [] };
     }
@@ -317,7 +321,7 @@ ${results.payments.length > 12 ? `${t('credit.andMore')} ${results.payments.leng
                 <input
                   type="number"
                   value={loanTerm}
-                  onChange={(e) => setLoanTerm(Number(e.target.value) || 0)}
+                  onChange={(e) => setLoanTerm(Number(clampInput(e.target.value, MAX_TERM_MONTHS)) || 0)}
                   aria-label={i18n.language === 'kk' ? 'Мерзім' : 'Срок'}
                   className="w-full min-w-0 min-h-[44px] px-2 py-1.5 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500"
                   placeholder={i18n.language === 'kk' ? 'Мерзім' : 'Срок'}

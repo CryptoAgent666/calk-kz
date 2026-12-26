@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { clampInput } from '../../utils/clampInput';
 import { PiggyBank, Calculator, TrendingUp, Percent, Calendar, DollarSign, Info, Target, BarChart3 } from 'lucide-react';
 import SharePrintButtons from '../SharePrintButtons';
 import { TaxPieChart, TrendLineChart } from '../ui/ChartComponents';
@@ -18,6 +19,8 @@ import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
 import { pluralize } from '../../utils/pluralize';
 import { NextSteps } from '../ui/NextSteps';
+
+const MAX_TERM_MONTHS = 1200; // 100 лет
 
 export default function DepositCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -45,7 +48,7 @@ export default function DepositCalculator() {
   const calculateDeposit = () => {
     const principal = parseFloat(initialAmount) || 0;
     const contribution = parseFloat(monthlyContribution) || 0;
-    const termInMonths = termUnit === 'years' ? (parseFloat(termValue) || 0) * 12 : parseFloat(termValue) || 0;
+    const termInMonths = Math.min(MAX_TERM_MONTHS, termUnit === 'years' ? (parseFloat(termValue) || 0) * 12 : parseFloat(termValue) || 0);
     const termInYears = termInMonths / 12;
     const annualRate = (parseFloat(nominalRate) || 0) / 100;
 
@@ -174,7 +177,7 @@ ${results.capitalizationBonus > 0 ? `- ${t('deposit.additionalIncome')}: ${forma
   const growthData = (() => {
     const principal = parseFloat(initialAmount) || 0;
     const contribution = parseFloat(monthlyContribution) || 0;
-    const termInMonths = termUnit === 'years' ? (parseFloat(termValue) || 0) * 12 : parseFloat(termValue) || 0;
+    const termInMonths = Math.min(MAX_TERM_MONTHS, termUnit === 'years' ? (parseFloat(termValue) || 0) * 12 : parseFloat(termValue) || 0);
     const annualRate = (parseFloat(nominalRate) || 0) / 100;
     const periodsPerYear = { monthly: 12, quarterly: 4, yearly: 1 }[capitalizationPeriod];
 
@@ -316,7 +319,7 @@ ${results.capitalizationBonus > 0 ? `- ${t('deposit.additionalIncome')}: ${forma
                   <input id="deposit-f1"
                     type="number"
                     value={termValue}
-                    onChange={(e) => setTermValue(e.target.value)}
+                    onChange={(e) => setTermValue(clampInput(e.target.value, termUnit === 'years' ? MAX_TERM_MONTHS / 12 : MAX_TERM_MONTHS))}
                     placeholder={t('deposit.termPlaceholder')}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
                   />
@@ -355,7 +358,7 @@ ${results.capitalizationBonus > 0 ? `- ${t('deposit.additionalIncome')}: ${forma
                   type="number"
                   id="nominalRate"
                   value={nominalRate}
-                  onChange={(e) => setNominalRate(e.target.value)}
+                  onChange={(e) => setNominalRate(clampInput(e.target.value, 1000))}
                   placeholder={t('deposit.nominalRatePlaceholder')}
                   step="0.1"
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"

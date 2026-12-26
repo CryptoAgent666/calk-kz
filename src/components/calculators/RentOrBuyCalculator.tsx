@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { clampInput } from '../../utils/clampInput';
 import { Home, Calculator, TrendingUp, TrendingDown, DollarSign, PieChart, BarChart3, Info, AlertTriangle, Building, Key, Percent } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { ExpertBlock } from '../ui/ExpertBlock';
@@ -431,7 +432,7 @@ export default function RentOrBuyCalculator() {
                     type="number"
                     id="analysisYears"
                     value={analysisYears}
-                    onChange={(e) => setAnalysisYears(e.target.value)}
+                    onChange={(e) => setAnalysisYears(clampInput(e.target.value, 100))}
                     placeholder={t('rent-vs-buy.propertyDetails.analysisPeriodPlaceholder')}
                     min="1"
                     max="30"
@@ -479,7 +480,7 @@ export default function RentOrBuyCalculator() {
                     type="number"
                     id="mortgageTermYears"
                     value={mortgageTermYears}
-                    onChange={(e) => setMortgageTermYears(e.target.value)}
+                    onChange={(e) => setMortgageTermYears(clampInput(e.target.value, 100))}
                     placeholder={t('rent-vs-buy.mortgageConditions.loanTermPlaceholder')}
                     min="1"
                     max="30"

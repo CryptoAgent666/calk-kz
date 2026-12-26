@@ -45,12 +45,13 @@ export interface PieChartProps {
 }
 
 export function TaxPieChart({
-  data,
+  data: rawData,
   title,
   showLegend = true,
   height = 300,
   formatValue = (v) => v.toLocaleString('ru-KZ') + '\u00A0₸'
 }: PieChartProps) {
+  const data = rawData.filter((d) => Number.isFinite(d.value)); // бесконечность рисует дугу с NaN
   const total = data.reduce((sum, item) => sum + item.value, 0);
 
   const CustomTooltip = ({ active, payload }: any) => {
