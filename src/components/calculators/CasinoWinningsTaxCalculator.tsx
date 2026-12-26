@@ -1,738 +1,206 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DollarSign, Calculator, TrendingUp, AlertTriangle, Info, Plus, Trash2, Calendar } from 'lucide-react';
-import SharePrintButtons from '../SharePrintButtons';
+import { CalendarClock, Ticket } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
-import { ExpertBlock } from '../ui/ExpertBlock';
-import { LegalDisclaimer } from '../ui/LegalDisclaimer';
-import { LastUpdated } from '../ui/LastUpdated';
 import { EmbedWidget } from '../ui/EmbedWidget';
-import { RangeSlider } from '../ui/RangeSlider';
+import { ExpertBlock } from '../ui/ExpertBlock';
 import { ExportButtons } from '../ui/ExportButtons';
-import { TaxPieChart } from '../ui/ChartComponents';
+import { LastUpdated } from '../ui/LastUpdated';
+import { LegalDisclaimer } from '../ui/LegalDisclaimer';
+import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { RangeSlider } from '../ui/RangeSlider';
 import { getSources } from '../../data/calculatorSources';
+import { casinoWinningsTaxGuide } from '../../data/guides/casino-winnings-tax';
+import {
+  isGame, type Payer, RATE, type Relief, SAMPLE, type Status, topLimit, WIN_YEAR, WIN_YEARS, type WinKind, winningsTax, type WinYear,
+} from '../../data/winningsTax';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
-import { toIsoDateLocal } from '../../utils/workingTime';
-import { MRP } from '../../data/budgetConstants';
 
-interface WinningEntry {
-  id: string;
-  amount: string;
-  stake: string;
-  date: string;
-}
+// Ставки, пороги и сам расчёт — в data/winningsTax.ts, общие с разбором на странице.
+
+const KINDS: { id: WinKind; icon: string }[] = [
+  { id: 'lottery', icon: '🎟️' }, { id: 'bets', icon: '⚽' }, { id: 'casino', icon: '🎰' }, { id: 'promo', icon: '🎁' },
+];
+const PAYERS: Payer[] = ['kz', 'abroad'];
+const STATUSES: Status[] = ['resident', 'nonresident'];
+const RELIEFS: Relief[] = ['none', 'group3', 'group12'];
+
+const num = (n: number) => Math.round(n).toLocaleString(NUMBER_LOCALE);
+const money = (n: number) => `${num(n)}\u00A0₸`;
+const amount = (s: string) => Math.max(0, parseFloat(s) || 0);
+const inputClass = 'w-full px-4 py-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent';
 
 export default function CasinoWinningsTaxCalculator() {
   const { t } = useTranslation('calculators');
-  const [winningAmount, setWinningAmount] = useState<string>('500000');
-  const [stakeAmount, setStakeAmount] = useState<string>('50000');
-  const [isResident, setIsResident] = useState<boolean>(true);
-  const [winningDate, setWinningDate] = useState<string>(toIsoDateLocal());
-  const [locationInKz, setLocationInKz] = useState<boolean>(true);
-  const [multipleMode, setMultipleMode] = useState<boolean>(false);
-  const [winningEntries, setWinningEntries] = useState<WinningEntry[]>([
-    { id: '1', amount: '', stake: '', date: '' }
-  ]);
+  const tr = (key: string, vars?: Record<string, string | number>): string => t(`casino-winnings-tax.${key}`, vars) as string;
 
-  // НК РК: у казино и букмекеров необлагаемого минимума нет (6 МРП — только для лотерей, ст. 436 пп. 12).
-  // База — чистый выигрыш (выигрыш − сумма ставки), ст. 21 пп. 17, ст. 379.
-  const TAX_FREE_THRESHOLD = 0;
-  const TAX_RATE = 0.10;
-  // Ст. 363 пп. 1: прогрессивная шкала для резидента — 10% с годового облагаемого дохода
-  // до 8 500 МРП (39 890 500 ₸ при МРП 2027) и 15% с превышения. Налоговый агент применяет её при выплате
-  // (ст. 440 п. 2). Раньше калькулятор брал плоские 10% с любой суммы (письмо пользователя, 06.10.2026).
-  // Нерезиденту — плоские 10% по азартным играм и пари (ст. 682 пп. 9).
-  const PROGRESSIVE_THRESHOLD = 8500 * MRP;
-  const HIGH_RATE = 0.15;
-  const ipnOnWinnings = (base: number) =>
-    !isResident || base <= PROGRESSIVE_THRESHOLD
-      ? base * TAX_RATE
-      : PROGRESSIVE_THRESHOLD * TAX_RATE + (base - PROGRESSIVE_THRESHOLD) * HIGH_RATE;
+  const [kind, setKind] = useState<WinKind>('lottery');
+  const [sums, setSums] = useState<Record<WinKind, string>>({
+    lottery: String(SAMPLE.lottery.amount), bets: String(SAMPLE.bets.amount), casino: String(SAMPLE.casino.amount), promo: String(SAMPLE.promo.amount),
+  });
+  const [stakes, setStakes] = useState({ bets: String(SAMPLE.bets.stake), casino: String(SAMPLE.casino.stake) });
+  const [payer, setPayer] = useState<Payer>('kz');
+  const [year, setYear] = useState<WinYear>(WIN_YEAR);
+  const [other, setOther] = useState('');
+  const [relief, setRelief] = useState<Relief>('none');
+  const [status, setStatus] = useState<Status>('resident');
 
-  const calculateTax = (gross: number, stake: number) => {
-    if (gross <= 0) {
-      return {
-        grossWinning: 0,
-        totalStake: 0,
-        taxFreeThreshold: TAX_FREE_THRESHOLD,
-        taxableBase: 0,
-        taxAmount: 0,
-        netAmount: 0,
-        effectiveRate: 0,
-        isAboveThreshold: false,
-        isTaxable: false,
-        isProgressive: false,
-        requiresSelfDeclaration: false
-      };
-    }
+  const game = isGame(kind);
+  const sum = amount(sums[kind]);
+  const stakeInput = kind === 'bets' || kind === 'casino' ? stakes[kind] : '';
+  const r = winningsTax({ kind, amount: sum, stake: amount(stakeInput), year, payer, status, relief, other: amount(other) });
+  const top = topLimit(year);
+  const next = year + 1;
 
-    const totalStake = Math.max(0, stake);
+  const rows: [string, string][] = [
+    [tr(`amount.${kind}`), money(sum)],
+    ...(game ? [[tr('minusStake'), `− ${money(amount(stakeInput))}`] as [string, string]] : []),
+    ...(r.free > 0 ? [[tr('minusFree'), `− ${money(r.free)}`] as [string, string]] : []),
+    ...(r.deduction > 0 ? [[tr('minusRelief'), `− ${money(r.deduction)}`] as [string, string]] : []),
+    [tr('base'), money(r.base)],
+  ];
 
-    // Облагается чистый выигрыш (выигрыш − ставка), без необлагаемого минимума.
-    const taxableBase = Math.max(0, gross - totalStake);
-    const isTaxable = taxableBase > 0;
-    const taxAmount = isTaxable ? ipnOnWinnings(taxableBase) : 0;
-    const isAboveThreshold = isTaxable;
+  const how = r.base <= 0
+    ? tr(game ? 'noWin' : 'noTax')
+    : r.nonresident
+      ? `${game ? 10 : 20}% × ${money(r.base)}`
+      : r.tax === Math.round(r.base * RATE)
+        ? `10% × ${money(r.base)}`
+        : amount(other) >= top ? `15% × ${money(r.base)}` : tr('mixed', { limit: money(top) });
 
-    const netAmount = gross - taxAmount;
-    const effectiveRate = gross > 0 ? (taxAmount / gross) * 100 : 0;
+  const notes = [
+    r.tax <= 0 ? tr('payNothing') : r.withheld > 0 ? tr(kind === 'promo' ? 'payPromo' : 'payKz', { amount: money(r.withheld) }) : '',
+    r.toPay > 0 ? tr(payer === 'abroad' ? 'payAbroad' : 'paySelf', { amount: money(r.toPay), next }) : '',
+    r.declare ? tr(payer === 'abroad' ? 'declareAbroad' : 'declareTop', { limit: money(top), next }) : '',
+  ].filter(Boolean);
 
-    const requiresSelfDeclaration = !locationInKz;
-
-    return {
-      grossWinning: Math.round(gross),
-      totalStake: Math.round(totalStake),
-      taxFreeThreshold: TAX_FREE_THRESHOLD,
-      taxableBase: Math.round(taxableBase),
-      taxAmount: Math.round(taxAmount),
-      netAmount: Math.round(netAmount),
-      effectiveRate: Number(effectiveRate.toFixed(2)),
-      isAboveThreshold,
-      isTaxable,
-      isProgressive: isResident && taxableBase > PROGRESSIVE_THRESHOLD,
-      requiresSelfDeclaration
-    };
-  };
-
-  const calculateMultipleWinnings = () => {
-    let totalGross = 0;
-    let totalStake = 0;
-    let totalBase = 0;
-
-    winningEntries.forEach(entry => {
-      const gross = parseFloat(entry.amount) || 0;
-      const stake = parseFloat(entry.stake) || 0;
-
-      totalGross += gross;
-      totalStake += stake;
-
-      totalBase += Math.max(0, gross - stake);
-    });
-
-    // Шкала ст. 363 — по сумме за год, а не по каждому выигрышу отдельно.
-    const totalTax = ipnOnWinnings(totalBase);
-
-    const netAmount = totalGross - totalTax;
-    const effectiveRate = totalGross > 0 ? (totalTax / totalGross) * 100 : 0;
-
-    return {
-      grossWinning: Math.round(totalGross),
-      totalStake: Math.round(totalStake),
-      taxFreeThreshold: TAX_FREE_THRESHOLD,
-      taxableBase: Math.round(totalBase),
-      taxAmount: Math.round(totalTax),
-      netAmount: Math.round(netAmount),
-      effectiveRate: Number(effectiveRate.toFixed(2)),
-      isAboveThreshold: totalTax > 0,
-      isTaxable: totalTax > 0,
-      isProgressive: isResident && totalBase > PROGRESSIVE_THRESHOLD,
-      requiresSelfDeclaration: !locationInKz
-    };
-  };
-
-  // Синхронный расчёт (не useState+useEffect): пререндер сохраняет страницу с
-  // числами, и первый клиентский рендер обязан выдать те же числа — иначе
-  // гидратация падает (#418/#425). См. эталонный рефакторинг BMICalculator.
-  const results = useMemo(
-    () => {
-      if (multipleMode) {
-        return calculateMultipleWinnings();
-      }
-      const gross = parseFloat(winningAmount) || 0;
-      const stake = parseFloat(stakeAmount) || 0;
-      return calculateTax(gross, stake);
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [winningAmount, stakeAmount, isResident, locationInKz, multipleMode, winningEntries, t]
+  const choice = <T extends string | number>(label: string, items: T[], current: T, set: (v: T) => void, text: (v: T) => string, hint?: string) => (
+    <div role="group" aria-label={label}>
+      <div className="text-sm font-medium text-gray-700 mb-2">{label}</div>
+      <div className="flex flex-wrap gap-2">
+        {items.map((v) => (
+          <button key={v} type="button" aria-pressed={current === v} onClick={() => set(v)}
+            className={`min-h-[44px] px-4 py-2 rounded-lg border text-sm text-left ${current === v ? 'border-emerald-700 bg-emerald-50 text-emerald-900 font-medium ring-1 ring-emerald-700' : 'border-gray-300 bg-white text-gray-800'}`}>
+            {text(v)}
+          </button>
+        ))}
+      </div>
+      {hint && <p className="mt-2 text-xs text-gray-600">{hint}</p>}
+    </div>
   );
-
-  const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + '\u00A0₸';
-  };
-
-  const addWinningEntry = () => {
-    const newEntry: WinningEntry = {
-      id: Date.now().toString() + '-' + Math.random().toString(36).slice(2, 8),
-      amount: '',
-      stake: '',
-      date: ''
-    };
-    setWinningEntries([...winningEntries, newEntry]);
-  };
-
-  const removeWinningEntry = (id: string) => {
-    if (winningEntries.length > 1) {
-      setWinningEntries(winningEntries.filter(entry => entry.id !== id));
-    }
-  };
-
-  const updateWinningEntry = (id: string, field: keyof WinningEntry, value: string) => {
-    setWinningEntries(winningEntries.map(entry =>
-      entry.id === id ? { ...entry, [field]: value } : entry
-    ));
-  };
-
-  const clearAll = () => {
-    setWinningAmount('');
-    setStakeAmount('');
-    setWinningDate('');
-    setWinningEntries([{ id: '1', amount: '', stake: '', date: '' }]);
-  };
-
-  const loadExample = () => {
-    setWinningAmount('500000');
-    setStakeAmount('10000');
-    setIsResident(true);
-    setLocationInKz(true);
-    setMultipleMode(false);
-    setWinningDate(toIsoDateLocal());
-  };
-
-  const generateExportData = () => {
-    if (multipleMode) {
-      const entriesText = winningEntries
-        .filter(e => parseFloat(e.amount) > 0)
-        .map((e, i) =>
-          `${i + 1}. ${t('casino-winnings-tax.winning')}: ${formatNumber(parseFloat(e.amount))}, ${t('casino-winnings-tax.stakeAmountPlaceholder')}: ${formatNumber(parseFloat(e.stake) || 0)}`
-        )
-        .join('\n');
-
-      return `${t('casino-winnings-tax.multipleWinningsCalculation')}
-
-${t('casino-winnings-tax.parameters')}
-- ${t('casino-winnings-tax.taxResident')}: ${isResident ? t('casino-winnings-tax.residentYes') : t('casino-winnings-tax.residentNo')}
-- ${t('casino-winnings-tax.gameLocation')}: ${locationInKz ? t('casino-winnings-tax.locationInKz') : t('casino-winnings-tax.locationAbroad')}
-- ${t('casino-winnings-tax.winningsCount')} ${winningEntries.length}
-
-${t('casino-winnings-tax.winnings')}
-${entriesText}
-
-${t('casino-winnings-tax.calculationResults')}
-- ${t('casino-winnings-tax.totalWinnings')} ${formatNumber(results.grossWinning)}
-- ${t('casino-winnings-tax.totalStakes')} ${formatNumber(results.totalStake)}
-- ${t('casino-winnings-tax.taxFreeMinimum')}: ${formatNumber(results.taxFreeThreshold)}
-- ${t('casino-winnings-tax.taxableBase')}: ${formatNumber(results.taxableBase)}
-- ${t('casino-winnings-tax.tax')} ${formatNumber(results.taxAmount)}
-- ${t('casino-winnings-tax.netAmount')} ${formatNumber(results.netAmount)}
-- ${t('casino-winnings-tax.effectiveRate')} ${results.effectiveRate.toLocaleString(NUMBER_LOCALE)}%`;
-    }
-
-    if (!winningAmount || parseFloat(winningAmount) <= 0) return '';
-
-    return `${t('casino-winnings-tax.singleWinningCalculation')}
-
-${t('casino-winnings-tax.parameters')}
-- ${t('casino-winnings-tax.winningSum')}: ${formatNumber(parseFloat(winningAmount))}
-- ${t('casino-winnings-tax.stakeAmountPlaceholder')}: ${formatNumber(parseFloat(stakeAmount) || 0)}
-- ${t('casino-winnings-tax.taxResident')}: ${isResident ? t('casino-winnings-tax.residentYes') : t('casino-winnings-tax.residentNo')}
-- ${t('casino-winnings-tax.gameLocation')}: ${locationInKz ? t('casino-winnings-tax.locationInKz') : t('casino-winnings-tax.locationAbroad')}
-${winningDate ? `- ${t('casino-winnings-tax.winningDateLabel')} ${winningDate}` : ''}
-
-${t('casino-winnings-tax.calculationResults')}
-- ${t('casino-winnings-tax.grossWinningAmount')} ${formatNumber(results.grossWinning)}
-- ${t('casino-winnings-tax.deductibleStake')} ${formatNumber(results.totalStake)}
-- ${t('casino-winnings-tax.taxFreeMinimum')}: ${formatNumber(results.taxFreeThreshold)}
-- ${t('casino-winnings-tax.taxableBase')}: ${formatNumber(results.taxableBase)}
-- ${t('casino-winnings-tax.tax')} ${formatNumber(results.taxAmount)}
-- ${t('casino-winnings-tax.netAmount')} ${formatNumber(results.netAmount)}
-- ${t('casino-winnings-tax.effectiveRate')} ${results.effectiveRate.toLocaleString(NUMBER_LOCALE)}%
-
-${t('casino-winnings-tax.taxationStatus')}: ${results.isTaxable ? t('casino-winnings-tax.taxable') : t('casino-winnings-tax.notTaxableStatus')}
-${results.requiresSelfDeclaration ? `\n⚠️ ${t('casino-winnings-tax.declarationRequiredShort')}` : ''}`;
-  };
+  const field = (id: string, label: string, val: string, set: (v: string) => void, hint?: string) => (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
+      <input id={id} type="number" inputMode="numeric" min="0" value={val} placeholder="0" onChange={(e) => set(e.target.value)} className={inputClass} />
+      {hint && <p className="mt-1 text-xs text-gray-600">{hint}</p>}
+    </div>
+  );
 
   return (
     <div className="max-w-6xl mx-auto">
-      <div className="mb-8">
-        <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
-            <DollarSign className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('casino-winnings-tax.heading')}</h1>
-            <p className="text-gray-600">{t('casino-winnings-tax.subtitle')}</p>
-          </div>
+      <div className="mb-8 flex items-center gap-3">
+        <div className="w-10 h-10 bg-emerald-700 rounded-lg flex items-center justify-center flex-shrink-0">
+          <Ticket className="w-5 h-5 text-white" aria-hidden="true" />
+        </div>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold text-gray-900">{tr('title')}</h1>
+          <p className="text-gray-600">{tr('subtitle')}</p>
         </div>
       </div>
 
       <QuickAnswer calculatorId="casino-winnings-tax" />
 
       <div className="grid lg:grid-cols-2 gap-8">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-semibold text-gray-900">{t('casino-winnings-tax.calculationParameters')}</h2>
-            <div className="flex space-x-2">
-              <button
-                onClick={loadExample}
-                className="text-sm text-amber-600 hover:text-amber-700 font-medium transition-colors"
-              >
-                {t('casino-winnings-tax.example')}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
+          <div role="group" aria-label={tr('kindLabel')} className="grid grid-cols-2 gap-2">
+            {KINDS.map((k) => (
+              <button key={k.id} type="button" onClick={() => setKind(k.id)} aria-pressed={kind === k.id}
+                className={`min-h-[44px] p-3 rounded-lg border text-left flex flex-col items-start gap-1 ${kind === k.id ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white border-gray-300 text-gray-900'}`}>
+                <span aria-hidden="true">{k.icon}</span><span className="text-sm sm:text-base">{tr(`kinds.${k.id}`)}</span>
               </button>
-              <button
-                onClick={clearAll}
-                className="text-sm text-gray-600 hover:text-gray-700 font-medium transition-colors"
-              >
-                {t('casino-winnings-tax.clear')}
-              </button>
-            </div>
+            ))}
           </div>
 
-          <div className="space-y-6">
-            <div className="flex items-center justify-between p-4 bg-amber-50 rounded-lg border border-amber-200">
-              <div className="flex items-center space-x-2">
-                <Calculator className="w-5 h-5 text-amber-600" />
-                <span className="font-medium text-gray-900">{t('casino-winnings-tax.multipleWinnings')}</span>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  aria-label={t('casino-winnings-tax.multipleWinnings')}
-                  checked={multipleMode}
-                  onChange={(e) => setMultipleMode(e.target.checked)}
-                  className="sr-only peer"
-                />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-amber-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
-              </label>
-            </div>
-
-            {!multipleMode ? (
-              <>
-                <div>
-                  <label htmlFor="casino-winnings-tax-f1" className="flex items-center space-x-2 text-sm font-medium text-gray-700 mb-2">
-                    <span>{t('casino-winnings-tax.winningAmount')}</span>
-                    <div className="group relative">
-                      <Info className="w-4 h-4 text-gray-400 cursor-help" />
-                      <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block w-64 p-2 bg-gray-900 text-white text-xs rounded shadow-lg z-10">
-                        {t('casino-winnings-tax.winningAmountTooltip')}
-                      </div>
-                    </div>
-                  </label>
-                  <RangeSlider
-                    ariaLabel={t('casino-winnings-tax.winningAmount')}
-                    value={parseFloat(winningAmount) || 0}
-                    onChange={(val) => setWinningAmount(String(val))}
-                    min={10000}
-                    max={10000000}
-                    step={50000}
-                    formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
-                    color="#f59e0b"
-                  />
-                  <input id="casino-winnings-tax-f1"
-                    type="number"
-                    value={winningAmount}
-                    onChange={(e) => setWinningAmount(e.target.value)}
-                    placeholder="500000"
-                    className="w-full mt-3 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="casino-winnings-tax-f2" className="flex items-center space-x-2 text-sm font-medium text-gray-700 mb-2">
-                    <span>{t('casino-winnings-tax.stakeAmount')}</span>
-                    <div className="group relative">
-                      <Info className="w-4 h-4 text-gray-400 cursor-help" />
-                      <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block w-64 p-2 bg-gray-900 text-white text-xs rounded shadow-lg z-10">
-                        {t('casino-winnings-tax.stakeAmountTooltip')}
-                      </div>
-                    </div>
-                  </label>
-                  <input id="casino-winnings-tax-f2"
-                    type="number"
-                    value={stakeAmount}
-                    onChange={(e) => setStakeAmount(e.target.value)}
-                    placeholder="10000"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="casino-winnings-tax-f3" className="flex items-center space-x-2 text-sm font-medium text-gray-700 mb-2">
-                    <Calendar className="w-4 h-4" />
-                    <span>{t('casino-winnings-tax.winningDate')}</span>
-                  </label>
-                  <input id="casino-winnings-tax-f3"
-                    type="date"
-                    value={winningDate}
-                    onChange={(e) => setWinningDate(e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
-                  />
-                </div>
-              </>
-            ) : (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-gray-900">{t('casino-winnings-tax.winningsList')}</h3>
-                  <button
-                    onClick={addWinningEntry}
-                    className="flex items-center space-x-1 text-sm text-amber-600 hover:text-amber-700 font-medium transition-colors"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>{t('casino-winnings-tax.add')}</span>
-                  </button>
-                </div>
-
-                <div className="space-y-3 max-h-96 overflow-y-auto">
-                  {winningEntries.map((entry, index) => (
-                    <div key={entry.id} className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="text-sm font-semibold text-gray-700">{t('casino-winnings-tax.winning')} #{index + 1}</span>
-                        {winningEntries.length > 1 && (
-                          <button
-                            onClick={() => removeWinningEntry(entry.id)}
-                            className="text-red-600 hover:text-red-700 transition-colors"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                      <div className="space-y-2">
-                        <input
-                          type="number"
-                          aria-label={t('casino-winnings-tax.winningAmountPlaceholder')}
-                          value={entry.amount}
-                          onChange={(e) => updateWinningEntry(entry.id, 'amount', e.target.value)}
-                          placeholder={t('casino-winnings-tax.winningAmountPlaceholder')}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-                        />
-                        <input
-                          type="number"
-                          aria-label={t('casino-winnings-tax.stakeAmountPlaceholder')}
-                          value={entry.stake}
-                          onChange={(e) => updateWinningEntry(entry.id, 'stake', e.target.value)}
-                          placeholder={t('casino-winnings-tax.stakeAmountPlaceholder')}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-                        />
-                        <input
-                          type="date"
-                          aria-label={t('casino-winnings-tax.winningDate')}
-                          value={entry.date}
-                          onChange={(e) => updateWinningEntry(entry.id, 'date', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="space-y-4 pt-4 border-t border-gray-200">
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-gray-700">{t('casino-winnings-tax.taxResident')}</label>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                  aria-label={t('casino-winnings-tax.taxResident')}
-                    checked={isResident}
-                    onChange={(e) => setIsResident(e.target.checked)}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-amber-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
-                </label>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-gray-700">{t('casino-winnings-tax.gameInKz')}</label>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                  aria-label={t('casino-winnings-tax.gameInKz')}
-                    checked={locationInKz}
-                    onChange={(e) => setLocationInKz(e.target.checked)}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-amber-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
-                </label>
-              </div>
-            </div>
+          <div>
+            <label htmlFor="win-amount" className="block text-sm font-medium text-gray-700 mb-2">{tr(`amount.${kind}`)}, ₸</label>
+            <RangeSlider ariaLabel={tr(`amount.${kind}`)} value={sum} onChange={(v) => setSums({ ...sums, [kind]: String(v) })}
+              min={0} max={10_000_000} step={10_000} formatValue={money} color="#047857" />
+            <input id="win-amount" type="number" inputMode="numeric" min="0" value={sums[kind]}
+              onChange={(e) => setSums({ ...sums, [kind]: e.target.value })} className={`${inputClass} mt-3`} />
+            <p className="mt-1 text-xs text-gray-600">{tr(`amountHint.${kind}`)}</p>
           </div>
+
+          {(kind === 'bets' || kind === 'casino') && field('win-stake', `${tr(`stake.${kind}`)}, ₸`, stakes[kind], (v) => setStakes({ ...stakes, [kind]: v }), tr(`stakeHint.${kind}`))}
+          {choice(tr('payer'), PAYERS, payer, setPayer, (p) => tr(`payers.${p}`))}
+          {choice(tr('year'), WIN_YEARS, year, setYear, String)}
+
+          <details className="border border-gray-200 rounded-lg">
+            <summary className="cursor-pointer px-4 py-3 min-h-[44px] text-sm font-medium text-gray-900">{tr('more')}</summary>
+            <div className="px-4 pb-4 space-y-6">
+              {field('win-other', tr('other'), other, setOther, tr('otherHint', { limit: money(top) }))}
+              {choice(tr('relief'), RELIEFS, relief, setRelief, (v) => tr(`reliefs.${v}`), tr('reliefHint'))}
+              {payer === 'kz' && choice(tr('status'), STATUSES, status, setStatus, (v) => tr(`statuses.${v}`), tr('statusHint'))}
+            </div>
+          </details>
         </div>
 
-        <div className="space-y-6">
-          <div className="bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl shadow-sm p-6 text-white">
-            <div className="flex items-center space-x-2 mb-4">
-              <TrendingUp className="w-6 h-6" />
-              <h2 className="text-xl font-bold">{t('casino-winnings-tax.calculationResults')}</h2>
-            </div>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4" aria-live="polite">
+          <h2 className="text-xl font-semibold text-gray-900">{tr('results')}</h2>
 
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <span className="text-amber-100">{t('casino-winnings-tax.grossWinning')}</span>
-                <span className="text-2xl font-bold">{formatNumber(results.grossWinning)}</span>
-              </div>
-
-              <div className="flex justify-between items-center">
-                <span className="text-amber-100">{t('casino-winnings-tax.stakeDeduction')}</span>
-                <span className="text-lg font-semibold">- {formatNumber(results.totalStake)}</span>
-              </div>
-
-              <div className="border-t border-amber-400 pt-4">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-amber-100">{t('casino-winnings-tax.tax')}</span>
-                  <span className="text-xl font-bold text-red-100">- {formatNumber(results.taxAmount)}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-amber-100">{t('casino-winnings-tax.netAmount')}</span>
-                  <span className="text-2xl font-bold">{formatNumber(results.netAmount)}</span>
-                </div>
-              </div>
-
-              <div className="bg-white/20 rounded-lg p-3 mt-4">
-                <div className="flex justify-between items-center text-sm">
-                  <span>{t('casino-winnings-tax.effectiveRate')}</span>
-                  <span className="font-bold">{results.effectiveRate.toLocaleString(NUMBER_LOCALE)}%</span>
-                </div>
-              </div>
-            </div>
+          <div className="rounded-lg p-5 border bg-emerald-50 border-emerald-200">
+            <div className="text-sm text-gray-700">{tr('tax')}</div>
+            <div className="text-3xl font-bold my-1 text-emerald-800">{money(r.tax)}</div>
+            <div className="text-sm text-gray-700">{how}</div>
           </div>
 
-          {results.grossWinning > 0 && (
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('casino-winnings-tax.calculationDetails')}</h3>
-              <div className="space-y-3">
-                <div className="flex justify-between py-2 border-b border-gray-100">
-                  <span className="text-gray-600">{t('casino-winnings-tax.winningSum')}</span>
-                  <span className="font-semibold text-gray-900">{formatNumber(results.grossWinning)}</span>
-                </div>
-                <div className="flex justify-between py-2 border-b border-gray-100">
-                  <span className="text-gray-600">{t('casino-winnings-tax.minusStake')}</span>
-                  <span className="font-semibold text-gray-900">- {formatNumber(results.totalStake)}</span>
-                </div>
-                <div className="flex justify-between py-2 border-b border-gray-100">
-                  <span className="text-gray-600">{t('casino-winnings-tax.taxFreeMinimum')}</span>
-                  <span className="font-semibold text-gray-900">{formatNumber(results.taxFreeThreshold)}</span>
-                </div>
-                <div className="flex justify-between py-2 border-b border-gray-100">
-                  <span className="text-gray-600">{t('casino-winnings-tax.taxableBase')}</span>
-                  <span className="font-semibold text-gray-900">{formatNumber(results.taxableBase)}</span>
-                </div>
-                <div className="flex justify-between py-2 border-b border-gray-100">
-                  <span className="text-gray-600">{t('casino-winnings-tax.taxRate')}</span>
-                  <span className="font-semibold text-amber-600">{results.isProgressive ? '10% / 15%' : '10%'}</span>
-                </div>
-                <div className="flex justify-between py-3 bg-amber-50 rounded-lg px-3 mt-2">
-                  <span className="font-semibold text-gray-900">{t('casino-winnings-tax.taxToPay')}</span>
-                  <span className="font-bold text-amber-600">{formatNumber(results.taxAmount)}</span>
-                </div>
-                <div className="flex justify-between py-3 bg-green-50 rounded-lg px-3">
-                  <span className="font-semibold text-gray-900">{t('casino-winnings-tax.toReceive')}</span>
-                  <span className="font-bold text-green-600">{formatNumber(results.netAmount)}</span>
-                </div>
-              </div>
-            </div>
-          )}
+          <div className="rounded-lg p-5 bg-gray-50">
+            <div className="text-sm text-gray-700">{tr(kind === 'promo' ? 'netPrize' : 'net')}</div>
+            <div className="text-2xl font-bold text-gray-900 my-1">{money(r.net)}</div>
+            {game && r.win > 0 && <div className="text-sm text-gray-600">{tr('profit', { amount: money(r.net - r.stake) })}</div>}
+          </div>
 
-          {results.grossWinning > 0 && !results.isAboveThreshold && (
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start space-x-3">
-              <Info className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-              <div>
-                <h4 className="font-semibold text-green-900 mb-1">{t('casino-winnings-tax.notTaxable')}</h4>
-                <p className="text-sm text-green-700">
-                  {t('casino-winnings-tax.notTaxableDesc')}
-                </p>
+          <dl className="text-sm divide-y divide-gray-100">
+            {rows.map(([label, value], i) => (
+              <div key={label} className={`flex justify-between gap-4 py-2 ${i === rows.length - 1 ? 'font-medium text-gray-900' : 'text-gray-700'}`}>
+                <dt>{label}</dt><dd className="whitespace-nowrap">{value}</dd>
               </div>
-            </div>
-          )}
+            ))}
+          </dl>
 
-          {results.requiresSelfDeclaration && results.isTaxable && (
-            <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 flex items-start space-x-3">
-              <AlertTriangle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
-              <div>
-                <h4 className="font-semibold text-orange-900 mb-1">{t('casino-winnings-tax.declarationRequired')}</h4>
-                <p className="text-sm text-orange-700">
-                  {t('casino-winnings-tax.declarationRequiredDesc')}
-                </p>
-              </div>
+          <div className="bg-blue-50 rounded-lg p-4 flex items-start gap-3 text-sm text-blue-900">
+            <CalendarClock className="w-5 h-5 text-blue-700 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="space-y-2">
+              {notes.map((n) => <p key={n}>{n}</p>)}
             </div>
-          )}
-
-          {!results.requiresSelfDeclaration && results.isTaxable && locationInKz && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start space-x-3">
-              <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-              <div>
-                <h4 className="font-semibold text-blue-900 mb-1">{t('casino-winnings-tax.automaticWithholding')}</h4>
-                <p className="text-sm text-blue-700">
-                  {t('casino-winnings-tax.automaticWithholdingDesc')}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {results.isTaxable && isResident && (
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start space-x-3">
-              <Info className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-              <div>
-                <h4 className="font-semibold text-amber-900 mb-1">{t('casino-winnings-tax.progressiveTitle')}</h4>
-                <p className="text-sm text-amber-800">{t('casino-winnings-tax.progressiveNote')}</p>
-              </div>
-            </div>
-          )}
-
-          {parseFloat(stakeAmount) > parseFloat(winningAmount) && stakeAmount && winningAmount && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start space-x-3">
-              <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-              <div>
-                <h4 className="font-semibold text-red-900 mb-1">{t('casino-winnings-tax.checkData')}</h4>
-                <p className="text-sm text-red-700">
-                  {t('casino-winnings-tax.checkDataDesc')}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {results.grossWinning > 0 && (
-            <SharePrintButtons
-              title={t('casino-winnings-tax.heading')}
-              description={t('casino-winnings-tax.subtitle')}
-              results={generateExportData()}
-              disabled={!generateExportData()}
-            />
-          )}
+          </div>
         </div>
       </div>
 
-      <div className="mt-12 bg-white rounded-xl shadow-sm border border-gray-100 p-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">{t('casino-winnings-tax.taxationInfo')}</h2>
-
-        <div className="grid md:grid-cols-2 gap-8">
-          <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center">
-              <div className="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center mr-2">
-                <Calculator className="w-4 h-4 text-amber-600" />
-              </div>
-              {t('casino-winnings-tax.legalBasis')}
-            </h3>
-            <div className="space-y-3 text-gray-700">
-              <p>
-                {t('casino-winnings-tax.legalBasisText1')}. <strong>{t('casino-winnings-tax.legalBasisText2')}</strong>. {t('casino-winnings-tax.legalBasisText3')}. <strong>{t('casino-winnings-tax.legalBasisText4')}</strong>.
-              </p>
-              <p>
-                {t('casino-winnings-tax.legalBasisText5')}. <strong>{t('casino-winnings-tax.legalBasisText6')}</strong>. {t('casino-winnings-tax.legalBasisText7')}. {t('casino-winnings-tax.legalBasisText8')}.
-              </p>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center">
-              <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-2">
-                <Info className="w-4 h-4 text-green-600" />
-              </div>
-              {t('casino-winnings-tax.paymentProcedure')}
-            </h3>
-            <div className="space-y-3 text-gray-700">
-              <p>
-                <strong>{t('casino-winnings-tax.automaticWithholdingTitle')}</strong> {t('casino-winnings-tax.automaticWithholdingText')}
-              </p>
-              <p>
-                <strong>{t('casino-winnings-tax.selfPaymentTitle')}</strong> {t('casino-winnings-tax.selfPaymentText')}
-              </p>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center">
-              <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-2">
-                <TrendingUp className="w-4 h-4 text-blue-600" />
-              </div>
-              {t('casino-winnings-tax.deductionsExpenses')}
-            </h3>
-            <div className="space-y-3 text-gray-700">
-              <p>
-                {t('casino-winnings-tax.deductionsText1')}
-              </p>
-              <p>
-                <strong>{t('casino-winnings-tax.calculationFormula')}</strong> {t('casino-winnings-tax.formulaText')}
-              </p>
-              <p className="text-sm text-gray-600">
-                {t('casino-winnings-tax.formulaNote')}
-              </p>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center">
-              <div className="w-8 h-8 bg-teal-100 rounded-lg flex items-center justify-center mr-2">
-                <AlertTriangle className="w-4 h-4 text-teal-600" />
-              </div>
-              {t('casino-winnings-tax.importantPoints')}
-            </h3>
-            <div className="space-y-3 text-gray-700">
-              <p>
-                <strong>{t('casino-winnings-tax.taxationMoment')}</strong> {t('casino-winnings-tax.taxationMomentText')}
-              </p>
-              <p>
-                <strong>{t('casino-winnings-tax.nonResidents')}</strong> {t('casino-winnings-tax.nonResidentsText')}
-              </p>
-              <p className="text-sm text-amber-600 font-medium">
-                {t('casino-winnings-tax.consultationRecommended')}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
-          <p className="text-sm text-amber-900">
-            <strong>{t('casino-winnings-tax.disclaimer')}</strong> {t('casino-winnings-tax.disclaimerText')}
-          </p>
-        </div>
+      <div className="mt-8">
+        <ExportButtons
+          data={{
+            title: tr('title'), subtitle: tr(`kinds.${kind}`),
+            sections: [{ title: tr('results'), data: [...rows.map(([label, value]) => ({ label, value })), { label: tr('tax'), value: money(r.tax) }, { label: tr(kind === 'promo' ? 'netPrize' : 'net'), value: money(r.net) }] }],
+            footer: 'Calk.kz',
+          }}
+          filename="winnings-tax"
+        />
       </div>
 
-      {/* Диаграмма */}
-      {results && results.taxAmount > 0 && (
-        <div className="mt-8">
-          <TaxPieChart
-            data={[
-              { name: t('casino-winnings-tax.netAmount'), value: results.netAmount },
-              { name: t('casino-winnings-tax.tax'), value: results.taxAmount },
-            ]}
-            title={t('casino-winnings-tax.calculationResults')}
-          />
-        </div>
-      )}
-
-      {/* Экспорт результатов */}
-      {results && results.taxAmount > 0 && (
-        <div className="mt-8">
-          <ExportButtons
-            data={{
-              title: t('casino-winnings-tax.heading'),
-              subtitle: t('casino-winnings-tax.subtitle'),
-              sections: [
-                {
-                  title: t('casino-winnings-tax.calculationResults'),
-                  data: [
-                    { label: t('casino-winnings-tax.grossWinning'), value: `${results.grossWinning.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
-                    { label: t('casino-winnings-tax.netAmount'), value: `${results.netAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
-                    { label: t('casino-winnings-tax.tax'), value: `${results.taxAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
-                  ]
-                }
-              ],
-              footer: 'calk.kz'
-            }}
-            filename="casino-tax-calculation"
-          />
-        </div>
-      )}
-
-      <FAQSection
-        items={[1, 2, 3, 4, 5].map((n) => ({
-          question: t(`casino-winnings-tax.faq.q${n}`),
-          answer: t(`casino-winnings-tax.faq.a${n}`),
-        }))}
-        sources={getSources('casino-winnings-tax')}
-      />
-
-      {/* Виджет для встраивания */}
+      <NextSteps calculatorId="casino-winnings-tax" />
+      <PageGuide guide={casinoWinningsTaxGuide} />
       <LegalDisclaimer type="tax" />
       <ExpertBlock />
-      <EmbedWidget
-        calculatorId="casino-winnings-tax"
-        calculatorTitle={t('casino-winnings-tax.title')}
-      />
-      <MethodologySection calculatorId="casino-winnings-tax" />
       <CalculatorExamples calculatorId="casino-winnings-tax" />
+      <MethodologySection calculatorId="casino-winnings-tax" />
+      <FAQSection
+        items={[1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ question: tr(`faq.q${n}`), answer: tr(`faq.a${n}`) }))}
+        sources={getSources('casino-winnings-tax')}
+      />
+      <EmbedWidget calculatorId="casino-winnings-tax" calculatorTitle={tr('title')} />
       <LastUpdated calculatorId="casino-winnings-tax" />
     </div>
   );

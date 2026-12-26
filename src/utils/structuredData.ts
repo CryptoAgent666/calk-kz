@@ -1,8 +1,6 @@
 import { calculatorCategories } from '../data/calculators';
 import i18n from '../i18n/config';
 import { localizeUrl } from './localizedRouting';
-import { NUMBER_LOCALE } from './localeFormat';
-import { MRP } from '../data/budgetConstants';
 import { getLastUpdated, getLatestUpdate } from '../components/ui/LastUpdated';
 
 interface BreadcrumbItem {
@@ -263,13 +261,6 @@ export function generateStructuredData(options: StructuredDataOptions): string {
         }
 
         const answerParts: string[] = [answerBase];
-
-        if (calculator.id === 'casino-winnings-tax' && match[1] === '1') {
-          const taxFreeThreshold = 12 * MRP;
-          const formattedThreshold = new Intl.NumberFormat(NUMBER_LOCALE)
-            .format(taxFreeThreshold);
-          answerParts.push(formattedThreshold);
-        }
 
         const suffixKeys = Object.keys(calculatorTranslationEntries)
           .filter((entryKey) => entryKey.startsWith(`faqA${match[1]}`) && entryKey !== `faqA${match[1]}`)
