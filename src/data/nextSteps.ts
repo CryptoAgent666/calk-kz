@@ -152,6 +152,11 @@ export const NEXT_STEPS: Record<string, NextStep[]> = {
     bmiNext,
     waterIntakeNext,
   ],
+  'roman-numerals': [
+    { id: 'number-to-words', ru: 'Число прописью', kk: 'Санды сөзбен жазу' },
+    { id: 'age', ru: 'Точный возраст по дате рождения', kk: 'Туған күні бойынша нақты жас' },
+    { id: 'percentage', ru: 'Проценты: доля, рост, разница', kk: 'Пайыздар: үлес, өсім, айырма' },
+  ],
   'water-intake': [
     { id: 'calories', ru: 'Калории в день: норма и дефицит', kk: 'Күндік калория: норма және тапшылық' },
     bmiNext,

@@ -15,6 +15,7 @@ import seoKk from './locales/kk/seo.json';
 import { fuelVars } from '../data/fuelVars';
 import { pilgrimageVars } from '../data/pilgrimagePrices';
 import { housingVars } from '../data/housingPrices';
+import { romanVars } from '../data/romanNumerals';
 import { formatMrpNumber, MRP_BY_YEAR, MRP_CURRENT_YEAR } from '../data/mrpRates';
 
 const resources = {
@@ -71,6 +72,7 @@ i18n
         ...fuelVars, // цены топлива {{fuel92}} и др. — из data/fuelPrices.ts
         ...pilgrimageVars, // цены умры и хаджа {{umraFrom}} и др. — из data/pilgrimagePrices.ts
         ...housingVars, // цены квартир {{hpAlmAsk}} и др. — из data/housingPrices.ts
+        ...romanVars, // год и его римская запись {{romanYear}}, {{romanYearText}} — из data/romanNumerals.ts
         deduction: `${formatMrpNumber(30 * MRP_BY_YEAR[MRP_CURRENT_YEAR])} ₸`, // ИПН: базовый вычет 30 МРП
       },
     },
