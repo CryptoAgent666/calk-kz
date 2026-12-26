@@ -1,255 +1,239 @@
-import React, { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Scale, AlertTriangle } from 'lucide-react';
+import { ExternalLink, Scale } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
+import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { ExportButtons } from '../ui/ExportButtons';
-import { RangeSlider } from '../ui/RangeSlider';
-import { getSources } from '../../data/calculatorSources';
+import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { getSources } from '../../data/calculatorSources';
+import { moralDamageGuide } from '../../data/guides/moral-damage';
+import {
+  AWARDED_SHARE, awardedAtLeast, casesOf, CLAIMED_CASES, courtFee, CRIMINAL_CASE, FUND_MRP, INCOME_TAX_RATE, LAWYER_CAP_MRP,
+  MORAL_CASES, MORAL_CATEGORIES, MRP, practiceOf, shortRange, shortSum, type MoralCategory,
+} from '../../data/moralDamageCases';
+import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { pluralizeRu } from '../../utils/pluralize';
 
-const MRP_2026 = 4325;
+const FIRST_CASES = 4;
 
-// Ориентиры компенсации морального вреда в РК (ст. 951–952 ГК РК) по категориям, в МРП.
-// Закон и НП ВС РК № 7 сумм не устанавливают — только разумность и справедливость (п. 7–8).
-// Диапазоны откалиброваны 13.09.2026 по ~60 решениям 2023–2026 гг. из пресс-релизов судов и СМИ
-// (прежняя таблица завышала средний вред, честь, трудовые споры и задержание в 2,5–3 раза).
-// Выборка смещена к резонансным делам, поэтому это ориентир, а не статистика.
+const inputClass = 'w-full px-3 py-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-violet-600 focus:border-transparent';
+const chip = (active: boolean) =>
+  `px-3 py-2 min-h-[44px] rounded-lg border text-sm text-left ${active ? 'bg-violet-700 text-white border-violet-700' : 'bg-white text-gray-800 border-gray-300'}`;
 
-type Category =
-  | 'lightInjury'  // лёгкий вред здоровью
-  | 'mediumInjury' // средний вред
-  | 'severeInjury' // тяжкий вред
-  | 'death'        // смерть близкого
-  | 'honor'        // честь и достоинство (клевета)
-  | 'privacy'      // нарушение неприкосновенности частной жизни
-  | 'consumer'     // защита прав потребителей
-  | 'labor'        // трудовой спор (увольнение, задержка)
-  | 'adminArrest'  // незаконный административный арест (сутки)
-  | 'illegalArrest'; // незаконное уголовное преследование, содержание под стражей
-
-// Границы в МРП совпадают с ориентирами в тексте страницы (faq.a2). До 26.10.2026 верх расходился с текстом:
-// «смерть близкого» до 5 000 МРП = 21,6 млн при «3–12 млн», честь — до 648 тыс. при «20–200 тыс.» и т. п.
-const CATEGORY_RANGES: Record<Category, { min: number; max: number; avg: number }> = {
-  lightInjury:   { min: 25,  max: 115,  avg: 70 },   // 100–500 тыс ₸
-  mediumInjury:  { min: 46,  max: 173,  avg: 110 },  // 200–750 тыс ₸
-  severeInjury:  { min: 578, max: 2312, avg: 900 },  // 2,5–10 млн ₸ (II–III группа инвалидности)
-  death:         { min: 694, max: 2775, avg: 1800 }, // 3–12 млн ₸ на истца
-  honor:         { min: 5,   max: 46,   avg: 25 },   // 20–200 тыс ₸, частные лица
-  privacy:       { min: 19,  max: 231,  avg: 50 },   // 80 тыс – 1 млн ₸
-  consumer:      { min: 12,  max: 57,   avg: 25 },   // 50–250 тыс ₸
-  labor:         { min: 5,   max: 70,   avg: 23 },   // восстановление на работе — обычно около 100 тыс ₸
-  adminArrest:   { min: 46,  max: 69,   avg: 60 },   // 200–300 тыс ₸ за несколько суток
-  illegalArrest: { min: 347, max: 2312, avg: 700 },  // 1,5–10 млн ₸, зависит от срока под стражей
-};
-
-// Госпошлина по НК РК 2026 (ст. 665, 668): освобождены иски о вреде здоровью, трудовые
-// и о незаконном осуждении/аресте; по чести и достоинству — 1 % от суммы иска.
-type FeeRule = 'exempt' | 'nonProperty' | 'percentOfClaim';
-const COURT_FEE_RULE: Record<Category, FeeRule> = {
-  lightInjury: 'exempt',
-  mediumInjury: 'exempt',
-  severeInjury: 'exempt',
-  death: 'nonProperty',
-  honor: 'percentOfClaim',
-  privacy: 'nonProperty',
-  consumer: 'nonProperty',
-  labor: 'exempt',
-  adminArrest: 'exempt',
-  illegalArrest: 'exempt',
-};
+const toNumber = (s: string) => Math.max(0, parseFloat(s) || 0);
+const upTo = (n: number, digits = 0) => n.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: digits });
+const tenge = (n: number) => `${upTo(n, 2)}\u00A0₸`;
 
 export default function MoralDamageCalculator() {
   const { t, i18n } = useTranslation('calculators');
-  const isKk = i18n.language === 'kk';
-  const mrpUnit = isKk ? 'АЕК' : 'МРП';
-  const [category, setCategory] = useState<Category>('labor');
-  const [severity, setSeverity] = useState<number>(50); // 0-100 (низкая-высокая)
-  const [hasEvidence, setHasEvidence] = useState<boolean>(true);
-  const [hasWitnesses, setHasWitnesses] = useState<boolean>(false);
-  const [longTermEffect, setLongTermEffect] = useState<boolean>(false);
+  const tr = (key: string, options?: Record<string, unknown>) => t(`moral-damage.${key}`, options) as string;
+  const kk = i18n.language === 'kk';
 
-  const results = useMemo(() => {
-    const range = CATEGORY_RANGES[category];
-    // Кусочно-линейно через среднее: 0 % → min, 50 % → avg, 100 % → max. Суммы в практике
-    // скошены к низу диапазона, и прямая min→max ставила бы середину слайдера сильно выше типичной.
-    let baseMRP = severity <= 50
-      ? range.min + (range.avg - range.min) * (severity / 50)
-      : range.avg + (range.max - range.avg) * ((severity - 50) / 50);
+  const [category, setCategory] = useState<MoralCategory>('light');
+  // null — сумма по умолчанию: верхняя граница половины решений, меняется вместе с категорией
+  const [ownClaim, setOwnClaim] = useState<string | null>(null);
+  const [relatives, setRelatives] = useState('1');
+  const [inCriminalCase, setInCriminalCase] = useState(false);
+  const [breadwinner, setBreadwinner] = useState(false);
+  const [removal, setRemoval] = useState(true);
+  const [detained, setDetained] = useState(true);
+  const [showAll, setShowAll] = useState(false);
 
-    // Модификаторы
-    if (hasEvidence) baseMRP *= 1.15; // +15%
-    if (hasWitnesses) baseMRP *= 1.10; // +10%
-    if (longTermEffect) baseMRP *= 1.25; // +25%
+  const practice = practiceOf(category);
+  const cases = casesOf(category);
+  const claimText = ownClaim ?? String(practice.high);
+  const claim = toNumber(claimText);
+  const people = category === 'death' ? Math.min(20, Math.max(1, Math.floor(toNumber(relatives)))) : 1;
+  const fee = courtFee(category, claim, { inCriminalCase, breadwinner, removal, detained });
+  const reached = awardedAtLeast(category, claim);
+  const fund = category === 'death' ? FUND_MRP.death : category === 'severe' ? FUND_MRP.severe : 0;
 
-    // Не выше верхней границы наблюдаемой практики
-    baseMRP = Math.min(baseMRP, range.max);
+  const short = (n: number) => `${shortSum(n, kk)}\u00A0₸`;
+  const range = (from: number, to: number) => `${shortRange(from, to, kk)}\u00A0₸`;
+  const mrp = (n: number) => `${upTo(n / MRP)}\u00A0${kk ? 'АЕК' : 'МРП'}`;
+  const decisions = (n: number) => `${n}\u00A0${kk ? 'шешім' : pluralizeRu(n, 'решение', 'решения', 'решений')}`;
 
-    const amountKZT = baseMRP * MRP_2026;
-
-    const feeRule = COURT_FEE_RULE[category];
-    const courtFee = feeRule === 'exempt' ? 0
-      : feeRule === 'percentOfClaim' ? amountKZT * 0.01
-      : 0.5 * MRP_2026;
-
-    // Гонорар юриста — обычно 10-20% от суммы удовлетворённого иска или фикс
-    // Верх не ниже фиксированного минимума: у малых категорий 20 % суммы меньше 100 000 ₸.
-    const lawyerFeeMin = 100000;
-    // Верх — 300 000 ₸ или 20% суммы, если она больше (как в FAQ: «100 000–300 000 ₸
-    // за ведение дела или 10–20% от удовлетворённой суммы»); раньше на малых суммах
-    // выходило «100 000 ₸ — 100 000 ₸».
-    const lawyerFeeMax = Math.max(300000, Math.round(amountKZT * 0.2));
-
-    return {
-      estimatedMRP: Math.round(baseMRP),
-      estimatedKZT: Math.round(amountKZT),
-      rangeMin: range.min,
-      rangeMax: range.max,
-      rangeAvg: range.avg,
-      courtFee: Math.round(courtFee),
-      feeRule,
-      lawyerFeeMin,
-      lawyerFeeMax,
-    };
-  }, [category, severity, hasEvidence, hasWitnesses, longTermEffect]);
-
-  const formatNumber = (n: number) => n.toLocaleString('ru-KZ') + ' ₸';
-
-  const categories: Category[] = [
-    'lightInjury', 'mediumInjury', 'severeInjury', 'death',
-    'honor', 'privacy', 'consumer', 'labor', 'adminArrest', 'illegalArrest'
+  const practiceRows = [
+    { label: tr('median'), value: short(practice.median) },
+    { label: tr('inMrp'), value: mrp(practice.median) },
+    { label: tr('extremes'), value: range(practice.min, practice.max) },
+    ...(people > 1 ? [{ label: tr('family', { n: people }), value: range(practice.low * people, practice.high * people) }] : []),
+    { label: tr('afterTax'), value: short(practice.median * (1 - INCOME_TAX_RATE)) },
   ];
+  const claimRows = [
+    { label: tr('reached'), value: tr('reachedValue', { n: reached, total: practice.count }) },
+    { label: tr('courtFee'), value: tenge(fee.amount) },
+    { label: tr('lawyer'), value: tr('lawyerValue', { sum: tenge(LAWYER_CAP_MRP * MRP) }) },
+    ...(fund ? [{ label: tr('fund', { n: fund }), value: tenge(fund * MRP) }] : []),
+  ];
+  const feeNote = fee.kind === 'free'
+    ? tr(inCriminalCase && CRIMINAL_CASE.includes(category) ? 'feeNotes.criminalCase' : 'feeNotes.free')
+    : tr(`feeNotes.${fee.kind}`) + (removal && (category === 'honor' || category === 'photo') ? ` ${tr('feeNotes.removal')}` : '');
+
+  const pick = (c: MoralCategory) => {
+    setCategory(c);
+    setOwnClaim(null);
+    setShowAll(false);
+  };
+
+  const row = (label: string, text: string) => (
+    <div key={label} className="flex justify-between items-baseline gap-3 py-2 text-gray-800">
+      <span className="min-w-0">{label}</span>
+      <span className="text-right whitespace-nowrap font-medium text-gray-900">{text}</span>
+    </div>
+  );
+  const check = (id: string, checked: boolean, set: (v: boolean) => void) => (
+    <label htmlFor={`moral-${id}`} className="flex items-start gap-3 min-h-[44px] py-2 text-sm text-gray-800 cursor-pointer">
+      <input id={`moral-${id}`} type="checkbox" checked={checked} onChange={(e) => set(e.target.checked)}
+        className="mt-0.5 w-5 h-5 flex-shrink-0 accent-violet-700" />
+      <span>{tr(`options.${id}`)}</span>
+    </label>
+  );
+
+  const exportData = {
+    title: tr('heading'),
+    subtitle: tr(`categories.${category}`),
+    sections: [
+      { title: tr('resultsTitle'), data: [{ label: tr('usual'), value: range(practice.low, practice.high) }, ...practiceRows] },
+      { title: tr('claimTitle', { sum: tenge(claim) }), data: claimRows },
+    ],
+    footer: 'calk.kz',
+  };
 
   return (
     <div className="max-w-4xl mx-auto">
       <QuickAnswer calculatorId="moral-damage" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-violet-600 to-purple-700 rounded-lg flex items-center justify-center">
-          <Scale className="w-5 h-5 text-white" />
+        <div className="w-10 h-10 flex-shrink-0 bg-gradient-to-r from-violet-600 to-purple-700 rounded-lg flex items-center justify-center">
+          <Scale className="w-5 h-5 text-white" aria-hidden="true" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('moral-damage.title')}</h1>
-          <p className="text-gray-600">{t('moral-damage.subtitle')}</p>
+          <h1 className="text-2xl font-bold text-gray-900">{tr('heading')}</h1>
+          <p className="text-gray-600">{tr('subtitle', { n: MORAL_CASES.length })}</p>
         </div>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
-          <h2 className="text-xl font-semibold">{t('moral-damage.parameters')}</h2>
+          <h2 className="text-xl font-semibold text-gray-900">{tr('parameters')}</h2>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('moral-damage.category')}</label>
-            <div className="grid grid-cols-1 gap-2 max-h-96 overflow-y-auto">
-              {categories.map(c => (
-                <button key={c} onClick={() => setCategory(c)}
-                  className={`p-3 rounded-lg border text-left ${category === c ? 'bg-violet-50 border-violet-500' : 'bg-white border-gray-300'}`}>
-                  <div className="text-sm font-medium">{t(`moral-damage.categories.${c}`)}</div>
-                  <div className="text-xs text-gray-500">
-                    {CATEGORY_RANGES[c].min}-{CATEGORY_RANGES[c].max} {mrpUnit} ({formatNumber(CATEGORY_RANGES[c].avg * MRP_2026)} {isKk ? 'орт.' : 'ср.'})
-                  </div>
+          <div role="group" aria-labelledby="moral-category">
+            <div id="moral-category" className="block text-sm font-medium text-gray-700 mb-2">{tr('category')}</div>
+            <div className="grid grid-cols-2 gap-2">
+              {MORAL_CATEGORIES.map((c) => (
+                <button key={c} type="button" aria-pressed={category === c} onClick={() => pick(c)} className={chip(category === c)}>
+                  {tr(`categories.${c}`)}
                 </button>
               ))}
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              {t('moral-damage.severity')}: {severity}%
-            </label>
-            <input type="range" min="0" max="100" value={severity}
-              onChange={e => setSeverity(parseInt(e.target.value))} className="w-full" />
-            <div className="flex justify-between text-xs text-gray-500 mt-1">
-              <span>{t('moral-damage.low')}</span>
-              <span>{t('moral-damage.medium')}</span>
-              <span>{t('moral-damage.high')}</span>
+          {category === 'death' && (
+            <div>
+              <label htmlFor="moral-relatives" className="block text-sm font-medium text-gray-700 mb-1">{tr('relatives')}</label>
+              <input id="moral-relatives" type="number" inputMode="numeric" min="1" max="20" step="1" value={relatives}
+                onChange={(e) => setRelatives(e.target.value)} className={inputClass} />
+              <p className="mt-1 text-xs text-gray-600">{tr('relativesHint')}</p>
             </div>
+          )}
+
+          <div>
+            <label htmlFor="moral-claim" className="block text-sm font-medium text-gray-700 mb-1">{tr('claim')}</label>
+            <input id="moral-claim" type="number" inputMode="numeric" min="0" step="any" value={claimText}
+              onChange={(e) => setOwnClaim(e.target.value)} className={inputClass} />
+            <p className="mt-1 text-xs text-gray-600">{tr('claimHint')}</p>
           </div>
 
-          <div className="space-y-2">
-            <label className="flex items-center gap-2 p-2 bg-gray-50 rounded cursor-pointer">
-              <input type="checkbox" checked={hasEvidence} onChange={e => setHasEvidence(e.target.checked)} className="h-4 w-4" />
-              <span className="text-sm">{t('moral-damage.evidence')} (+15%)</span>
-            </label>
-            <label className="flex items-center gap-2 p-2 bg-gray-50 rounded cursor-pointer">
-              <input type="checkbox" checked={hasWitnesses} onChange={e => setHasWitnesses(e.target.checked)} className="h-4 w-4" />
-              <span className="text-sm">{t('moral-damage.witnesses')} (+10%)</span>
-            </label>
-            <label className="flex items-center gap-2 p-2 bg-gray-50 rounded cursor-pointer">
-              <input type="checkbox" checked={longTermEffect} onChange={e => setLongTermEffect(e.target.checked)} className="h-4 w-4" />
-              <span className="text-sm">{t('moral-damage.longTerm')} (+25%)</span>
-            </label>
-            <p className="text-xs text-gray-500">{t('moral-damage.modifiersNote')}</p>
+          <div>
+            {category === 'death' && check('breadwinner', breadwinner, setBreadwinner)}
+            {(category === 'honor' || category === 'photo') && check('removal', removal, setRemoval)}
+            {category === 'criminal' && check('detained', detained, setDetained)}
+            {CRIMINAL_CASE.includes(category) && check('inCriminalCase', inCriminalCase, setInCriminalCase)}
           </div>
         </div>
 
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
-          <h2 className="text-xl font-semibold">{t('moral-damage.resultsTitle')}</h2>
+          <h2 className="text-xl font-semibold text-gray-900">{tr('resultsTitle')}</h2>
 
-          <div className="bg-gradient-to-r from-violet-50 to-purple-50 rounded-lg p-6 border-2 border-violet-300">
-            <div className="text-sm text-gray-600">{t('moral-damage.estimatedAmount')}</div>
-            <div className="text-4xl font-bold text-violet-700">{formatNumber(results.estimatedKZT)}</div>
-            <div className="text-xs text-gray-500 mt-1">= {results.estimatedMRP} {mrpUnit}</div>
+          <div className="bg-gradient-to-r from-violet-50 to-purple-50 rounded-lg p-5 border border-violet-200">
+            <div className="text-sm text-gray-700">{tr('usual')}</div>
+            <div className="text-3xl font-bold text-violet-800">{range(practice.low, practice.high)}</div>
+            <div className="text-sm text-gray-700 mt-1">{tr('usualHint', { decisions: decisions(practice.count) })}</div>
           </div>
 
-          <div className="bg-gray-50 rounded-lg p-4 text-sm space-y-1">
-            <div className="font-medium mb-1">{t('moral-damage.rangeInfo')}</div>
-            <div>{t('moral-damage.min')}: {formatNumber(results.rangeMin * MRP_2026)} ({results.rangeMin} {mrpUnit})</div>
-            <div>{t('moral-damage.avg')}: {formatNumber(results.rangeAvg * MRP_2026)} ({results.rangeAvg} {mrpUnit})</div>
-            <div>{t('moral-damage.max')}: {formatNumber(results.rangeMax * MRP_2026)} ({results.rangeMax} {mrpUnit})</div>
+          <div>
+            <div className="divide-y divide-gray-100 text-sm">{practiceRows.map((r) => row(r.label, r.value))}</div>
+            <p className="mt-1 text-xs text-gray-600">{tr('taxNote')}</p>
           </div>
 
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-            <div className="text-sm font-medium text-amber-900 mb-2">{t('moral-damage.courtCosts')}</div>
-            <div className="text-xs space-y-1 text-amber-800">
-              <div>{t('moral-damage.courtFee')}: {formatNumber(results.courtFee)} ({t(`moral-damage.feeRule_${results.feeRule}`)})</div>
-              <div>{t('moral-damage.lawyerFee')}: {formatNumber(results.lawyerFeeMin)} — {formatNumber(results.lawyerFeeMax)}</div>
-            </div>
+          <div>
+            <h3 className="font-semibold text-gray-900">{tr('claimTitle', { sum: tenge(claim) })}</h3>
+            <div className="divide-y divide-gray-100 text-sm">{claimRows.map((r) => row(r.label, r.value))}</div>
+            <p className="mt-1 text-xs text-gray-600">{feeNote}{fund ? ` ${tr('fundNote')}` : ''}</p>
           </div>
 
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-sm">
-            <div className="flex items-start gap-2">
-              <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-              <div className="text-red-900">
-                <div className="font-medium mb-1">{t('moral-damage.warning')}</div>
-                <div className="text-xs">{t('moral-damage.warningText')}</div>
-              </div>
-            </div>
-          </div>
+          {claim > practice.max ? (
+            <p className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900">
+              {tr('tooMuch', { max: short(practice.max) })}{fee.kind === 'percent' ? ` ${tr('tooMuchFee')}` : ''}
+            </p>
+          ) : (
+            <p className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-900">
+              {tr('shareNote', { percent: upTo(AWARDED_SHARE * 100), n: CLAIMED_CASES.length })}
+            </p>
+          )}
         </div>
       </div>
 
-      <div className="mt-8">
-        <ExportButtons
-          data={{
-            title: t('moral-damage.title'),
-            subtitle: t(`moral-damage.categories.${category}`),
-            sections: [{ title: t('moral-damage.resultsTitle'), data: [
-              { label: t('moral-damage.estimatedAmount'), value: formatNumber(results.estimatedKZT) },
-              { label: t('moral-damage.rangeInfo'), value: `${results.rangeMin}-${results.rangeMax} ${mrpUnit}` },
-              { label: t('moral-damage.courtFee'), value: formatNumber(results.courtFee) },
-            ]}],
-            footer: 'Calk.kz'
-          }}
-          filename="moral-damage"
-        />
+      <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h2 className="text-xl font-semibold text-gray-900">{tr('casesTitle')}</h2>
+        <p className="text-sm text-gray-600 mt-1">{tr(`categories.${category}`)}</p>
+        <ul className="mt-3 divide-y divide-gray-100">
+          {(showAll ? cases : cases.slice(0, FIRST_CASES)).map((c) => (
+            <li key={c.url} className="py-3 sm:flex sm:justify-between sm:gap-4 text-sm">
+              <div className="min-w-0">
+                <a href={c.url} target="_blank" rel="noopener noreferrer nofollow" className="text-blue-700 hover:text-blue-900 hover:underline">
+                  {kk ? c.kk : c.ru}
+                  <ExternalLink className="inline w-3 h-3 ml-1 align-baseline" aria-hidden="true" />
+                </a>
+                <span className="block text-xs text-gray-600 mt-0.5">{`${c.date.slice(5)}.${c.date.slice(0, 4)}`}</span>
+              </div>
+              <div className="mt-1 sm:mt-0 sm:text-right sm:whitespace-nowrap">
+                <span className="font-semibold text-gray-900">{short(c.awarded)}</span>
+                {c.claimed !== undefined && <span className="text-gray-600 sm:block"> {tr('claimed', { sum: short(c.claimed) })}</span>}
+              </div>
+            </li>
+          ))}
+        </ul>
+        {cases.length > FIRST_CASES && (
+          <button type="button" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}
+            className="mt-2 px-4 py-2 min-h-[44px] rounded-lg border border-gray-300 text-sm font-medium text-gray-800 bg-white">
+            {showAll ? tr('showLess') : tr('showAll', { decisions: decisions(cases.length) })}
+          </button>
+        )}
+        <p className="mt-3 text-xs text-gray-600">{tr('casesNote')}</p>
       </div>
 
+      <div className="mt-8">
+        <ExportButtons data={exportData} filename="moral-damage" />
+      </div>
+
+      <NextSteps calculatorId="moral-damage" />
+      <PageGuide guide={moralDamageGuide} />
       <LegalDisclaimer type="legal" />
       <ExpertBlock />
+      <CalculatorExamples calculatorId="moral-damage" />
       <MethodologySection calculatorId="moral-damage" />
-      <FAQSection items={[
-        { question: t('moral-damage.faq.q1'), answer: t('moral-damage.faq.a1') },
-        { question: t('moral-damage.faq.q2'), answer: t('moral-damage.faq.a2') },
-        { question: t('moral-damage.faq.q3'), answer: t('moral-damage.faq.a3') },
-        { question: t('moral-damage.faq.q4'), answer: t('moral-damage.faq.a4') },
-        { question: t('moral-damage.faq.q5'), answer: t('moral-damage.faq.a5') },
-      ]} 
-          sources={getSources('moral-damage')}
-        />
-      <EmbedWidget calculatorId="moral-damage" calculatorTitle={t('moral-damage.title')} />
+      <FAQSection
+        items={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => ({ question: tr(`faq.q${n}`), answer: tr(`faq.a${n}`) }))}
+        sources={getSources('moral-damage')}
+      />
+      <EmbedWidget calculatorId="moral-damage" calculatorTitle={tr('heading')} />
       <LastUpdated calculatorId="moral-damage" />
     </div>
   );

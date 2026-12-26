@@ -288,10 +288,13 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     COURT_FEE,
   ],
   'moral-damage': [
-    { title: 'ГК РК, ст. 951-952', url: 'https://adilet.zan.kz/rus/docs/K990000409_' },
+    { title: 'ГК РК, ст. 951–952 (моральный вред и его размер)', url: 'https://adilet.zan.kz/rus/docs/K990000409_' },
     { title: 'НП ВС РК от 27.11.2015 № 7 о возмещении морального вреда', url: 'https://adilet.zan.kz/rus/docs/P150000007S' },
     { title: 'НП ВС РК от 20.05.2026 № 3 о защите чести, достоинства и деловой репутации', url: 'https://adilet.zan.kz/rus/docs/P260000003S' },
-    { title: 'НК РК, ст. 665 и 668 (госпошлина в судах)', url: 'https://adilet.zan.kz/rus/docs/K2500000214' },
+    { title: 'НК РК, ст. 665 и 668 (госпошлина в судах), ст. 400 и 436 (ИПН)', url: 'https://adilet.zan.kz/rus/docs/K2500000214' },
+    { title: 'ГПК РК, ст. 113 (расходы на представителя), ст. 239 (индексация)', url: 'https://adilet.zan.kz/rus/docs/K1500000377' },
+    { title: 'Закон о Фонде компенсации потерпевшим, ст. 6–8', url: 'https://adilet.zan.kz/rus/docs/Z1800000131' },
+    { title: 'Закон об исполнительном производстве, ст. 11 (сроки исполнительного листа)', url: 'https://adilet.zan.kz/rus/docs/Z100000261_' },
   ],
 
   // === СТРОИТЕЛЬСТВО ===

@@ -742,7 +742,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'moral-damage',
         title: 'Компенсация морального вреда РК',
-        description: '10 категорий по ст. 951-952 ГК РК с ориентирами по решениям судов 2023–2026',
+        description: 'Сколько присуждают суды: 100 решений по 11 видам дел, госпошлина и налог',
         category: 'legal',
         icon: 'HandHeart',
         component: React.lazy(() => import('../components/calculators/MoralDamageCalculator'))
