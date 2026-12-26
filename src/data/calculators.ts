@@ -68,7 +68,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'luxury-tax',
         title: 'Калькулятор налога на роскошь',
-        description: 'Расчет повышенных налогов на дорогостоящее имущество физических лиц',
+        description: 'Акциз 10% на машины от 18 000 МРП, яхты и самолёты, налог на недвижимость дороже 450 млн ₸',
         category: 'tax',
         icon: 'Crown',
         component: React.lazy(() => import('../components/calculators/LuxuryTaxCalculator'))
