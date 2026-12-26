@@ -55,7 +55,10 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'Налоговый кодекс РК, гл. 67 — налог на имущество физлиц (ст. 597–604)', url: 'https://adilet.zan.kz/rus/docs/K2500000214' },
   ],
   'property-sale-tax': [NK_RK, KGD],
-  'luxury-tax': [NK_RK, KGD],
+  'luxury-tax': [
+    { title: 'Налоговый кодекс РК: акциз — ст. 535–553, транспорт — ст. 565, недвижимость — ст. 600–604', url: 'https://adilet.zan.kz/rus/docs/K2500000214' },
+    { title: 'Минфин РК: отдельного налога на роскошь нет (22.06.2026)', url: 'https://www.gov.kz/org/minfin/documents/details/1030415?lang=ru' },
+  ],
   'casino-winnings-tax': [NK_RK, KGD],
   'corporate-income-tax': [NK_RK, KGD],
   'crypto-tax': [NK_RK, MFCA, KGD],
@@ -492,6 +495,8 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
 // KK titles for source labels (RU key -> KK). Registered proper nouns (Отбасы банк, Алматы Су,
 // Астана Су Арнасы, Оператор РОП) intentionally omitted -> fall back to their RU/original name.
 const SOURCE_TITLE_KK: Record<string, string> = {
+  'Налоговый кодекс РК: акциз — ст. 535–553, транспорт — ст. 565, недвижимость — ст. 600–604': 'ҚР Салық кодексі: акциз — 535–553-баптар, көлік — 565-бап, жылжымайтын мүлік — 600–604-баптар',
+  'Минфин РК: отдельного налога на роскошь нет (22.06.2026)': 'ҚР Қаржы министрлігі: бөлек сән-салтанат салығы жоқ (22.06.2026, орыс тілінде)',
   "Постановление Правительства РК от 23.11.2000 № 1749 «О порядке исчисления времени»": "ҚР Үкіметінің 23.11.2000 № 1749 «Қазақстан Республикасы аумағында уақыт есептеу тәртібі туралы» қаулысы",
   "Налоговый кодекс РК (adilet.zan.kz)": "ҚР Салық кодексі (adilet.zan.kz)",
   "Трудовой кодекс РК (adilet.zan.kz)": "ҚР Еңбек кодексі (adilet.zan.kz)",

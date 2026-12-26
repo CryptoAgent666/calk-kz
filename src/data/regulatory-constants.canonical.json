@@ -3413,7 +3413,7 @@
         "LuxuryTaxCalculator"
       ],
       "audit_status": "representation_variants",
-      "source_url": "https://bizmedia.kz/2025-10-06-akcziz-na-dorogie-mashiny-v-kazahstane-kak-budet-rabotat-novyj-nalog-s-2026-goda/",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
       "verify_note": "New 2026 code: excise ('luxury tax') on cars >=18000 MRP at 10% of price. Confirmed.",
       "reverified": "2026-06-23"
     },
@@ -3432,7 +3432,7 @@
         "LuxuryTaxCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://kz.kursiv.media/2026-02-16/shkv-novyj-nalog-na-roskosh-oczenili-kazahstanskie-avtoeksperty/",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
       "verify_note": "Cars >=18000 MRP (~77.85 mln tenge at MRP 4325) subject to 10% excise. Confirmed.",
       "reverified": "2026-06-23"
     },
@@ -4426,7 +4426,7 @@
         "LuxuryTaxCalculator"
       ],
       "audit_status": "representation_variants",
-      "source_url": "https://bizmedia.kz/2025-10-06-akcziz-na-dorogie-mashiny-v-kazahstane-kak-budet-rabotat-novyj-nalog-s-2026-goda/",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
       "verify_note": "Excise on vessels/yachts and aircraft >=24000 MRP at 10% of value. Confirmed.",
       "reverified": "2026-06-23"
     },
@@ -4446,7 +4446,7 @@
         "LuxuryTaxCalculator"
       ],
       "audit_status": "clean",
-      "source_url": "https://pro1c.kz/hotline/komitet-gosudarstvennykh-dokhodov/poryadok-primeneniya-stavok-aktsiza-na-roskosh-razyasnenie-kgd-mf-rk/",
+      "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
       "verify_note": "Vessels (ships/yachts) and aircraft threshold = 24000 MRP, 10% excise. Confirmed (KGD clarification 01.10.2025).",
       "reverified": "2026-06-23"
     },
