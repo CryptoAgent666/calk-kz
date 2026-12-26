@@ -91,7 +91,6 @@ async function primeRouteChunk(): Promise<void> {
  * Калькуляторы с принципиально недетерминированным первым рендером — гидратация
  * для них невозможна по определению (контент клиента ≠ снятой статике):
  *  - date-calculator: дефолт «сегодня», дата пререндера ≠ дата визита;
- *  - currency-converter: курсы приходят fetch'ем после маунта;
  *  - password-generator: crypto.getRandomValues на маунте;
  *  - qr-code-generator: QR-dataURL генерится асинхронно в эффекте;
  *  - age, statute-limitations: дата расчёта по умолчанию — «сегодня», со
@@ -100,7 +99,7 @@ async function primeRouteChunk(): Promise<void> {
  * React заменяет её при первом коммите — без каскада ошибок #418/#423.
  */
 const VOLATILE_IDS = new Set([
-  'date-calculator', 'currency-converter', 'password-generator', 'qr-code-generator',
+  'date-calculator', 'password-generator', 'qr-code-generator',
   'age', 'statute-limitations',
   'leap-year', // текущий год, диапазон и «последнее 29 февраля» — от new Date(): после 1 января статика ≠ клиенту
   'customs-clearance', // возраст авто = текущий год − год выпуска: с 1 января статика (и пошлина) ≠ клиенту

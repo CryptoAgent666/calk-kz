@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
-import { fetchNbrkRates } from '../utils/nbrkRates';
+import { useCallback, useEffect, useState } from 'react';
+import { FALLBACK_RATES, FALLBACK_RATES_DATE } from '../data/nbrkCurrencies';
+import { fetchNbrkRates, fetchNbrkRatesOn, type NbrkRates } from '../utils/nbrkRates';
 
 /**
  * Официальные курсы НБРК для конвертера валют — через прокси /api/nbrk-rates.php.
@@ -7,75 +8,82 @@ import { fetchNbrkRates } from '../utils/nbrkRates';
  * До 07.10.2026 курсы читались из таблицы Supabase exchange_rates, но там лежали
  * не курсы НБРК (05.10.2026: USD 456,63 против 447,73 у НБРК), хотя конвертер
  * подписан «Национальный Банк РК». Теперь источник тот же, что у калькулятора посылок.
+ *
+ * Первый рендер — запасные курсы с их датой: так форма и таблицы попадают в готовый HTML,
+ * а гидратация совпадает со статикой. Курс дня подставляется после загрузки страницы.
  */
 
-interface ExchangeRate {
-  currency_code: string;
-  rate_to_kzt: number;
-}
+/** Архив НБРК в RSS начинается с декабря 1999 года; прокси принимает даты с 2000-го. */
+export const MIN_RATES_DATE = '2000-01-01';
 
-interface CurrencyRatesResult {
-  rates: ExchangeRate[];
-  /** Дата курса НБРК, YYYY-MM-DD */
-  lastUpdated: string | null;
-  loading: boolean;
-  /** Ключ i18n предупреждения (параметр date — дата запасных курсов) или null */
-  error: string | null;
-  getRate: (from: string, to: string) => number;
-  refreshRates: () => Promise<void>;
-}
-
-/** Курсы НБРК на 07.10.2026 (nationalbank.kz/rss) — если прокси или НБРК недоступны. */
-export const FALLBACK_RATES_DATE = '2026-10-07';
-const FALLBACK_RATES: Record<string, number> = {
-  USD: 453.65,
-  EUR: 509.99,
-  RUB: 5.31,
-  CNY: 67.66,
-  GBP: 600.86,
-  JPY: 2.87,
-  CHF: 545.78,
-  CAD: 317.82,
-  AUD: 316.1,
+const FALLBACK: NbrkRates = {
+  date: FALLBACK_RATES_DATE,
+  rates: Object.fromEntries(Object.entries(FALLBACK_RATES).map(([code, [rate, nominal = 1]]) => [code, rate / nominal])),
+  nominals: Object.fromEntries(Object.entries(FALLBACK_RATES).flatMap(([code, [, nominal = 1]]) => (nominal > 1 ? [[code, nominal]] : []))),
+  changes: Object.fromEntries(Object.entries(FALLBACK_RATES).map(([code, [, , change = 0]]) => [code, change])),
 };
 
-const toList = (rates: Record<string, number>): ExchangeRate[] =>
-  Object.entries(rates).map(([currency_code, rate_to_kzt]) => ({ currency_code, rate_to_kzt }));
+/**
+ * ok — курс загружен; fallback — сегодняшний курс не загрузился, стоят запасные;
+ * not-set — на эту дату НБРК ещё не установил курс; too-old — раньше 2000 года;
+ * unavailable — архив не ответил (чужой курс под выбранной датой не показываем).
+ */
+export type RatesStatus = 'loading' | 'ok' | 'fallback' | 'not-set' | 'too-old' | 'unavailable';
 
-export function useCurrencyRates(): CurrencyRatesResult {
-  const [rates, setRates] = useState<ExchangeRate[]>([]);
-  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+interface CurrencyRatesResult {
+  /** null — курса на выбранную дату нет, причина в status */
+  rates: NbrkRates | null;
+  /** Последний показанный набор, пока грузится новый: таблицы под формой не должны исчезать на полсекунды */
+  previous: NbrkRates | null;
+  status: RatesStatus;
+  reload: () => void;
+}
 
-  const fetchRates = async () => {
-    setLoading(true);
-    const r = await fetchNbrkRates();
-    if (r && r.date >= FALLBACK_RATES_DATE && r.rates.USD) {
-      setRates(toList(r.rates));
-      setLastUpdated(r.date);
-      setError(null);
-    } else {
-      setRates(toList(FALLBACK_RATES));
-      setLastUpdated(FALLBACK_RATES_DATE);
-      setError('currency-converter.ratesFallback');
-    }
-    setLoading(false);
-  };
-
-  const rateOf = (code: string): number | undefined =>
-    code === 'KZT' ? 1 : rates.find((r) => r.currency_code === code)?.rate_to_kzt ?? FALLBACK_RATES[code];
-
-  const getRate = (from: string, to: string): number => {
-    if (from === to) return 1;
-    const fromRate = rateOf(from);
-    const toRate = rateOf(to);
-    return fromRate && toRate ? fromRate / toRate : 1;
-  };
+/** onDate — YYYY-MM-DD или null: курс на сегодня. */
+export function useCurrencyRates(onDate: string | null): CurrencyRatesResult {
+  const [today, setToday] = useState<NbrkRates>(FALLBACK);
+  const [todayStatus, setTodayStatus] = useState<RatesStatus>('loading');
+  const [dated, setDated] = useState<{ date: string; rates: NbrkRates | null; previous: NbrkRates | null; status: RatesStatus } | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    fetchRates();
-  }, []);
+    if ((window as unknown as { __PRERENDER__?: boolean }).__PRERENDER__) return;
+    let cancelled = false;
+    setTodayStatus('loading');
+    fetchNbrkRates().then((r) => {
+      if (cancelled) return;
+      const ok = r !== null && r.date >= FALLBACK_RATES_DATE && Boolean(r.rates.USD);
+      if (ok) setToday(r);
+      setTodayStatus(ok ? 'ok' : 'fallback');
+    });
+    return () => { cancelled = true; };
+  }, [attempt]);
 
-  return { rates, lastUpdated, loading, error, getRate, refreshRates: fetchRates };
+  useEffect(() => {
+    if (!onDate) return;
+    if (onDate < MIN_RATES_DATE) {
+      setDated({ date: onDate, rates: null, previous: null, status: 'too-old' });
+      return;
+    }
+    let cancelled = false;
+    setDated((d) => ({ date: onDate, rates: null, previous: d?.rates ?? d?.previous ?? null, status: 'loading' }));
+    fetchNbrkRatesOn(onDate).then((r) => {
+      if (cancelled) return;
+      setDated(
+        r === 'not-set' || r === null
+          ? { date: onDate, rates: null, previous: null, status: r ?? 'unavailable' }
+          : { date: onDate, rates: r, previous: null, status: 'ok' },
+      );
+    });
+    return () => { cancelled = true; };
+  }, [onDate, attempt]);
+
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
+
+  if (!onDate) return { rates: today, previous: null, status: todayStatus, reload };
+  // До первого эффекта в dated ещё прошлая дата — её курс под новой датой не показываем.
+  if (!dated || dated.date !== onDate) {
+    return { rates: null, previous: dated?.rates ?? dated?.previous ?? today, status: 'loading', reload };
+  }
+  return { rates: dated.rates, previous: dated.status === 'loading' ? dated.previous ?? today : null, status: dated.status, reload };
 }

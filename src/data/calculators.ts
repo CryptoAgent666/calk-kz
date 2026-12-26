@@ -853,8 +853,8 @@ export const calculatorCategories: CalculatorCategory[] = [
     calculators: [
       {
         id: 'currency-converter',
-        title: 'Универсальный конвертер валют',
-        description: 'Конвертация валют по официальным курсам НБРК на текущую дату',
+        title: 'Конвертер валют по курсу Нацбанка',
+        description: 'Курс НБРК на сегодня, на любую дату и средний за год: 47 валют в тенге и обратно',
         category: 'converters',
         icon: 'DollarSign',
         component: React.lazy(() => import('../components/calculators/CurrencyConverter'))
