@@ -121,7 +121,7 @@ Calk.kz — платформа с онлайн-калькуляторами, о�
 - /calculator/moral-damage/ — Компенсация морального вреда РК
 
 ### Строительные калькуляторы
-- /calculator/concrete-volume/ — Калькулятор объёма бетона
+- /calculator/concrete-volume/ — Калькулятор бетона
 - /calculator/brick/ — Калькулятор кирпича
 - /calculator/wallpaper/ — Калькулятор обоев
 - /calculator/flooring/ — Калькулятор напольного покрытия

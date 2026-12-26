@@ -757,8 +757,8 @@ export const calculatorCategories: CalculatorCategory[] = [
     calculators: [
       {
         id: 'concrete-volume',
-        title: 'Калькулятор объёма бетона',
-        description: 'Расчёт количества бетона и материалов (цемент, песок, щебень, вода) для плиты, фундамента, колонны или лестницы',
+        title: 'Калькулятор бетона',
+        description: 'Сколько кубов нужно на фундамент, плиту, пол, столбы и лестницу: состав по маркам, цена куба и свой замес',
         category: 'construction',
         icon: 'Box',
         component: React.lazy(() => import('../components/calculators/ConcreteVolumeCalculator'))
