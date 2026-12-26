@@ -10,6 +10,7 @@ import { stripLocalePrefix } from './utils/localizedRouting';
 import { initLiveUpdates } from './liveUpdates';
 import { initPurchases } from './purchases';
 import { initAds } from './ads';
+import { trackAdIntents } from './utils/adIntents';
 import { isScreenshotMode } from './utils/screenshotMode';
 
 // Метка нативной платформы на <html> — ВНЕ React-дерева, поэтому не влияет на
@@ -167,3 +168,6 @@ void initPurchases();
 if (!isScreenshotMode()) {
   void initAds();
 }
+
+// Нажатия на вставки Google Ad intents — в GA4 (проба на шести страницах, utils/adIntents.ts). На сайте, не в приложении.
+if (!Capacitor.isNativePlatform()) trackAdIntents();

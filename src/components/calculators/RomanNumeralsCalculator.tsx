@@ -13,6 +13,7 @@ import {
   century, digits, type Item, itemAnswer, joinRoman, LETTERS, MAX_PLAIN, readInput, type Roman, romanParts, romanText, SAMPLE_YEAR, toRoman,
 } from '../../data/romanNumerals';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { NO_AD_INTENTS } from '../../utils/adIntents';
 
 const EXAMPLES = [String(SAMPLE_YEAR), 'MCMXCIV', '158 39', 'XVI XXXV LXXI', '14.05.1998'];
 const TABLE = Array.from({ length: 100 }, (_, i) => i + 1);
@@ -68,7 +69,7 @@ export default function RomanNumeralsCalculator() {
 
       <QuickAnswer calculatorId="roman-numerals" />
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className={`${NO_AD_INTENTS} bg-white rounded-xl shadow-sm border border-gray-100 p-6`}>
         <label htmlFor="roman-numerals-input" className="block text-sm font-medium text-gray-700 mb-2">{tr('inputLabel')}</label>
         <input id="roman-numerals-input" type="text" value={input} onChange={(e) => change(e.target.value)}
           autoComplete="off" autoCapitalize="characters" spellCheck={false} aria-describedby="roman-numerals-hint"

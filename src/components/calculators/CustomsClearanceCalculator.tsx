@@ -16,6 +16,7 @@ import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { NextSteps } from '../ui/NextSteps';
 import { PageGuide } from '../ui/PageGuide';
 import { customsClearanceGuide } from '../../data/guides/customs-clearance';
+import { NO_AD_INTENTS } from '../../utils/adIntents';
 
 // Единые ставки для легковых авто — товаров для личного пользования (ПТД, ТК ЕАЭС ст. 260, 266):
 // Решение Совета ЕЭК от 20.12.2017 № 107, прил. 2, табл. 2, п. 3 (ред. 24.02.2026 № 35). Единый платёж
@@ -240,7 +241,7 @@ export default function CustomsClearanceCalculator() {
 
       <QuickAnswer calculatorId="customs-clearance" />
 
-      <div className="grid lg:grid-cols-2 gap-8">
+      <div className={`${NO_AD_INTENTS} grid lg:grid-cols-2 gap-8`}>
         {/* Input Section */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('customs-clearance.vehicleParameters')}</h2>
