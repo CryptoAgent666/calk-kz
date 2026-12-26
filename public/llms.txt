@@ -140,7 +140,7 @@ Calk.kz — платформа с онлайн-калькуляторами, о�
 - /calculator/number-to-words/ — Калькулятор записи чисел прописью
 - /calculator/time-to-words/ — Калькулятор преобразования времени прописью
 - /calculator/age/ — Калькулятор точного возраста
-- /calculator/pet-age/ — Возраст кошки или собаки
+- /calculator/pet-age/ — Возраст собаки и кошки в человеческих годах
 - /calculator/roman-numerals/ — Римские цифры: перевод и таблица
 - /calculator/unit-converter/ — Универсальный конвертер единиц
 - /calculator/mrp-converter/ — МРП и МЗП в тенге

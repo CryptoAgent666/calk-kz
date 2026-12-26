@@ -893,8 +893,8 @@ export const calculatorCategories: CalculatorCategory[] = [
       },
       {
         id: 'pet-age',
-        title: 'Возраст кошки или собаки',
-        description: 'Перевод возраста питомца в человеческие годы с учётом размера породы',
+        title: 'Возраст собаки и кошки в человеческих годах',
+        description: 'По таблице ветеринаров с учётом веса собаки, по годам и месяцам, сроки жизни пород',
         category: 'converters',
         icon: 'Heart',
         component: React.lazy(() => import('../components/calculators/PetAgeCalculator'))
