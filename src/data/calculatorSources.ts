@@ -345,7 +345,11 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   ],
 
   // === КОНВЕРТЕРЫ ===
-  'currency-converter': [NBK, { title: 'KASE — Казахстанская фондовая биржа', url: 'https://kase.kz/' }],
+  'currency-converter': [
+    { title: 'НБРК — официальные курсы на дату', url: 'https://nationalbank.kz/ru/exchangerates/ezhednevnye-oficialnye-rynochnye-kursy-valyut' },
+    { title: 'НБРК — средние официальные курсы за период', url: 'https://nationalbank.kz/ru/news/oficialnye-kursy' },
+    { title: 'Правила установления официального курса, № 242', url: 'https://adilet.zan.kz/rus/docs/V1200007977' },
+  ],
   'time-converter': [TK_RK],
   'number-to-words': [],
   'time-to-words': [],
