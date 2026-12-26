@@ -901,8 +901,8 @@ export const calculatorCategories: CalculatorCategory[] = [
       },
       {
         id: 'roman-numerals',
-        title: 'Конвертер арабских и римских чисел',
-        description: 'Преобразование арабских чисел в римские и обратно (от 1 до 3999)',
+        title: 'Римские цифры: перевод и таблица',
+        description: 'Арабские числа в римские и обратно с разбором, таблица от 1 до 100, годы и века',
         category: 'converters',
         icon: 'Hash',
         component: React.lazy(() => import('../components/calculators/RomanNumeralsCalculator'))

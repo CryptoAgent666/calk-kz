@@ -358,7 +358,12 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'AAHA — Canine Life Stage Guidelines', url: 'https://www.aaha.org/resources/life-stage-canine-2019/' },
     { title: 'AAFP-AAHA — Feline Life Stage Guidelines', url: 'https://www.aaha.org/resources/2021-aaha-aafp-feline-life-stage-guidelines/' },
   ],
-  'roman-numerals': [],
+  'roman-numerals': [
+    { title: 'Типовые учебные программы РК (приказ № 399): римские числа до 12, 2 класс', url: 'https://adilet.zan.kz/rus/docs/V2200029767' },
+    { title: 'Грамота.ру — когда нужны наращения после цифр', url: 'https://gramota.ru/biblioteka/spravochniki/pismovnik/kogda-nuzhny-bukvennye-narashcheniya-posle-tsifr' },
+    { title: 'MathWorld — Roman Numerals', url: 'https://mathworld.wolfram.com/RomanNumerals.html' },
+    { title: 'Microsoft — функция РИМСКОЕ', url: 'https://support.microsoft.com/ru-ru/excel/functions/roman-function' },
+  ],
   'unit-converter': [],
   'timezone': [
     { title: 'Постановление Правительства РК от 23.11.2000 № 1749 «О порядке исчисления времени»', url: 'https://adilet.zan.kz/rus/docs/P000001749_' },
