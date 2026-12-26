@@ -44,6 +44,14 @@ export default function CalculatorView({ calculatorId, onBackClick, onCalculator
   }
 
   const CalculatorComponent = calculator.component;
+  const categoryPath = `/category/${category!.id}/`;
+  // Пришли сразу на калькулятор (поиск, ссылка, уведомление): в истории сайта ещё
+  // ничего нет, navigate(-1) увёл бы с сайта или не сделал бы ничего (новая вкладка).
+  const goBack = () => {
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (idx > 0) onBackClick();
+    else navigate(categoryPath);
+  };
   const CalculatorSkeleton = () => (
     <div className="min-h-[1100px]">
       <div className="space-y-6 animate-pulse">
@@ -60,32 +68,34 @@ export default function CalculatorView({ calculatorId, onBackClick, onCalculator
 
   return (
     <div>
-      <div className="mb-8">
-        <button
-          onClick={onBackClick}
-          className="flex items-center space-x-2 text-blue-600 hover:text-blue-800 transition-colors mb-4 sm:mb-6"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>{t('common:calculator.back')}</span>
-        </button>
+      <div>
+        {/* Одна строка: «Назад» и поводы вернуться — избранное (сайт и приложение) и
+            ежемесячное напоминание (только приложение, появляется после маунта).
+            Колокольчик стоит слева от звезды и на телефоне без подписи — строка не
+            переносится и звезда не сдвигается, когда он появится. */}
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={goBack}
+            className="flex min-h-[44px] items-center space-x-2 pr-2 text-blue-600 hover:text-blue-800 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>{t('common:calculator.back')}</span>
+          </button>
+          <div className="flex items-center gap-2">
+            <ReminderButton calculatorId={calculator.id} />
+            <FavoriteButton calculatorId={calculator.id} />
+          </div>
+        </div>
 
         {category && (
           <Breadcrumbs
             items={[
-              { label: t(`categories:${category.id}.title`), path: `/category/${category.id}/` },
+              { label: t(`categories:${category.id}.title`), path: categoryPath },
               { label: t(`calculators:${calculator.id}.title`) }
             ]}
           />
         )}
-
-        {/* Поводы вернуться: избранное (сайт и приложение) и ежемесячное
-            напоминание (только приложение, появляется после маунта). Отдельной
-            строкой: рядом с «Назад» на узком экране кнопки переносились бы уже
-            после загрузки и сдвигали страницу. */}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <FavoriteButton calculatorId={calculator.id} />
-          <ReminderButton calculatorId={calculator.id} />
-        </div>
       </div>
 
       {/* Бейдж актуальности данных (E-E-A-T) — на всех калькуляторах разом */}

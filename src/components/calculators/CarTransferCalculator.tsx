@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import {
   OGPO_BASE_PREMIUM_MRP,
   OGPO_REGIONS,
@@ -127,7 +128,7 @@ export default function CarTransferCalculator() {
       const profit = sale - purchase;
       salesTax = Math.round(profit * 0.1);
       taxReason = t('car-transfer.taxExplanationProfit', {
-        profit: profit.toLocaleString('ru-KZ') + ' ₸',
+        profit: profit.toLocaleString('ru-KZ') + '\u00A0₸',
       });
     }
 
@@ -162,15 +163,14 @@ export default function CarTransferCalculator() {
     [salePrice, purchasePrice, ownershipYears, ownershipMonths, carYear, needInspection, region, notaryParty, buyerAge, buyerExperience, t, i18n.language]
   );
 
-  const fmt = (n: number) => n.toLocaleString('ru-KZ') + ' ₸';
+  const fmt = (n: number) => n.toLocaleString('ru-KZ') + '\u00A0₸';
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="car-transfer" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Car className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -180,13 +180,15 @@ export default function CarTransferCalculator() {
         </div>
       </div>
 
+      <QuickAnswer calculatorId="car-transfer" />
+
       {/* Warning banner */}
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <div className="flex items-start space-x-2">
           <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
           <p className="text-amber-800 text-sm">{t('car-transfer.warning')}</p>
         </div>
-      </div>
+      </TopNote>
 
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Inputs */}
@@ -199,7 +201,7 @@ export default function CarTransferCalculator() {
           <div className="space-y-6">
             {/* Sale price */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="car-transfer-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('car-transfer.salePrice')}
               </label>
               <RangeSlider
@@ -212,7 +214,7 @@ export default function CarTransferCalculator() {
                 formatValue={(v) => fmt(v)}
                 color="#f59e0b"
               />
-              <input
+              <input id="car-transfer-f1"
                 type="number"
                 value={salePrice}
                 onChange={(e) => setSalePrice(e.target.value)}
@@ -222,10 +224,10 @@ export default function CarTransferCalculator() {
 
             {/* Purchase price */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="car-transfer-f2" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('car-transfer.purchasePrice')}
               </label>
-              <input
+              <input id="car-transfer-f2"
                 type="number"
                 value={purchasePrice}
                 onChange={(e) => setPurchasePrice(e.target.value)}
@@ -236,10 +238,10 @@ export default function CarTransferCalculator() {
             {/* Ownership period */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="car-transfer-f3" className="block text-sm font-medium text-gray-700 mb-2">
                   {t('car-transfer.ownershipYears')}
                 </label>
-                <input
+                <input id="car-transfer-f3"
                   type="number"
                   min="0"
                   max="30"
@@ -249,10 +251,10 @@ export default function CarTransferCalculator() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="car-transfer-f4" className="block text-sm font-medium text-gray-700 mb-2">
                   {t('car-transfer.ownershipMonths')}
                 </label>
-                <input
+                <input id="car-transfer-f4"
                   type="number"
                   min="0"
                   max="11"
@@ -265,10 +267,10 @@ export default function CarTransferCalculator() {
 
             {/* Region */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
+              <label htmlFor="car-transfer-f5" className="block text-sm font-medium text-gray-700 mb-3">
                 {t('car-transfer.region')}
               </label>
-              <select
+              <select id="car-transfer-f5"
                 value={region}
                 onChange={(e) => setRegion(e.target.value as Region)}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-colors"
@@ -286,7 +288,7 @@ export default function CarTransferCalculator() {
               <label className="block text-sm font-medium text-gray-700 mb-3">
                 {t('car-transfer.notaryParty')}
               </label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {(['egov', 'relatives', 'others', 'legal'] as NotaryParty[]).map((p) => (
                   <button
                     key={p}
@@ -405,7 +407,7 @@ export default function CarTransferCalculator() {
             <div className="flex justify-between items-center py-3 border-b border-gray-100">
               <span className="text-gray-600 text-sm flex items-center"><Car className="w-4 h-4 mr-2 text-amber-600" />{t('car-transfer.inspection')}</span>
               <span className="font-semibold text-gray-900">
-                {needInspection ? fmt(results.inspectionFee) : <span className="text-gray-400 text-xs">{t('car-transfer.inspectionNotNeeded')}</span>}
+                {needInspection ? fmt(results.inspectionFee) : <span className="text-gray-500 text-xs">{t('car-transfer.inspectionNotNeeded')}</span>}
               </span>
             </div>
             <div className="flex justify-between items-center py-3 border-b border-gray-100">

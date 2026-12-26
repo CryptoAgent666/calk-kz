@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { Scale, Users, Info, Calculator, TrendingUp, Plus, Minus } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
@@ -119,7 +120,7 @@ export default function InheritanceCalculator() {
     return { estate, spouseMaritalShare, inheritableEstate, shares, activeQueue, totalHeirs, notaryCost };
   }, [estateValue, isMaritalProperty, heirCounts]);
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const pieData = useMemo(() => {
     if (!results || results.shares.length === 0) return [];
@@ -166,7 +167,7 @@ export default function InheritanceCalculator() {
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-slate-600 to-gray-700 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-slate-600 to-gray-700 rounded-lg flex items-center justify-center flex-shrink-0">
             <Scale className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -177,9 +178,9 @@ export default function InheritanceCalculator() {
       </div>
 
       {/* Warning */}
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <p className="text-amber-800 text-sm">{t('inheritance.warning')}</p>
-      </div>
+      </TopNote>
 
       {/* Two-column */}
       <QuickAnswer calculatorId="inheritance" />
@@ -194,9 +195,9 @@ export default function InheritanceCalculator() {
           <div className="space-y-6">
             {/* Estate value */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('inheritance.estateValue')}</label>
+              <label htmlFor="inheritance-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('inheritance.estateValue')}</label>
               <div className="relative">
-                <input
+                <input id="inheritance-f1"
                   type="number"
                   value={estateValue}
                   onChange={(e) => setEstateValue(e.target.value)}
@@ -236,15 +237,17 @@ export default function InheritanceCalculator() {
                       <span className="text-sm text-gray-700">{t(h.labelKey)}</span>
                       <div className="flex items-center space-x-2">
                         <button
+                          aria-label={`− ${t(h.labelKey)}`}
                           onClick={() => updateHeir(h.id, -1)}
-                          className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center"
+                          className="w-11 h-11 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center"
                         >
                           <Minus className="w-4 h-4" />
                         </button>
                         <span className="w-8 text-center font-medium">{heirCounts[h.id] || 0}</span>
                         <button
+                          aria-label={`+ ${t(h.labelKey)}`}
                           onClick={() => updateHeir(h.id, 1)}
-                          className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center"
+                          className="w-11 h-11 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center"
                         >
                           <Plus className="w-4 h-4" />
                         </button>

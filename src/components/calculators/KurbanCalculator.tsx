@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { Crown, Calculator, MapPin, Users, Scissors, Info, AlertTriangle, Star, Heart, Gift, Calendar, Banknote, BarChart3 } from 'lucide-react';
 import { FAQSection } from '../ui/FAQSection';
 import { ExpertBlock } from '../ui/ExpertBlock';
@@ -265,7 +266,7 @@ export default function KurbanCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const formatRange = (min: number, max: number) => {
@@ -314,7 +315,7 @@ export default function KurbanCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Crown className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -324,13 +325,13 @@ export default function KurbanCalculator() {
         </div>
       </div>
 
-      <div className="mb-8 bg-gradient-to-r from-red-50 to-orange-50 border border-red-200 rounded-xl p-6">
+      <TopNote className="mb-8 bg-gradient-to-r from-red-50 to-orange-50 border border-red-200 rounded-xl p-6">
         <div className="flex items-start space-x-3">
           <Star className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-lg font-semibold text-red-900 mb-2">
+            <h2 className="text-lg font-semibold text-red-900 mb-2">
               {t('kurban-sacrifice.holidayTitle')}
-            </h3>
+            </h2>
             <div className="text-red-800 space-y-2">
               <p>{t('kurban-sacrifice.holidayDesc1')}</p>
               <p>{t('kurban-sacrifice.holidayDesc2')}</p>
@@ -341,7 +342,7 @@ export default function KurbanCalculator() {
             </div>
           </div>
         </div>
-      </div>
+      </TopNote>
 
       <QuickAnswer calculatorId="kurban-sacrifice" />
       <div className="grid lg:grid-cols-2 gap-8">
@@ -383,7 +384,7 @@ export default function KurbanCalculator() {
                   <Users className="w-4 h-4 inline mr-1" />
                   {animalType === 'cow-share' ? t('kurban-sacrifice.cowSharesLabel') : t('kurban-sacrifice.animalCountLabel')}
                 </label>
-                <RangeSlider
+                <RangeSlider ariaLabel={animalType === 'cow-share' ? t('kurban-sacrifice.cowSharesLabel') : t('kurban-sacrifice.animalCountLabel')}
                   value={parseFloat(familyShares) || 1}
                   onChange={(val) => setFamilyShares(String(val))}
                   min={1}
@@ -451,6 +452,7 @@ export default function KurbanCalculator() {
                 <input
                   type="checkbox"
                   checked={additionalServices.butchering}
+                  aria-label={t('kurban-sacrifice.services.butchering')}
                   onChange={(e) => setAdditionalServices(prev => ({
                     ...prev,
                     butchering: e.target.checked
@@ -470,6 +472,7 @@ export default function KurbanCalculator() {
                 <input
                   type="checkbox"
                   checked={additionalServices.delivery}
+                  aria-label={t('kurban-sacrifice.services.delivery')}
                   onChange={(e) => setAdditionalServices(prev => ({
                     ...prev,
                     delivery: e.target.checked
@@ -489,6 +492,7 @@ export default function KurbanCalculator() {
                 <input
                   type="checkbox"
                   checked={additionalServices.packaging}
+                  aria-label={t('kurban-sacrifice.services.packaging')}
                   onChange={(e) => setAdditionalServices(prev => ({
                     ...prev,
                     packaging: e.target.checked
@@ -599,7 +603,7 @@ export default function KurbanCalculator() {
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('kurban-sacrifice.regionalComparison', { year: PRICES_YEAR })}</h2>
 
-        <div className="overflow-x-auto">
+        <div className="table-scroll">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200">
@@ -671,7 +675,7 @@ export default function KurbanCalculator() {
 
         <div className="grid md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <Calendar className="w-8 h-8 text-green-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('kurban-sacrifice.timing.purchaseTitle')}</h3>
@@ -683,7 +687,7 @@ export default function KurbanCalculator() {
           </div>
 
           <div className="text-center p-6 bg-red-50 rounded-lg">
-            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🕐</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('kurban-sacrifice.timing.sacrificeTitle')}</h3>
@@ -695,7 +699,7 @@ export default function KurbanCalculator() {
           </div>
 
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🤝</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('kurban-sacrifice.timing.distributionTitle')}</h3>
@@ -786,7 +790,7 @@ export default function KurbanCalculator() {
 
         <div className="grid md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🛒</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('kurban-sacrifice.practical.purchaseTitle')}</h3>
@@ -799,7 +803,7 @@ export default function KurbanCalculator() {
           </div>
 
           <div className="text-center p-6 bg-red-50 rounded-lg">
-            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🔪</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('kurban-sacrifice.practical.sacrificeTitle')}</h3>
@@ -812,7 +816,7 @@ export default function KurbanCalculator() {
           </div>
 
           <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🍖</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('kurban-sacrifice.practical.distributionTitle')}</h3>
@@ -1135,7 +1139,7 @@ export default function KurbanCalculator() {
 
         <div className="grid md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-red-50 rounded-lg">
-            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <Heart className="w-8 h-8 text-red-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('kurban-sacrifice.charity.needyTitle')}</h3>
@@ -1145,7 +1149,7 @@ export default function KurbanCalculator() {
           </div>
 
           <div className="text-center p-6 bg-orange-50 rounded-lg">
-            <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <Users className="w-8 h-8 text-orange-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('kurban-sacrifice.charity.communityTitle')}</h3>
@@ -1155,7 +1159,7 @@ export default function KurbanCalculator() {
           </div>
 
           <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">👨‍👩‍👧‍👦</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('kurban-sacrifice.charity.familyTitle')}</h3>
@@ -1270,7 +1274,7 @@ export default function KurbanCalculator() {
                 {
                   title: t('kurban-sacrifice.costTitle'),
                   data: [
-                    { label: t('kurban-sacrifice.totalCost'), value: `${results.totalCost.max.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('kurban-sacrifice.totalCost'), value: `${results.totalCost.max.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

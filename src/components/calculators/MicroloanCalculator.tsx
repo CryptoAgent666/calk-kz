@@ -146,7 +146,7 @@ export default function MicroloanCalculator() {
   };
 
   const formatNumber = (num: number) => {
-    return Math.round(num).toLocaleString('ru-KZ') + ' ₸';
+    return Math.round(num).toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const generateExportData = () => {
@@ -313,7 +313,7 @@ ${t('microloan.export.calculator')}: Calk.kz`;
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-amber-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-amber-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Banknote className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -366,15 +366,16 @@ ${t('microloan.export.calculator')}: Calk.kz`;
                 placeholder={`${t('microloan.upTo')} ${currentLoanType.maxAmount.toLocaleString('ru-KZ')}`}
                 suffix="₸"
                 validation={validateAmount}
-                hint={`${t('microloan.maximum')} ${currentLoanType.maxAmount.toLocaleString('ru-KZ')} ₸`}
+                hint={`${t('microloan.maximum')} ${currentLoanType.maxAmount.toLocaleString('ru-KZ')}\u00A0₸`}
               />
               <RangeSlider
                 value={parseFloat(amount) || 0}
                 onChange={(val) => setAmount(String(val))}
+                ariaLabel={t('microloan.fields.amount')}
                 min={10000}
                 max={currentLoanType.maxAmount}
                 step={5000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#f97316"
               />
             </div>
@@ -495,7 +496,7 @@ ${t('microloan.export.calculator')}: Calk.kz`;
                     {
                       title: t('microloan.export.parameters'),
                       data: [
-                        { label: t('microloan.export.loanAmount'), value: `${parseFloat(amount).toLocaleString(NUMBER_LOCALE)} ₸` },
+                        { label: t('microloan.export.loanAmount'), value: `${parseFloat(amount).toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                         { label: t('microloan.export.interestRate'), value: `${decimalComma(rate)}${t(currentLoanType.rateLabel)}` },
                         { label: t('microloan.export.term'), value: `${term} ${currentLoanType.termUnit === 'days' ? t('microloan.units.days') : t('microloan.units.monthsShort')}` },
                       ]
@@ -503,8 +504,8 @@ ${t('microloan.export.calculator')}: Calk.kz`;
                     {
                       title: t('microloan.export.results'),
                       data: [
-                        { label: t('microloan.export.totalPayment'), value: `${Math.round(results.totalPayment).toLocaleString(NUMBER_LOCALE)} ₸` },
-                        { label: t('microloan.export.overpayment'), value: `${Math.round(results.totalInterest).toLocaleString(NUMBER_LOCALE)} ₸` },
+                        { label: t('microloan.export.totalPayment'), value: `${Math.round(results.totalPayment).toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                        { label: t('microloan.export.overpayment'), value: `${Math.round(results.totalInterest).toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                         { label: t('microloan.export.effectiveRate'), value: `${formatFixed(results.effectiveRate, 1)}%` },
                       ]
                     }
@@ -535,7 +536,7 @@ ${t('microloan.export.calculator')}: Calk.kz`;
             <Calendar className="w-5 h-5 text-orange-500" />
             <span>{t('microloan.paymentSchedule.title')}</span>
           </h3>
-          <div className="overflow-x-auto">
+          <div className="table-scroll">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200">

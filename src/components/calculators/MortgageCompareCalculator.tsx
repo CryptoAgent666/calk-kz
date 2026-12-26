@@ -117,7 +117,7 @@ export default function MortgageCompareCalculator() {
     [price, downPercent, termYears, city, vulnerable, marketRate]
   );
 
-  const fmt = (n: number) => n.toLocaleString('ru-KZ') + ' ₸';
+  const fmt = (n: number) => n.toLocaleString('ru-KZ') + '\u00A0₸';
   const rateText = (pr: ProgramResult) => `${decimalComma(String(pr.rate))}%${pr.id === 'market' ? ` ${t('mortgage-compare.gesvShort')}` : ''}`;
   const loan = Math.round((parseFloat(price) || 0) * (1 - (Math.min(90, Math.max(0, parseFloat(downPercent) || 0))) / 100));
   const eligible = programs.filter((pr) => pr.eligible);
@@ -143,7 +143,7 @@ ${rows}`;
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Scale className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -159,7 +159,7 @@ ${rows}`;
           <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('mortgage-compare.parameters')}</h2>
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('mortgage-compare.priceLabel')}</label>
+              <label htmlFor="mortgage-compare-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('mortgage-compare.priceLabel')}</label>
               <RangeSlider
                 ariaLabel={t('mortgage-compare.priceLabel')}
                 value={parseFloat(price) || 0}
@@ -168,7 +168,7 @@ ${rows}`;
                 formatValue={(v) => `${(v / 1_000_000).toLocaleString('ru-KZ', { maximumFractionDigits: 1 })} ${t('mortgage-compare.mln')}`}
                 color="#6366f1"
               />
-              <input
+              <input id="mortgage-compare-f1"
                 type="number" value={price} onChange={(e) => setPrice(e.target.value)}
                 className="w-full mt-3 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors"
               />
@@ -263,7 +263,7 @@ ${rows}`;
                   {pr.eligible ? (
                     <span className="text-lg font-bold text-indigo-700">{fmt(pr.monthly)}<span className="text-xs font-normal text-gray-500">/{t('mortgage-compare.monthShort')}</span></span>
                   ) : (
-                    <span className="text-xs font-medium text-red-500">{t('mortgage-compare.notEligible')}</span>
+                    <span className="text-xs font-medium text-red-600">{t('mortgage-compare.notEligible')}</span>
                   )}
                 </div>
                 {pr.eligible ? (

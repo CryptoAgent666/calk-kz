@@ -97,9 +97,8 @@ export default function ENTScoreCalculator() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <QuickAnswer calculatorId="ent-score" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-700 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-700 rounded-lg flex items-center justify-center flex-shrink-0">
           <GraduationCap className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -107,6 +106,8 @@ export default function ENTScoreCalculator() {
           <p className="text-gray-600">{t('ent-score.subtitle')}</p>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="ent-score" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
@@ -141,8 +142,8 @@ export default function ENTScoreCalculator() {
           <h2 className="text-xl font-semibold">{t('ent-score.university')}</h2>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('ent-score.selectUni')}</label>
-            <select value={selectedUni} onChange={e => setSelectedUni(e.target.value)}
+            <label htmlFor="ent-score-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('ent-score.selectUni')}</label>
+            <select id="ent-score-f1" value={selectedUni} onChange={e => setSelectedUni(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg">
               {UNIVERSITIES.map(u => (
                 <option key={u.id} value={u.id}>{t(`ent-score.uni.${u.id}`)}</option>

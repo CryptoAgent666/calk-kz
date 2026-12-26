@@ -99,13 +99,12 @@ export default function FIRECalculator() {
     };
   }, [currentAge, monthlyExpenses, currentSavings, monthlySaving, annualReturn, inflation, fireType]);
 
-  const formatNumber = (n: number) => n.toLocaleString('ru-KZ') + ' ₸';
+  const formatNumber = (n: number) => n.toLocaleString('ru-KZ') + '\u00A0₸';
 
   return (
     <div className="max-w-4xl mx-auto">
-      <QuickAnswer calculatorId="fire" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-600 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-600 rounded-lg flex items-center justify-center flex-shrink-0">
           <Flame className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -113,6 +112,8 @@ export default function FIRECalculator() {
           <p className="text-gray-600">{t('fire.subtitle')}</p>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="fire" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">

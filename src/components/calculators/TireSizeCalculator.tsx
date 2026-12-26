@@ -153,11 +153,10 @@ export default function TireSizeCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="tire-size" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Circle className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -166,6 +165,8 @@ export default function TireSizeCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="tire-size" />
 
       {/* Two tire inputs */}
       <div className="grid lg:grid-cols-2 gap-8 mb-8">
@@ -220,7 +221,7 @@ export default function TireSizeCalculator() {
           </div>
 
           {/* Detailed table */}
-          <div className="overflow-x-auto">
+          <div className="table-scroll">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200">

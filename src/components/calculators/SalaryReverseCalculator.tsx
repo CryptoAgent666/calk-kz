@@ -181,7 +181,7 @@ export default function SalaryReverseCalculator() {
   [desiredNet, isResident, isPrimaryJob]);
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' \u20B8';
+    return num.toLocaleString('ru-KZ') + '\u00A0\u20B8';
   };
 
   const generateExportData = () => {
@@ -211,10 +211,9 @@ ${t('salary-reverse.employerCosts')}:
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="salary-reverse" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <ArrowUpRight className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -223,6 +222,8 @@ ${t('salary-reverse.employerCosts')}:
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="salary-reverse" />
 
       <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <p className="text-amber-800 text-sm">
@@ -254,7 +255,7 @@ ${t('salary-reverse.employerCosts')}:
                 min={50000}
                 max={2000000}
                 step={10000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} \u20B8`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0\u20B8`}
                 color="#10b981"
               />
               <input
@@ -428,18 +429,18 @@ ${t('salary-reverse.employerCosts')}:
           <ExportButtons
             data={{
               title: t('salary-reverse.export.title'),
-              subtitle: `${results.grossSalary.toLocaleString(NUMBER_LOCALE)} \u20B8 ${t('salary-reverse.export.grossLabel')}`,
+              subtitle: `${results.grossSalary.toLocaleString(NUMBER_LOCALE)}\u00A0\u20B8 ${t('salary-reverse.export.grossLabel')}`,
               sections: [
                 {
                   title: t('salary-reverse.export.results'),
                   data: [
-                    { label: t('salary-reverse.desiredNet'), value: `${(parseFloat(desiredNet) || 0).toLocaleString(NUMBER_LOCALE)} \u20B8` },
-                    { label: t('salary-reverse.requiredGross'), value: `${results.grossSalary.toLocaleString(NUMBER_LOCALE)} \u20B8` },
-                    { label: t('salary-reverse.opv'), value: `${results.opv.toLocaleString(NUMBER_LOCALE)} \u20B8` },
-                    { label: t('salary-reverse.vosms'), value: `${results.vosms.toLocaleString(NUMBER_LOCALE)} \u20B8` },
-                    { label: t('salary-reverse.ipn'), value: `${results.incomeTax.toLocaleString(NUMBER_LOCALE)} \u20B8` },
-                    { label: t('salary-reverse.netConfirm'), value: `${results.netSalary.toLocaleString(NUMBER_LOCALE)} \u20B8` },
-                    { label: t('salary-reverse.totalLaborCost'), value: `${results.totalLaborCost.toLocaleString(NUMBER_LOCALE)} \u20B8` },
+                    { label: t('salary-reverse.desiredNet'), value: `${(parseFloat(desiredNet) || 0).toLocaleString(NUMBER_LOCALE)}\u00A0\u20B8` },
+                    { label: t('salary-reverse.requiredGross'), value: `${results.grossSalary.toLocaleString(NUMBER_LOCALE)}\u00A0\u20B8` },
+                    { label: t('salary-reverse.opv'), value: `${results.opv.toLocaleString(NUMBER_LOCALE)}\u00A0\u20B8` },
+                    { label: t('salary-reverse.vosms'), value: `${results.vosms.toLocaleString(NUMBER_LOCALE)}\u00A0\u20B8` },
+                    { label: t('salary-reverse.ipn'), value: `${results.incomeTax.toLocaleString(NUMBER_LOCALE)}\u00A0\u20B8` },
+                    { label: t('salary-reverse.netConfirm'), value: `${results.netSalary.toLocaleString(NUMBER_LOCALE)}\u00A0\u20B8` },
+                    { label: t('salary-reverse.totalLaborCost'), value: `${results.totalLaborCost.toLocaleString(NUMBER_LOCALE)}\u00A0\u20B8` },
                   ]
                 }
               ],

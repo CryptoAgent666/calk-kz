@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { TrendingUp, Calculator, Info, AlertTriangle } from 'lucide-react';
 import SharePrintButtons from '../SharePrintButtons';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
@@ -91,7 +92,7 @@ export default function DividendTaxCalculator() {
     [amount, status, i18n.language]
   );
 
-  const formatNumber = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatNumber = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const generateExportData = () => {
     const gross = parseFloat(amount) || 0;
@@ -110,7 +111,7 @@ ${t('dividend-tax.results')}:
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <TrendingUp className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -120,14 +121,14 @@ ${t('dividend-tax.results')}:
         </div>
       </div>
 
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <div className="flex items-start space-x-2">
           <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
           <p className="text-amber-800 text-sm">
             <strong>{t('dividend-tax.transitionTitle')}</strong> {t('dividend-tax.transitionText')}
           </p>
         </div>
-      </div>
+      </TopNote>
 
       <QuickAnswer calculatorId="dividend-tax" />
       <div className="grid lg:grid-cols-2 gap-8">
@@ -137,7 +138,7 @@ ${t('dividend-tax.results')}:
 
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="dividend-tax-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('dividend-tax.amountLabel')}
               </label>
               <RangeSlider
@@ -147,10 +148,10 @@ ${t('dividend-tax.results')}:
                 min={100000}
                 max={20000000}
                 step={100000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#10b981"
               />
-              <input
+              <input id="dividend-tax-f1"
                 type="number"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}

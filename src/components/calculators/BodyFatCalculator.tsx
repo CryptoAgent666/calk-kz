@@ -116,7 +116,6 @@ export default function BodyFatCalculator() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <QuickAnswer calculatorId="body-fat" />
       <div className="mb-8 flex items-center space-x-3">
         <div className="w-10 h-10 flex-shrink-0 bg-gradient-to-r from-pink-500 to-rose-600 rounded-lg flex items-center justify-center">
           <Activity className="w-5 h-5 text-white" />
@@ -126,6 +125,8 @@ export default function BodyFatCalculator() {
           <p className="text-gray-600">{t('body-fat.subtitle')}</p>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="body-fat" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { TrendingDown, Calculator, BarChart3, Info, Calendar } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
@@ -76,7 +77,7 @@ export default function InflationCalculator() {
     return value.toLocaleString(locale, {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
-    }) + ' \u20B8';
+    }) + '\u00A0\u20B8';
   };
 
   const formatPercent = (value: number, digits = 1) => {
@@ -161,11 +162,10 @@ export default function InflationCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="inflation" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <TrendingDown className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -175,12 +175,14 @@ export default function InflationCalculator() {
         </div>
       </div>
 
+      <QuickAnswer calculatorId="inflation" />
+
       {/* Warning banner */}
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <p className="text-amber-800 text-sm">
           {t('inflation.warning')}
         </p>
-      </div>
+      </TopNote>
 
       {/* Main layout */}
       <div className="grid lg:grid-cols-2 gap-8">
@@ -211,10 +213,10 @@ export default function InflationCalculator() {
 
             {/* Year From */}
             <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="inflation-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('inflation.yearFrom')}
               </label>
-              <select
+              <select id="inflation-f1"
                 value={yearFrom}
                 onChange={(e) => setYearFrom(Number(e.target.value))}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white text-gray-900"
@@ -227,10 +229,10 @@ export default function InflationCalculator() {
 
             {/* Year To */}
             <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="inflation-f2" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('inflation.yearTo')}
               </label>
-              <select
+              <select id="inflation-f2"
                 value={yearTo}
                 onChange={(e) => setYearTo(Number(e.target.value))}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white text-gray-900"
@@ -288,7 +290,7 @@ export default function InflationCalculator() {
                   style={{ width: `${erosionPercent}%` }}
                 />
               </div>
-              <div className="flex justify-between text-xs text-gray-400 mt-1">
+              <div className="flex justify-between text-xs text-gray-500 mt-1">
                 <span>0%</span>
                 <span>100%</span>
               </div>
@@ -350,7 +352,7 @@ export default function InflationCalculator() {
         {showMrpTable && (
           <div className="px-6 pb-6">
             <p className="text-sm text-gray-500 mb-4">{t('inflation.mrpTable.description')}</p>
-            <div className="overflow-x-auto">
+            <div className="table-scroll">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-200">
@@ -363,7 +365,7 @@ export default function InflationCalculator() {
                   {YEARS.map((year) => (
                     <tr key={year} className="border-b border-gray-100 hover:bg-gray-50">
                       <td className="py-2 pr-4 font-medium text-gray-900">{year}</td>
-                      <td className="py-2 pr-4 text-right text-gray-700">{MRP_DATA[year]} \u20B8</td>
+                      <td className="py-2 pr-4 text-right text-gray-700">{MRP_DATA[year]}\u00A0\u20B8</td>
                       <td className="py-2 text-right text-gray-700">{formatFixed(CPI_DATA[year], 1)}</td>
                     </tr>
                   ))}

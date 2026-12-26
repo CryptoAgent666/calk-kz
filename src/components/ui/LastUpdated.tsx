@@ -196,7 +196,7 @@ export function LastUpdated({ calculatorId }: LastUpdatedProps) {
   const label = lang === 'kk' ? 'Жаңартылды' : 'Обновлено';
 
   return (
-    <div className="mt-4 flex items-center justify-center gap-2 text-xs text-gray-500">
+    <div className="mt-4 mb-6 flex items-center justify-center gap-2 text-xs text-gray-500">
       <Clock className="w-3.5 h-3.5" />
       <span>{label}: {formatted}</span>
     </div>

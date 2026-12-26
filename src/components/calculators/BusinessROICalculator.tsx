@@ -165,7 +165,7 @@ export default function BusinessROICalculator() {
     [investments, avgCheck, clientsPerMonth, monthlyExpenses, taxRegime, period, discountRate]
   );
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   // «1 год», «3 года», «5 лет»: раньше подпись была фиксированной «лет» — «ROI (%) (3 лет)».
   const yearsLabel = (n: number) =>
@@ -226,7 +226,7 @@ calk.kz`;
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Briefcase className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -255,11 +255,11 @@ calk.kz`;
           <div className="space-y-6">
             {/* Investments */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="business-roi-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 <DollarSign className="w-4 h-4 inline mr-1" />
                 {t('business-roi.investments')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('business-roi.investments')}
                 value={parseFloat(investments) || 0}
                 onChange={(val) => setInvestments(String(val))}
                 min={500000}
@@ -269,7 +269,7 @@ calk.kz`;
                 color="#10b981"
               />
               <div className="relative mt-3">
-                <input
+                <input id="business-roi-f1"
                   type="number"
                   value={investments}
                   onChange={(e) => setInvestments(e.target.value)}
@@ -284,11 +284,11 @@ calk.kz`;
 
             {/* Average check */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="business-roi-f2" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('business-roi.avgCheck')}
               </label>
               <div className="relative">
-                <input
+                <input id="business-roi-f2"
                   type="number"
                   value={avgCheck}
                   onChange={(e) => setAvgCheck(e.target.value)}
@@ -303,7 +303,7 @@ calk.kz`;
 
             {/* Clients per month */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="business-roi-f3" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('business-roi.clientsPerMonth')}
               </label>
               <RangeSlider
@@ -316,7 +316,7 @@ calk.kz`;
                 formatValue={(v) => `${v}`}
                 color="#10b981"
               />
-              <input
+              <input id="business-roi-f3"
                 type="number"
                 value={clientsPerMonth}
                 onChange={(e) => setClientsPerMonth(e.target.value)}
@@ -327,11 +327,11 @@ calk.kz`;
 
             {/* Monthly expenses */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="business-roi-f4" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('business-roi.monthlyExpenses')}
               </label>
               <div className="relative">
-                <input
+                <input id="business-roi-f4"
                   type="number"
                   value={monthlyExpenses}
                   onChange={(e) => setMonthlyExpenses(e.target.value)}
@@ -391,11 +391,11 @@ calk.kz`;
 
             {/* Discount rate */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="business-roi-f5" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('business-roi.discountRate')}
               </label>
               <div className="relative">
-                <input
+                <input id="business-roi-f5"
                   type="number"
                   value={discountRate}
                   onChange={(e) => setDiscountRate(e.target.value)}

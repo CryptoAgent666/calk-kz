@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { Bitcoin, Calculator, TrendingUp, AlertTriangle, FileText, Shield } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
@@ -80,7 +81,7 @@ export default function CryptoTaxCalculator() {
     [operation, payer, buyPrice, sellPrice, transactions, selfBaseDeduction]
   );
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   // ФНО 240.00 упразднена с 01.01.2025: физлицо декларирует имущественный доход в
   // форме 270.00 до 15 сентября (ст. 418 п. 1), платит до 25 сентября (ст. 419 п. 1).
@@ -124,7 +125,7 @@ export default function CryptoTaxCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-yellow-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-yellow-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Bitcoin className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -134,12 +135,12 @@ export default function CryptoTaxCalculator() {
         </div>
       </div>
 
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <p className="text-amber-800 text-sm">
           <AlertTriangle className="w-4 h-4 inline mr-1" />
           {t('crypto-tax.warning')}
         </p>
-      </div>
+      </TopNote>
 
       <QuickAnswer calculatorId="crypto-tax" />
 
@@ -210,7 +211,7 @@ export default function CryptoTaxCalculator() {
 
             {(operation === 'trade' || operation === 'swap') && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="crypto-tax-f1" className="block text-sm font-medium text-gray-700 mb-2">
                   {t('crypto-tax.buyPrice')}
                 </label>
                 <RangeSlider
@@ -224,7 +225,7 @@ export default function CryptoTaxCalculator() {
                   color="#f97316"
                 />
                 <div className="relative mt-3">
-                  <input
+                  <input id="crypto-tax-f1"
                     type="number"
                     value={buyPrice}
                     onChange={(e) => setBuyPrice(e.target.value)}
@@ -238,12 +239,14 @@ export default function CryptoTaxCalculator() {
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="crypto-tax-f2" className="block text-sm font-medium text-gray-700 mb-2">
                 {operation === 'mining' || operation === 'staking'
                   ? t('crypto-tax.receivedAmount')
                   : t('crypto-tax.sellPrice')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={operation === 'mining' || operation === 'staking'
+                  ? t('crypto-tax.receivedAmount')
+                  : t('crypto-tax.sellPrice')}
                 value={parseFloat(sellPrice) || 0}
                 onChange={(val) => setSellPrice(String(val))}
                 min={0}
@@ -253,7 +256,7 @@ export default function CryptoTaxCalculator() {
                 color="#eab308"
               />
               <div className="relative mt-3">
-                <input
+                <input id="crypto-tax-f2"
                   type="number"
                   value={sellPrice}
                   onChange={(e) => setSellPrice(e.target.value)}
@@ -266,10 +269,10 @@ export default function CryptoTaxCalculator() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="crypto-tax-f3" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('crypto-tax.transactions')}
               </label>
-              <input
+              <input id="crypto-tax-f3"
                 type="number"
                 value={transactions}
                 onChange={(e) => setTransactions(e.target.value)}

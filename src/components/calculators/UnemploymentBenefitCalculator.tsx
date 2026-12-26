@@ -145,7 +145,7 @@ export default function UnemploymentBenefitCalculator() {
   const formatNumber = (num: number) => {
     const safeValue = Number.isFinite(num) ? num : 0;
     const locale = NUMBER_LOCALE; // не 'kk-KZ': ICU браузера → разный текст, см. utils/localeFormat
-    return safeValue.toLocaleString(locale) + ' ₸';
+    return safeValue.toLocaleString(locale) + '\u00A0₸';
   };
 
   const getExperienceDescription = (months: number) => {
@@ -164,10 +164,9 @@ export default function UnemploymentBenefitCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="unemployment" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <AlertCircle className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -176,6 +175,8 @@ export default function UnemploymentBenefitCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="unemployment" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Input Section */}
@@ -219,7 +220,7 @@ export default function UnemploymentBenefitCalculator() {
                 min={0}
                 max={2000000}
                 step={50000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#8b5cf6"
               />
               <div className="relative mt-3">
@@ -340,7 +341,7 @@ export default function UnemploymentBenefitCalculator() {
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('unemployment.coefficientsTable')}</h2>
 
-        <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {/* Experience Coefficients */}
           <div>
@@ -453,9 +454,9 @@ export default function UnemploymentBenefitCalculator() {
                 {
                   title: t('common:exportDoc.results'),
                   data: [
-                    { label: t('unemployment.exportDoc.monthly'), value: `${results.monthlyBenefit.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('unemployment.exportDoc.monthly'), value: `${results.monthlyBenefit.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                     { label: t('unemployment.exportDoc.period'), value: `${results.paymentPeriodMonths} ${t('common:exportDoc.monthsShort')}` },
-                    { label: t('unemployment.exportDoc.totalSum'), value: `${results.totalBenefit.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('unemployment.exportDoc.totalSum'), value: `${results.totalBenefit.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

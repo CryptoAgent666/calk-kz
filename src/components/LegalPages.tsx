@@ -50,11 +50,11 @@ export default function LegalPages({ pageId, onBackClick }: LegalPagesProps) {
         return (
           <div className="max-w-4xl mx-auto">
             <div className="flex items-center space-x-3 mb-8">
-              <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
+              <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
                 <Calculator className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">{t('about.title')}</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{t('about.title')}</h1>
                 <p className="text-gray-600">{t('about.subtitle')}</p>
               </div>
             </div>
@@ -146,11 +146,11 @@ export default function LegalPages({ pageId, onBackClick }: LegalPagesProps) {
         return (
           <div className="max-w-4xl mx-auto">
             <div className="flex items-center space-x-3 mb-8">
-              <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
+              <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center flex-shrink-0">
                 <Phone className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">{t('contact.title')}</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{t('contact.title')}</h1>
                 <p className="text-gray-600">{t('contact.subtitle')}</p>
               </div>
             </div>
@@ -201,17 +201,17 @@ export default function LegalPages({ pageId, onBackClick }: LegalPagesProps) {
                   <h2 className="text-2xl font-semibold text-gray-900 mb-6">{t('contact.faq')}</h2>
                   <div className="space-y-4">
                     <div className="border border-gray-200 rounded-lg p-4">
-                      <h4 className="font-semibold text-gray-900 mb-2">{t('contact.faqQ1')}</h4>
+                      <h3 className="font-semibold text-gray-900 mb-2">{t('contact.faqQ1')}</h3>
                       <p className="text-gray-600 text-sm">{t('contact.faqA1')}</p>
                     </div>
                     
                     <div className="border border-gray-200 rounded-lg p-4">
-                      <h4 className="font-semibold text-gray-900 mb-2">{t('contact.faqQ2')}</h4>
+                      <h3 className="font-semibold text-gray-900 mb-2">{t('contact.faqQ2')}</h3>
                       <p className="text-gray-600 text-sm">{t('contact.faqA2')}</p>
                     </div>
                     
                     <div className="border border-gray-200 rounded-lg p-4">
-                      <h4 className="font-semibold text-gray-900 mb-2">{t('contact.faqQ3')}</h4>
+                      <h3 className="font-semibold text-gray-900 mb-2">{t('contact.faqQ3')}</h3>
                       <p className="text-gray-600 text-sm">{t('contact.faqA3')}</p>
                     </div>
                   </div>
@@ -225,11 +225,11 @@ export default function LegalPages({ pageId, onBackClick }: LegalPagesProps) {
         return (
           <div className="max-w-4xl mx-auto">
             <div className="flex items-center space-x-3 mb-8">
-              <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+              <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center flex-shrink-0">
                 <Shield className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">{t('privacy.title')}</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{t('privacy.title')}</h1>
                 <p className="text-gray-600">{t('privacy.subtitle')}</p>
               </div>
             </div>
@@ -314,11 +314,11 @@ export default function LegalPages({ pageId, onBackClick }: LegalPagesProps) {
         return (
           <div className="max-w-4xl mx-auto">
             <div className="flex items-center space-x-3 mb-8">
-              <div className="w-12 h-12 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg flex items-center justify-center">
+              <div className="w-12 h-12 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg flex items-center justify-center flex-shrink-0">
                 <FileText className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">{t('terms.title')}</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{t('terms.title')}</h1>
                 <p className="text-gray-600">{t('terms.subtitle')}</p>
               </div>
             </div>
@@ -400,11 +400,11 @@ export default function LegalPages({ pageId, onBackClick }: LegalPagesProps) {
         return (
           <div className="max-w-4xl mx-auto">
             <div className="flex items-center space-x-3 mb-8">
-              <div className="w-12 h-12 bg-gradient-to-r from-amber-500 to-orange-500 rounded-lg flex items-center justify-center">
+              <div className="w-12 h-12 bg-gradient-to-r from-amber-500 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
                 <AlertTriangle className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">{t('disclaimer.title')}</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{t('disclaimer.title')}</h1>
                 <p className="text-gray-600">{t('disclaimer.subtitle')}</p>
               </div>
             </div>
@@ -468,19 +468,19 @@ export default function LegalPages({ pageId, onBackClick }: LegalPagesProps) {
                 <h2 className="text-2xl font-semibold text-gray-900 mb-4">{t('disclaimer.contactsForClarification')}</h2>
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
-                    <h4 className="font-semibold text-gray-900 mb-2">{t('disclaimer.taxQuestions')}</h4>
+                    <h3 className="font-semibold text-gray-900 mb-2">{t('disclaimer.taxQuestions')}</h3>
                     <p className="text-gray-600 text-sm">{t('disclaimer.taxQuestionsContact')}</p>
                   </div>
                   <div>
-                    <h4 className="font-semibold text-gray-900 mb-2">{t('disclaimer.socialQuestions')}</h4>
+                    <h3 className="font-semibold text-gray-900 mb-2">{t('disclaimer.socialQuestions')}</h3>
                     <p className="text-gray-600 text-sm">{t('disclaimer.socialQuestionsContact')}</p>
                   </div>
                   <div>
-                    <h4 className="font-semibold text-gray-900 mb-2">{t('disclaimer.bankingServices')}</h4>
+                    <h3 className="font-semibold text-gray-900 mb-2">{t('disclaimer.bankingServices')}</h3>
                     <p className="text-gray-600 text-sm">{t('disclaimer.bankingServicesContact')}</p>
                   </div>
                   <div>
-                    <h4 className="font-semibold text-gray-900 mb-2">{t('disclaimer.pensionQuestions')}</h4>
+                    <h3 className="font-semibold text-gray-900 mb-2">{t('disclaimer.pensionQuestions')}</h3>
                     <p className="text-gray-600 text-sm">{t('disclaimer.pensionQuestionsContact')}</p>
                   </div>
                 </div>
@@ -510,11 +510,11 @@ export default function LegalPages({ pageId, onBackClick }: LegalPagesProps) {
         return (
           <div className="max-w-4xl mx-auto">
             <div className="flex items-center space-x-3 mb-8">
-              <div className="w-12 h-12 bg-gradient-to-r from-emerald-600 to-teal-600 rounded-lg flex items-center justify-center">
+              <div className="w-12 h-12 bg-gradient-to-r from-emerald-600 to-teal-600 rounded-lg flex items-center justify-center flex-shrink-0">
                 <Sparkles className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">{t('updates.title')}</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{t('updates.title')}</h1>
                 <p className="text-gray-600">{t('updates.subtitle')}</p>
               </div>
             </div>

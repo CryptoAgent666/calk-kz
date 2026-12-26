@@ -18,7 +18,7 @@ export function FavoriteButton({ calculatorId }: { calculatorId: string }) {
       type="button"
       onClick={() => toggleFavorite(calculatorId)}
       aria-pressed={active}
-      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
+      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
         active
           ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
           : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'

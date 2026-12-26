@@ -27,7 +27,7 @@ export default function CalculatorList({ categoryId, onCalculatorClick, onBackCl
       <div className="mb-8">
         <button
           onClick={onBackClick}
-          className="flex items-center space-x-2 text-blue-600 hover:text-blue-800 transition-colors mb-4 sm:mb-6"
+          className="flex min-h-[44px] items-center space-x-2 text-blue-600 hover:text-blue-800 transition-colors mb-2 sm:mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{t('common:navigation.backToCategories')}</span>
@@ -66,9 +66,9 @@ export default function CalculatorList({ categoryId, onCalculatorClick, onBackCl
                   <CalcIconComponent className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-1 sm:mb-2 group-hover:text-blue-700 transition-colors">
+                  <h2 className="text-base sm:text-lg font-semibold text-gray-900 mb-1 sm:mb-2 group-hover:text-blue-700 transition-colors">
                     {t(`calculators:${calculator.id}.title`)}
-                  </h3>
+                  </h2>
                   <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">
                     {t(`calculators:${calculator.id}.description`)}
                   </p>

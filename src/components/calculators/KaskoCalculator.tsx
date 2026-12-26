@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import {
   Shield,
   Car,
@@ -175,7 +176,7 @@ export default function KaskoCalculator() {
     ]
   );
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const coeffBreakdown: CoeffEntry[] = [
     { label: t('kasko.breakdown.driverAge'), value: results.driverCoeff },
@@ -199,7 +200,7 @@ export default function KaskoCalculator() {
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Shield className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -210,12 +211,12 @@ export default function KaskoCalculator() {
       </div>
 
       {/* Warning banner */}
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <div className="flex items-start space-x-3">
           <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
           <p className="text-amber-800 text-sm">{t('kasko.warning')}</p>
         </div>
-      </div>
+      </TopNote>
 
       <QuickAnswer calculatorId="kasko" />
       <div className="grid lg:grid-cols-2 gap-8">
@@ -229,11 +230,11 @@ export default function KaskoCalculator() {
           <div className="space-y-6">
             {/* Car value */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="kasko-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 <Car className="w-4 h-4 inline mr-1" />
                 {t('kasko.carValue')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('kasko.carValue')}
                 value={parseFloat(carValue) || 0}
                 onChange={(val) => setCarValue(String(val))}
                 min={1000000}
@@ -243,7 +244,7 @@ export default function KaskoCalculator() {
                 color="#0ea5e9"
               />
               <div className="relative mt-3">
-                <input
+                <input id="kasko-f1"
                   type="number"
                   value={carValue}
                   onChange={(e) => setCarValue(e.target.value)}
@@ -258,11 +259,11 @@ export default function KaskoCalculator() {
 
             {/* Driver age */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="kasko-f2" className="block text-sm font-medium text-gray-700 mb-2">
                 <User className="w-4 h-4 inline mr-1" />
                 {t('kasko.driverAge')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('kasko.driverAge')}
                 value={parseInt(driverAge) || 18}
                 onChange={(val) => setDriverAge(String(val))}
                 min={18}
@@ -271,7 +272,7 @@ export default function KaskoCalculator() {
                 formatValue={(v) => `${v} ${pluralize(i18n.language, v, 'год', 'года', t('kasko.years'))}`}
                 color="#0ea5e9"
               />
-              <input
+              <input id="kasko-f2"
                 type="number"
                 value={driverAge}
                 onChange={(e) => setDriverAge(e.target.value)}
@@ -284,11 +285,11 @@ export default function KaskoCalculator() {
 
             {/* Driving experience */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="kasko-f3" className="block text-sm font-medium text-gray-700 mb-2">
                 <Award className="w-4 h-4 inline mr-1" />
                 {t('kasko.experience')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('kasko.experience')}
                 value={parseInt(drivingExperience) || 0}
                 onChange={(val) => setDrivingExperience(String(val))}
                 min={0}
@@ -297,7 +298,7 @@ export default function KaskoCalculator() {
                 formatValue={(v) => `${v} ${pluralize(i18n.language, v, 'год', 'года', t('kasko.years'))}`}
                 color="#0ea5e9"
               />
-              <input
+              <input id="kasko-f3"
                 type="number"
                 value={drivingExperience}
                 onChange={(e) => setDrivingExperience(e.target.value)}
@@ -334,11 +335,11 @@ export default function KaskoCalculator() {
 
             {/* Car age */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="kasko-f4" className="block text-sm font-medium text-gray-700 mb-2">
                 <Car className="w-4 h-4 inline mr-1" />
                 {t('kasko.carAge')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('kasko.carAge')}
                 value={parseInt(carAge) || 0}
                 onChange={(val) => setCarAge(String(val))}
                 min={0}
@@ -347,7 +348,7 @@ export default function KaskoCalculator() {
                 formatValue={(v) => `${v} ${pluralize(i18n.language, v, 'год', 'года', t('kasko.years'))}`}
                 color="#0ea5e9"
               />
-              <input
+              <input id="kasko-f4"
                 type="number"
                 value={carAge}
                 onChange={(e) => setCarAge(e.target.value)}

@@ -40,7 +40,7 @@ export function ExpertBlock() {
   return (
     <div className="mt-8 bg-gradient-to-r from-slate-50 to-gray-50 rounded-xl shadow-sm border border-slate-200 p-6">
       <div className="flex items-start space-x-4">
-        <picture>
+        <picture className="flex-shrink-0">
           <source
             type="image/avif"
             srcSet="/img/experts/arnur-erkenbaev-96.avif 2x, /img/experts/arnur-erkenbaev-144.avif 3x"
@@ -52,7 +52,7 @@ export function ExpertBlock() {
           <img
             src="/img/experts/arnur-erkenbaev-96.jpg"
             alt={name}
-            className="w-12 h-12 rounded-full object-cover flex-shrink-0"
+            className="w-12 h-12 rounded-full object-cover max-w-none"
             width={48}
             height={48}
             loading="lazy"
@@ -60,7 +60,7 @@ export function ExpertBlock() {
           />
         </picture>
         <div>
-          <h3 className="text-lg font-semibold text-slate-900 mb-2">{title}</h3>
+          <h2 className="text-lg font-semibold text-slate-900 mb-2">{title}</h2>
           <p className="text-slate-700 text-sm leading-relaxed">
             {text} <strong>{name}</strong> — {role} <strong>{portal}</strong>. {note}
           </p>

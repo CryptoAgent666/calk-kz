@@ -131,7 +131,7 @@ export default function HeatingBillCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₸';
+    return num.toLocaleString('ru-KZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\u00A0₸';
   };
 
   const formatTariff = (tariff: number) => {
@@ -148,7 +148,7 @@ export default function HeatingBillCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Thermometer className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -187,7 +187,7 @@ export default function HeatingBillCalculator() {
                 <Home className="w-4 h-4 inline mr-1" />
                 {t('heating.heatedArea')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('heating.heatedArea')}
                 value={parseFloat(heatingArea) || 0}
                 onChange={(val) => setHeatingArea(String(val))}
                 min={20}
@@ -432,7 +432,7 @@ export default function HeatingBillCalculator() {
             {t('heating.monthlyNormsFor')} {selectedCityData ? t(selectedCityData.nameKey) : ''}
           </h2>
 
-          <div className="overflow-x-auto">
+          <div>
             <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 {selectedCityData?.monthlyNorms.slice(0, Math.ceil(selectedCityData.monthlyNorms.length / 2)).map((monthData) => (
@@ -462,7 +462,7 @@ export default function HeatingBillCalculator() {
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('heating.tariffComparison')} ({t('heating.year2026')}, {t('heating.noOdpu')})</h2>
 
-       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        <div className="table-scroll">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200">

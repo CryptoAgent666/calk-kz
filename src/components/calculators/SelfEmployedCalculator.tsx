@@ -107,7 +107,7 @@ export default function SelfEmployedCalculator() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [income, mode, commission, payer]);
 
-  const formatNumber = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatNumber = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const generateExportData = () => {
     const gross = parseFloat(income) || 0;
@@ -126,7 +126,7 @@ ${t('self-employed.results')}:
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-sky-500 to-blue-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-sky-500 to-blue-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Briefcase className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -173,19 +173,19 @@ ${t('self-employed.results')}:
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="self-employed-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 {mode === 'platform' ? t('self-employed.incomeLabelPlatform') : t('self-employed.incomeLabel')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={mode === 'platform' ? t('self-employed.incomeLabelPlatform') : t('self-employed.incomeLabel')}
                 value={parseFloat(income) || 0}
                 onChange={(val) => setIncome(String(val))}
                 min={50000}
                 max={2000000}
                 step={10000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#0ea5e9"
               />
-              <input
+              <input id="self-employed-f1"
                 type="number"
                 value={income}
                 onChange={(e) => setIncome(e.target.value)}
@@ -196,10 +196,10 @@ ${t('self-employed.results')}:
 
             {mode === 'platform' && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="self-employed-f2" className="block text-sm font-medium text-gray-700 mb-2">
                   {t('self-employed.commissionLabel')}
                 </label>
-                <input
+                <input id="self-employed-f2"
                   type="number"
                   value={commission}
                   onChange={(e) => setCommission(e.target.value)}
@@ -283,7 +283,7 @@ ${t('self-employed.results')}:
             {COMPONENTS.map((c) => (
               <div key={c} className="flex justify-between items-center py-1.5 border-b border-gray-100">
                 <span className="text-gray-600 text-sm">
-                  {t(`self-employed.${c}`)} {paid.includes(c) && <span className="text-xs text-gray-400">(1%)</span>}
+                  {t(`self-employed.${c}`)} {paid.includes(c) && <span className="text-xs text-gray-500">(1%)</span>}
                 </span>
                 {paid.includes(c) ? (
                   <span className="font-semibold text-gray-900">{formatNumber(results.components[c])}</span>

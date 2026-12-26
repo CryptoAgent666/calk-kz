@@ -198,9 +198,8 @@ export default function TimezoneCalculator() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <QuickAnswer calculatorId="timezone" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-sky-500 to-blue-600 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-sky-500 to-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
           <Globe className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -208,6 +207,8 @@ export default function TimezoneCalculator() {
           <p className="text-gray-600">{t('timezone.subtitle')}</p>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="timezone" />
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
@@ -274,7 +275,7 @@ export default function TimezoneCalculator() {
 
       {availableToAdd.length > 0 && (
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h3 className="font-semibold text-gray-900 mb-3">{t('timezone.addCity')}</h3>
+          <h2 className="font-semibold text-gray-900 mb-3">{t('timezone.addCity')}</h2>
           <div className="flex flex-wrap gap-2">
             {availableToAdd.map(tz => (
               <button key={tz.id} onClick={() => toggleTimezone(tz.id)}
@@ -320,7 +321,7 @@ export default function TimezoneCalculator() {
         </div>
 
         <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">{t('timezone.diffTitle')}</h2>
-        <div className="overflow-x-auto">
+        <div className="table-scroll">
           <table className="w-full text-sm tabular-nums">
             <thead>
               <tr className="border-b border-gray-200 text-left text-xs sm:text-sm text-gray-600 align-bottom">

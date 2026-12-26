@@ -1,3 +1,4 @@
+import { glueNumbers } from '../../utils/glueNumbers';
 import { Lightbulb } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getExamples, hasExamples } from '../../data/calculatorExamples';
@@ -32,13 +33,13 @@ export function CalculatorExamples({ calculatorId }: CalculatorExamplesProps) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {examples.map((ex, i) => (
           <div key={i} className="bg-white rounded-xl p-4 border border-purple-100 shadow-sm">
-            <div className="font-semibold text-gray-900 mb-2">{ex.title}</div>
-            <p className="text-sm text-gray-600 mb-3 leading-relaxed">{ex.scenario}</p>
-            <div className="text-base font-bold text-purple-700 mb-2">{ex.result}</div>
+            <div className="font-semibold text-gray-900 mb-2">{glueNumbers(ex.title)}</div>
+            <p className="text-sm text-gray-600 mb-3 leading-relaxed">{glueNumbers(ex.scenario)}</p>
+            <div className="text-base font-bold text-purple-700 mb-2">{glueNumbers(ex.result)}</div>
             {ex.details && ex.details.length > 0 && (
               <ul className="text-xs text-gray-500 space-y-0.5 mt-2 pt-2 border-t border-gray-100">
                 {ex.details.map((d, j) => (
-                  <li key={j}>• {d}</li>
+                  <li key={j}>• {glueNumbers(d)}</li>
                 ))}
               </ul>
             )}

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { pluralize } from '../../utils/pluralize';
 import { TrendingUp, Calculator, DollarSign, Target, BarChart3, PieChart, Info, AlertTriangle, Percent, Calendar } from 'lucide-react';
 import SharePrintButtons from '../SharePrintButtons';
@@ -185,14 +186,14 @@ ${results.yearlyData.map(data =>
               </div>
               <div className="flex h-6 bg-gray-200 rounded-full overflow-hidden">
                 <div
-                  className="bg-blue-500 flex items-center justify-center text-white text-xs"
+                  className="bg-blue-600 flex items-center justify-center text-white text-xs"
                   style={{ width: `${contributionsWidth}%` }}
                   title={`${t('compound-interest.yourContributions')}: ${formatNumber(yearData.personalContributions)}`}
                 >
                   {contributionsWidth > 25 && <span>{t('compound-interest.yourContributions')}</span>}
                 </div>
                 <div
-                  className="bg-green-500 flex items-center justify-center text-white text-xs"
+                  className="bg-green-700 flex items-center justify-center text-white text-xs"
                   style={{ width: `${interestWidth}%` }}
                   title={`${t('compound-interest.interest')}: ${formatNumber(yearData.interestEarned)}`}
                 >
@@ -210,7 +211,7 @@ ${results.yearlyData.map(data =>
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-teal-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <TrendingUp className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -220,20 +221,20 @@ ${results.yearlyData.map(data =>
         </div>
       </div>
 
-      <div className="mb-8 bg-green-50 border border-green-200 rounded-xl p-4 sm:p-6">
+      <TopNote className="mb-8 bg-green-50 border border-green-200 rounded-xl p-4 sm:p-6">
         <div className="flex items-start space-x-3">
           <Info className="w-5 sm:w-6 h-5 sm:h-6 text-green-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-base sm:text-lg font-semibold text-green-900 mb-2">
+            <h2 className="text-base sm:text-lg font-semibold text-green-900 mb-2">
               {t('compound-interest.infoTitle')}
-            </h3>
+            </h2>
             <div className="text-green-800 space-y-2 text-sm sm:text-base">
               <p>{t('compound-interest.infoText1')}</p>
               <p>{t('compound-interest.infoText2')}</p>
             </div>
           </div>
         </div>
-      </div>
+      </TopNote>
 
       <QuickAnswer calculatorId="compound-interest" />
       <div className="grid lg:grid-cols-3 gap-6 lg:gap-8">
@@ -266,21 +267,21 @@ ${results.yearlyData.map(data =>
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="compound-interest-f1" className="block text-sm font-medium text-gray-700">
                     {t('compound-interest.initialDeposit')}
                   </label>
                   <span className="text-sm font-semibold text-green-600">
                     {formatNumber(initialDeposit)}
                   </span>
                 </div>
-                <input
+                <input id="compound-interest-f1"
                   type="range"
                   min="10000"
                   max="10000000"
                   step="10000"
                   value={initialDeposit}
                   onChange={(e) => setInitialDeposit(parseInt(e.target.value))}
-                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer range-thumb text-blue-600"
                 />
                 <div className="flex justify-between text-xs text-gray-500 mt-1">
                   <span>10 000 {currencies.find(c => c.code === currency)?.symbol}</span>
@@ -290,21 +291,21 @@ ${results.yearlyData.map(data =>
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="compound-interest-f2" className="block text-sm font-medium text-gray-700">
                     {t('compound-interest.regularContribution')}
                   </label>
                   <span className="text-sm font-semibold text-blue-600">
                     {formatNumber(regularContribution)}
                   </span>
                 </div>
-                <input
+                <input id="compound-interest-f2"
                   type="range"
                   min="0"
                   max="500000"
                   step="5000"
                   value={regularContribution}
                   onChange={(e) => setRegularContribution(parseInt(e.target.value))}
-                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer range-thumb text-blue-600"
                 />
                 <div className="flex justify-between text-xs text-gray-500 mt-1">
                   <span>0</span>
@@ -344,21 +345,21 @@ ${results.yearlyData.map(data =>
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="compound-interest-f3" className="block text-sm font-medium text-gray-700">
                     {t('compound-interest.annualRate')}
                   </label>
                   <span className="text-sm font-semibold text-teal-600">
                     {formatPercent(annualRate)}
                   </span>
                 </div>
-                <input
+                <input id="compound-interest-f3"
                   type="range"
                   min="1"
                   max="30"
                   step="0.1"
                   value={annualRate}
                   onChange={(e) => setAnnualRate(parseFloat(e.target.value))}
-                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer range-thumb text-blue-600"
                 />
                 <div className="flex justify-between text-xs text-gray-500 mt-1">
                   <span>1%</span>
@@ -371,21 +372,21 @@ ${results.yearlyData.map(data =>
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="compound-interest-f4" className="block text-sm font-medium text-gray-700">
                     {t('compound-interest.investmentYears')}
                   </label>
                   <span className="text-sm font-semibold text-orange-600">
                     {investmentYears} {yearsWord(investmentYears)}
                   </span>
                 </div>
-                <input
+                <input id="compound-interest-f4"
                   type="range"
                   min="1"
                   max="50"
                   step="1"
                   value={investmentYears}
                   onChange={(e) => setInvestmentYears(parseInt(e.target.value))}
-                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer range-thumb text-blue-600"
                 />
                 <div className="flex justify-between text-xs text-gray-500 mt-1">
                   <span>1 {t('compound-interest.year')}</span>
@@ -424,11 +425,11 @@ ${results.yearlyData.map(data =>
               <div className="space-y-4">
                 <div className="flex items-center space-x-4 text-xs sm:text-sm">
                   <div className="flex items-center space-x-2">
-                    <div className="w-3 h-3 bg-blue-500 rounded"></div>
+                    <div className="w-3 h-3 bg-blue-600 rounded"></div>
                     <span>{t('compound-interest.yourContributions')}</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <div className="w-3 h-3 bg-green-500 rounded"></div>
+                    <div className="w-3 h-3 bg-green-700 rounded"></div>
                     <span>{t('compound-interest.interest')}</span>
                   </div>
                 </div>
@@ -523,7 +524,7 @@ ${results.yearlyData.map(data =>
         <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
           <h2 className="text-lg sm:text-xl font-semibold text-gray-900 mb-4 sm:mb-6">{t('compound-interest.yearlyBreakdown')}</h2>
 
-          <div className="overflow-x-auto -mx-4 sm:mx-0">
+          <div className="table-scroll -mx-4 sm:mx-0">
             <table className="w-full min-w-full responsive-table">
               <thead>
                 <tr className="border-b border-gray-200">
@@ -792,9 +793,9 @@ ${results.yearlyData.map(data =>
                 {
                   title: t('compound-interest.results'),
                   data: [
-                    { label: t('compound-interest.initialDeposit'), value: `${initialDeposit.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('compound-interest.finalAmount'), value: `${results.finalAmount.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('compound-interest.interestEarned'), value: `${results.totalInterestEarned.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('compound-interest.initialDeposit'), value: `${initialDeposit.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('compound-interest.finalAmount'), value: `${results.finalAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('compound-interest.interestEarned'), value: `${results.totalInterestEarned.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

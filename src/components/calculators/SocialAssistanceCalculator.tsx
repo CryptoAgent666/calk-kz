@@ -106,20 +106,18 @@ export default function SocialAssistanceCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const formatMRP = (mrpAmount: number) => {
     return `${mrpAmount.toLocaleString(NUMBER_LOCALE)} ${t('social-assistance.mrp')} (${formatNumber(mrpAmount * MRP_2026)})`;
   };
 
-
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="social-assistance" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <HandHeart className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -128,6 +126,8 @@ export default function SocialAssistanceCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="social-assistance" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Input Section */}
@@ -146,7 +146,7 @@ export default function SocialAssistanceCalculator() {
                 min={0}
                 max={500000}
                 step={10000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#10b981"
               />
               <div className="relative mt-3">
@@ -554,15 +554,15 @@ export default function SocialAssistanceCalculator() {
                 {
                   title: t('common:exportDoc.parameters'),
                   data: [
-                    { label: t('social-assistance.exportDoc.incomePerPerson'), value: `${results.averageMonthlyIncomePerPerson.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('social-assistance.exportDoc.povertyLine'), value: `${results.povertyThreshold.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('social-assistance.exportDoc.incomePerPerson'), value: `${results.averageMonthlyIncomePerPerson.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('social-assistance.exportDoc.povertyLine'), value: `${results.povertyThreshold.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                     { label: t('social-assistance.exportDoc.familyMembers'), value: familyMembers },
                   ]
                 },
                 {
                   title: t('common:exportDoc.results'),
                   data: [
-                    { label: t('social-assistance.exportDoc.aspAmount'), value: `${results.aspAmount.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('social-assistance.exportDoc.aspAmount'), value: `${results.aspAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

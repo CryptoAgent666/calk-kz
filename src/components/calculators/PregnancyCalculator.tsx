@@ -318,7 +318,7 @@ export default function PregnancyCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Baby className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -333,9 +333,9 @@ export default function PregnancyCalculator() {
         <div className="flex items-start space-x-3">
           <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-lg font-semibold text-amber-900 mb-2">
+            <h2 className="text-lg font-semibold text-amber-900 mb-2">
               {t('pregnancy.importantInfo')}
-            </h3>
+            </h2>
             <div className="text-amber-800 space-y-2">
               <p>
                 {t('pregnancy.warningText1')}
@@ -571,8 +571,8 @@ export default function PregnancyCalculator() {
               }`}>
                 <div className="flex items-start space-x-4">
                   <div className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 ${
-                    isCurrent ? 'bg-pink-500 text-white' :
-                    isPassed ? 'bg-green-500 text-white' :
+                    isCurrent ? 'bg-pink-600 text-white' :
+                    isPassed ? 'bg-green-700 text-white' :
                     'bg-gray-300 text-gray-600'
                   }`}>
                     {isCurrent ? <Clock className="w-5 h-5" /> :

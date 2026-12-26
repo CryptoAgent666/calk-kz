@@ -202,7 +202,6 @@ export default function TimeConverter() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <QuickAnswer calculatorId="time-converter" />
       <div className="mb-8 flex items-center space-x-3">
         <div className="w-10 h-10 flex-shrink-0 bg-blue-600 rounded-lg flex items-center justify-center">
           <Clock className="w-5 h-5 text-white" />
@@ -212,6 +211,8 @@ export default function TimeConverter() {
           <p className="text-gray-600">{t('time-converter.subtitle')}</p>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="time-converter" />
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
@@ -227,12 +228,12 @@ export default function TimeConverter() {
           <div className="space-y-4">
             <div className="grid md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.value')}</label>
-                <input type="number" min="0" step="any" value={value} onChange={e => setValue(e.target.value)} className={inputClass} />
+                <label htmlFor="time-converter-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.value')}</label>
+                <input id="time-converter-f1" type="number" min="0" step="any" value={value} onChange={e => setValue(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.unit')}</label>
-                <select value={unit} onChange={e => setUnit(e.target.value as Unit)} className={inputClass}>
+                <label htmlFor="time-converter-f2" className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.unit')}</label>
+                <select id="time-converter-f2" value={unit} onChange={e => setUnit(e.target.value as Unit)} className={inputClass}>
                   {UNITS.map(u => <option key={u} value={u}>{t(`time-converter.units.${u}`)}</option>)}
                 </select>
               </div>
@@ -261,12 +262,12 @@ export default function TimeConverter() {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.hm.hours')}</label>
-                <input type="number" min="0" step="any" value={hmHours} onChange={e => setHmHours(e.target.value)} className={inputClass} />
+                <label htmlFor="time-converter-f3" className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.hm.hours')}</label>
+                <input id="time-converter-f3" type="number" min="0" step="any" value={hmHours} onChange={e => setHmHours(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.hm.minutes')}</label>
-                <input type="number" min="0" step="any" value={hmMinutes} onChange={e => setHmMinutes(e.target.value)} className={inputClass} />
+                <label htmlFor="time-converter-f4" className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.hm.minutes')}</label>
+                <input id="time-converter-f4" type="number" min="0" step="any" value={hmMinutes} onChange={e => setHmMinutes(e.target.value)} className={inputClass} />
               </div>
             </div>
             {hmResult && (
@@ -352,16 +353,16 @@ export default function TimeConverter() {
           <div className="space-y-4">
             <div className="grid md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.interval.start')}</label>
-                <input type="time" value={start} onChange={e => setStart(e.target.value)} className={inputClass} />
+                <label htmlFor="time-converter-f5" className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.interval.start')}</label>
+                <input id="time-converter-f5" type="time" value={start} onChange={e => setStart(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.interval.end')}</label>
-                <input type="time" value={end} onChange={e => setEnd(e.target.value)} className={inputClass} />
+                <label htmlFor="time-converter-f6" className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.interval.end')}</label>
+                <input id="time-converter-f6" type="time" value={end} onChange={e => setEnd(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.interval.break')}</label>
-                <input type="number" min="0" step="5" value={breakMin} onChange={e => setBreakMin(e.target.value)} className={inputClass} />
+                <label htmlFor="time-converter-f7" className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.interval.break')}</label>
+                <input id="time-converter-f7" type="number" min="0" step="5" value={breakMin} onChange={e => setBreakMin(e.target.value)} className={inputClass} />
               </div>
             </div>
             {intervalResult && (
@@ -388,8 +389,8 @@ export default function TimeConverter() {
           <div className="space-y-4">
             <div className="grid md:grid-cols-2 gap-3 items-end">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.ampm.input')}</label>
-                <input type="time" value={time24} onChange={e => setTime24(e.target.value)} className={inputClass} />
+                <label htmlFor="time-converter-f8" className="block text-sm font-medium text-gray-700 mb-2">{t('time-converter.ampm.input')}</label>
+                <input id="time-converter-f8" type="time" value={time24} onChange={e => setTime24(e.target.value)} className={inputClass} />
               </div>
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                 <div className="text-sm text-gray-600">{t('time-converter.ampm.result')}</div>

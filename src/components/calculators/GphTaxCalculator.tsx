@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { FileSignature, Calculator, Info } from 'lucide-react';
 import SharePrintButtons from '../SharePrintButtons';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
@@ -77,7 +78,7 @@ export default function GphTaxCalculator() {
     [amount, useDeduction]
   );
 
-  const formatNumber = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatNumber = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const generateExportData = () => {
     const gross = parseFloat(amount) || 0;
@@ -105,7 +106,7 @@ ${t('gph-tax.results')}:
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-blue-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-blue-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <FileSignature className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -115,11 +116,11 @@ ${t('gph-tax.results')}:
         </div>
       </div>
 
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <p className="text-amber-800 text-sm">
           <strong>{t('gph-tax.changeTitle')}</strong> {t('gph-tax.changeText')}
         </p>
-      </div>
+      </TopNote>
 
       <QuickAnswer calculatorId="gph-tax" />
       <div className="grid lg:grid-cols-2 gap-8">
@@ -127,7 +128,7 @@ ${t('gph-tax.results')}:
           <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('gph-tax.parameters')}</h2>
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('gph-tax.amountLabel')}</label>
+              <label htmlFor="gph-tax-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('gph-tax.amountLabel')}</label>
               <RangeSlider
                 ariaLabel={t('gph-tax.amountLabel')}
                 value={parseFloat(amount) || 0}
@@ -135,10 +136,10 @@ ${t('gph-tax.results')}:
                 min={50000}
                 max={3000000}
                 step={10000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#6366f1"
               />
-              <input
+              <input id="gph-tax-f1"
                 type="number"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}

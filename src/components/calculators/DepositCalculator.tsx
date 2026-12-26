@@ -122,7 +122,7 @@ export default function DepositCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const formatPercent = (num: number) => {
@@ -242,7 +242,7 @@ ${results.capitalizationBonus > 0 ? `- ${t('deposit.additionalIncome')}: ${forma
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <PiggyBank className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -270,7 +270,7 @@ ${results.capitalizationBonus > 0 ? `- ${t('deposit.additionalIncome')}: ${forma
                 min={100000}
                 max={50000000}
                 step={100000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#3b82f6"
               />
               <div className="relative mt-3">
@@ -308,12 +308,12 @@ ${results.capitalizationBonus > 0 ? `- ${t('deposit.additionalIncome')}: ${forma
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="deposit-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('deposit.termLabel')}
               </label>
               <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
                 <div className="flex-1">
-                  <input
+                  <input id="deposit-f1"
                     type="number"
                     value={termValue}
                     onChange={(e) => setTermValue(e.target.value)}
@@ -326,7 +326,7 @@ ${results.capitalizationBonus > 0 ? `- ${t('deposit.additionalIncome')}: ${forma
                     onClick={() => setTermUnit('months')}
                     className={`px-4 py-3 text-sm font-medium transition-colors ${
                       termUnit === 'months'
-                        ? 'bg-blue-500 text-white'
+                        ? 'bg-blue-600 text-white'
                         : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                     } rounded-l-lg flex-1 sm:flex-initial`}
                   >
@@ -336,7 +336,7 @@ ${results.capitalizationBonus > 0 ? `- ${t('deposit.additionalIncome')}: ${forma
                     onClick={() => setTermUnit('years')}
                     className={`px-4 py-3 text-sm font-medium transition-colors ${
                       termUnit === 'years'
-                        ? 'bg-blue-500 text-white'
+                        ? 'bg-blue-600 text-white'
                         : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                     } rounded-r-lg flex-1 sm:flex-initial`}
                   >

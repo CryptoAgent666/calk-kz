@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { Home, Calculator, TrendingUp, Info, CheckCircle, AlertTriangle } from 'lucide-react';
 import { FAQSection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
@@ -132,7 +133,7 @@ export default function OtbasyBankCalculator() {
     };
   }, [propertyPrice, downPaymentPercent, term, program, city, vulnerable]);
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const pieData = useMemo(() => {
     if (!results || results.loanAmount <= 0) return [];
@@ -166,11 +167,10 @@ export default function OtbasyBankCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="otbasy-bank" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-sky-500 to-blue-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-sky-500 to-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Home className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -180,10 +180,12 @@ export default function OtbasyBankCalculator() {
         </div>
       </div>
 
+      <QuickAnswer calculatorId="otbasy-bank" />
+
       {/* Warning */}
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <p className="text-amber-800 text-sm">{t('otbasy-bank.warning')}</p>
-      </div>
+      </TopNote>
 
       {/* Two-column */}
       <div className="grid lg:grid-cols-2 gap-8">
@@ -261,7 +263,7 @@ export default function OtbasyBankCalculator() {
 
             {/* Property price */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('otbasy-bank.propertyPrice')}</label>
+              <label htmlFor="otbasy-bank-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('otbasy-bank.propertyPrice')}</label>
               <RangeSlider
                 ariaLabel={t('otbasy-bank.propertyPrice')}
                 value={parseFloat(propertyPrice) || 0}
@@ -273,7 +275,7 @@ export default function OtbasyBankCalculator() {
                 color="#0ea5e9"
               />
               <div className="relative mt-3">
-                <input
+                <input id="otbasy-bank-f1"
                   type="number"
                   value={propertyPrice}
                   onChange={(e) => setPropertyPrice(e.target.value)}
@@ -395,7 +397,7 @@ export default function OtbasyBankCalculator() {
               <div className="bg-purple-50 rounded-lg p-4 flex justify-between items-center">
                 <div>
                   <div className="text-sm text-purple-600">{t('otbasy-bank.requiredIncome')}</div>
-                  <div className="text-xs text-purple-500">{results.isTwoStage ? t('otbasy-bank.dtiNotApplied') : 'DTI ≤ 50%'}</div>
+                  <div className="text-xs text-purple-600">{results.isTwoStage ? t('otbasy-bank.dtiNotApplied') : 'DTI ≤ 50%'}</div>
                 </div>
                 <span className="text-lg font-bold text-purple-700">{formatCurrency(results.requiredIncome)}</span>
               </div>

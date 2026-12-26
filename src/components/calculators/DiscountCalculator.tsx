@@ -405,7 +405,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
   const formatNumber = (num: number) => {
     const safeValue = Number.isFinite(num) ? num : 0;
     const locale = NUMBER_LOCALE; // не 'kk-KZ': ICU браузера → разный текст, см. utils/localeFormat
-    return safeValue.toLocaleString(locale) + ' ₸';
+    return safeValue.toLocaleString(locale) + '\u00A0₸';
   };
 
   const formatPercent = (num: number) => {
@@ -451,7 +451,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <ShoppingBag className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -512,7 +512,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
                       min={1000}
                       max={1000000}
                       step={1000}
-                      formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                      formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                       color="#3b82f6"
                     />
                   </div>
@@ -589,7 +589,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
                           {cascadeDiscounts.length > 1 && (
                             <button
                               onClick={() => removeCascadeDiscount(discount.id)}
-                              className="text-xs text-red-500 hover:text-red-700 transition-colors"
+                              className="text-xs text-red-600 hover:text-red-700 transition-colors"
                             >
                               {t('discount.remove')}
                             </button>
@@ -599,6 +599,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <input
                             type="text"
+                            aria-label={t('discount.discountName')}
                             value={discount.description}
                             onChange={(e) => updateCascadeDiscount(discount.id, 'description', e.target.value)}
                             placeholder={t('discount.discountName')}
@@ -607,6 +608,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
                           <div className="relative">
                             <input
                               type="number"
+                              aria-label={t('discount.percent')}
                               value={discount.discountPercent}
                               onChange={(e) => updateCascadeDiscount(discount.id, 'discountPercent', parseFloat(e.target.value) || 0)}
                               placeholder={t('discount.percent')}
@@ -695,6 +697,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
                       <div className="flex items-center justify-between mb-2 sm:mb-3">
                         <input
                           type="text"
+                          aria-label={`${t('discount.discountName')} ${index + 1}`}
                           value={scenario.name}
                           onChange={(e) => updateCompareScenario(scenario.id, 'name', e.target.value)}
                           className="font-medium text-gray-900 bg-transparent border-none p-0 text-sm focus:outline-none focus:ring-0"
@@ -702,7 +705,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
                         {compareScenarios.length > 2 && (
                           <button
                             onClick={() => removeCompareScenario(scenario.id)}
-                            className="text-xs text-red-500 hover:text-red-700 transition-colors"
+                            className="text-xs text-red-600 hover:text-red-700 transition-colors"
                           >
                             {t('discount.remove')}
                           </button>
@@ -713,6 +716,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
                         <div className="relative">
                           <input
                             type="number"
+                            aria-label={t('discount.price')}
                             value={scenario.originalPrice}
                             onChange={(e) => updateCompareScenario(scenario.id, 'originalPrice', parseFloat(e.target.value) || 0)}
                             placeholder={t('discount.price')}
@@ -725,6 +729,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
                         <div className="relative">
                           <input
                             type="number"
+                            aria-label={t('discount.discount')}
                             value={scenario.discountPercent}
                             onChange={(e) => updateCompareScenario(scenario.id, 'discountPercent', parseFloat(e.target.value) || 0)}
                             placeholder={t('discount.discount')}
@@ -819,7 +824,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
                   </div>
 
                   <div className="space-y-2">
-                    <h4 className="font-semibold text-gray-900 text-sm">{t('discount.applyingSteps')}</h4>
+                    <h3 className="font-semibold text-gray-900 text-sm">{t('discount.applyingSteps')}</h3>
                     {results.cascadeSteps.map((step, index) => (
                       <div key={index} className="p-3 bg-blue-50 rounded-lg">
                         <div className="text-sm font-medium text-blue-900 mb-1">{step.description}</div>
@@ -937,7 +942,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           <div className="text-center p-4 sm:p-6 bg-orange-50 rounded-lg">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4 flex-shrink-0">
               <Percent className="w-6 h-6 sm:w-8 sm:h-8 text-orange-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2 text-sm sm:text-base">{t('discount.cascadeDiscountsTip')}</h3>
@@ -947,7 +952,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
           </div>
 
           <div className="text-center p-4 sm:p-6 bg-green-50 rounded-lg">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4 flex-shrink-0">
               <ShoppingBag className="w-6 h-6 sm:w-8 sm:h-8 text-green-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2 text-sm sm:text-base">{t('discount.compareOffersTip')}</h3>
@@ -957,7 +962,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
           </div>
 
           <div className="text-center p-4 sm:p-6 bg-blue-50 rounded-lg">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4 flex-shrink-0">
               <Info className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2 text-sm sm:text-base">{t('discount.hiddenConditionsTip')}</h3>
@@ -1130,7 +1135,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <div className="p-3 sm:p-4 bg-blue-50 rounded-lg">
-            <h4 className="font-semibold text-blue-900 mb-2 text-sm">{t('discount.januaryFebruary')}</h4>
+            <h3 className="font-semibold text-blue-900 mb-2 text-sm">{t('discount.januaryFebruary')}</h3>
             <div className="text-xs text-blue-800 space-y-1">
               <div>- {t('discount.afterHolidaySales')}</div>
               <div>- {t('discount.winterClothes')}</div>
@@ -1139,7 +1144,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
           </div>
 
           <div className="p-3 sm:p-4 bg-green-50 rounded-lg">
-            <h4 className="font-semibold text-green-900 mb-2 text-sm">{t('discount.marchMay')}</h4>
+            <h3 className="font-semibold text-green-900 mb-2 text-sm">{t('discount.marchMay')}</h3>
             <div className="text-xs text-green-800 space-y-1">
               <div>- {t('discount.springDiscounts')}</div>
               <div>- {t('discount.gardenGoods')}</div>
@@ -1148,7 +1153,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
           </div>
 
           <div className="p-3 sm:p-4 bg-yellow-50 rounded-lg">
-            <h4 className="font-semibold text-yellow-900 mb-2 text-sm">{t('discount.juneAugust')}</h4>
+            <h3 className="font-semibold text-yellow-900 mb-2 text-sm">{t('discount.juneAugust')}</h3>
             <div className="text-xs text-yellow-800 space-y-1">
               <div>- {t('discount.summerSales')}</div>
               <div>- {t('discount.touristGoods')}</div>
@@ -1157,7 +1162,7 @@ ${results.bestScenario ? `${t('discount.bestOption')}: ${results.bestScenario.na
           </div>
 
           <div className="p-3 sm:p-4 bg-orange-50 rounded-lg">
-            <h4 className="font-semibold text-orange-900 mb-2 text-sm">{t('discount.septemberDecember')}</h4>
+            <h3 className="font-semibold text-orange-900 mb-2 text-sm">{t('discount.septemberDecember')}</h3>
             <div className="text-xs text-orange-800 space-y-1">
               <div>- {t('discount.blackFriday')}</div>
               <div>- {t('discount.preNewYearDiscounts')}</div>

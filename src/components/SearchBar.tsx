@@ -83,12 +83,12 @@ export default function SearchBar({
         className="block w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
-        <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
+        <div className="absolute inset-y-0 right-0 flex items-stretch">
           <button
             type="button"
             onClick={clearSearch}
             aria-label={t('search.clear')}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
+            className="flex w-11 items-center justify-center text-gray-500 hover:text-gray-700 transition-colors"
           >
             <X className="h-5 w-5" />
           </button>

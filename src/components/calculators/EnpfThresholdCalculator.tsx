@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Wallet, Calculator, Info, CheckCircle2, XCircle } from 'lucide-react';
 import SharePrintButtons from '../SharePrintButtons';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -63,7 +64,7 @@ export default function EnpfThresholdCalculator() {
     [age, savings]
   );
 
-  const formatNumber = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatNumber = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const generateExportData = () => {
     const s = parseFloat(savings) || 0;
@@ -81,7 +82,7 @@ ${t('enpf-threshold.results')}:
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-teal-500 to-emerald-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-teal-500 to-emerald-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Wallet className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -91,11 +92,11 @@ ${t('enpf-threshold.results')}:
         </div>
       </div>
 
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <p className="text-amber-800 text-sm">
           <strong>{t('enpf-threshold.methodTitle')}</strong> {t('enpf-threshold.methodText')}
         </p>
-      </div>
+      </TopNote>
 
       <QuickAnswer calculatorId="enpf-threshold" />
       <div className="grid lg:grid-cols-2 gap-8">
@@ -103,7 +104,7 @@ ${t('enpf-threshold.results')}:
           <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('enpf-threshold.parameters')}</h2>
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('enpf-threshold.ageLabel')}</label>
+              <label htmlFor="enpf-threshold-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('enpf-threshold.ageLabel')}</label>
               <RangeSlider
                 ariaLabel={t('enpf-threshold.ageLabel')}
                 value={parseInt(age) || MIN_AGE}
@@ -114,7 +115,7 @@ ${t('enpf-threshold.results')}:
                 formatValue={(v) => `${v}`}
                 color="#14b8a6"
               />
-              <input
+              <input id="enpf-threshold-f1"
                 type="number"
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
@@ -124,7 +125,7 @@ ${t('enpf-threshold.results')}:
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('enpf-threshold.savingsLabel')}</label>
+              <label htmlFor="enpf-threshold-f2" className="block text-sm font-medium text-gray-700 mb-2">{t('enpf-threshold.savingsLabel')}</label>
               <RangeSlider
                 ariaLabel={t('enpf-threshold.savingsLabel')}
                 value={parseFloat(savings) || 0}
@@ -135,7 +136,7 @@ ${t('enpf-threshold.results')}:
                 formatValue={(v) => `${formatFixed(v / 1000000, 1)} млн ₸`}
                 color="#14b8a6"
               />
-              <input
+              <input id="enpf-threshold-f2"
                 type="number"
                 value={savings}
                 onChange={(e) => setSavings(e.target.value)}

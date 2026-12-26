@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Truck, Calculator, DollarSign, AlertTriangle, Info, Calendar, BarChart3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
@@ -194,7 +195,7 @@ export default function CustomsClearanceCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const formatUSD = (num: number) => {
@@ -207,7 +208,7 @@ export default function CustomsClearanceCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Truck className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -218,13 +219,13 @@ export default function CustomsClearanceCalculator() {
       </div>
 
       {/* Warning Section */}
-      <div className="mb-8 bg-amber-50 border border-amber-200 rounded-xl p-6">
+      <TopNote className="mb-8 bg-amber-50 border border-amber-200 rounded-xl p-6">
         <div className="flex items-start space-x-3">
           <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-lg font-semibold text-amber-900 mb-2">
+            <h2 className="text-lg font-semibold text-amber-900 mb-2">
               {t('customs-clearance.importantInfo')}
-            </h3>
+            </h2>
             <div className="text-amber-800 space-y-2">
               <p>
                 {t('customs-clearance.warningText1')}
@@ -235,7 +236,7 @@ export default function CustomsClearanceCalculator() {
             </div>
           </div>
         </div>
-      </div>
+      </TopNote>
 
       <QuickAnswer calculatorId="customs-clearance" />
 
@@ -255,7 +256,7 @@ export default function CustomsClearanceCalculator() {
                       type="button"
                       onClick={() => setRegime(r)}
                       className={`px-3 py-3 text-sm border border-gray-300 transition-colors ${
-                        regime === r ? 'bg-blue-500 text-white' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                        regime === r ? 'bg-blue-600 text-white' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                       } ${i === 0 ? 'rounded-l-lg' : 'rounded-r-lg'}`}
                     >
                       {t(`customs-clearance.regime_${r}`)}
@@ -347,7 +348,7 @@ export default function CustomsClearanceCalculator() {
                     onClick={() => setCurrency('USD')}
                     className={`px-4 py-3 text-sm font-medium transition-colors ${
                       currency === 'USD'
-                        ? 'bg-blue-500 text-white'
+                        ? 'bg-blue-600 text-white'
                         : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                     } rounded-l-lg`}
                   >
@@ -357,7 +358,7 @@ export default function CustomsClearanceCalculator() {
                     onClick={() => setCurrency('KZT')}
                     className={`px-4 py-3 text-sm font-medium transition-colors ${
                       currency === 'KZT'
-                        ? 'bg-blue-500 text-white'
+                        ? 'bg-blue-600 text-white'
                         : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                     } rounded-r-lg`}
                   >
@@ -377,7 +378,7 @@ export default function CustomsClearanceCalculator() {
                       type="button"
                       onClick={() => setFuel(f)}
                       className={`flex-1 px-4 py-3 border border-gray-300 transition-colors ${
-                        fuel === f ? 'bg-blue-500 text-white' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                        fuel === f ? 'bg-blue-600 text-white' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                       } ${i === 0 ? 'rounded-l-lg' : 'rounded-r-lg'}`}
                     >
                       {t(`customs-clearance.fuel_${f}`)}
@@ -612,14 +613,14 @@ export default function CustomsClearanceCalculator() {
                 {
                   title: t('customs-clearance.export.results'),
                   data: results.isPersonal ? [
-                    { label: `${t('customs-clearance.etp')} (${results.etpLabel})`, value: `${results.etp.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('customs-clearance.export.total'), value: `${results.totalPayments.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: `${t('customs-clearance.etp')} (${results.etpLabel})`, value: `${results.etp.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('customs-clearance.export.total'), value: `${results.totalPayments.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ] : [
-                    { label: t('customs-clearance.chart.customsDuty'), value: `${results.customsDuty?.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    ...(results.excise > 0 ? [{ label: t('customs-clearance.chart.excise'), value: `${results.excise.toLocaleString(NUMBER_LOCALE)} ₸` }] : []),
-                    { label: t('customs-clearance.chart.vat'), value: `${results.vat?.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('customs-clearance.customsFee'), value: `${results.customsFee.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('customs-clearance.export.total'), value: `${results.totalPayments.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('customs-clearance.chart.customsDuty'), value: `${results.customsDuty?.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    ...(results.excise > 0 ? [{ label: t('customs-clearance.chart.excise'), value: `${results.excise.toLocaleString(NUMBER_LOCALE)}\u00A0₸` }] : []),
+                    { label: t('customs-clearance.chart.vat'), value: `${results.vat?.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('customs-clearance.customsFee'), value: `${results.customsFee.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('customs-clearance.export.total'), value: `${results.totalPayments.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

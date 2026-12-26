@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { GraduationCap, Calculator, TrendingUp, Info, Award, MapPin } from 'lucide-react';
 import { FAQSection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
@@ -188,7 +189,7 @@ export default function TeacherSalaryCalculator() {
     };
   }, [qualCategory, pedCategory, experience, hoursPerWeek, isRural, bonuses, schoolLevel]);
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const pieData = useMemo(() => {
     if (results.grossSalary <= 0) return [];
@@ -234,11 +235,10 @@ export default function TeacherSalaryCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="teacher-salary" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <GraduationCap className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -248,10 +248,12 @@ export default function TeacherSalaryCalculator() {
         </div>
       </div>
 
+      <QuickAnswer calculatorId="teacher-salary" />
+
       {/* Warning */}
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <p className="text-amber-800 text-sm">{t('teacher-salary.warning')}</p>
-      </div>
+      </TopNote>
 
       {/* Two-column layout */}
       <div className="grid lg:grid-cols-2 gap-8">
@@ -306,7 +308,7 @@ export default function TeacherSalaryCalculator() {
                   >
                     {t(`teacher-salary.categories.${cat}`)}
                     {PED_CATEGORY_RATES[cat] > 0 && (
-                      <span className="text-xs opacity-70"> +{Math.round(PED_CATEGORY_RATES[cat] * 100)}%</span>
+                      <span className="text-xs opacity-90"> +{Math.round(PED_CATEGORY_RATES[cat] * 100)}%</span>
                     )}
                   </button>
                 ))}
@@ -437,7 +439,7 @@ export default function TeacherSalaryCalculator() {
                 <div className="text-sm text-blue-600">
                   {t('teacher-salary.coefficient')} · {t('teacher-salary.tier')} {results.tier}
                 </div>
-                <div className="text-xs text-blue-500">
+                <div className="text-xs text-blue-600">
                   {t(`teacher-salary.qualCategories.${qualCategory}`)}, {experience} {t('teacher-salary.years')}
                 </div>
               </div>
@@ -533,7 +535,7 @@ export default function TeacherSalaryCalculator() {
       {/* Coefficient table */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('teacher-salary.coeffTable')}</h3>
-        <div className="overflow-x-auto">
+        <div className="table-scroll">
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-gray-200">

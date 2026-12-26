@@ -98,9 +98,8 @@ export default function PetAgeCalculator() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <QuickAnswer calculatorId="pet-age" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-amber-600 to-orange-700 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-amber-600 to-orange-700 rounded-lg flex items-center justify-center flex-shrink-0">
           {type === 'dog' ? <Dog className="w-5 h-5 text-white" /> : <Cat className="w-5 h-5 text-white" />}
         </div>
         <div>
@@ -109,16 +108,18 @@ export default function PetAgeCalculator() {
         </div>
       </div>
 
+      <QuickAnswer calculatorId="pet-age" />
+
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">{t('pet-age.type')}</label>
           <div className="flex gap-2">
             <button onClick={() => setType('dog')}
-              className={`flex-1 p-4 rounded-lg border text-lg ${type === 'dog' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white border-gray-300'}`}>
+              className={`flex-1 p-4 rounded-lg border text-lg ${type === 'dog' ? 'bg-amber-700 text-white border-amber-700' : 'bg-white border-gray-300'}`}>
               🐕 {t('pet-age.dog')}
             </button>
             <button onClick={() => setType('cat')}
-              className={`flex-1 p-4 rounded-lg border text-lg ${type === 'cat' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white border-gray-300'}`}>
+              className={`flex-1 p-4 rounded-lg border text-lg ${type === 'cat' ? 'bg-amber-700 text-white border-amber-700' : 'bg-white border-gray-300'}`}>
               🐈 {t('pet-age.cat')}
             </button>
           </div>
@@ -134,7 +135,7 @@ export default function PetAgeCalculator() {
         {type === 'dog' && (
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">{t('pet-age.size')}</label>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {(['small', 'medium', 'large', 'giant'] as DogSize[]).map(s => (
                 <button key={s} onClick={() => setSize(s)}
                   className={`p-3 rounded-lg border text-sm ${size === s ? 'bg-amber-50 border-amber-500' : 'bg-white border-gray-300'}`}>

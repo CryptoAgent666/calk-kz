@@ -113,9 +113,8 @@ export default function UnitConverterCalculator() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <QuickAnswer calculatorId="unit-converter" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-teal-500 to-cyan-600 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-teal-500 to-cyan-600 rounded-lg flex items-center justify-center flex-shrink-0">
           <Scale className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -124,13 +123,15 @@ export default function UnitConverterCalculator() {
         </div>
       </div>
 
+      <QuickAnswer calculatorId="unit-converter" />
+
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">{t('unit-converter.category')}</label>
           <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
             {categories.map(c => (
               <button key={c.id} onClick={() => selectCategory(c.id)}
-                className={`p-3 rounded-lg border text-sm ${category === c.id ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-gray-700 border-gray-300'}`}>
+                className={`p-3 rounded-lg border text-sm ${category === c.id ? 'bg-teal-700 text-white border-teal-600' : 'bg-white text-gray-700 border-gray-300'}`}>
                 <div className="text-2xl mb-1">{c.icon}</div>
                 <div className="text-xs">{t(`unit-converter.categories.${c.id}`)}</div>
               </button>
@@ -140,10 +141,10 @@ export default function UnitConverterCalculator() {
 
         <div className="grid md:grid-cols-11 gap-3 items-end">
           <div className="md:col-span-5">
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('unit-converter.from')}</label>
-            <input type="number" value={value} onChange={e => setValue(e.target.value)}
+            <label htmlFor="unit-converter-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('unit-converter.from')}</label>
+            <input id="unit-converter-f1" type="number" value={value} onChange={e => setValue(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2" />
-            <select value={fromUnit} onChange={e => setFromUnit(e.target.value)}
+            <select aria-label={t('unit-converter.from')} value={fromUnit} onChange={e => setFromUnit(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg">
               {Object.keys(UNITS[category].units).map(u => (
                 <option key={u} value={u}>{t(`unit-converter.units.${u}`)}</option>
@@ -156,11 +157,11 @@ export default function UnitConverterCalculator() {
             </button>
           </div>
           <div className="md:col-span-5">
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('unit-converter.to')}</label>
+            <label htmlFor="unit-converter-f2" className="block text-sm font-medium text-gray-700 mb-2">{t('unit-converter.to')}</label>
             <div className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-teal-50 mb-2 min-h-[42px] flex items-center font-semibold">
               {typeof result === 'number' ? formatResult(result) : result === 'belowZero' ? '—' : ''}
             </div>
-            <select value={toUnit} onChange={e => setToUnit(e.target.value)}
+            <select id="unit-converter-f2" value={toUnit} onChange={e => setToUnit(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg">
               {Object.keys(UNITS[category].units).map(u => (
                 <option key={u} value={u}>{t(`unit-converter.units.${u}`)}</option>

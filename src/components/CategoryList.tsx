@@ -84,7 +84,7 @@ export default function CategoryList({
           </p>
           <LocalizedLink
             to="/"
-            className="inline-flex items-center space-x-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+            className="inline-flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-600 transition-colors"
           >
             <CalculatorIcon className="w-4 h-4" />
             <span>{t('search.showAll')}</span>

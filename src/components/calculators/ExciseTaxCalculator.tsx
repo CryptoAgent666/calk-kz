@@ -83,7 +83,7 @@ export default function ExciseTaxCalculator() {
     };
   }, [product, quantity, alcoholContent, retailPrice]);
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const generateExportData = () => {
     if (!results || !product) return null;
@@ -95,7 +95,7 @@ export default function ExciseTaxCalculator() {
           data: [
             { label: t('excise-tax.product'), value: t(product.labelKey) },
             { label: t('excise-tax.quantity'), value: String(results.quantity) },
-            { label: t('excise-tax.rate'), value: `${product.rate} ₸` },
+            { label: t('excise-tax.rate'), value: `${product.rate}\u00A0₸` },
           ],
         },
         {
@@ -117,7 +117,7 @@ export default function ExciseTaxCalculator() {
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Wine className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -193,7 +193,7 @@ export default function ExciseTaxCalculator() {
                     <div className="flex justify-between">
                       <span>{t(p.labelKey)}</span>
                       <span className="text-xs text-gray-500">
-                        {p.rate.toLocaleString('ru-KZ')} ₸/{t(p.unitKey)}
+                        {p.rate.toLocaleString('ru-KZ')}&nbsp;₸/{t(p.unitKey)}
                       </span>
                     </div>
                   </button>
@@ -203,11 +203,11 @@ export default function ExciseTaxCalculator() {
 
             {/* Quantity */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="excise-tax-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('excise-tax.quantity')}
               </label>
               <div className="relative">
-                <input
+                <input id="excise-tax-f1"
                   type="number"
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
@@ -225,11 +225,11 @@ export default function ExciseTaxCalculator() {
             {/* Alcohol content (for vodka/cognac) */}
             {product && (product.id === 'vodka' || product.id === 'cognac') && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="excise-tax-f2" className="block text-sm font-medium text-gray-700 mb-2">
                   {t('excise-tax.alcoholContent')}
                 </label>
                 <div className="relative">
-                  <input
+                  <input id="excise-tax-f2"
                     type="number"
                     value={alcoholContent}
                     onChange={(e) => setAlcoholContent(e.target.value)}
@@ -248,11 +248,11 @@ export default function ExciseTaxCalculator() {
             {/* Retail price (for cigarettes with ad valorem) */}
             {product && product.adValoremRate && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="excise-tax-f3" className="block text-sm font-medium text-gray-700 mb-2">
                   {t('excise-tax.retailPrice')}
                 </label>
                 <div className="relative">
-                  <input
+                  <input id="excise-tax-f3"
                     type="number"
                     value={retailPrice}
                     onChange={(e) => setRetailPrice(e.target.value)}
@@ -282,7 +282,7 @@ export default function ExciseTaxCalculator() {
                 <div className="text-sm text-gray-600 mb-1">{t('excise-tax.product')}</div>
                 <div className="font-semibold text-gray-900">{t(product.labelKey)}</div>
                 <div className="text-xs text-gray-500 mt-1">
-                  {t('excise-tax.rate')}: {product.rate.toLocaleString('ru-KZ')} ₸/{t(product.unitKey)}
+                  {t('excise-tax.rate')}: {product.rate.toLocaleString('ru-KZ')}&nbsp;₸/{t(product.unitKey)}
                 </div>
               </div>
 
@@ -300,7 +300,7 @@ export default function ExciseTaxCalculator() {
                   <div className="flex justify-between items-center">
                     <div>
                       <div className="text-sm text-pink-600">{t('excise-tax.adValorem')}</div>
-                      <div className="text-xs text-pink-500">{product.adValoremRate}% {t('excise-tax.ofRetailPrice')}</div>
+                      <div className="text-xs text-pink-600">{product.adValoremRate}% {t('excise-tax.ofRetailPrice')}</div>
                     </div>
                     <span className="text-lg font-bold text-pink-700">{formatCurrency(results.adValorem)}</span>
                   </div>
@@ -337,7 +337,7 @@ export default function ExciseTaxCalculator() {
       {/* Reference rates table */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('excise-tax.ratesTable')}</h3>
-        <div className="overflow-x-auto">
+        <div className="table-scroll">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200">
@@ -359,7 +359,7 @@ export default function ExciseTaxCalculator() {
                   }}
                 >
                   <td className="py-2 px-2">{t(p.labelKey)}</td>
-                  <td className="py-2 px-2 text-right font-medium">{p.rate.toLocaleString('ru-KZ')} ₸</td>
+                  <td className="py-2 px-2 text-right font-medium">{p.rate.toLocaleString('ru-KZ')}&nbsp;₸</td>
                   <td className="py-2 px-2 text-gray-500">{t(p.unitKey)}</td>
                 </tr>
               ))}

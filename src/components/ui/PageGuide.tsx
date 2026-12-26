@@ -1,5 +1,6 @@
 import { BookOpen, ExternalLink, ListOrdered, Scale } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { glueNumbers } from '../../utils/glueNumbers';
 import type { GuideFormat, GuideLang, PageGuide as PageGuideFn } from '../../data/guides/types';
 
 /**
@@ -82,7 +83,7 @@ export function PageGuide({ guide }: PageGuideProps) {
         <section key={ti} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-xl font-bold text-gray-900 mb-3">{tb.heading}</h2>
           {tb.intro && <p className="text-gray-700 leading-relaxed mb-4">{tb.intro}</p>}
-          <div className="overflow-x-auto -mx-2 px-2">
+          <div className="table-scroll -mx-2 px-2">
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-gray-50">
@@ -98,7 +99,7 @@ export function PageGuide({ guide }: PageGuideProps) {
                   <tr key={ri} className="border-b border-gray-100 last:border-0">
                     {r.map((cell, ci) => (
                       ci === 0
-                        ? <th key={ci} scope="row" className={`px-2 sm:px-3 py-2 text-left font-medium text-gray-900${tb.text ? ' align-top' : ''}`}>{cell}</th>
+                        ? <th key={ci} scope="row" className={`px-2 sm:px-3 py-2 text-left font-medium text-gray-900${tb.text ? ' align-top' : ''}`}>{glueNumbers(cell)}</th>
                         : <td key={ci} className={`px-2 sm:px-3 py-2 text-gray-800 ${tb.text ? 'text-left align-top' : 'text-right whitespace-nowrap'}`}>{cell}</td>
                     ))}
                   </tr>

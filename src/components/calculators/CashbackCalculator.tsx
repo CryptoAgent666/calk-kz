@@ -90,12 +90,12 @@ export default function CashbackCalculator() {
     return { cardResults, totalSpending };
   }, [grocery, restaurant, fuel, online, other]);
 
-  const formatNumber = (n: number) => n.toLocaleString('ru-KZ') + ' ₸';
+  const formatNumber = (n: number) => n.toLocaleString('ru-KZ') + '\u00A0₸';
 
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-emerald-600 to-green-700 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-emerald-600 to-green-700 rounded-lg flex items-center justify-center flex-shrink-0">
           <CreditCard className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -138,7 +138,7 @@ export default function CashbackCalculator() {
               <div className="flex justify-between items-start mb-2">
                 <div>
                   <div className="font-semibold">{card.name}</div>
-                  {i === 0 && <div className="inline-block text-xs bg-emerald-600 text-white px-2 py-0.5 rounded mt-1">👑 {t('cashback.best')}</div>}
+                  {i === 0 && <div className="inline-block text-xs bg-emerald-700 text-white px-2 py-0.5 rounded mt-1">👑 {t('cashback.best')}</div>}
                 </div>
                 <div className="text-right">
                   <div className="text-xs text-gray-500">{t('cashback.yearlyCashback')}</div>

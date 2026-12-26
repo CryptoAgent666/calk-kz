@@ -31,7 +31,8 @@ const KazakhstanFlag = () => (
   </svg>
 );
 
-export default function LanguageSwitcher() {
+/** full — для бокового меню: языки названы целиком и делят строку пополам (одни флажки не все понимали) */
+export default function LanguageSwitcher({ full = false }: { full?: boolean }) {
   const { i18n, t } = useTranslation('common');
   const location = useLocation();
 
@@ -72,17 +73,17 @@ export default function LanguageSwitcher() {
           reloadDocument={fullReload}
           hrefLang={lang.code}
           onClick={() => handleClick(lang.code)}
-          className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-md transition-all ${
+          className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-md transition-all ${full ? 'flex-1 justify-center' : ''} ${
             i18n.language === lang.code
               ? 'bg-white shadow-sm text-gray-900'
-              : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+              : 'text-gray-600 hover:text-gray-800 hover:bg-gray-50'
           }`}
           aria-label={`${t('language.switch')} ${lang.fullName}`}
           title={lang.fullName}
         >
           <lang.Flag />
-          <span className="text-xs font-medium hidden sm:inline">
-            {lang.name}
+          <span className={full ? 'text-sm font-medium' : 'text-xs font-medium hidden sm:inline'} lang={lang.code}>
+            {full ? lang.fullName : lang.name}
           </span>
         </Link>
       ))}

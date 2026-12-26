@@ -141,6 +141,7 @@ export function ScenarioComparison({
                 <input
                   type="text"
                   value={scenario.name}
+                  aria-label={`${t('scenarios.scenario')} ${index + 1}`}
                   onChange={(e) => updateScenarioName(scenario.id, e.target.value)}
                   className="font-semibold text-gray-800 bg-transparent border-b border-transparent 
                            hover:border-gray-300 focus:border-purple-500 focus:outline-none px-1"
@@ -148,7 +149,8 @@ export function ScenarioComparison({
                 {scenarios.length > 1 && (
                   <button
                     onClick={() => removeScenario(scenario.id)}
-                    className="p-1 text-gray-400 hover:text-red-500 transition-colors"
+                    aria-label={`${t('scenarios.remove')}: ${scenario.name}`}
+                    className="-my-2 -mr-2 flex h-11 w-11 flex-shrink-0 items-center justify-center text-gray-400 hover:text-red-500 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -164,6 +166,7 @@ export function ScenarioComparison({
                       <div className="relative">
                         <input
                           type="number"
+                          aria-label={`${field.label} — ${scenario.name}`}
                           value={scenario.params[field.key] || ''}
                           onChange={(e) => updateScenarioParam(scenario.id, field.key, Number(e.target.value))}
                           min={field.min}
@@ -173,13 +176,14 @@ export function ScenarioComparison({
                                    focus:ring-purple-500 focus:border-purple-500 text-sm"
                         />
                         {field.suffix && (
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
                             {field.suffix}
                           </span>
                         )}
                       </div>
                     ) : (
                       <select
+                        aria-label={`${field.label} — ${scenario.name}`}
                         value={scenario.params[field.key] || ''}
                         onChange={(e) => updateScenarioParam(scenario.id, field.key, e.target.value)}
                         className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 

@@ -91,12 +91,12 @@ export default function DivorceCalculator() {
     };
   }, [mode, hasPropertyDispute, propertyValue, needAlimony, lawyerServices, hasChildren, spouseSpecialCase]);
 
-  const formatNumber = (n: number) => n.toLocaleString('ru-KZ') + ' ₸';
+  const formatNumber = (n: number) => n.toLocaleString('ru-KZ') + '\u00A0₸';
 
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-rose-500 to-pink-600 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-rose-500 to-pink-600 rounded-lg flex items-center justify-center flex-shrink-0">
           <Heart className="w-5 h-5 text-white" />
         </div>
         <div>

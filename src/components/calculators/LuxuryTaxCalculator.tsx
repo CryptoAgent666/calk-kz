@@ -187,7 +187,7 @@ export default function LuxuryTaxCalculator() {
   };
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   // Синхронный расчёт: значения готовы уже на ПЕРВОМ рендере, поэтому
@@ -207,10 +207,9 @@ export default function LuxuryTaxCalculator() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="luxury-tax" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Crown className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -219,6 +218,8 @@ export default function LuxuryTaxCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="luxury-tax" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Input Section */}
@@ -238,7 +239,7 @@ export default function LuxuryTaxCalculator() {
                     <button
                       key={type.id}
                       onClick={() => setAssetType(type.id as any)}
-                      className={`p-4 rounded-lg border-2 transition-all text-left ${
+                      className={`p-3 sm:p-4 rounded-lg border-2 transition-all text-left break-words ${
                         assetType === type.id
                           ? 'border-yellow-500 bg-yellow-50 text-yellow-700'
                           : 'border-gray-200 hover:border-gray-300 text-gray-600'
@@ -266,12 +267,13 @@ export default function LuxuryTaxCalculator() {
                  t('luxury-tax.assetValueLabel', { type: selectedAssetType?.name.toLowerCase() })}
               </label>
               <RangeSlider
+                ariaLabel={assetType === 'property' ? t('luxury-tax.propertyValueLabel') : t('luxury-tax.assetValueLabel', { type: selectedAssetType?.name.toLowerCase() })}
                 value={parseFloat(assetValue) || 0}
                 onChange={(val) => setAssetValue(String(val))}
                 min={50000000}
                 max={500000000}
                 step={10000000}
-                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                 color="#eab308"
               />
               <div className="relative mt-3">
@@ -465,7 +467,7 @@ export default function LuxuryTaxCalculator() {
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('luxury-tax.thresholdsTable.title')}</h2>
 
-        <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <div className="table-scroll -mx-4 sm:mx-0">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200">
@@ -681,7 +683,7 @@ export default function LuxuryTaxCalculator() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">⚖️</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('luxury-tax.strategies.legal.title')}</h3>
@@ -693,7 +695,7 @@ export default function LuxuryTaxCalculator() {
           </div>
 
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <TrendingUp className="w-8 h-8 text-blue-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('luxury-tax.strategies.investment.title')}</h3>
@@ -705,7 +707,7 @@ export default function LuxuryTaxCalculator() {
           </div>
 
           <div className="text-center p-6 bg-teal-50 rounded-lg">
-            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">⏱️</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('luxury-tax.strategies.temporal.title')}</h3>
@@ -751,15 +753,15 @@ export default function LuxuryTaxCalculator() {
                   title: t('luxury-tax.export.parameters'),
                   data: [
                     { label: t('luxury-tax.export.assetType'), value: assetType },
-                    { label: t('luxury-tax.export.cost'), value: `${parseFloat(assetValue || '0').toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('luxury-tax.export.cost'), value: `${parseFloat(assetValue || '0').toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 },
                 {
                   title: t('luxury-tax.export.results'),
                   data: [
-                    { label: t('luxury-tax.chart.regularTax'), value: `${results.regularTax.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('luxury-tax.chart.luxuryTax'), value: `${results.luxuryTax.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('luxury-tax.export.total'), value: `${results.totalTax.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('luxury-tax.chart.regularTax'), value: `${results.regularTax.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('luxury-tax.chart.luxuryTax'), value: `${results.luxuryTax.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('luxury-tax.export.total'), value: `${results.totalTax.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

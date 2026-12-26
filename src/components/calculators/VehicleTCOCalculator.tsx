@@ -242,7 +242,7 @@ export default function VehicleTCOCalculator() {
     };
   }, [vehiclePrice, vehicleAge, engineVolume, fuelPrice, consumption, yearlyMileage, period, includeKasko, region, selectedFuel]);
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + ' ₸';
+  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
 
   const chartData = useMemo(() => {
     if (!results) return [];
@@ -271,7 +271,7 @@ ${t('vehicle-tco.resultsTitle')}:
 ${t('vehicle-tco.tco')}: ${formatCurrency(results.totalTCO)}
 ${t('vehicle-tco.yearlyCost')}: ${formatCurrency(results.yearlyTCO)}
 ${t('vehicle-tco.monthlyCost')}: ${formatCurrency(results.monthlyTCO)}
-${t('vehicle-tco.costPerKm')}: ${results.costPerKm.toLocaleString(NUMBER_LOCALE)} ₸/${t('vehicle-tco.km')}
+${t('vehicle-tco.costPerKm')}: ${results.costPerKm.toLocaleString(NUMBER_LOCALE)}\u00A0₸/${t('vehicle-tco.km')}
 ${t('vehicle-tco.residualValue')}: ${formatCurrency(results.residualValue)}
 
 ${t('vehicle-tco.breakdown')}:
@@ -287,11 +287,10 @@ calk.kz`;
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="vehicle-tco" />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Car className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -300,6 +299,8 @@ calk.kz`;
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="vehicle-tco" />
 
       {/* Warning */}
       <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
@@ -317,11 +318,11 @@ calk.kz`;
           <div className="space-y-6">
             {/* Vehicle price */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="vehicle-tco-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 <DollarSign className="w-4 h-4 inline mr-1" />
                 {t('vehicle-tco.vehiclePrice')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('vehicle-tco.vehiclePrice')}
                 value={parseFloat(vehiclePrice) || 0}
                 onChange={(val) => setVehiclePrice(String(val))}
                 min={1000000}
@@ -331,7 +332,7 @@ calk.kz`;
                 color="#10b981"
               />
               <div className="relative mt-3">
-                <input
+                <input id="vehicle-tco-f1"
                   type="number"
                   value={vehiclePrice}
                   onChange={(e) => setVehiclePrice(e.target.value)}
@@ -349,7 +350,7 @@ calk.kz`;
                 <Calendar className="w-4 h-4 inline mr-1" />
                 {t('vehicle-tco.vehicleAge')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('vehicle-tco.vehicleAge')}
                 value={parseFloat(vehicleAge) || 0}
                 onChange={(val) => setVehicleAge(String(val))}
                 min={0}
@@ -366,7 +367,7 @@ calk.kz`;
                 <Settings className="w-4 h-4 inline mr-1" />
                 {t('vehicle-tco.engineVolume')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('vehicle-tco.engineVolume')}
                 value={parseFloat(engineVolume) || 0}
                 onChange={(val) => setEngineVolume(String(val))}
                 min={800}
@@ -423,7 +424,7 @@ calk.kz`;
                 <MapPin className="w-4 h-4 inline mr-1" />
                 {t('vehicle-tco.yearlyMileage')}
               </label>
-              <RangeSlider
+              <RangeSlider ariaLabel={t('vehicle-tco.yearlyMileage')}
                 value={parseFloat(yearlyMileage) || 0}
                 onChange={(val) => setYearlyMileage(String(val))}
                 min={5000}
@@ -523,7 +524,7 @@ calk.kz`;
               <div className="bg-gray-50 rounded-lg p-4 flex justify-between items-center">
                 <div>
                   <div className="text-sm text-gray-600">{t('vehicle-tco.costPerKm')}</div>
-                  <div className="text-lg font-bold text-gray-900">{results.costPerKm.toLocaleString(NUMBER_LOCALE)} ₸/{t('vehicle-tco.km')}</div>
+                  <div className="text-lg font-bold text-gray-900">{results.costPerKm.toLocaleString(NUMBER_LOCALE)}&nbsp;₸/{t('vehicle-tco.km')}</div>
                 </div>
                 <Car className="w-8 h-8 text-gray-400" />
               </div>
@@ -588,8 +589,9 @@ calk.kz`;
 
       {/* Yearly table */}
       {results && period >= 3 && (
-        <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6 overflow-x-auto">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('vehicle-tco.yearlyTable')}</h3>
+        <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('vehicle-tco.yearlyTable')}</h2>
+          <div className="table-scroll">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200 text-gray-600">
@@ -614,6 +616,7 @@ calk.kz`;
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 

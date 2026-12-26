@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Flame, Info } from 'lucide-react';
 import SharePrintButtons from '../SharePrintButtons';
 import { useTranslation } from 'react-i18next';
+import { TopNote } from '../ui/TopNote';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -74,7 +75,7 @@ export default function HouseHeatingCalculator() {
   );
 
   const nf = (n: number) => n.toLocaleString('ru-KZ');
-  const fmt = (n: number) => nf(n) + ' ₸';
+  const fmt = (n: number) => nf(n) + '\u00A0₸';
   const maxCost = Math.max(...results.map((r) => r.cost), 1);
   const demandKwh = (parseFloat(area) || 0) * INSULATION[insulation] * CLIMATE[climate];
 
@@ -97,7 +98,7 @@ ${lines.join('\n')}`;
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Flame className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -107,9 +108,9 @@ ${lines.join('\n')}`;
         </div>
       </div>
 
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <p className="text-amber-800 text-sm">{t('house-heating.disclaimer')}</p>
-      </div>
+      </TopNote>
 
       <QuickAnswer calculatorId="house-heating" />
       <div className="grid lg:grid-cols-2 gap-8">
@@ -117,7 +118,7 @@ ${lines.join('\n')}`;
           <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('house-heating.parameters')}</h2>
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('house-heating.areaLabel')}</label>
+              <label htmlFor="house-heating-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('house-heating.areaLabel')}</label>
               <RangeSlider
                 ariaLabel={t('house-heating.areaLabel')}
                 value={parseFloat(area) || 0}
@@ -128,7 +129,7 @@ ${lines.join('\n')}`;
                 formatValue={(v) => `${v} м²`}
                 color="#f97316"
               />
-              <input
+              <input id="house-heating-f1"
                 type="number"
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
@@ -180,9 +181,9 @@ ${lines.join('\n')}`;
                   <div key={fuel} className="flex items-center justify-between gap-3">
                     <label className="text-sm text-gray-600">
                       {t(`house-heating.fuel_${fuel}`)}
-                      <span className="text-xs text-gray-400"> ₸/{unitLabel(fuel)}</span>
+                      <span className="text-xs text-gray-500"> ₸/{unitLabel(fuel)}</span>
                     </label>
-                    <input
+                    <input aria-label={t(`house-heating.fuel_${fuel}`)}
                       type="number"
                       value={prices[fuel]}
                       onChange={(e) => setPrices((p) => ({ ...p, [fuel]: e.target.value }))}
@@ -205,7 +206,7 @@ ${lines.join('\n')}`;
                 <div className="flex justify-between items-baseline mb-1">
                   <span className={`text-sm font-medium ${idx === 0 ? 'text-emerald-700' : 'text-gray-700'}`}>
                     {idx === 0 && '★ '}{t(`house-heating.fuel_${r.fuel}`)}
-                    <span className="text-xs text-gray-400 ml-1">{nf(r.consumption)} {unitLabel(r.fuel)}</span>
+                    <span className="text-xs text-gray-500 ml-1">{nf(r.consumption)} {unitLabel(r.fuel)}</span>
                   </span>
                   <span className={`font-bold ${idx === 0 ? 'text-emerald-700' : 'text-gray-900'}`}>{fmt(r.cost)}</span>
                 </div>

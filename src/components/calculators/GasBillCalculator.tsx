@@ -86,7 +86,7 @@ export default function GasBillCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₸';
+    return num.toLocaleString('ru-KZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\u00A0₸';
   };
 
   const formatTariff = (tariff: number) => {
@@ -99,7 +99,7 @@ export default function GasBillCalculator() {
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <Flame className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -368,7 +368,7 @@ export default function GasBillCalculator() {
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('gas.tariffComparison')} ({t('gas.year2026')})</h2>
 
-        <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <div className="table-scroll -mx-4 sm:mx-0">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200">
@@ -406,7 +406,7 @@ export default function GasBillCalculator() {
 
         <div className="mt-6 grid md:grid-cols-2 gap-6">
           <div className="p-4 bg-red-50 rounded-lg">
-            <h4 className="font-semibold text-red-900 mb-2">{t('gas.mostExpensiveTariff')}</h4>
+            <h3 className="font-semibold text-red-900 mb-2">{t('gas.mostExpensiveTariff')}</h3>
             <div className="text-red-800 text-sm">
               <strong>{t(mostExpensiveCity.nameKey)}:</strong> {formatTariff(mostExpensiveCity.tariffPerCubicMeter)}
               <br />
@@ -415,7 +415,7 @@ export default function GasBillCalculator() {
           </div>
 
           <div className="p-4 bg-green-50 rounded-lg">
-            <h4 className="font-semibold text-green-900 mb-2">{t('gas.cheapestTariff')}</h4>
+            <h3 className="font-semibold text-green-900 mb-2">{t('gas.cheapestTariff')}</h3>
             <div className="text-green-800 text-sm">
               <strong>{t(cheapestCity.nameKey)}:</strong> {formatTariff(cheapestCity.tariffPerCubicMeter)}
               <br />
@@ -447,7 +447,7 @@ export default function GasBillCalculator() {
 
        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           <div className="text-center p-6 bg-orange-50 rounded-lg">
-            <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <Thermometer className="w-8 h-8 text-orange-600" />
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('gas.efficientHeating')}</h3>
@@ -457,7 +457,7 @@ export default function GasBillCalculator() {
           </div>
 
           <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🍳</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('gas.economicalCooking')}</h3>
@@ -467,7 +467,7 @@ export default function GasBillCalculator() {
           </div>
 
           <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
               <span className="text-2xl">🔧</span>
             </div>
             <h3 className="font-semibold text-gray-900 mb-2">{t('gas.technicalMaintenance')}</h3>

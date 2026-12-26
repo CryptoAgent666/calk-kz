@@ -115,7 +115,7 @@ export default function FlooringCalculator() {
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-amber-600 to-yellow-700 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-amber-600 to-yellow-700 rounded-lg flex items-center justify-center flex-shrink-0">
           <Grid3x3 className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -135,7 +135,7 @@ export default function FlooringCalculator() {
                 <button key={m} onClick={() => setMaterial(m)}
                   className={`p-3 rounded-lg border text-sm text-left ${material === m ? 'bg-amber-50 border-amber-500' : 'bg-white border-gray-300'}`}>
                   <div className="font-medium">{t(`flooring.materials.${m}`)}</div>
-                  <div className="text-xs text-gray-500">~{MATERIALS[m].pricePerM2.toLocaleString(NUMBER_LOCALE)} ₸/м²</div>
+                  <div className="text-xs text-gray-500">~{MATERIALS[m].pricePerM2.toLocaleString(NUMBER_LOCALE)}&nbsp;₸/м²</div>
                 </button>
               ))}
             </div>
@@ -150,11 +150,11 @@ export default function FlooringCalculator() {
             <label className="block text-sm font-medium text-gray-700 mb-2">{t('flooring.layingMethod')}</label>
             <div className="flex gap-2">
               <button onClick={() => setMethod('straight')}
-                className={`flex-1 p-3 rounded-lg border ${method === 'straight' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white border-gray-300'}`}>
+                className={`flex-1 p-3 rounded-lg border ${method === 'straight' ? 'bg-amber-700 text-white border-amber-700' : 'bg-white border-gray-300'}`}>
                 {t('flooring.straight')} ({t('flooring.reserveShort')} {MATERIALS[material].reserve}%)
               </button>
               <button onClick={() => setMethod('diagonal')}
-                className={`flex-1 p-3 rounded-lg border ${method === 'diagonal' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white border-gray-300'}`}>
+                className={`flex-1 p-3 rounded-lg border ${method === 'diagonal' ? 'bg-amber-700 text-white border-amber-700' : 'bg-white border-gray-300'}`}>
                 {t('flooring.diagonal')} ({t('flooring.reserveShort')} {MATERIALS[material].reserve + 10}%)
               </button>
             </div>
@@ -163,14 +163,14 @@ export default function FlooringCalculator() {
           <div className="space-y-2 pt-2 border-t">
             <div className="text-sm font-medium text-gray-700">{t('flooring.customParams')}</div>
             <div>
-              <label className="block text-xs text-gray-600 mb-1">{t('flooring.customPrice')}</label>
-              <input type="number" value={customPrice} onChange={e => setCustomPrice(e.target.value)}
+              <label htmlFor="flooring-f1" className="block text-xs text-gray-600 mb-1">{t('flooring.customPrice')}</label>
+              <input id="flooring-f1" type="number" value={customPrice} onChange={e => setCustomPrice(e.target.value)}
                 placeholder={`${MATERIALS[material].pricePerM2}`}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
             </div>
             <div>
-              <label className="block text-xs text-gray-600 mb-1">{t('flooring.customPackArea')}</label>
-              <input type="number" step="0.1" value={customPackArea} onChange={e => setCustomPackArea(e.target.value)}
+              <label htmlFor="flooring-f2" className="block text-xs text-gray-600 mb-1">{t('flooring.customPackArea')}</label>
+              <input id="flooring-f2" type="number" step="0.1" value={customPackArea} onChange={e => setCustomPackArea(e.target.value)}
                 placeholder={`${MATERIALS[material].areaPerPack}`}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
             </div>
@@ -205,23 +205,23 @@ export default function FlooringCalculator() {
                 )}
                 <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
                   <span>💰 {t('flooring.materialCost')}</span>
-                  <span className="font-semibold">{results.totalCost.toLocaleString('ru-KZ')} ₸</span>
+                  <span className="font-semibold">{results.totalCost.toLocaleString('ru-KZ')}&nbsp;₸</span>
                 </div>
                 {results.needsUnderlay && (
                   <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
                     <span>🟦 {t('flooring.underlay')}</span>
-                    <span className="font-semibold">{results.underlayPrice.toLocaleString(NUMBER_LOCALE)} ₸</span>
+                    <span className="font-semibold">{results.underlayPrice.toLocaleString(NUMBER_LOCALE)}&nbsp;₸</span>
                   </div>
                 )}
                 <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
                   <span>🧰 {t('flooring.skirting')}</span>
-                  <span className="font-semibold">{results.skirtingLength} м • {results.skirtingPrice.toLocaleString(NUMBER_LOCALE)} ₸</span>
+                  <span className="font-semibold">{results.skirtingLength} м • {results.skirtingPrice.toLocaleString(NUMBER_LOCALE)}&nbsp;₸</span>
                 </div>
               </div>
 
               <div className="bg-green-50 border border-green-300 rounded-lg p-4">
                 <div className="text-sm text-green-900">{t('flooring.grandTotal')}</div>
-                <div className="text-2xl font-bold text-green-700">{results.grandTotal.toLocaleString('ru-KZ')} ₸</div>
+                <div className="text-2xl font-bold text-green-700">{results.grandTotal.toLocaleString('ru-KZ')}&nbsp;₸</div>
                 <div className="text-xs text-green-800">{t('flooring.totalNote')}</div>
               </div>
             </>
@@ -240,8 +240,8 @@ export default function FlooringCalculator() {
                 ...(results.lino
                   ? [{ label: t('flooring.rollCut'), value: `${results.lino.strips > 1 ? `${results.lino.strips} × ` : ''}${results.lino.rollWidth} × ${results.lino.cutLength} м` }]
                   : [{ label: t('flooring.packs'), value: `${results.packs} ${t('flooring.pcs')}` }]),
-                { label: t('flooring.materialCost'), value: `${results.totalCost.toLocaleString(NUMBER_LOCALE)} ₸` },
-                { label: t('flooring.grandTotal'), value: `${results.grandTotal.toLocaleString(NUMBER_LOCALE)} ₸` },
+                { label: t('flooring.materialCost'), value: `${results.totalCost.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                { label: t('flooring.grandTotal'), value: `${results.grandTotal.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
               ]}],
               footer: 'Calk.kz'
             }}

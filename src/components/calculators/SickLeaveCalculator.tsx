@@ -155,7 +155,7 @@ export default function SickLeaveCalculator() {
   );
 
   const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + ' ₸';
+    return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
 
   const generateExportData = () => {
@@ -208,7 +208,7 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-pink-500 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-pink-500 rounded-lg flex items-center justify-center flex-shrink-0">
             <HeartPulse className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -240,7 +240,7 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="sick-leave-f1" className="block text-sm font-medium text-gray-700 mb-2">
                   {t('sick-leave.averageMonthlyIncomeLabel')}
                 </label>
                 <RangeSlider
@@ -250,10 +250,10 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
                   min={100000}
                   max={2000000}
                   step={50000}
-                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)} ₸`}
+                  formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
                   color="#ef4444"
                 />
-                <input
+                <input id="sick-leave-f1"
                   type="number"
                   value={averageMonthlyIncome}
                   onChange={(e) => setAverageMonthlyIncome(e.target.value)}
@@ -284,10 +284,10 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
 
               {hasLessThanYear && (
                 <div className="pl-4 border-l-2 border-red-200">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="sick-leave-f2" className="block text-sm font-medium text-gray-700 mb-2">
                     {t('sick-leave.monthsWorkedLabel')}
                   </label>
-                  <input
+                  <input id="sick-leave-f2"
                     type="number"
                     value={monthsWorked}
                     onChange={(e) => setMonthsWorked(e.target.value)}
@@ -301,10 +301,10 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
               )}
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="sick-leave-f3" className="block text-sm font-medium text-gray-700 mb-2">
                   {t('sick-leave.sickDaysLabel')}
                 </label>
-                <input
+                <input id="sick-leave-f3"
                   type="number"
                   value={sickDays}
                   onChange={(e) => setSickDays(e.target.value)}
@@ -318,10 +318,10 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
               {/* Дата начала — необязательна. С ней рабочие дни раскладываются по месяцам
                   производственного календаря, и лимит 25 МРП считается по каждому месяцу. */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="sick-leave-f4" className="block text-sm font-medium text-gray-700 mb-2">
                   {t('sick-leave.startDateLabel')}
                 </label>
-                <input
+                <input id="sick-leave-f4"
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
@@ -649,8 +649,8 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
                   title: t('sick-leave.resultsTitle'),
                   data: [
                     { label: t('sick-leave.daysOfSickness'), value: sickDays },
-                    { label: t('sick-leave.averageDailyWage'), value: `${results.averageDailyIncome.toLocaleString(NUMBER_LOCALE)} ₸` },
-                    { label: t('sick-leave.finalPayment'), value: `${results.netBenefit.toLocaleString(NUMBER_LOCALE)} ₸` },
+                    { label: t('sick-leave.averageDailyWage'), value: `${results.averageDailyIncome.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('sick-leave.finalPayment'), value: `${results.netBenefit.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                   ]
                 }
               ],

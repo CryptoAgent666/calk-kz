@@ -61,14 +61,15 @@ export function ReminderButton({ calculatorId }: { calculatorId: string }) {
       <button
         type="button"
         onClick={openSheet}
-        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
+        aria-label={savedDay ? t('common:reminders.buttonSet', { day: savedDay }) : t('common:reminders.button')}
+        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
           savedDay
             ? 'border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100'
             : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
         }`}
       >
         {savedDay ? <BellRing className="h-4 w-4 text-blue-600" /> : <Bell className="h-4 w-4 text-gray-400" />}
-        <span>{savedDay ? t('common:reminders.buttonSet', { day: savedDay }) : t('common:reminders.button')}</span>
+        <span className="hidden sm:inline">{savedDay ? t('common:reminders.buttonSet', { day: savedDay }) : t('common:reminders.button')}</span>
       </button>
 
       <Modal open={open} onClose={close} labelledBy="reminder-sheet-title">

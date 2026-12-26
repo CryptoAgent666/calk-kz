@@ -102,13 +102,12 @@ export default function PropertyDivisionCalculator() {
   }, [apartmentMarriage, carMarriage, landMarriage, depositsMarriage, businessValue, luxuryItems,
       mortgageDebt, consumerLoans, apartmentPreMarriage, depositsPreMarriage, hasChildren, childrenWith]);
 
-  const formatNumber = (n: number) => Math.round(n).toLocaleString('ru-KZ') + ' ₸';
+  const formatNumber = (n: number) => Math.round(n).toLocaleString('ru-KZ') + '\u00A0₸';
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="property-division" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-rose-500 to-red-600 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-rose-500 to-red-600 rounded-lg flex items-center justify-center flex-shrink-0">
           <Scale className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -116,6 +115,8 @@ export default function PropertyDivisionCalculator() {
           <p className="text-gray-600">{t('property-division.subtitle')}</p>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="property-division" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">

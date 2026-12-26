@@ -40,6 +40,25 @@ function hexToRgb(hex: string): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
+/** Тот же оттенок, затемнённый до контраста 4,5 на своей светлой подложке: жёлтые и голубые числа не читались (1,8–2,5). */
+function readableText(hex: string): string {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) return hex;
+  const rgb = [m[1], m[2], m[3]].map(x => parseInt(x, 16));
+  const lum = (c: number[]) => {
+    const [r, g, b] = c.map(v => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const bg = lum(rgb.map(v => 255 + (v - 255) * (0x20 / 255)));
+  let k = 1;
+  let out = rgb;
+  while (k > 0.3 && (bg + 0.05) / (lum(out) + 0.05) < 4.6) {
+    k -= 0.02;
+    out = rgb.map(v => Math.round(v * k));
+  }
+  return `rgb(${out[0]}, ${out[1]}, ${out[2]})`;
+}
+
 export function RangeSlider({
   value,
   onChange,
@@ -75,14 +94,14 @@ export function RangeSlider({
   return (
     <div className={`w-full ${disabled ? 'opacity-50' : ''}`}>
       {(label || showValue) && (
-        <div className="flex justify-between items-center mb-2">
+        <div className="flex justify-between items-center gap-3 mb-3">
           {label && (
             <label className="text-sm font-medium text-gray-700">{label}</label>
           )}
           {showValue && (
             <span 
-              className="text-sm font-semibold px-2 py-1 rounded-md"
-              style={{ backgroundColor: hexWithAlpha(color, 0x20), color: hexToRgb(color) }}
+              className="flex-shrink-0 whitespace-nowrap text-sm font-semibold px-2 py-1 rounded-md"
+              style={{ backgroundColor: hexWithAlpha(color, 0x20), color: readableText(color) }}
             >
               {formatValue(safeValue)}
             </span>
@@ -90,7 +109,16 @@ export function RangeSlider({
         </div>
       )}
       
-      <div className="relative">
+      {/* Дорожка нарисована отдельно, а сам ползунок прозрачный и выше неё: раньше
+          попасть надо было в полоску 8 px. Вертикальная прокрутка пальцем по нему работает. */}
+      <div className="relative h-2">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 rounded-lg"
+          style={{
+            background: `linear-gradient(to right, ${color} 0%, ${color} ${percentage}%, #e5e7eb ${percentage}%, #e5e7eb 100%)`
+          }}
+        />
         <input
           type="range"
           min={min}
@@ -103,18 +131,14 @@ export function RangeSlider({
           // пререндера делается createRoot, и id разошлись бы при гидратации)
           aria-label={ariaLabel ?? label}
           aria-valuetext={formatValue(safeValue)}
-          className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer
-                     focus:outline-none focus:ring-2 focus:ring-offset-2
-                     disabled:cursor-not-allowed"
-          style={{
-            background: `linear-gradient(to right, ${color} 0%, ${color} ${percentage}%, #e5e7eb ${percentage}%, #e5e7eb 100%)`,
-            accentColor: color
-          }}
+          className="range-thumb absolute left-0 top-1/2 h-9 w-full -translate-y-1/2 cursor-pointer appearance-none
+                     bg-transparent focus:outline-none disabled:cursor-not-allowed"
+          style={{ color: hexToRgb(color) }}
         />
       </div>
       
       {showMinMax && (
-        <div className="flex justify-between mt-1">
+        <div className="flex justify-between mt-3">
           <span className="text-xs text-gray-500">{formatValue(min)}</span>
           <span className="text-xs text-gray-500">{formatValue(max)}</span>
         </div>
@@ -156,11 +180,11 @@ export function DualRangeSlider({
   return (
     <div className="w-full">
       {label && (
-        <div className="flex justify-between items-center mb-2">
+        <div className="flex justify-between items-center gap-3 mb-3">
           <label className="text-sm font-medium text-gray-700">{label}</label>
           <span 
-            className="text-sm font-semibold px-2 py-1 rounded-md"
-            style={{ backgroundColor: hexWithAlpha(color, 0x20), color: hexToRgb(color) }}
+            className="flex-shrink-0 whitespace-nowrap text-sm font-semibold px-2 py-1 rounded-md"
+            style={{ backgroundColor: hexWithAlpha(color, 0x20), color: readableText(color) }}
           >
             {formatValue(minValue)} — {formatValue(maxValue)}
           </span>

@@ -65,7 +65,7 @@ export default function HistoryPage() {
 
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <History className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -96,7 +96,7 @@ export default function HistoryPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="font-semibold text-gray-900 truncate">{entry.title}</div>
-                  <div className="text-xs text-gray-400">{formatDate(entry.ts)}</div>
+                  <div className="text-xs text-gray-500">{formatDate(entry.ts)}</div>
                 </div>
                 <div className="flex flex-shrink-0 items-center gap-1">
                   <button
@@ -128,7 +128,7 @@ export default function HistoryPage() {
         </div>
       )}
 
-      <p className="mt-6 text-center text-xs text-gray-400">{t('history.privacyNote')}</p>
+      <p className="mt-6 text-center text-xs text-gray-500">{t('history.privacyNote')}</p>
     </div>
   );
 }

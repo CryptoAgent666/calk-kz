@@ -134,9 +134,8 @@ export default function QRCodeGeneratorCalculator() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <QuickAnswer calculatorId="qr-code-generator" />
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-slate-700 to-gray-900 rounded-lg flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-r from-slate-700 to-gray-900 rounded-lg flex items-center justify-center flex-shrink-0">
           <QrCode className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -144,6 +143,8 @@ export default function QRCodeGeneratorCalculator() {
           <p className="text-gray-600">{t('qr-code.subtitle')}</p>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="qr-code-generator" />
 
       <div className="grid lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
@@ -162,18 +163,18 @@ export default function QRCodeGeneratorCalculator() {
 
           {(type === 'url' || type === 'text') && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="qr-code-generator-f1" className="block text-sm font-medium text-gray-700 mb-2">
                 {type === 'url' ? t('qr-code.url') : t('qr-code.text')}
               </label>
-              <textarea value={text} onChange={e => setText(e.target.value)} rows={3}
+              <textarea id="qr-code-generator-f1" value={text} onChange={e => setText(e.target.value)} rows={3}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
             </div>
           )}
 
           {type === 'phone' && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">{t('qr-code.phone')}</label>
-              <input type="tel" value={phone} onChange={e => setPhone(e.target.value)}
+              <label htmlFor="qr-code-generator-f2" className="block text-sm font-medium text-gray-700 mb-2">{t('qr-code.phone')}</label>
+              <input id="qr-code-generator-f2" type="tel" value={phone} onChange={e => setPhone(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
             </div>
           )}
@@ -181,13 +182,13 @@ export default function QRCodeGeneratorCalculator() {
           {type === 'email' && (
             <>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)}
+                <label htmlFor="qr-code-generator-f3" className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                <input id="qr-code-generator-f3" type="email" value={email} onChange={e => setEmail(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('qr-code.subject')}</label>
-                <input type="text" value={emailSubject} onChange={e => setEmailSubject(e.target.value)}
+                <label htmlFor="qr-code-generator-f4" className="block text-sm font-medium text-gray-700 mb-2">{t('qr-code.subject')}</label>
+                <input id="qr-code-generator-f4" type="text" value={emailSubject} onChange={e => setEmailSubject(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
               </div>
             </>
@@ -196,20 +197,20 @@ export default function QRCodeGeneratorCalculator() {
           {type === 'wifi' && (
             <>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('qr-code.ssid')}</label>
-                <input type="text" value={wifiSSID} onChange={e => setWifiSSID(e.target.value)}
+                <label htmlFor="qr-code-generator-f5" className="block text-sm font-medium text-gray-700 mb-2">{t('qr-code.ssid')}</label>
+                <input id="qr-code-generator-f5" type="text" value={wifiSSID} onChange={e => setWifiSSID(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
               </div>
               {wifiType !== 'nopass' && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">{t('qr-code.password')}</label>
-                  <input type="text" value={wifiPass} onChange={e => setWifiPass(e.target.value)}
+                  <label htmlFor="qr-code-generator-f6" className="block text-sm font-medium text-gray-700 mb-2">{t('qr-code.password')}</label>
+                  <input id="qr-code-generator-f6" type="text" value={wifiPass} onChange={e => setWifiPass(e.target.value)}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
                 </div>
               )}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('qr-code.encryption')}</label>
-                <select value={wifiType} onChange={e => setWifiType(e.target.value as any)}
+                <label htmlFor="qr-code-generator-f7" className="block text-sm font-medium text-gray-700 mb-2">{t('qr-code.encryption')}</label>
+                <select id="qr-code-generator-f7" value={wifiType} onChange={e => setWifiType(e.target.value as any)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg">
                   <option value="WPA">WPA/WPA2</option>
                   <option value="WEP">WEP</option>
@@ -226,18 +227,18 @@ export default function QRCodeGeneratorCalculator() {
           {type === 'vcard' && (
             <>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('qr-code.name')}</label>
-                <input type="text" value={vcName} onChange={e => setVcName(e.target.value)}
+                <label htmlFor="qr-code-generator-f8" className="block text-sm font-medium text-gray-700 mb-2">{t('qr-code.name')}</label>
+                <input id="qr-code-generator-f8" type="text" value={vcName} onChange={e => setVcName(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('qr-code.phone')}</label>
-                <input type="tel" value={vcPhone} onChange={e => setVcPhone(e.target.value)}
+                <label htmlFor="qr-code-generator-f9" className="block text-sm font-medium text-gray-700 mb-2">{t('qr-code.phone')}</label>
+                <input id="qr-code-generator-f9" type="tel" value={vcPhone} onChange={e => setVcPhone(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                <input type="email" value={vcEmail} onChange={e => setVcEmail(e.target.value)}
+                <label htmlFor="qr-code-generator-f10" className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                <input id="qr-code-generator-f10" type="email" value={vcEmail} onChange={e => setVcEmail(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
               </div>
             </>
@@ -246,21 +247,21 @@ export default function QRCodeGeneratorCalculator() {
           <div className="border-t pt-4 space-y-3">
             <h3 className="font-medium text-gray-900">{t('qr-code.appearance')}</h3>
             <div>
-              <label className="block text-sm text-gray-700 mb-1">{t('qr-code.size')}: {size}px</label>
-              <input type="range" min="100" max="600" step="50" value={size}
+              <label htmlFor="qr-code-generator-f11" className="block text-sm text-gray-700 mb-1">{t('qr-code.size')}: {size}px</label>
+              <input id="qr-code-generator-f11" type="range" min="100" max="600" step="50" value={size}
                 onChange={e => setSize(parseInt(e.target.value))}
                 className="w-full" />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm text-gray-700 mb-1">{t('qr-code.color')}</label>
-                <input type="color" value={`#${color}`}
+                <label htmlFor="qr-code-generator-f12" className="block text-sm text-gray-700 mb-1">{t('qr-code.color')}</label>
+                <input id="qr-code-generator-f12" type="color" value={`#${color}`}
                   onChange={e => setColor(e.target.value.slice(1))}
                   className="w-full h-10 rounded" />
               </div>
               <div>
-                <label className="block text-sm text-gray-700 mb-1">{t('qr-code.bgcolor')}</label>
-                <input type="color" value={`#${bgColor}`}
+                <label htmlFor="qr-code-generator-f13" className="block text-sm text-gray-700 mb-1">{t('qr-code.bgcolor')}</label>
+                <input id="qr-code-generator-f13" type="color" value={`#${bgColor}`}
                   onChange={e => setBgColor(e.target.value.slice(1))}
                   className="w-full h-10 rounded" />
               </div>

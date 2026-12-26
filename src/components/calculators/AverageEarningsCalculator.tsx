@@ -87,14 +87,13 @@ export default function AverageEarningsCalculator() {
     };
   }, [purpose, mode, monthlySalary, workMonths, yearlyBonus, allowances, totalPayments, workedDays, workedHours]);
 
-  const formatNumber = (n: number) => n.toLocaleString('ru-KZ') + ' ₸';
+  const formatNumber = (n: number) => n.toLocaleString('ru-KZ') + '\u00A0₸';
 
   return (
     <div className="max-w-6xl mx-auto">
-      <QuickAnswer calculatorId="average-earnings" />
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center">
+          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <Calculator className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -103,6 +102,8 @@ export default function AverageEarningsCalculator() {
           </div>
         </div>
       </div>
+
+      <QuickAnswer calculatorId="average-earnings" />
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
@@ -138,8 +139,8 @@ export default function AverageEarningsCalculator() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('average-earnings.workMonths')}</label>
-            <input type="number" value={workMonths} onChange={e => setWorkMonths(e.target.value)} min="1" max="12"
+            <label htmlFor="average-earnings-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('average-earnings.workMonths')}</label>
+            <input id="average-earnings-f1" type="number" value={workMonths} onChange={e => setWorkMonths(e.target.value)} min="1" max="12"
               className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
           </div>
 
@@ -157,13 +158,13 @@ export default function AverageEarningsCalculator() {
               <RangeSlider label={t('average-earnings.totalPayments')} value={parseFloat(totalPayments) || 0}
                 onChange={v => setTotalPayments(String(v))} min={100000} max={100000000} step={50000} formatValue={formatNumber} />
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('average-earnings.workedDays')}</label>
-                <input type="number" value={workedDays} onChange={e => setWorkedDays(e.target.value)}
+                <label htmlFor="average-earnings-f2" className="block text-sm font-medium text-gray-700 mb-2">{t('average-earnings.workedDays')}</label>
+                <input id="average-earnings-f2" type="number" value={workedDays} onChange={e => setWorkedDays(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{t('average-earnings.workedHours')}</label>
-                <input type="number" value={workedHours} onChange={e => setWorkedHours(e.target.value)}
+                <label htmlFor="average-earnings-f3" className="block text-sm font-medium text-gray-700 mb-2">{t('average-earnings.workedHours')}</label>
+                <input id="average-earnings-f3" type="number" value={workedHours} onChange={e => setWorkedHours(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
               </div>
             </>
