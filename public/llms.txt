@@ -30,7 +30,7 @@ Calk.kz — платформа с онлайн-калькуляторами, о�
 - /calculator/vat/ — Калькулятор НДС
 - /calculator/vat-threshold/ — Калькулятор порога по НДС
 - /calculator/luxury-tax/ — Калькулятор налога на роскошь
-- /calculator/casino-winnings-tax/ — Калькулятор налогов на выигрыш в казино
+- /calculator/casino-winnings-tax/ — Калькулятор налога на выигрыш
 - /calculator/corporate-income-tax/ — КПН для ТОО
 - /calculator/crypto-tax/ — Налог на криптовалюту
 - /calculator/property-sale-tax/ — Налог с продажи квартиры, дома, авто

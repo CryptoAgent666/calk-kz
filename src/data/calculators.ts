@@ -75,8 +75,8 @@ export const calculatorCategories: CalculatorCategory[] = [
       },
       {
         id: 'casino-winnings-tax',
-        title: 'Калькулятор налогов на выигрыш в казино',
-        description: 'Расчет налога на выигрыши в казино и игорных заведениях с учетом всех вычетов',
+        title: 'Калькулятор налога на выигрыш',
+        description: 'Лотерея, ставки, казино и розыгрыши: 10%, 6 МРП без налога у лотерей, 15% с крупных сумм',
         category: 'tax',
         icon: 'DollarSign',
         component: React.lazy(() => import('../components/calculators/CasinoWinningsTaxCalculator'))

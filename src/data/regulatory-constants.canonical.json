@@ -4377,14 +4377,15 @@
       "status": "current",
       "conflict": "Value 0 is a correct legal fact: in 2026 there is no special tax-free minimum for gambling/casino winnings (they are taxed in full as income). Not an estimate — it reflects the absence of a statutory exemption.",
       "used_by": [
-        "CasinoWinningsTaxCalculator"
+        "CasinoWinningsTaxCalculator",
+        "winningsTax"
       ],
       "audit_status": "clean",
       "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
       "official_value": "0",
-      "verify_note": "Специальный необлагаемый минимум по выигрышам в НК РК 2026 не предусмотрен; выигрыш облагается ИПН 10% у источника выплаты. Значение '0' (нет порога) корректно. | calkcheck 2026-10-06 б6: 0 верно только для казино и букмекеров. Для лотерей — 6 МРП по одной лотерее (ст. 436 пп. 12). | 2026-10-06: письмо пользователя сверено — для лотерей 6 МРП (ст. 436 пп. 12, «уменьшение дохода» — облагается только превышение), для казино минимума нет; шкала 10/15% теперь в расчёте.",
-      "reverified": "2026-10-06",
-      "verified_date": "2026-10-06",
+      "verify_note": "Специальный необлагаемый минимум по выигрышам в НК РК 2026 не предусмотрен; выигрыш облагается ИПН 10% у источника выплаты. Значение '0' (нет порога) корректно. | calkcheck 2026-10-06 б6: 0 верно только для казино и букмекеров. Для лотерей — 6 МРП по одной лотерее (ст. 436 пп. 12). | 2026-10-06: письмо пользователя сверено — для лотерей 6 МРП (ст. 436 пп. 12, «уменьшение дохода» — облагается только превышение), для казино минимума нет; шкала 10/15% теперь в расчёте. | 2026-12-27: текст статьи перечитан, значение то же; расчёт — src/data/winningsTax.ts.",
+      "reverified": "2026-12-27",
+      "verified_date": "2026-12-27",
       "verify_method": "calkcheck-primary"
     },
     {
@@ -10155,16 +10156,17 @@
       "unit": "MRP",
       "law": "НК РК 2026 ст. 436 пп. 12 — выигрыш по одной лотерее в пределах 6 МРП (на 1 января) не облагается",
       "used_by": [
-        "CasinoWinningsTaxCalculator"
+        "CasinoWinningsTaxCalculator",
+        "winningsTax"
       ],
       "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
-      "verify_note": "calkcheck 2026-10-06 б6: страница писала «необлагаемого минимума нет» и для лотерей; пример лотереи пересчитан: 500 000 − 25 950 = 474 050 × 10%.",
+      "verify_note": "calkcheck 2026-10-06 б6: страница писала «необлагаемого минимума нет» и для лотерей; пример лотереи пересчитан: 500 000 − 25 950 = 474 050 × 10%. | 2026-12-27: текст статьи перечитан, значение то же; расчёт — src/data/winningsTax.ts.",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [],
       "audit_status": "clean",
-      "reverified": "2026-10-06",
-      "verified_date": "2026-10-06",
+      "reverified": "2026-12-27",
+      "verified_date": "2026-12-27",
       "verify_method": "calkcheck-primary",
       "status": "current",
       "official_value": 6
@@ -10175,16 +10177,17 @@
       "unit": "percent",
       "law": "НК РК 2026 ст. 682 п. 1 пп. 9 — доходы нерезидента в виде выигрышей в азартной игре и (или) пари; прочие выигрыши — 20% (пп. 1)",
       "used_by": [
-        "CasinoWinningsTaxCalculator"
+        "CasinoWinningsTaxCalculator",
+        "winningsTax"
       ],
       "source_url": "https://adilet.zan.kz/rus/docs/K2500000214",
-      "verify_note": "calkcheck 2026-10-06 б6: страница писала «для нерезидентов 15%».",
+      "verify_note": "calkcheck 2026-10-06 б6: страница писала «для нерезидентов 15%». | 2026-12-27: текст статьи перечитан, значение то же; расчёт — src/data/winningsTax.ts.",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [],
       "audit_status": "clean",
-      "reverified": "2026-10-06",
-      "verified_date": "2026-10-06",
+      "reverified": "2026-12-27",
+      "verified_date": "2026-12-27",
       "verify_method": "calkcheck-primary",
       "status": "current",
       "official_value": 10
