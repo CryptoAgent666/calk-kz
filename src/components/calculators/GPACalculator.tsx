@@ -13,6 +13,7 @@ import { formatFixed } from '../../utils/localeFormat';
 import { NextSteps } from '../ui/NextSteps';
 import { PageGuide } from '../ui/PageGuide';
 import { gpaGuide } from '../../data/guides/gpa';
+import { NO_AD_INTENTS } from '../../utils/adIntents';
 
 interface Subject {
   id: number;
@@ -162,7 +163,7 @@ export default function GPACalculator() {
 
       <QuickAnswer calculatorId="gpa" />
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
+      <div className={`${NO_AD_INTENTS} bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4`}>
         <div className="grid grid-cols-[minmax(0,1fr)_3.25rem_3.25rem_2.5rem_2rem] sm:grid-cols-12 gap-1.5 sm:gap-2 items-end text-xs font-medium text-gray-600">
           <div className="sm:col-span-5">{t('gpa.subject')}</div>
           <div className="sm:col-span-3 text-center">{t('gpa.grade')} <span className="hidden sm:inline">(0–100)</span></div>

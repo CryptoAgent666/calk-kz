@@ -24,6 +24,7 @@ import {
   type MonthWorkingDays,
 } from '../../utils/workingTime';
 import { NextSteps } from '../ui/NextSteps';
+import { NO_AD_INTENTS } from '../../utils/adIntents';
 
 export default function SickLeaveCalculator() {
   const { t } = useTranslation('calculators');
@@ -223,7 +224,7 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
 
       <div className="grid lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <div className={`${NO_AD_INTENTS} bg-white rounded-xl shadow-sm border border-gray-100 p-6`}>
             <h2 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
               <Calculator className="w-5 h-5 mr-2 text-red-600" />
               {t('sick-leave.inputData')}
@@ -376,7 +377,7 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
 
           {results.netBenefit > 0 && (
             <>
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+              <div className={`${NO_AD_INTENTS} bg-white rounded-xl shadow-sm border border-gray-100 p-6`}>
                 <h2 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
                   <FileText className="w-5 h-5 mr-2 text-red-600" />
                   {t('sick-leave.detailedCalculation')}
@@ -502,7 +503,7 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
 
         <div className="lg:col-span-1">
           <div className="sticky top-6 space-y-6">
-            <div className="bg-gradient-to-br from-red-500 to-pink-600 rounded-xl shadow-lg p-6 text-white">
+            <div className={`${NO_AD_INTENTS} bg-gradient-to-br from-red-500 to-pink-600 rounded-xl shadow-lg p-6 text-white`}>
               <div className="flex items-center space-x-2 mb-4">
                 <Wallet className="w-6 h-6" />
                 <h3 className="text-lg font-semibold">{t('sick-leave.finalPaymentTitle')}</h3>

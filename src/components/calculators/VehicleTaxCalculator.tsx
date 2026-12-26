@@ -23,6 +23,7 @@ const MRP_TAX_YEAR = MRP_BY_YEAR[TAX_YEAR];
 import { PageGuide } from '../ui/PageGuide';
 import { vehicleTaxGuide } from '../../data/guides/vehicle-tax';
 import { NextSteps } from '../ui/NextSteps';
+import { NO_AD_INTENTS } from '../../utils/adIntents';
 
 export default function VehicleTaxCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -168,7 +169,7 @@ export default function VehicleTaxCalculator() {
 
       <QuickAnswer calculatorId="vehicle-tax" />
 
-      <div className="grid lg:grid-cols-2 gap-8">
+      <div className={`${NO_AD_INTENTS} grid lg:grid-cols-2 gap-8`}>
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('vehicle-tax.vehicleParameters')}</h2>
 
