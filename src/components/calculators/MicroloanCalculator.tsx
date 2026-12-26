@@ -184,7 +184,7 @@ ${t('microloan.export.calculator')}: Calk.kz`;
   const computeResults = (): CalculationResults | null => {
     const loanAmount = parseFloat(amount) || 0;
     const loanRate = parseFloat(rate) || 0;
-    const loanTerm = parseInt(term) || 0;
+    const loanTerm = Math.min(parseInt(term) || 0, 1200); // срок сверх предела показывает ошибку поля; график в миллион строк вешал страницу
     const loanCommission = parseFloat(commission) || 0;
 
     if (loanAmount > 0 && loanRate > 0 && loanTerm > 0) {

@@ -62,7 +62,7 @@ export default function PensionCalculator() {
   const AVERAGE_MONTHLY_INCOME = 250000; // Средний доход для прогноза
 
   const calculatePension = () => {
-    const year = parseInt(birthYear) || 0;
+    const year = Math.min(parseInt(birthYear) || 0, 2100);
     const experienceBefore = parseFloat(workExperienceBefore1998) || 0;
     const experienceAfter = parseFloat(workExperienceAfter1998) || 0;
     const incomeBefore = parseFloat(averageIncomeBefore1998) || 0;

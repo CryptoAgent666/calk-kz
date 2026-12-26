@@ -365,7 +365,7 @@ export default function InflationCalculator() {
                   {YEARS.map((year) => (
                     <tr key={year} className="border-b border-gray-100 hover:bg-gray-50">
                       <td className="py-2 pr-4 font-medium text-gray-900">{year}</td>
-                      <td className="py-2 pr-4 text-right text-gray-700">{MRP_DATA[year]}\u00A0\u20B8</td>
+                      <td className="py-2 pr-4 text-right text-gray-700">{MRP_DATA[year]}&nbsp;₸</td>
                       <td className="py-2 text-right text-gray-700">{formatFixed(CPI_DATA[year], 1)}</td>
                     </tr>
                   ))}
