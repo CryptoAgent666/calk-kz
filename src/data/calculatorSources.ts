@@ -437,9 +437,10 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'Sleep Duration From Infancy to Adolescence (Pediatrics, 2003)', url: 'https://pubmed.ncbi.nlm.nih.gov/12563055/' },
   ],
   'water-intake': [
-    { title: 'WHO — Drinking Water', url: 'https://www.who.int/teams/environment-climate-change-and-health/water-sanitation-and-health/water-safety-and-quality/drinking-water' },
+    { title: 'Минздрав РК — нормы физиологических потребностей, раздел 5.4 «Вода» (на казахском)', url: 'https://adilet.zan.kz/kaz/docs/D23RRA00069' },
+    { title: 'НЦОЗ РК — правильное потребление воды', url: 'https://hls.kz/ru/archives/46965' },
     { title: 'EFSA — Scientific Opinion on Water', url: 'https://www.efsa.europa.eu/en/efsajournal/pub/1459' },
-    { title: 'IOM — Dietary Reference Intakes for Water', url: 'https://nap.nationalacademies.org/catalog/10925/dietary-reference-intakes-for-water-potassium-sodium-chloride-and-sulfate' },
+    { title: 'Variation in human water turnover (Science, 2022)', url: 'https://pubmed.ncbi.nlm.nih.gov/36423296/' },
   ],
 
   // === ОБРАЗОВАНИЕ ===

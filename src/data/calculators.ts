@@ -1111,7 +1111,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'water-intake',
         title: 'Калькулятор нормы воды',
-        description: 'Суточная норма потребления воды с учётом активности и климата',
+        description: 'Сколько пить в день по весу, в жару и на тренировке; нормы для детей и беременных',
         category: 'health',
         icon: 'Droplets',
         component: React.lazy(() => import('../components/calculators/WaterIntakeCalculator'))

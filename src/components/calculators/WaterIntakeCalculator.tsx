@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Droplets } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -8,65 +8,126 @@ import { EmbedWidget } from '../ui/EmbedWidget';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LastUpdated } from '../ui/LastUpdated';
 import { ExportButtons } from '../ui/ExportButtons';
+import { PageGuide } from '../ui/PageGuide';
 import { RangeSlider } from '../ui/RangeSlider';
 import { QuickAnswer } from '../ui/QuickAnswer';
-import { formatFixed } from '../../utils/localeFormat';
+import { waterIntakeGuide } from '../../data/guides/water-intake';
+import { toMinutes } from '../../data/sleepNorms';
+import {
+  adultWater, CHILD_AGES, childAge, childDrink, DEFAULT_CHILD, drinkTimes, EFSA_ADULT, FOOD_ML, GLASSES,
+  litres, MAX_COUNTED_WEIGHT, MIN_ADULT_WEIGHT, PER_KG, PER_KG_OPTIONS, portions, STATE_ML, TRAINING_OPTIONS,
+} from '../../data/waterNorms';
+import type { WaterState, WaterWho } from '../../data/waterNorms';
+import { clampInput } from '../../utils/clampInput';
+import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { pluralizeRu } from '../../utils/pluralize';
+
+const WHO: WaterWho[] = ['woman', 'man', 'child'];
+const STATES: WaterState[] = ['none', 'pregnant', 'breastfeeding'];
+const MAX_WEIGHT = 250;
+
+const inputClass = 'w-full px-3 py-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-sky-600 focus:border-transparent';
+const chip = (active: boolean) =>
+  `px-3 py-2 min-h-[44px] rounded-lg border text-sm ${active ? 'bg-sky-700 text-white border-sky-700' : 'bg-white text-gray-800 border-gray-300'}`;
+const num = (n: number, digits = 0) => n.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: digits });
 
 export default function WaterIntakeCalculator() {
   const { t, i18n } = useTranslation('calculators');
-  const [weight, setWeight] = useState<string>('70');
-  const [activity, setActivity] = useState<'low' | 'moderate' | 'high'>('moderate');
-  const [climate, setClimate] = useState<'normal' | 'hot'>('normal');
-  const [isPregnant, setIsPregnant] = useState<boolean>(false);
-  const [isBreastfeeding, setIsBreastfeeding] = useState<boolean>(false);
+  const tr = (key: string, options?: Record<string, unknown>) => t(`water-intake.${key}`, options) as string;
+  const kk = i18n.language === 'kk';
 
-  const results = useMemo(() => {
-    const w = parseFloat(weight) || 0;
-    if (w <= 0) return null;
+  const [who, setWho] = useState<WaterWho>('woman');
+  const [weight, setWeight] = useState('70');
+  const [perKg, setPerKg] = useState(PER_KG);
+  const [hot, setHot] = useState(false);
+  const [training, setTraining] = useState(0);
+  const [state, setState] = useState<WaterState>('none');
+  const [ageId, setAgeId] = useState(DEFAULT_CHILD);
+  const [glass, setGlass] = useState(250);
+  const [wake, setWake] = useState('07:00');
+  const [bed, setBed] = useState('23:00');
 
-    // Базовая норма: 32 мл на кг — практическое правило (официальные нормы EFSA/IOM — в литрах в сутки)
-    const baseMl = w * 32;
+  const ml = (n: number) => `${num(n)}\u00A0мл`;
+  const l = (n: number) => `${num(litres(n), 2)}\u00A0л`;
 
-    // Активность: +500 мл в день при умеренной, +1000 мл при высокой
-    const activityBonus = activity === 'low' ? 0 : activity === 'moderate' ? 500 : 1000;
-    // Жаркий климат: +500-700 мл
-    const climateBonus = climate === 'hot' ? 600 : 0;
-    // Беременность: +300 мл (EFSA 2010)
-    const pregnancyBonus = isPregnant ? 300 : 0;
-    // Кормление: +700 мл (EFSA 2010)
-    const breastfeedingBonus = isBreastfeeding ? 700 : 0;
+  const pickWho = (w: WaterWho) => {
+    if ((w === 'child') !== (who === 'child')) {
+      setGlass(w === 'child' ? 200 : 250);
+      setBed(w === 'child' ? '21:00' : '23:00');
+    }
+    setWho(w);
+  };
 
-    const totalMl = baseMl + activityBonus + climateBonus + pregnancyBonus + breastfeedingBonus;
-    const liters = totalMl / 1000;
-    const glasses = Math.round(totalMl / 250); // стакан 250 мл
-    const bottles = formatFixed(totalMl / 500, 1); // бутылка 0.5л
+  const child = who === 'child';
+  const age = childAge(ageId);
+  const infant = child && ageId === 'm6';
+  const w = Math.max(0, parseFloat(weight.replace(',', '.')) || 0);
+  const adult = adultWater(w, { perKg, training, hot, state: who === 'woman' ? state : 'none' });
+  const childTotal = (age.total[0] + age.total[1]) / 2;
+  const drink = child ? childDrink(age) : adult.drink;
+  const ready = child || w >= MIN_ADULT_WEIGHT;
 
-    // График по часам (08:00-22:00, 8 приёмов)
-    const hourly = Math.round(totalMl / 8);
+  const count = portions(drink, glass);
+  const glasses = `${num(count)}\u00A0${kk ? 'стақан' : pluralizeRu(count, 'стакан', 'стакана', 'стаканов')}`;
+  const times = drinkTimes(count, glass, toMinutes(wake) ?? 420, toMinutes(bed) ?? 1380);
 
-    return {
-      totalMl: Math.round(totalMl),
-      liters: formatFixed(liters, 2),
-      glasses,
-      bottles,
-      hourly,
-      baseMl: Math.round(baseMl),
-      activityBonus,
-      climateBonus,
-      pregnancyBonus,
-      breastfeedingBonus,
-    };
-  }, [weight, activity, climate, isPregnant, isBreastfeeding]);
+  const totalText = child && age.total[0] !== age.total[1]
+    ? `${num(litres(age.total[0]), 2)}–${l(age.total[1])}`
+    : l(child ? childTotal : adult.total);
+  const norm = who === 'man' ? EFSA_ADULT.man : EFSA_ADULT.woman + (who === 'woman' ? STATE_ML[state] : 0);
+  // Формула считает от веса: у лёгких занижает, а вес больше 100 кг считаем как 100
+  const note = child ? '' : adult.base + adult.state < norm * 0.9 ? tr(perKg === 40 ? 'lowNoteMax' : 'lowNote', { norm: l(norm) }) : w > MAX_COUNTED_WEIGHT ? tr('heavyNote') : '';
+
+  const rows = child ? [
+    { label: tr('rows.efsaChild'), value: totalText },
+    ...(infant ? [] : [{ label: tr('rows.food'), value: `−${ml(Math.round((childTotal - drink) / 10) * 10)}` }]),
+  ] : [
+    { label: tr('rows.base', { perKg, weight: num(Math.min(w, MAX_COUNTED_WEIGHT), 1) }), value: ml(adult.base) },
+    ...(adult.training ? [{ label: tr('rows.training'), value: `+${ml(adult.training)}` }] : []),
+    ...(adult.heat ? [{ label: tr('rows.heat'), value: `+${ml(adult.heat)}` }] : []),
+    ...(adult.state ? [{ label: tr(`states.${state}`), value: `+${ml(adult.state)}` }] : []),
+    { label: tr('rows.food'), value: `−${ml(Math.min(FOOD_ML, adult.total))}` },
+    { label: tr(`rows.efsa.${who === 'man' ? 'man' : state === 'none' ? 'woman' : state}`), value: l(norm) },
+  ];
+
+  const selectField = (id: string, label: string, value: string | number, set: (v: string) => void, items: { value: string | number; text: string }[]) => (
+    <div>
+      <label htmlFor={`water-intake-${id}`} className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      <select id={`water-intake-${id}`} value={value} onChange={(e) => set(e.target.value)} className={inputClass}>
+        {items.map((o) => <option key={o.value} value={o.value}>{o.text}</option>)}
+      </select>
+    </div>
+  );
+  const timeField = (id: string, label: string, value: string, set: (v: string) => void) => (
+    <div>
+      <label htmlFor={`water-intake-${id}`} className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      <input id={`water-intake-${id}`} type="time" value={value} onChange={(e) => e.target.value && set(e.target.value)} className={inputClass} />
+    </div>
+  );
+
+  const exportData = {
+    title: tr('title'),
+    subtitle: child ? (kk ? age.kk : age.ru) : `${tr(`who.${who}`)}, ${num(w, 1)} кг`,
+    sections: [
+      { title: tr('resultsTitle'), data: [
+        { label: tr('totalLabel'), value: totalText },
+        ...(infant ? [] : [{ label: tr('drinkLabel'), value: `${l(drink)} (${glasses}, ${ml(glass)})` }]),
+        ...rows,
+      ] },
+      ...(infant || !times.length ? [] : [{ title: tr('planTitle'), data: times.map((time) => ({ label: time, value: ml(glass) })) }]),
+    ],
+    footer: 'calk.kz',
+  };
 
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-sky-500 to-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
-          <Droplets className="w-5 h-5 text-white" />
+        <div className="w-10 h-10 bg-sky-700 rounded-lg flex items-center justify-center flex-shrink-0">
+          <Droplets className="w-5 h-5 text-white" aria-hidden="true" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('water-intake.title')}</h1>
-          <p className="text-gray-600">{t('water-intake.subtitle')}</p>
+          <h1 className="text-2xl font-bold text-gray-900">{tr('title')}</h1>
+          <p className="text-gray-600">{tr('subtitle')}</p>
         </div>
       </div>
 
@@ -74,129 +135,137 @@ export default function WaterIntakeCalculator() {
 
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
-          <h2 className="text-xl font-semibold">{t('water-intake.parameters')}</h2>
+          <h2 className="text-xl font-semibold text-gray-900">{tr('parameters')}</h2>
 
-          <RangeSlider label={t('water-intake.weight')} value={parseFloat(weight) || 0} onChange={v => setWeight(String(v))}
-            min={20} max={200} step={1} formatValue={v => `${v} кг`} />
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('water-intake.activity')}</label>
-            <div className="space-y-2">
-              {(['low', 'moderate', 'high'] as const).map(a => (
-                <button key={a} onClick={() => setActivity(a)}
-                  className={`w-full p-3 rounded-lg border text-left ${activity === a ? 'bg-sky-50 border-sky-500' : 'bg-white border-gray-300'}`}>
-                  <div className="text-sm font-medium">{t(`water-intake.activityLevels.${a}`)}</div>
-                  <div className="text-xs text-gray-500">{t(`water-intake.activityHints.${a}`)}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('water-intake.climate')}</label>
-            <div className="flex gap-2">
-              <button onClick={() => setClimate('normal')}
-                className={`flex-1 p-3 rounded-lg border ${climate === 'normal' ? 'bg-sky-700 text-white border-sky-600' : 'bg-white border-gray-300'}`}>
-                🌤 {t('water-intake.normal')}
+          <div role="group" aria-label={tr('whoLabel')} className="grid grid-cols-3 gap-2">
+            {WHO.map((x) => (
+              <button key={x} type="button" aria-pressed={who === x} onClick={() => pickWho(x)} className={chip(who === x)}>
+                {tr(`who.${x}`)}
               </button>
-              <button onClick={() => setClimate('hot')}
-                className={`flex-1 p-3 rounded-lg border ${climate === 'hot' ? 'bg-sky-700 text-white border-sky-600' : 'bg-white border-gray-300'}`}>
-                ☀️ {t('water-intake.hot')}
-              </button>
-            </div>
+            ))}
           </div>
 
-          <div className="space-y-2">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={isPregnant} onChange={e => setIsPregnant(e.target.checked)} className="h-4 w-4" />
-              <span className="text-sm">{t('water-intake.pregnant')} (+300 мл)</span>
-            </label>
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={isBreastfeeding} onChange={e => setIsBreastfeeding(e.target.checked)} className="h-4 w-4" />
-              <span className="text-sm">{t('water-intake.breastfeeding')} (+700 мл)</span>
-            </label>
-          </div>
+          {child ? selectField('age', tr('age'), ageId, setAgeId, CHILD_AGES.map((a) => ({ value: a.id, text: kk ? a.kk : a.ru }))) : (
+            <>
+              <div>
+                <label htmlFor="water-intake-weight" className="block text-sm font-medium text-gray-700 mb-1">{tr('weight')}</label>
+                <input id="water-intake-weight" type="number" inputMode="decimal" min="1" max={MAX_WEIGHT} step="any" value={weight}
+                  onChange={(e) => setWeight(clampInput(e.target.value, MAX_WEIGHT))} className={`${inputClass} mb-5`} />
+                <RangeSlider ariaLabel={tr('weight')} value={w} onChange={(v) => setWeight(String(v))} min={40} max={150} step={1}
+                  showValue={false} formatValue={(v) => `${v}\u00A0кг`} color="#0369a1" />
+              </div>
+
+              <div role="group" aria-label={tr('perKg')}>
+                <div className="block text-sm font-medium text-gray-700 mb-1">{tr('perKg')}</div>
+                <div className="grid grid-cols-3 gap-2">
+                  {PER_KG_OPTIONS.map((x) => (
+                    <button key={x} type="button" aria-pressed={perKg === x} onClick={() => setPerKg(x)} className={chip(perKg === x)}>
+                      {ml(x)}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-1 text-xs text-gray-600">{tr('perKgHint')}</p>
+              </div>
+
+              <div role="group" aria-label={tr('weather')}>
+                <div className="block text-sm font-medium text-gray-700 mb-1">{tr('weather')}</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" aria-pressed={!hot} onClick={() => setHot(false)} className={chip(!hot)}>{tr('normal')}</button>
+                  <button type="button" aria-pressed={hot} onClick={() => setHot(true)} className={chip(hot)}>{tr('hot')}</button>
+                </div>
+              </div>
+
+              {selectField('training', tr('training'), training, (v) => setTraining(Number(v)),
+                TRAINING_OPTIONS.map((m) => ({ value: m, text: m ? `${m} мин` : tr('noTraining') })))}
+              {who === 'woman' && selectField('state', tr('stateLabel'), state, (v) => setState(v as WaterState),
+                STATES.map((s) => ({ value: s, text: tr(`states.${s}`) })))}
+            </>
+          )}
+
+          {!infant && (
+            <>
+              {selectField('glass', tr('glass'), glass, (v) => setGlass(Number(v)), GLASSES.map((g) => ({ value: g, text: ml(g) })))}
+              <div className="grid grid-cols-2 gap-3">
+                {timeField('wake', tr('wake'), wake, setWake)}
+                {timeField('bed', tr('bed'), bed, setBed)}
+              </div>
+            </>
+          )}
         </div>
 
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
-          <h2 className="text-xl font-semibold">{t('water-intake.resultsTitle')}</h2>
+          <h2 className="text-xl font-semibold text-gray-900">{tr('resultsTitle')}</h2>
 
-          {results && (
+          {!ready ? <p className="text-gray-700">{tr(w > 0 ? 'tooLight' : 'empty')}</p> : (
             <>
-              <div className="bg-gradient-to-r from-sky-50 to-blue-50 rounded-lg p-6 border border-sky-200 text-center">
-                <div className="text-sm text-gray-600">{t('water-intake.dailyNorm')}</div>
-                <div className="text-5xl font-bold text-sky-700">{results.liters} л</div>
-                <div className="text-sm text-gray-500 mt-1">= {results.totalMl.toLocaleString('ru-KZ')} мл</div>
-                <div className="text-xs text-gray-500 mt-2">{t('water-intake.drinksNote')}</div>
+              <div className="bg-sky-50 rounded-lg p-5 border border-sky-200">
+                {infant ? (
+                  <>
+                    <div className="text-sm text-gray-700">{tr('totalLabel')}</div>
+                    <div className="text-4xl font-bold text-sky-800">{totalText}</div>
+                    <p className="text-sm text-gray-700 mt-1">{tr('infantHint')}</p>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-sm text-gray-700">{tr('drinkLabel')}</div>
+                    <div className="text-4xl font-bold text-sky-800">{l(drink)}</div>
+                    <p className="text-sm text-gray-700 mt-1">{tr(child ? 'drinkHintChild' : 'drinkHint', { glasses, glass: ml(glass) })}</p>
+                    <p className="text-sm text-gray-700 mt-3 pt-3 border-t border-sky-200">{tr('totalHint', { total: totalText })}</p>
+                  </>
+                )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-blue-50 rounded-lg p-4 text-center">
-                  <div className="text-3xl">🥛</div>
-                  <div className="text-xl font-bold text-blue-700">{results.glasses}</div>
-                  <div className="text-xs text-gray-600">{t('water-intake.glasses')} (250 мл)</div>
-                </div>
-                <div className="bg-cyan-50 rounded-lg p-4 text-center">
-                  <div className="text-3xl">🍼</div>
-                  <div className="text-xl font-bold text-cyan-700">{results.bottles}</div>
-                  <div className="text-xs text-gray-600">{t('water-intake.bottles')} (0,5 л)</div>
+              {note && <p className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900">{note}</p>}
+
+              <div>
+                <h3 className="font-semibold text-gray-900">{tr('breakdown')}</h3>
+                <div className="divide-y divide-gray-100 text-sm">
+                  {rows.map((r) => (
+                    <div key={r.label} className="flex justify-between items-baseline gap-3 py-2 text-gray-800">
+                      <span className="min-w-0">{r.label}</span>
+                      <span className="text-right whitespace-nowrap font-medium text-gray-900">{r.value}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="font-medium text-gray-900 mb-2">{t('water-intake.breakdown')}</div>
-                <div className="text-sm space-y-1">
-                  <div className="flex justify-between"><span>{t('water-intake.base')}</span><span>{results.baseMl} мл</span></div>
-                  {results.activityBonus > 0 && <div className="flex justify-between text-green-700"><span>+ {t('water-intake.activityBonus')}</span><span>{results.activityBonus} мл</span></div>}
-                  {results.climateBonus > 0 && <div className="flex justify-between text-amber-700"><span>+ {t('water-intake.climateBonus')}</span><span>{results.climateBonus} мл</span></div>}
-                  {results.pregnancyBonus > 0 && <div className="flex justify-between text-pink-700"><span>+ {t('water-intake.pregnancyBonus')}</span><span>{results.pregnancyBonus} мл</span></div>}
-                  {results.breastfeedingBonus > 0 && <div className="flex justify-between text-pink-700"><span>+ {t('water-intake.breastfeedingBonus')}</span><span>{results.breastfeedingBonus} мл</span></div>}
+              {!infant && (
+                <div>
+                  <h3 className="font-semibold text-gray-900">{tr('planTitle')}</h3>
+                  {times.length > 0 && (
+                    <ul className="mt-2 flex flex-wrap gap-2 text-sm">
+                      {times.map((time) => (
+                        <li key={time} className="rounded-lg bg-sky-50 px-3 py-2 font-medium text-sky-900 tabular-nums">{time}</li>
+                      ))}
+                    </ul>
+                  )}
+                  <p className="mt-2 text-xs text-gray-600">{tr(times.length ? 'planNote' : 'planMany', { glass: ml(glass) })}</p>
                 </div>
-              </div>
+              )}
 
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-900">
-                💡 {t('water-intake.schedule')}: {t('water-intake.scheduleText', { ml: results.hourly })}
-              </div>
+              <p className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-900">{tr(child ? 'childWarning' : 'warning')}</p>
             </>
           )}
         </div>
       </div>
 
-      {results && (
+      {ready && (
         <div className="mt-8">
-          <ExportButtons
-            data={{
-              title: t('water-intake.title'),
-              sections: [{ title: t('water-intake.resultsTitle'), data: [
-                { label: t('water-intake.dailyNorm'), value: `${results.liters} л / ${results.totalMl} мл` },
-                { label: t('water-intake.glasses'), value: `${results.glasses} × 250 мл` },
-              ]}],
-              footer: 'Calk.kz'
-            }}
-            filename="water-intake"
-          />
+          <ExportButtons data={exportData} filename="water-intake" />
         </div>
       )}
+
+      <PageGuide guide={waterIntakeGuide} />
 
       <ExpertBlock />
 
       {/* Medical sources (Apple App Store Guideline 1.4.1 compliance) */}
       <MedicalDisclaimer
         sources={[
-          {
-            title: 'EFSA Panel on Dietetic Products — Scientific Opinion on Dietary Reference Values for water (2010)',
-            url: 'https://www.efsa.europa.eu/en/efsajournal/pub/1459',
-            description: i18n.language === 'kk'
-              ? 'European Food Safety Authority. Жалпы су тұтынудың еуропалық референстік мәндері: ерлерге тәулігіне 2,5 л, әйелдерге 2,0 л; жүктілікте +300 мл, емізуде +700 мл.'
-              : 'European Food Safety Authority. Европейские референсные значения общего потребления воды: 2,5 л в сутки для мужчин и 2,0 л для женщин; +300 мл при беременности и +700 мл при кормлении.',
-          },
-          {
-            title: 'IOM — Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate (2005)',
-            url: 'https://nap.nationalacademies.org/catalog/10925/dietary-reference-intakes-for-water-potassium-sodium-chloride-and-sulfate',
-            description: i18n.language === 'kk'
-              ? 'National Academies. Жалпы судың жеткілікті тұтынуы: ерлерге 3,7 л, әйелдерге 2,7 л тәулігіне (тағаммен бірге); оның шамамен 80%-ы — сусындардан.'
-              : 'National Academies. Адекватное потребление общей воды: 3,7 л в сутки мужчинам и 2,7 л женщинам (вместе с едой); около 80% приходится на напитки.',
-          },
+          { title: tr('sources.moh'), url: 'https://adilet.zan.kz/kaz/docs/D23RRA00069', description: tr('sources.mohText') },
+          { title: tr('sources.ncoz'), url: 'https://hls.kz/ru/archives/46965', description: tr('sources.ncozText') },
+          { title: 'EFSA — Dietary Reference Values for water (2010)', url: 'https://www.efsa.europa.eu/en/efsajournal/pub/1459', description: tr('sources.efsaText') },
+          { title: 'NICE CG32 — Nutrition support for adults', url: 'https://www.nice.org.uk/guidance/cg32/chapter/Recommendations', description: tr('sources.niceText') },
         ]}
       />
 
@@ -204,19 +273,15 @@ export default function WaterIntakeCalculator() {
 
       <MethodologySection calculatorId="water-intake" />
 
-      <FAQSection items={[
-        { question: t('water-intake.faq.q1'), answer: t('water-intake.faq.a1') },
-        { question: t('water-intake.faq.q2'), answer: t('water-intake.faq.a2') },
-        { question: t('water-intake.faq.q3'), answer: t('water-intake.faq.a3') },
-        { question: t('water-intake.faq.q4'), answer: t('water-intake.faq.a4') },
-        { question: t('water-intake.faq.q5'), answer: t('water-intake.faq.a5') },
-      ]}
-      sources={[
-        { title: 'IOM DRI for Water (2005)', url: 'https://nap.nationalacademies.org/catalog/10925/dietary-reference-intakes-for-water-potassium-sodium-chloride-and-sulfate' },
-        { title: 'EFSA DRV for water (2010)', url: 'https://www.efsa.europa.eu/en/efsajournal/pub/1459' },
-        { title: 'WHO — Drinking water', url: 'https://www.who.int/teams/environment-climate-change-and-health/water-sanitation-and-health/water-safety-and-quality/drinking-water' },
-      ]} />
-      <EmbedWidget calculatorId="water-intake" calculatorTitle={t('water-intake.title')} />
+      <FAQSection
+        items={[1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ question: tr(`faq.q${n}`), answer: tr(`faq.a${n}`) }))}
+        sources={[
+          { title: tr('sources.moh'), url: 'https://adilet.zan.kz/kaz/docs/D23RRA00069' },
+          { title: tr('sources.ncoz'), url: 'https://hls.kz/ru/archives/46965' },
+          { title: 'EFSA DRV for water (2010)', url: 'https://www.efsa.europa.eu/en/efsajournal/pub/1459' },
+        ]}
+      />
+      <EmbedWidget calculatorId="water-intake" calculatorTitle={tr('title')} />
       <LastUpdated calculatorId="water-intake" />
     </div>
   );

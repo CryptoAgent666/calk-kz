@@ -152,6 +152,11 @@ export const NEXT_STEPS: Record<string, NextStep[]> = {
     bmiNext,
     waterIntakeNext,
   ],
+  'water-intake': [
+    { id: 'calories', ru: 'Калории в день: норма и дефицит', kk: 'Күндік калория: норма және тапшылық' },
+    bmiNext,
+    { id: 'sleep', ru: 'Во сколько лечь, чтобы выспаться', kk: 'Ұйқы қану үшін қашан жату керек' },
+  ],
   'calories': [
     bmiNext,
     { id: 'body-fat', ru: 'Процент жира', kk: 'Май пайызы' },
