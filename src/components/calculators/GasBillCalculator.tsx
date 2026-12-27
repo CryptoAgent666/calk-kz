@@ -1,106 +1,79 @@
-import React, { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Flame, Calculator, MapPin, Home, Info, AlertTriangle, TrendingUp, Thermometer, BarChart3 } from 'lucide-react';
-import { FAQSection } from '../ui/FAQSection';
+import { Flame, MapPin } from 'lucide-react';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LastUpdated } from '../ui/LastUpdated';
-import { EmbedWidget } from '../ui/EmbedWidget';
-import { RangeSlider } from '../ui/RangeSlider';
+import { QuickAnswer } from '../ui/QuickAnswer';
 import { ExportButtons } from '../ui/ExportButtons';
-import { TaxPieChart, ComparisonBarChart } from '../ui/ChartComponents';
-import { formatFixed } from '../../utils/localeFormat';
+import { FAQSection } from '../ui/FAQSection';
+import { EmbedWidget } from '../ui/EmbedWidget';
 import { NextSteps } from '../ui/NextSteps';
-import { GAS_TARIFFS } from '../../data/gasTariffs';
+import { PageGuide } from '../ui/PageGuide';
+import { NUMBER_LOCALE, toUiLang } from '../../utils/localeFormat';
+import { localizeLawUrl } from '../../utils/lawUrl';
+import { getSources } from '../../data/calculatorSources';
+import { gasGuide } from '../../data/guides/gas';
+import {
+  EQUIPMENT, GAS_CITIES, GAS_LIST, gasCity, gasGrowth, gasPrice, heatingNorm, normVolume, withVat, type CityGas, type Equipment,
+} from '../../data/gasTariffs';
+
+type Mode = 'meter' | 'volume' | 'norm';
+const MODES: Mode[] = ['meter', 'volume', 'norm'];
+const FAQ = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+/** Сначала дешёвые */
+const COMPARED = [...GAS_CITIES].sort((a, b) => a.net - b.net);
+
+const number = (value: number, min: number, max = min) =>
+  value.toLocaleString(NUMBER_LOCALE, { minimumFractionDigits: min, maximumFractionDigits: max });
+const tenge = (value: number) => `${number(Math.round(value), 0)}\u00a0₸`;
+const positive = (value: string) => Math.max(0, parseFloat(value.replace(',', '.')) || 0);
+
+const INPUT = 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors';
+const CHOICE = 'min-h-[44px] rounded-lg border-2 transition-all';
+const chosen = (on: boolean) => (on ? 'border-orange-500 bg-orange-50 text-orange-900' : 'border-gray-200 hover:border-gray-300 text-gray-700');
 
 export default function GasBillCalculator() {
   const { t, i18n } = useTranslation('calculators');
-  const [city, setCity] = useState<string>('astana');
-  const [gasConsumption, setGasConsumption] = useState<string>('30');
-  const [propertyType, setPropertyType] = useState<'apartment' | 'house'>('apartment');
+  const lang = toUiLang(i18n.language);
+  const [cityId, setCityId] = useState('almaty');
+  const [mode, setMode] = useState<Mode>('meter');
+  const [previous, setPrevious] = useState('4210');
+  const [current, setCurrent] = useState('4240');
+  const [volume, setVolume] = useState('30');
+  const [people, setPeople] = useState('3');
+  const [equipment, setEquipment] = useState<Equipment>('heater');
+  const [area, setArea] = useState('');
+  const [aid, setAid] = useState(false);
 
-  // Результаты считаются СИНХРОННО (useMemo ниже), а не через
-  // useState(нули) + useEffect: пререндер сохраняет страницу уже с числами, и
-  // если первый клиентский рендер отдаёт нули — гидратация падает (#418/#425).
-  const EMPTY_RESULTS = {
-    monthlyAmount: 0,
-    yearlyAmount: 0,
-    tariff: 0,
-    averageConsumption: 0,
-    isHighConsumption: false,
-    recommendationKey: ''
+  const city = gasCity(cityId)!;
+  const { norms } = city;
+  const heads = positive(people);
+  const heated = positive(area);
+  const readingsWrong = mode === 'meter' && current.trim() !== '' && positive(current) < positive(previous);
+  // Скидку дают по ваучеру только тем, у кого стоит счётчик
+  const discount = aid && mode !== 'norm';
+
+  const volumeIn = (c: CityGas) => {
+    if (mode === 'meter') return Math.max(0, positive(current) - positive(previous));
+    return mode === 'volume' ? positive(volume) : normVolume(c.norms, equipment, heads, heated);
   };
+  const used = volumeIn(city);
+  const price = gasPrice(city, discount);
+  const total = used * price;
+  const inJanuary = used * withVat(city.january);
+  const growth = gasGrowth(city) * 100;
 
-  // Самый дорогой и самый дешёвый считаем ИЗ таблицы, а не хардкодим: раньше тут
-  // стояли Астана 49,20 как «самый дорогой» и Алматы 27,69 как «самый дешёвый» —
-  // после сверки с прайсом QazaqGaz Aimaq оба числа оказались неверными, а города
-  // перепутаны местами (реально дороже всего Алматы, дешевле всего Атырау).
-  const rankedCities = GAS_TARIFFS.filter(c => c.id !== 'other');
-  const mostExpensiveCity = rankedCities.reduce((a, b) => b.tariffPerCubicMeter > a.tariffPerCubicMeter ? b : a);
-  const cheapestCity = rankedCities.reduce((a, b) => b.tariffPerCubicMeter < a.tariffPerCubicMeter ? b : a);
-
-  const calculateGasBill = () => {
-    const consumption = parseFloat(gasConsumption) || 0;
-
-    if (consumption <= 0) {
-      return EMPTY_RESULTS;
-    }
-
-    const selectedCity = GAS_TARIFFS.find(c => c.id === city);
-    if (!selectedCity) return EMPTY_RESULTS;
-
-    const tariff = selectedCity.tariffPerCubicMeter;
-    // Месяц округляем до тиынов до умножения на 12: подпись «12 × 1 644,00» давала итог 19 732.
-    const monthlyAmount = Math.round(consumption * tariff * 100) / 100;
-    const yearlyAmount = monthlyAmount * 12;
-
-    const averageConsumption = selectedCity.averageMonthlyConsumption[propertyType];
-    const isHighConsumption = consumption > averageConsumption * 1.5;
-
-    let recommendationKey = '';
-    if (consumption > averageConsumption * 2) {
-      recommendationKey = 'calculators:gas.recommendationVeryHigh';
-    } else if (consumption > averageConsumption * 1.5) {
-      recommendationKey = 'calculators:gas.recommendationHigh';
-    } else if (consumption < averageConsumption * 0.5) {
-      recommendationKey = 'calculators:gas.recommendationLow';
-    } else {
-      recommendationKey = 'calculators:gas.recommendationNormal';
-    }
-
-    return {
-      monthlyAmount,
-      yearlyAmount: Math.round(yearlyAmount * 100) / 100,
-      tariff,
-      averageConsumption,
-      isHighConsumption,
-      recommendationKey
-    };
-  };
-
-  // Синхронный расчёт: значения готовы уже на ПЕРВОМ рендере, поэтому
-  // клиентская разметка совпадает с пререндеренной и гидратация проходит.
-  const results = useMemo(
-    calculateGasBill,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [city, gasConsumption, propertyType]
-  );
-
-  const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\u00A0₸';
-  };
-
-  const formatTariff = (tariff: number) => {
-    return tariff.toFixed(2).replace('.', ',') + ' ₸/м³';
-  };
-
-  const selectedCityData = GAS_TARIFFS.find(c => c.id === city);
+  const m3 = t('gas.m3');
+  const cityName = (city.label ?? city.name)[lang];
+  const list = city.list ?? GAS_LIST;
+  const heatingLine = heated > 0 && `${number(heated, 0, 1)} ${t('gas.m2')} × ${number(heatingNorm(norms, heated), 0, 3)} = ${number(heated * heatingNorm(norms, heated), 0, 1)} ${m3}`;
 
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
           <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center flex-shrink-0">
-            <Flame className="w-5 h-5 text-white" />
+            <Flame className="w-5 h-5 text-white" aria-hidden="true" />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-gray-900">{t('gas.heading')}</h1>
@@ -109,238 +82,177 @@ export default function GasBillCalculator() {
         </div>
       </div>
 
+      <QuickAnswer calculatorId="gas" />
+
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('gas.consumptionParameters')}</h2>
+          <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('gas.parameters')}</h2>
 
           <div className="space-y-6">
             <div>
               <label htmlFor="city" className="block text-sm font-medium text-gray-700 mb-2">
-                <MapPin className="w-4 h-4 inline mr-1" />
-                {t('gas.cityRegion')}
+                <MapPin className="w-4 h-4 inline mr-1" aria-hidden="true" />
+                {t('gas.city')}
               </label>
-              <select
-                id="city"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-              >
-                {GAS_TARIFFS.map((cityOption) => (
-                  <option key={cityOption.id} value={cityOption.id}>
-                    {t(cityOption.nameKey)}
-                  </option>
+              <select id="city" value={cityId} onChange={(e) => setCityId(e.target.value)} className={INPUT}>
+                {GAS_CITIES.map((c) => (
+                  <option key={c.id} value={c.id}>{(c.label ?? c.name)[lang]}</option>
                 ))}
               </select>
+              <p className="text-xs text-gray-600 mt-1">{t('gas.cityHint')}</p>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                {t('gas.propertyType')}
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <button
-                  onClick={() => setPropertyType('apartment')}
-                  className={`p-4 rounded-lg border-2 transition-all ${
-                    propertyType === 'apartment'
-                      ? 'border-orange-500 bg-orange-50 text-orange-700'
-                      : 'border-gray-200 hover:border-gray-300 text-gray-600'
-                  }`}
-                >
-                  <Home className="w-5 h-5 mx-auto mb-2" />
-                  <div className="font-medium">{t('gas.apartment')}</div>
-                  <div className="text-xs text-gray-600 mt-1">{t('gas.lowerConsumption')}</div>
-                </button>
-                <button
-                  onClick={() => setPropertyType('house')}
-                  className={`p-4 rounded-lg border-2 transition-all ${
-                    propertyType === 'house'
-                      ? 'border-orange-500 bg-orange-50 text-orange-700'
-                      : 'border-gray-200 hover:border-gray-300 text-gray-600'
-                  }`}
-                >
-                  <div className="text-lg mx-auto mb-2">🏠</div>
-                  <div className="font-medium">{t('gas.house')}</div>
-                  <div className="text-xs text-gray-600 mt-1">{t('gas.higherConsumption')}</div>
-                </button>
+            <div role="group" aria-labelledby="gas-mode">
+              <div id="gas-mode" className="block text-sm font-medium text-gray-700 mb-2">{t('gas.modeLabel')}</div>
+              <div className="grid grid-cols-3 gap-2">
+                {MODES.map((id) => (
+                  <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)}
+                    className={`${CHOICE} px-2 py-2 text-sm font-medium ${chosen(mode === id)}`}>
+                    {t(`gas.mode.${id}`)}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                {t('gas.gasConsumptionVolume')}
-              </label>
-              <RangeSlider
-                ariaLabel={t('gas.gasConsumptionVolume')}
-                value={parseFloat(gasConsumption) || 0}
-                onChange={(val) => setGasConsumption(String(val))}
-                min={0}
-                max={200}
-                step={1}
-                formatValue={(v) => `${v} м³`}
-                color="#f97316"
-              />
-              <input
-                type="number"
-                id="gasConsumption"
-                value={gasConsumption}
-                onChange={(e) => setGasConsumption(e.target.value)}
-                placeholder={t('gas.enterConsumption')}
-                step="0.1"
-                className="w-full mt-3 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors"
-              />
-            </div>
-
-            <div className="bg-orange-50 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-orange-900 mb-2">
-                {t('gas.tariffFor')} {selectedCityData ? t(selectedCityData.nameKey) : ''}:
-              </h3>
-              <div className="space-y-1 text-sm text-orange-800">
-                <div>• {t('gas.tariff')}: <strong>{formatTariff(selectedCityData?.tariffPerCubicMeter || 0)}</strong></div>
-                <div>• {t('gas.averageConsumption')} ({propertyType === 'apartment' ? t('gas.apartmentLabel') : t('gas.houseLabel')}):
-                  <strong> {selectedCityData?.averageMonthlyConsumption[propertyType] || 0} {t('gas.perMonth')}</strong>
+            {mode === 'meter' && (
+              <div>
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  <div>
+                    <label htmlFor="previous" className="block text-sm font-medium text-gray-700 mb-2">{t('gas.previous')}</label>
+                    <input type="number" inputMode="decimal" id="previous" min="0" value={previous}
+                      onChange={(e) => setPrevious(e.target.value)} className={INPUT} />
+                  </div>
+                  <div>
+                    <label htmlFor="current" className="block text-sm font-medium text-gray-700 mb-2">{t('gas.current')}</label>
+                    <input type="number" inputMode="decimal" id="current" min="0" value={current}
+                      onChange={(e) => setCurrent(e.target.value)} className={INPUT}
+                      aria-invalid={readingsWrong || undefined} aria-describedby={readingsWrong ? 'readings-error' : undefined} />
+                  </div>
                 </div>
+                {readingsWrong && <p id="readings-error" role="alert" className="mt-2 text-sm text-red-700">{t('gas.readingsWrong')}</p>}
               </div>
+            )}
+
+            {mode === 'volume' && (
+              <div>
+                <label htmlFor="volume" className="block text-sm font-medium text-gray-700 mb-2">{t('gas.volume')}</label>
+                <input type="number" inputMode="decimal" id="volume" min="0" value={volume}
+                  onChange={(e) => setVolume(e.target.value)} className={INPUT} />
+              </div>
+            )}
+
+            {mode === 'norm' && (
+              <>
+                <div>
+                  <label htmlFor="people" className="block text-sm font-medium text-gray-700 mb-2">{t('gas.people')}</label>
+                  <input type="number" inputMode="numeric" id="people" min="0" step="1" value={people}
+                    onChange={(e) => setPeople(e.target.value)} className={INPUT} />
+                </div>
+                <div role="group" aria-labelledby="gas-equipment">
+                  <div id="gas-equipment" className="block text-sm font-medium text-gray-700 mb-2">{t('gas.equipmentLabel')}</div>
+                  <div className="grid gap-2">
+                    {EQUIPMENT.map((id) => (
+                      <button key={id} type="button" aria-pressed={equipment === id} onClick={() => setEquipment(id)}
+                        className={`${CHOICE} px-3 py-2 text-left text-sm flex justify-between items-center gap-3 ${chosen(equipment === id)}`}>
+                        <span>{t(`gas.equipment.${id}`)}</span>
+                        <span className="whitespace-nowrap font-medium">{number(norms[id], 0, 2)} {m3}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-xs text-gray-600 mt-2">{t('gas.equipmentHint')}</p>
+                </div>
+                <div>
+                  <label htmlFor="area" className="block text-sm font-medium text-gray-700 mb-2">{t('gas.area')}</label>
+                  <input type="number" inputMode="decimal" id="area" min="0" value={area} placeholder="0"
+                    onChange={(e) => setArea(e.target.value)} className={INPUT} aria-describedby="area-hint" />
+                  <p id="area-hint" className="text-xs text-gray-600 mt-1">
+                    {t('gas.areaHint', { norm: number(heatingNorm(norms, heated), 0, 3) })}{' '}
+                    {t(norms.yearRound ? 'gas.areaYearRound' : 'gas.areaSeason')}
+                  </p>
+                </div>
+              </>
+            )}
+
+            {mode !== 'norm' && (
+              <label className="flex items-start gap-3 min-h-[44px] cursor-pointer">
+                <input type="checkbox" id="aid" checked={aid} onChange={(e) => setAid(e.target.checked)}
+                  className="mt-0.5 h-5 w-5 flex-shrink-0 rounded border-gray-300" />
+                <span className="text-sm text-gray-800">
+                  {t('gas.aidLabel')}
+                  <span className="block text-xs text-gray-600 mt-0.5">{t('gas.aidHint')}</span>
+                </span>
+              </label>
+            )}
+
+            <div className="bg-blue-50 rounded-lg p-4 text-sm text-blue-900">
+              <h3 className="font-medium mb-2">{cityName}</h3>
+              <ul className="space-y-1">
+                <li>{t('gas.priceRegular')}: <strong className="whitespace-nowrap">{number(gasPrice(city), 2)}&nbsp;₸</strong></li>
+                <li>{t('gas.priceAid')}: <strong className="whitespace-nowrap">{number(gasPrice(city, true), 2)}&nbsp;₸</strong></li>
+              </ul>
+              <p className="mt-2 text-xs text-blue-800">
+                {t('gas.priceSince', { date: city.since })}{' '}
+                <a href={list.url} target="_blank" rel="noopener noreferrer" className="underline">{t('gas.priceList', { date: list.date })}</a>
+              </p>
+              {mode === 'norm' && (
+                <p className="mt-2 text-xs text-blue-800">
+                  {norms.from ? t('gas.normFrom', { region: norms.from[lang] }) : t('gas.normOwn')}{' '}
+                  <a href={localizeLawUrl(`https://adilet.zan.kz/rus/docs/${norms.doc}`, lang)} target="_blank" rel="noopener noreferrer" className="underline">
+                    {t('gas.normAct')}
+                  </a>
+                </p>
+              )}
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('gas.billCalculation')}</h2>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6" aria-live="polite">
+          <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('gas.bill')}</h2>
 
           <div className="space-y-6">
-            {gasConsumption && parseFloat(gasConsumption) > 0 && (
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h3 className="font-medium text-gray-900 mb-2">{t('gas.consumptionIndicators')}</h3>
-                <div className="text-sm text-gray-700 space-y-1">
-                  <div>{t('gas.gasConsumption')}: <strong>{gasConsumption} м³</strong></div>
-                  <div>{t('gas.propertyTypeLabel')}: <strong>{propertyType === 'apartment' ? t('gas.apartmentFull') : t('gas.houseFull')}</strong></div>
-                  <div>{t('gas.tariff')}: <strong>{formatTariff(results.tariff)}</strong></div>
-                </div>
+            <div className="bg-gradient-to-r from-orange-50 to-red-50 rounded-lg p-5 sm:p-6">
+              <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
+                <span className="text-lg font-semibold text-gray-900">{t('gas.toPay')}</span>
+                <span id="gas-total" className="text-2xl font-bold text-orange-800 whitespace-nowrap">{tenge(total)}</span>
               </div>
-            )}
-
-            <div className="bg-gradient-to-r from-orange-50 to-red-50 rounded-lg p-6">
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-lg font-semibold text-gray-900">{t('gas.monthlyPayment')}</span>
-                <div className="flex items-center space-x-2">
-                  <Flame className="w-6 h-6 text-orange-600" />
-                  <span className="text-2xl font-bold text-orange-700">{formatNumber(results.monthlyAmount)}</span>
-                </div>
-              </div>
-              <div className="text-sm text-gray-600">
-                {gasConsumption} м³ × {formatTariff(results.tariff)}
-              </div>
+              <p className="mt-2 text-sm text-gray-700">{number(used, 0, 2)} {m3} × {number(price, 2)}&nbsp;₸</p>
             </div>
 
-            {results.yearlyAmount > 0 && (
-              <div className="border border-gray-200 rounded-lg p-4">
-                <h3 className="font-semibold text-gray-900 mb-3">{t('gas.yearlyProjection')}</h3>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">{t('gas.sameConsumption')}</span>
-                  <span className="text-xl font-bold text-orange-600">{formatNumber(results.yearlyAmount)}</span>
-                </div>
-                <div className="text-xs text-gray-500 mt-1">
-                  {t('gas.months12')} × {formatNumber(results.monthlyAmount)}
-                </div>
+            {mode === 'norm' && used > 0 && (
+              <div>
+                <h3 className="font-semibold text-gray-900 mb-3">{t('gas.normBreakdown')}</h3>
+                <ul className="divide-y divide-gray-100 border border-gray-200 rounded-lg text-sm">
+                  {heads > 0 && (
+                    <li className="flex flex-wrap justify-between gap-x-3 p-4">
+                      <span className="text-gray-700">{t('gas.normPeople')}</span>
+                      <span className="font-medium text-gray-900">{number(heads, 0, 1)} × {number(norms[equipment], 0, 2)} = {number(heads * norms[equipment], 0, 2)} {m3}</span>
+                    </li>
+                  )}
+                  {heatingLine && (
+                    <li className="flex flex-wrap justify-between gap-x-3 p-4">
+                      <span className="text-gray-700">{t('gas.normHeating')}</span>
+                      <span className="font-medium text-gray-900">{heatingLine}</span>
+                    </li>
+                  )}
+                </ul>
+                <p className="mt-3 text-sm text-gray-700">{t('gas.normAdvice')}</p>
               </div>
             )}
 
-            {results.averageConsumption > 0 && (
-              <div className="space-y-3">
-                <h3 className="font-semibold text-gray-900">{t('gas.comparisonWithAverage')}</h3>
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-gray-600">{t('gas.yourConsumption')}</span>
-                  <span className="font-semibold text-gray-900">{gasConsumption} м³</span>
-                </div>
-
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-gray-600">{propertyType === 'apartment' ? t('gas.averageForApartments') : t('gas.averageForHouses')}</span>
-                  <span className="font-semibold text-blue-600">{results.averageConsumption} м³</span>
-                </div>
-
-                <div className="flex justify-between items-center py-2">
-                  <span className="text-gray-600">{t('gas.deviationFromNorm')}</span>
-                  <span className={`font-semibold ${
-                    parseFloat(gasConsumption) > results.averageConsumption
-                      ? 'text-red-600'
-                      : 'text-green-600'
-                  }`}>
-                    {parseFloat(gasConsumption) > results.averageConsumption ? '+' : ''}
-                    {formatFixed((parseFloat(gasConsumption) / results.averageConsumption - 1) * 100, 1)}%
-                  </span>
-                </div>
+            {discount && used > 0 && (
+              <div className="rounded-lg border p-4 bg-green-50 border-green-200 text-green-900">
+                <p className="text-sm">{t('gas.aidSaving', { saving: number(Math.round(used * gasPrice(city)) - Math.round(total), 0), full: number(Math.round(used * gasPrice(city)), 0) })}</p>
               </div>
             )}
 
-            {results.recommendationKey && (
-              <div className={`rounded-lg p-4 ${
-                results.isHighConsumption ? 'bg-red-50 border border-red-200' :
-                parseFloat(gasConsumption) < results.averageConsumption * 0.7 ? 'bg-green-50 border border-green-200' :
-                'bg-blue-50 border border-blue-200'
-              }`}>
-                <div className="flex items-start space-x-2">
-                  <TrendingUp className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
-                    results.isHighConsumption ? 'text-red-600' :
-                    parseFloat(gasConsumption) < results.averageConsumption * 0.7 ? 'text-green-600' :
-                    'text-blue-600'
-                  }`} />
-                  <div>
-                    <h3 className={`font-medium mb-1 ${
-                      results.isHighConsumption ? 'text-red-900' :
-                      parseFloat(gasConsumption) < results.averageConsumption * 0.7 ? 'text-green-900' :
-                      'text-blue-900'
-                    }`}>
-                      {t('gas.gasConsumptionAssessment')}
-                    </h3>
-                    <p className={`text-sm ${
-                      results.isHighConsumption ? 'text-red-800' :
-                      parseFloat(gasConsumption) < results.averageConsumption * 0.7 ? 'text-green-800' :
-                      'text-blue-800'
-                    }`}>
-                      {t(results.recommendationKey)}
-                    </p>
-                  </div>
-                </div>
+            {!discount && used > 0 && (
+              <div className="rounded-lg border p-4 bg-gray-50 border-gray-200 text-gray-800">
+                <p className="text-sm">
+                  {growth > 0.05
+                    ? t('gas.grown', { old: number(Math.round(inJanuary), 0), percent: number(growth, 1) })
+                    : t('gas.notGrown')}
+                </p>
               </div>
-            )}
-
-            {/* Диаграмма структуры */}
-            {results.monthlyAmount > 0 && (
-              <TaxPieChart
-                data={[
-                  { name: 'Газ', value: results.monthlyAmount },
-                ]}
-                title={i18n.language === 'kk' ? 'Газ үшін төлем' : 'Оплата за газ'}
-              />
-            )}
-
-            {/* Экспорт результатов */}
-            {results.monthlyAmount > 0 && (
-              <ExportButtons
-                data={{
-                  title: t('gas.exportDoc.title'),
-                  subtitle: selectedCityData ? t(selectedCityData.nameKey) : '',
-                  sections: [
-                    {
-                      title: t('gas.consumptionParameters'),
-                      data: [
-                        { label: t('gas.consumption'), value: `${gasConsumption} м³` },
-                        { label: t('gas.tariff'), value: formatTariff(results.tariff) },
-                        { label: t('gas.propertyTypeLabel'), value: propertyType === 'apartment' ? t('gas.apartmentFull') : t('gas.houseFull') },
-                      ]
-                    },
-                    {
-                      title: t('gas.billCalculation'),
-                      data: [
-                        { label: t('gas.monthlyPayment'), value: formatNumber(results.monthlyAmount) },
-                        { label: t('gas.yearlyProjection'), value: formatNumber(results.yearlyAmount) },
-                      ]
-                    }
-                  ],
-                  footer: t('gas.calculatedOn')
-                }}
-                filename="gas-bill-calculation"
-              />
             )}
           </div>
         </div>
@@ -348,54 +260,30 @@ export default function GasBillCalculator() {
 
       <NextSteps calculatorId="gas" />
 
-      {/* Диаграмма сравнения тарифов */}
-      <div className="mt-8">
-        <ComparisonBarChart
-          data={GAS_TARIFFS.filter(c => c.id !== 'other').map(c => ({
-            name: t(c.nameKey).replace(/^г\.\s*/i, ''),
-            tariff: c.tariffPerCubicMeter,
-            avgBill: c.tariffPerCubicMeter * c.averageMonthlyConsumption.apartment
-          }))}
-          dataKeys={[
-            { key: 'tariff', name: 'Тариф (₸/м³)', color: '#f97316' },
-            { key: 'avgBill', name: i18n.language === 'kk' ? 'Орташа шот (₸)' : 'Средний счёт (₸)', color: '#3b82f6' }
-          ]}
-          title={i18n.language === 'kk' ? 'Қалалар бойынша тарифтерді салыстыру' : 'Сравнение тарифов по городам'}
-          height={300}
-        />
-      </div>
-
-      <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('gas.tariffComparison')} ({t('gas.year2026')})</h2>
-
-        <div className="table-scroll -mx-4 sm:mx-0">
-          <table className="w-full">
+      <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+        <h2 className="text-xl font-semibold text-gray-900 mb-2">{t('gas.comparisonHeading')}</h2>
+        <p className="text-sm text-gray-600 mb-4">{t('gas.comparisonIntro')}</p>
+        <div className="table-scroll -mx-2 px-2">
+          <table id="gas-cities" className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">{t('gas.city')}</th>
-                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('gas.tariffPerM3')}</th>
-                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('gas.averageConsumptionApartment')}</th>
-                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('gas.averageConsumptionHouse')}</th>
-                <th className="text-right py-3 px-4 text-sm font-medium text-gray-700">{t('gas.averageBillApartment')}</th>
+              <tr className="border-b border-gray-200 text-gray-700">
+                <th scope="col" className="text-left py-2 pr-1 sm:pr-3 font-semibold">{t('gas.cityColumn')}</th>
+                {['priceColumn', 'aidColumn', 'billColumn'].map((key) => (
+                  <th key={key} scope="col" className="text-right py-2 px-1 sm:px-3 last:pr-0 font-semibold">{t(`gas.${key}`)}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {GAS_TARIFFS.filter(city => city.id !== 'other').map((cityData) => {
-                const avgApartmentBill = cityData.tariffPerCubicMeter * cityData.averageMonthlyConsumption.apartment;
+              {COMPARED.map((c) => {
+                const own = c.id === cityId;
+                const bill = volumeIn(c) * gasPrice(c, discount);
                 return (
-                  <tr key={cityData.id} className={`border-b border-gray-100 ${city === cityData.id ? 'bg-orange-50' : ''}`}>
-                    <td className="py-3 px-4 font-medium text-gray-900">{t(cityData.nameKey)}</td>
-                    <td className="py-3 px-4 text-center text-sm font-semibold text-orange-600">
-                      {formatTariff(cityData.tariffPerCubicMeter)}
-                    </td>
-                    <td className="py-3 px-4 text-center text-sm">
-                      {cityData.averageMonthlyConsumption.apartment} м³
-                    </td>
-                    <td className="py-3 px-4 text-center text-sm">
-                      {cityData.averageMonthlyConsumption.house} м³
-                    </td>
-                    <td className="py-3 px-4 text-right text-sm font-semibold">
-                      {formatNumber(avgApartmentBill)}
+                  <tr key={c.id} aria-current={own || undefined} className={`border-b border-gray-100 ${own ? 'bg-orange-50' : ''}`}>
+                    <th scope="row" className="text-left py-2 pr-1 sm:pr-3 font-medium text-gray-900 hyphens-auto break-words">{c.name[lang]}</th>
+                    <td className="py-2 px-1 sm:px-3 text-right text-gray-900 tabular-nums whitespace-nowrap">{number(gasPrice(c), 2)}</td>
+                    <td className="py-2 px-1 sm:px-3 text-right text-gray-700 tabular-nums whitespace-nowrap">{number(gasPrice(c, true), 2)}</td>
+                    <td className="py-2 pl-1 sm:pl-3 text-right font-semibold text-gray-900 tabular-nums whitespace-nowrap">
+                      {bill > 0 ? number(Math.round(bill), 0) : '—'}
                     </td>
                   </tr>
                 );
@@ -403,103 +291,40 @@ export default function GasBillCalculator() {
             </tbody>
           </table>
         </div>
-
-        <div className="mt-6 grid md:grid-cols-2 gap-6">
-          <div className="p-4 bg-red-50 rounded-lg">
-            <h3 className="font-semibold text-red-900 mb-2">{t('gas.mostExpensiveTariff')}</h3>
-            <div className="text-red-800 text-sm">
-              <strong>{t(mostExpensiveCity.nameKey)}:</strong> {formatTariff(mostExpensiveCity.tariffPerCubicMeter)}
-              <br />
-              {t('gas.averageBillFor')}: {formatNumber(mostExpensiveCity.tariffPerCubicMeter * mostExpensiveCity.averageMonthlyConsumption.apartment)}
-            </div>
-          </div>
-
-          <div className="p-4 bg-green-50 rounded-lg">
-            <h3 className="font-semibold text-green-900 mb-2">{t('gas.cheapestTariff')}</h3>
-            <div className="text-green-800 text-sm">
-              <strong>{t(cheapestCity.nameKey)}:</strong> {formatTariff(cheapestCity.tariffPerCubicMeter)}
-              <br />
-              {t('gas.averageBillFor')}: {formatNumber(cheapestCity.tariffPerCubicMeter * cheapestCity.averageMonthlyConsumption.apartment)}
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-          <div className="flex items-start space-x-2">
-            <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-            <div>
-              <h3 className="text-sm font-medium text-blue-900 mb-1">
-                {t('gas.tariffingFeatures')}
-              </h3>
-              <div className="text-blue-800 text-sm space-y-1">
-                <p>• {t('gas.feature1')}</p>
-                <p>• {t('gas.feature2')}</p>
-                <p>• {t('gas.feature3')}</p>
-                <p>• {t('gas.feature4')}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <p className="mt-3 text-xs text-gray-600">{t('gas.comparisonNote')}</p>
       </div>
 
-      <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('gas.savingMethods')}</h2>
-
-       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-          <div className="text-center p-6 bg-orange-50 rounded-lg">
-            <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
-              <Thermometer className="w-8 h-8 text-orange-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900 mb-2">{t('gas.efficientHeating')}</h3>
-            <p className="text-gray-600 text-sm">
-              {t('gas.efficientHeatingDesc')}
-            </p>
-          </div>
-
-          <div className="text-center p-6 bg-blue-50 rounded-lg">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
-              <span className="text-2xl">🍳</span>
-            </div>
-            <h3 className="font-semibold text-gray-900 mb-2">{t('gas.economicalCooking')}</h3>
-            <p className="text-gray-600 text-sm">
-              {t('gas.economicalCookingDesc')}
-            </p>
-          </div>
-
-          <div className="text-center p-6 bg-green-50 rounded-lg">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 flex-shrink-0">
-              <span className="text-2xl">🔧</span>
-            </div>
-            <h3 className="font-semibold text-gray-900 mb-2">{t('gas.technicalMaintenance')}</h3>
-            <p className="text-gray-600 text-sm">
-              {t('gas.technicalMaintenanceDesc')}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* FAQ */}
+      <PageGuide guide={gasGuide} />
       <FAQSection
-        items={[
-          { question: t('gas.faq.q1'), answer: t('gas.faq.a1') },
-          { question: t('gas.faq.q2'), answer: t('gas.faq.a2') },
-          { question: t('gas.faq.q3'), answer: t('gas.faq.a3') },
-          { question: t('gas.faq.q4'), answer: t('gas.faq.a4') },
-          { question: t('gas.faq.q5'), answer: t('gas.faq.a5') }
-        ]}
-        sources={[
-          { title: i18n.language === 'kk' ? '«QazaqGaz Aimaq» АҚ: 01.12.2026 бастап газ бағалары' : 'АО «QazaqGaz Aimaq»: цены на газ с 01.12.2026', url: 'https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc' },
-          { title: i18n.language === 'kk' ? 'QazaqGaz (бұрынғы ҚазТрансГаз)' : 'QazaqGaz (бывш. КазТрансГаз)', url: 'https://qazaqgaz.kz/ru/' },
-          { title: i18n.language === 'kk' ? 'ҚР ҰЭМ Табиғи монополияларды реттеу комитеті — газ тарифтері' : 'Комитет по регулированию естественных монополий МНЭ РК — тарифы на газ', url: 'https://www.gov.kz/memleket/entities/krem?lang=ru' },
-        ]}
+        items={FAQ.map((i) => ({ question: t(`gas.faq.q${i}`), answer: t(`gas.faq.a${i}`) }))}
+        sources={getSources('gas')}
       />
 
-      {/* Виджет для встраивания */}
+      {total > 0 && (
+        <div className="mt-8">
+          <ExportButtons
+            data={{
+              title: t('gas.exportDoc.title'),
+              subtitle: cityName,
+              sections: [
+                {
+                  title: t('common:exportDoc.results'),
+                  data: [
+                    { label: t('gas.exportDoc.volume'), value: `${number(used, 0, 2)} ${m3}` },
+                    { label: t(discount ? 'gas.priceAid' : 'gas.priceRegular'), value: `${number(price, 2)}\u00a0₸` },
+                    { label: t('gas.toPay'), value: tenge(total) },
+                  ],
+                },
+              ],
+              footer: t('common:buttons.calculatedOn'),
+            }}
+            filename="gas-bill-calculation"
+          />
+        </div>
+      )}
+
       <ExpertBlock />
-      <EmbedWidget
-        calculatorId="gas"
-        calculatorTitle={t('gas.heading')}
-      />
+      <EmbedWidget calculatorId="gas" calculatorTitle={t('gas.heading')} />
       <LastUpdated calculatorId="gas" />
     </div>
   );

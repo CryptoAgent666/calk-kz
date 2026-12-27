@@ -3,6 +3,7 @@ import { ChevronDown, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { glueNumbers } from '../../utils/glueNumbers';
 import { electricityVars as E } from '../../data/electricityVars';
+import { gasVars as G } from '../../data/gasVars';
 import { fuelVars as V } from '../../data/fuelVars';
 import { pilgrimageVars as P } from '../../data/pilgrimagePrices';
 import { housingVars as H } from '../../data/housingPrices';
@@ -495,8 +496,8 @@ const QUICK_ANSWERS: Record<string, { ru: string; kk: string }> = {
   },
   // === КОММУНАЛКА ===
   'gas': {
-    ru: 'Сетевой газ для населения с 01.01.2027 (QazaqGaz Aimaq, с НДС и транспортировкой): Алматы — 62,75 ₸/м³, Шымкент — 60,07, Астана и Караганда — 54,81, Актобе — 19,10, Атырау — 18,82. Счёт = объём по счётчику × цена филиала; получатели АСП и жилищной помощи платят по льготной IX группе.',
-    kk: '01.01.2027 бастап халыққа желілік газ (QazaqGaz Aimaq, ҚҚС және тасымалдаумен): Алматы — 62,75 ₸/м³, Шымкент — 60,07, Астана мен Қарағанды — 54,81, Ақтөбе — 19,10, Атырау — 18,82. Шот = есептегіш бойынша көлем × филиал бағасы; АӘК және тұрғын үй көмегін алушылар жеңілдікті IX топ бойынша төлейді.',
+    ru: `1 м³ газа для населения с НДС стоит ${G.gsAlmaty} ₸ в Алматы, ${G.gsShymkent} в Шымкенте, ${G.gsTaraz} в Таразе, ${G.gsAstana} в Астане и Караганде, ${G.gsKostanay} в Костанае, ${G.gsAktobe} в Актобе и ${G.gsAtyrau} в Атырау. Чтобы узнать счёт, умножьте разницу показаний на цену: 30 м³ в Алматы — ${G.gsBill} ₸. Без счётчика там считают ${G.gsStoveM3} м³ на человека с плитой (${G.gsStove} ₸) и ${G.gsHeaterM3} м³ с газовой колонкой (${G.gsHeater} ₸).`,
+    kk: `Халыққа 1 м³ газ ҚҚС-пен Алматыда ${G.gsAlmaty} ₸, Шымкентте ${G.gsShymkent}, Таразда ${G.gsTaraz}, Астана мен Қарағандыда ${G.gsAstana}, Қостанайда ${G.gsKostanay}, Ақтөбеде ${G.gsAktobe}, Атырауда ${G.gsAtyrau} ₸ тұрады. Шотты білу үшін көрсеткіштер айырмасын бағаға көбейтіңіз: Алматыда 30 м³ — ${G.gsBill} ₸. Есептегішсіз онда плитасы бар бір адамға ${G.gsStoveM3} м³ (${G.gsStove} ₸), газ су жылытқышымен ${G.gsHeaterM3} м³ (${G.gsHeater} ₸) есептейді.`,
   },
   'heating': {
     ru: 'Центральное отопление в РК считают по норме: площадь × норма месяца (Гкал/м²) × тариф. Тарифы с НДС: Астана с 01.01.2027 — 4 541,57 ₸/Гкал с общедомовым прибором учёта и 5 487,12 ₸ без него, Алматы с 01.01.2027 — 11 925,54 и 14 502,61 ₸. Квартира 60 м² в Алматы без ОДПУ за январь — около 31 200 ₸.',

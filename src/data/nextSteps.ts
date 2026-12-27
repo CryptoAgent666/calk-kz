@@ -99,7 +99,11 @@ export const NEXT_STEPS: Record<string, NextStep[]> = {
     { id: 'social-assistance', ru: 'АСП, если доход ниже черты бедности', kk: 'Табыс кедейлік шегінен төмен болса — АӘК' },
     { id: 'work-experience', ru: 'Стаж для коэффициента выплаты', kk: 'Төлем коэффициентіне арналған өтіл' },
   ],
-  'gas': [utility.electricity, utility.water, utility.heating],
+  'gas': [
+    { id: 'house-heating', ru: 'Сколько стоит отопить дом газом, углём и электричеством', kk: 'Үйді газбен, көмірмен және электрмен жылыту қанша тұрады' },
+    utility.electricity,
+    utility.water,
+  ],
   'electricity': [utility.gas, utility.water, utility.heating],
   'water': [utility.electricity, utility.gas, utility.heating],
   'heating': [
