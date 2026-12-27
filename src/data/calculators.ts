@@ -701,8 +701,8 @@ export const calculatorCategories: CalculatorCategory[] = [
       },
       {
         id: 'inheritance',
-        title: 'Калькулятор наследства РК',
-        description: 'Расчёт долей наследников по закону, обязательная доля, расходы на нотариуса',
+        title: 'Калькулятор долей наследства',
+        description: 'Доли по закону и обязательная доля при завещании, внуки, сроки и расходы у нотариуса',
         category: 'legal',
         icon: 'Users',
         component: React.lazy(() => import('../components/calculators/InheritanceCalculator'))
