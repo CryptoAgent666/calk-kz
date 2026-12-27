@@ -982,8 +982,8 @@ export const calculatorCategories: CalculatorCategory[] = [
       },
       {
         id: 'islamic-inheritance',
-        title: 'Калькулятор исламского наследства (Фараиз)',
-        description: 'Предварительный расчет долей наследников согласно исламскому праву',
+        title: 'Калькулятор наследства в исламе (фараид)',
+        description: 'Доли жены, детей, родителей и другой родни по шариату и рядом доли по закону Казахстана',
         category: 'religious',
         icon: 'Scale',
         component: React.lazy(() => import('../components/calculators/IslamicInheritanceCalculator'))
