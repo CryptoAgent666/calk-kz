@@ -489,6 +489,10 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   ],
 
   // === ОБРАЗОВАНИЕ ===
+  'quarter-grade': [
+    { title: 'Типовые правила текущего контроля успеваемости (приказ МОН № 125)', url: 'https://adilet.zan.kz/rus/docs/V080005191_' },
+    { title: 'Изменения с 1 сентября 2026 года (приказ МП № 257-НҚ от 16.09.2026)', url: 'https://adilet.zan.kz/rus/docs/V2600039896' },
+  ],
   'ent-score': [
     { title: 'Национальный центр тестирования', url: 'https://www.testcenter.kz/' },
     { title: 'МНВО РК', url: 'https://www.gov.kz/memleket/entities/sci' },

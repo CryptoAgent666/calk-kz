@@ -1137,7 +1137,7 @@ export const calculatorCategories: CalculatorCategory[] = [
   {
     id: 'education',
     title: 'Образование',
-    description: 'Калькуляторы для абитуриентов, студентов и учителей',
+    description: 'Калькуляторы для школьников, абитуриентов, студентов и учителей',
     icon: 'GraduationCap',
     calculators: [
       {
@@ -1148,6 +1148,14 @@ export const calculatorCategories: CalculatorCategory[] = [
         category: 'education',
         icon: 'GraduationCap',
         component: React.lazy(() => import('../components/calculators/TeacherSalaryCalculator'))
+      },
+      {
+        id: 'quarter-grade',
+        title: 'Калькулятор СОР и СОЧ',
+        description: 'Четвертная оценка по ФО, СОР и СОЧ, сколько баллов нужно за СОЧ, годовая и итоговая оценка',
+        category: 'education',
+        icon: 'GraduationCap',
+        component: React.lazy(() => import('../components/calculators/QuarterGradeCalculator'))
       },
       {
         id: 'ent-score',

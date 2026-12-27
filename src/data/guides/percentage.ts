@@ -1,4 +1,5 @@
 import type { PageGuide } from './types';
+import { MARK_FROM, MARKS, WEIGHTS } from '../gradeRules';
 
 // Логика — копия PercentageCalculator.tsx, все четыре режима:
 //   процент от числа = число × процент ÷ 100; доля = часть ÷ целое × 100;
@@ -11,7 +12,7 @@ import type { PageGuide } from './types';
 // 24.12.2026 на zakon.uchet.kz (kk): приложение 1 к Типовым правилам (проценты → оценка, 2–11 (12) классы), п. 26 (баллы
 // СОР и СОЧ ставят в журнал, а по шкале переводят в четвертную и годовую), п. 28 (четвертная = ФО 25%, СОР 25%, СОЧ 50%;
 // глава 2 — основная и старшая школа; при 1 часе в неделю — полугодовая, п. 11), п. 2-14 и 2-15 (2–4 классы: своя формула, та же шкала), п. 30 (годовая).
-// При новой редакции приказа проверить SCALE и WEIGHTS.
+// Шкала и доли — из data/gradeRules.ts, общие с калькулятором четвертной оценки.
 const SUM = 200_000;
 const RATE = 20;
 
@@ -28,8 +29,7 @@ const SHARES: [number, number][] = [
   [1, 100], [1, 1_000], [1, 10_000], [1, 13_750], [1, 137_500], [1, 1_000_000],
 ];
 // [от, до, оценка]
-const SCALE: [number, number, number][] = [[85, 100, 5], [65, 84, 4], [40, 64, 3], [0, 39, 2]];
-const WEIGHTS = { fo: 25, sor: 25, soch: 50 };
+const SCALE = MARKS.map((mark, i) => [MARK_FROM[mark], i ? MARK_FROM[MARKS[i - 1]] - 1 : 100, mark]);
 const PUPIL = { fo: 80, sor: 75, sochScore: 25, sochMax: 30 };
 
 const part = (sum: number, rate: number) => (sum * rate) / 100;
