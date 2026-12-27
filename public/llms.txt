@@ -113,7 +113,7 @@ Calk.kz — платформа с онлайн-калькуляторами, о�
 - /calculator/court-fee/ — Государственная пошлина в суд
 - /calculator/penalty/ — Калькулятор пени
 - /calculator/notary/ — Стоимость нотариальных услуг
-- /calculator/inheritance/ — Калькулятор наследства РК
+- /calculator/inheritance/ — Калькулятор долей наследства
 - /calculator/divorce/ — Калькулятор стоимости развода РК
 - /calculator/property-division/ — Раздел имущества при разводе
 - /calculator/statute-limitations/ — Сроки исковой давности РК
