@@ -342,7 +342,11 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'ГОСТ 6810-2002 Обои: размеры рулонов и знаки на этикетке', url: 'https://meganorm.ru/Data1/40/40624/index.htm' },
     { title: '12.kz: цены на обои, клей и грунтовку', url: 'https://12.kz/catalog/oboi/rulonnye-oboi/' },
   ],
-  'flooring': [],
+  'flooring': [
+    { title: 'СП РК 2.04-108-2014 Изоляционные и отделочные покрытия: основание, линолеум, приёмка полов', url: 'https://new-shop.ksm.kz/media/egfntd/ntdgo/SP_RK_2.04-108-2014.pdf' },
+    { title: 'ГОСТ 32304-2013 Ламинированные напольные покрытия: классы нагрузки', url: 'https://meganorm.ru/mega_doc/norm/gost_gosudarstvennyj-standart/3/gost_32304-2013_mezhgosudarstvennyy_standart_laminirovannye.html' },
+    { title: '12.kz: цены на ламинат, линолеум, плитку и подложку', url: 'https://12.kz/catalog/pokrytiya-dlya-pola/napolnye-pokrytiya/laminat/' },
+  ],
   'insulation': [
     { title: 'СН РК 2.04-07-2022 Тепловая защита зданий, табл. 4: требуемое сопротивление теплопередаче', url: 'https://new-shop.ksm.kz/media/egfntd/ntdgo/2_04_07_2022.pdf' },
     { title: 'СП РК 2.04-107-2022 Тепловая защита зданий: теплопроводность материалов, примеры расчёта', url: 'https://new-shop.ksm.kz/media/egfntd/ntdgo/2_04_107_2022.pdf' },

@@ -1,268 +1,489 @@
-import React, { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Grid3x3 } from 'lucide-react';
-import { FAQSection } from '../ui/FAQSection';
+import { Grid3x3, Plus, X } from 'lucide-react';
+import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { ExportButtons } from '../ui/ExportButtons';
-import { RangeSlider } from '../ui/RangeSlider';
+import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { QuickAnswer } from '../ui/QuickAnswer';
 import { getSources } from '../../data/calculatorSources';
-import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
+import { flooringGuide } from '../../data/guides/flooring';
+import {
+  estimate, EXAMPLE, GAP, JOINT, labourFor, layPlanks, layTiles, LIMITS, MATERIALS, orderFor, packArea, PRICE, rollCuts, SIZES,
+  SPARE, TILE_JOINT, type Hard, type Laying, type Material, type Order, type Piece, type RollCut, type Room,
+} from '../../data/flooringData';
+import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { pluralizeRu } from '../../utils/pluralize';
 
-type Material = 'laminate' | 'parquet' | 'tile' | 'linoleum' | 'vinyl';
+type Mode = 'sides' | 'area';
+interface RoomInput { id: number; length: string; width: string; area: string }
 
-interface MaterialSpec {
-  areaPerPack: number; // м² в упаковке
-  pricePerM2: number; // ₸/м²
-  reserve: number; // % запас (зависит от способа укладки)
-}
+const MODES: Mode[] = ['sides', 'area'];
+const WIDEST = [3, 3.5, 4, 5];
+const MAX_ROOMS = 10;
+const MAX_DRAWN = 900;
 
-const MATERIALS: Record<Material, MaterialSpec> = {
-  laminate:  { areaPerPack: 2.4, pricePerM2: 4500, reserve: 5 },
-  parquet:   { areaPerPack: 2.0, pricePerM2: 18000, reserve: 10 },
-  tile:      { areaPerPack: 1.5, pricePerM2: 8000, reserve: 10 },
-  linoleum:  { areaPerPack: 0, pricePerM2: 3500, reserve: 5 }, // рулон
-  vinyl:     { areaPerPack: 3.3, pricePerM2: 6500, reserve: 5 },
-};
+const inputClass = 'w-full px-3 py-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-amber-600 focus:border-transparent';
+const chip = (active: boolean) =>
+  `px-2 py-2 min-h-[44px] rounded-lg border text-sm ${active ? 'bg-amber-800 text-white border-amber-800' : 'bg-white text-gray-800 border-gray-300'}`;
 
-type LayingMethod = 'straight' | 'diagonal';
+const toNumber = (s: string) => Math.max(0, parseFloat(s) || 0);
+const upTo = (n: number, digits: number) => n.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: digits });
+/** Размеры пишем без пробела между разрядами: 1380 × 191 */
+const plain = (n: number) => n.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: 1, useGrouping: false });
+const tenge = (n: number) => `${upTo(n, 0)}\u00A0₸`;
+const metres = (n: number) => `${upTo(n, 2)}\u00A0м`;
+const squares = (n: number) => `${upTo(n, 2)}\u00A0м²`;
 
-// Линолеум продают рулонами шириной 1,5–5 м с шагом 0,5 м и режут по длине. Отрез = ширина
-// рулона × (длина комнаты + припуск): покупают не «площадь + 5%», а целый кусок, который
-// закрывает комнату с припуском ~5 см с каждой стороны. До 02.12.2026 считалось площадь + 5%
-// (5 × 3,2 м → 16,8 м² вместо отреза 3,5 × 5,1 = 17,85 м²).
-const ROLL_WIDTHS = [1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
-const LINO_ALLOWANCE = 0.1; // м на размер (по 5 см с каждой стороны)
-function linoleumCut(l: number, w: number): { rollWidth: number; cutLength: number; strips: number; area: number } {
-  let best: { rollWidth: number; cutLength: number; strips: number; area: number } | null = null;
-  for (const [across, along] of [[w, l], [l, w]]) {
-    for (const rw of ROLL_WIDTHS) {
-      const strips = Math.ceil((across + LINO_ALLOWANCE) / rw - 1e-9);
-      const cutLength = along + LINO_ALLOWANCE;
-      const area = strips * rw * cutLength;
-      // Цельное полотно без стыков важнее небольшой экономии
-      const better = !best || (strips === 1 && best.strips > 1) || (strips <= best.strips && area < best.area - 1e-9) || (strips === best.strips && Math.abs(area - best.area) < 1e-9 && rw > best.rollWidth);
-      if (better) best = { rollWidth: rw, cutLength, strips, area };
+/** Прямоугольники раскладки в сантиметрах: x — вдоль доски */
+interface Shape { x: number; y: number; w: number; h: number; kind: 'whole' | 'cut' | 'reused' }
+function shapesFor(room: Room, material: Material, piece: Piece, along: 'long' | 'short', joint: number, cut?: RollCut): Shape[] {
+  const long = Math.max(room.length, room.width);
+  const short = Math.min(room.length, room.width);
+  const [L, W] = along === 'long' ? [long, short] : [short, long];
+  const shapes: Shape[] = [];
+  if (material === 'linoleum') {
+    if (!cut || cut.strips < 2) return []; // одно полотно рисовать незачем
+    const across = cut.cut < long ? long : short;
+    for (let i = 0; i < cut.strips; i += 1) {
+      const y = i * cut.roll;
+      shapes.push({ x: 0, y, w: cut.cut < long ? short : long, h: Math.min(cut.roll, across - y), kind: i % 2 ? 'cut' : 'whole' });
     }
+    return shapes;
   }
-  return best!;
+  if (material === 'tile') {
+    const lay = layTiles(L, W, piece, joint);
+    if (!lay || lay.columns * lay.rows > MAX_DRAWN) return [];
+    for (let r = 0; r < lay.rows; r += 1) {
+      for (let c = 0; c < lay.columns; c += 1) {
+        const lastC = lay.cutColumn > 0 && c === lay.columns - 1;
+        const lastR = lay.cutRow > 0 && r === lay.rows - 1;
+        shapes.push({
+          x: c * (piece.length + joint), y: r * (piece.width + joint),
+          w: lastC ? lay.cutColumn : piece.length, h: lastR ? lay.cutRow : piece.width, kind: lastC || lastR ? 'cut' : 'whole',
+        });
+      }
+    }
+    return shapes;
+  }
+  const lay = layPlanks(L, W, piece, JOINT[material]);
+  if (!lay || lay.count > MAX_DRAWN) return [];
+  let y = GAP;
+  for (const row of lay.rows) {
+    let x = GAP;
+    for (const p of row.pieces) {
+      shapes.push({ x, y, w: p.length, h: row.width, kind: !p.fresh ? 'reused' : p.length < piece.length - 0.001 ? 'cut' : 'whole' });
+      x += p.length;
+    }
+    y += row.width;
+  }
+  return shapes;
 }
+const FILL = { whole: '#fde68a', cut: '#f59e0b', reused: '#a7f3d0' };
 
 export default function FlooringCalculator() {
-  const { t } = useTranslation('calculators');
+  const { t, i18n } = useTranslation('calculators');
+  const tr = (key: string, options?: Record<string, unknown>) => t(`flooring.${key}`, options) as string;
+  const kk = i18n.language === 'kk';
+
   const [material, setMaterial] = useState<Material>('laminate');
-  const [length, setLength] = useState<string>('5');
-  const [width, setWidth] = useState<string>('4');
-  const [method, setMethod] = useState<LayingMethod>('straight');
-  const [customPrice, setCustomPrice] = useState<string>('');
-  const [customPackArea, setCustomPackArea] = useState<string>('');
+  const [mode, setMode] = useState<Mode>('sides');
+  const [rooms, setRooms] = useState<RoomInput[]>([
+    { id: 1, length: String(EXAMPLE.length), width: String(EXAMPLE.width), area: String(EXAMPLE.area) },
+  ]);
+  const [size, setSize] = useState<number | 'own'>(0);
+  const [own, setOwn] = useState({ length: '', width: '', perPack: '' });
+  const [laying, setLaying] = useState<Laying>('straight');
+  const [along, setAlong] = useState<'long' | 'short'>('long');
+  const [widest, setWidest] = useState(4);
+  const [joint, setJoint] = useState(String(TILE_JOINT * 1000));
+  const [doors, setDoors] = useState('1');
+  // null — значение по умолчанию: оно меняется вместе с покрытием и укладкой
+  const [ownPrice, setOwnPrice] = useState<string | null>(null);
+  const [ownLabour, setOwnLabour] = useState<string | null>(null);
+  const [extras, setExtras] = useState({ underlay: true, film: true });
+  const [ownSkirting, setOwnSkirting] = useState<boolean | null>(null);
+  const [drawn, setDrawn] = useState(1);
 
-  const results = useMemo(() => {
-    const l = parseFloat(length) || 0;
-    const w = parseFloat(width) || 0;
-    if (l <= 0 || w <= 0) return null;
+  const roll = material === 'linoleum';
+  const tile = material === 'tile';
+  const unit = tile ? 100 : 1000; // плитку пишут в сантиметрах, доску в миллиметрах
+  const sizes = roll ? [] : SIZES[material];
+  const piece: Piece = size === 'own'
+    ? { length: toNumber(own.length) / unit, width: toNumber(own.width) / unit, perPack: Math.floor(toNumber(own.perPack)) }
+    : sizes[size] ?? SIZES.laminate[0];
+  const byArea = mode === 'area' && !roll;
+  const layings: Laying[] = roll ? [] : tile ? ['straight', 'diagonal'] : ['straight', 'diagonal', 'herringbone'];
+  const skirting = ownSkirting ?? !tile;
+  const price = ownPrice ?? String(PRICE[material]);
+  const labour = ownLabour ?? String(labourFor(material, laying));
 
-    const area = l * w;
-    const spec = MATERIALS[material];
-    const baseReserve = spec.reserve;
-    // Диагональ — только для штучных покрытий; линолеум кладут одним полотном
-    const methodReserve = method === 'diagonal' && material !== 'linoleum' ? 10 : 0;
-    const totalReserve = baseReserve + methodReserve;
+  const chooseMaterial = (m: Material) => {
+    setMaterial(m);
+    setSize(0);
+    setOwn({ length: '', width: '', perPack: '' });
+    setLaying('straight');
+    setOwnPrice(null);
+    setOwnLabour(null);
+    setOwnSkirting(null);
+  };
+  const chooseLaying = (l: Laying) => { setLaying(l); setOwnLabour(null); };
+  const editRoom = (id: number, key: 'length' | 'width' | 'area', v: string) =>
+    setRooms(rooms.map((r) => (r.id === id ? { ...r, [key]: v } : r)));
+  const addRoom = () => setRooms([...rooms, { id: Math.max(...rooms.map((r) => r.id)) + 1, length: '', width: '', area: '' }]);
 
-    const lino = material === 'linoleum' ? linoleumCut(l, w) : null;
-    const withReserve = lino ? lino.area : area * (1 + totalReserve / 100);
+  const filled = rooms.filter((r) => (byArea ? toNumber(r.area) > 0 : toNumber(r.length) > 0 && toNumber(r.width) > 0));
+  const sides: Room[] = filled.map((r) => ({ length: toNumber(r.length), width: toNumber(r.width) }));
+  const order: Order = {
+    ...orderFor(material, byArea ? filled.map((r) => toNumber(r.area)) : sides),
+    laying, along, piece, price: toNumber(price), labour: toNumber(labour), widest, joint: toNumber(joint) / 1000,
+    doors: toNumber(doors), ...extras, skirting,
+  };
+  const need = estimate(order);
 
-    const packArea = parseFloat(customPackArea) || spec.areaPerPack;
-    const price = parseFloat(customPrice) || spec.pricePerM2;
+  const count = (n: number, forms: [string, string, string], kkWord: string) => `${upTo(n, 0)}\u00A0${kk ? kkWord : pluralizeRu(n, ...forms)}`;
+  const pieceText = (n: number) => (tile ? count(n, ['плитка', 'плитки', 'плиток'], 'плитка') : count(n, ['доска', 'доски', 'досок'], 'тақтай'));
+  const packText = (n: number) => count(n, ['упаковка', 'упаковки', 'упаковок'], 'қаптама');
+  const sizeText = (p: Piece) => `${plain(p.length * unit)}\u00A0×\u00A0${plain(p.width * unit)}`;
+  const cutText = (c: RollCut) => `${c.strips > 1 ? `${c.strips}\u00A0×\u00A0(` : ''}${upTo(c.roll, 1)}\u00A0×\u00A0${upTo(c.cut, 2)}\u00A0м${c.strips > 1 ? ')' : ''}`;
 
-    const packs = packArea > 0 ? Math.ceil(withReserve / packArea) : 0;
-    const actualArea = packs > 0 ? packs * packArea : withReserve;
-    const totalCost = actualArea * price;
+  const used = need && !roll ? need.pieces * piece.length * piece.width : need?.bought ?? 0;
+  const waste = need ? used - need.area : 0;
+  const straight = laying === 'straight' && !byArea && !roll;
+  const one = sides.length === 1 && straight && !tile ? layPlanks(
+    along === 'long' ? Math.max(sides[0].length, sides[0].width) : Math.min(sides[0].length, sides[0].width),
+    along === 'long' ? Math.min(sides[0].length, sides[0].width) : Math.max(sides[0].length, sides[0].width),
+    piece, JOINT[material as 'laminate'],
+  ) : null;
+  const limit = !tile && !roll ? LIMITS[material as keyof typeof LIMITS] : null;
+  // Лишняя упаковка появилась только из-за запаса: по раскладке хватает на одну меньше
+  const fewer = need && !roll && laying !== 'herringbone' ? need.packs - 1 : 0;
+  const tight = need !== null && fewer > 0 && fewer * piece.perPack >= need.pieces;
+  const tooLong = limit !== null && !byArea && sides.some((r) => Math.max(r.length, r.width) > limit[0] || Math.min(r.length, r.width) > limit[1]);
+  const canTurn = straight && (material !== 'tile' || piece.length !== piece.width) && sides.some((r) => r.length !== r.width);
+  const other = need && canTurn ? estimate({ ...order, along: along === 'long' ? 'short' : 'long' }) : null;
 
-    // Подложка — для ламината и паркета; у SPC-винила она обычно встроенная (FAQ)
-    const needsUnderlay = material === 'laminate' || material === 'parquet';
-    const underlayArea = needsUnderlay ? withReserve : 0;
-    const underlayPrice = needsUnderlay ? underlayArea * 600 : 0; // ~600 ₸/м²
+  const rows = need ? [
+    { label: tr('floorArea'), value: squares(need.area) },
+    ...(roll
+      ? need.cuts.map((c, i) => ({ label: need.cuts.length > 1 ? tr('cutRoom', { n: i + 1 }) : tr('cut'), value: cutText(c) }))
+      : [
+        { label: tr(tile ? 'tilesByLayout' : 'boardsByLayout'), value: upTo(need.pieces, 0) },
+        ...(need.order > need.pieces ? [{ label: tr('spare', { percent: SPARE[material as Hard] }), value: upTo(need.order - need.pieces, 0) }] : []),
+      ]),
+    ...(waste > 0 ? [{ label: tr('waste'), value: `${squares(waste)} (${upTo((waste / need.area) * 100, 0)}%)` }] : []),
+    ...(one ? [{ label: tr('rows'), value: upTo(one.rows.length, 0) }, { label: tr('lastRow'), value: `${upTo(one.lastRow * 100, 1)}\u00A0см` }] : []),
+    ...(!roll && laying !== 'herringbone' ? [{ label: tr('left'), value: upTo(need.packs * piece.perPack - need.pieces, 0) }] : []),
+  ] : [];
+  const extraText = need ? need.extras.map((e) => ({ label: tr(`extras.${e.id}`, { n: upTo(e.count, 0) }), value: tenge(e.cost) })) : [];
+  const costRows = need ? [
+    ...(need.cover > 0 ? [{ label: tr(`materials.${material}`), value: tenge(need.cover) }] : []),
+    ...extraText,
+    { label: tr('materialsTotal'), value: tenge(need.materials), strong: true },
+    ...(need.work > 0 ? [{ label: tr('work'), value: tenge(need.work) }, { label: tr('total'), value: tenge(need.materials + need.work), strong: true }] : []),
+  ] : [];
 
-    // Плинтус (периметр)
-    const perimeter = 2 * (l + w);
-    const skirtingLength = Math.ceil(perimeter * 1.05); // 5% на запил
-    const skirtingPacks = Math.ceil(skirtingLength / 2.5); // 2.5 м/шт
-    const skirtingPrice = skirtingPacks * 1200;
+  const compare = need ? MATERIALS.map((m) => {
+    const e = m === material ? need : estimate(orderFor(m, byArea ? (m === 'linoleum' ? [] : order.rooms) : order.rooms, { doors: order.doors, widest }));
+    return { id: m, e, needText: !e ? '—' : m === 'linoleum' ? squares(e.bought) : packText(e.packs) };
+  }) : [];
 
-    return {
-      area: formatFixed(area, 2),
-      withReserve: formatFixed(withReserve, 2),
-      totalReserve,
-      packs,
-      actualArea: formatFixed(actualArea, 2),
-      lino: lino ? { rollWidth: formatFixed(lino.rollWidth, 1), cutLength: lino.cutLength.toLocaleString('ru-KZ', { maximumFractionDigits: 2 }), strips: lino.strips } : null,
-      totalCost: Math.round(totalCost),
-      needsUnderlay,
-      underlayArea: formatFixed(underlayArea, 2),
-      underlayPrice: Math.round(underlayPrice),
-      perimeter: formatFixed(perimeter, 2),
-      skirtingLength,
-      skirtingPacks,
-      skirtingPrice: Math.round(skirtingPrice),
-      grandTotal: Math.round(totalCost + underlayPrice + skirtingPrice),
-    };
-  }, [material, length, width, method, customPrice, customPackArea]);
+  const shown = filled.find((r) => r.id === drawn) ?? filled[0];
+  const shownRoom: Room | null = shown && !byArea ? { length: toNumber(shown.length), width: toNumber(shown.width) } : null;
+  const shownCuts = roll && shownRoom ? rollCuts(shownRoom.length, shownRoom.width, widest) : [];
+  const shapes = need && shownRoom && (straight || roll) ? shapesFor(shownRoom, material, piece, along, order.joint, shownCuts[0]) : [];
+  // Комнату рисуем длинной стороной по горизонтали; доски поперёк — поворачиваем
+  const turned = roll ? shownCuts.length > 0 && shownRoom !== null && shownCuts[0].cut < Math.max(shownRoom.length, shownRoom.width) : along === 'short';
+  const cm = (n: number) => Math.round(n * 1000) / 10;
+  const pathOf = (kind: Shape['kind']) => shapes.filter((s) => s.kind === kind)
+    .map((s) => (turned ? { x: s.y, y: s.x, w: s.h, h: s.w } : s))
+    .map((s) => `M${cm(s.x)} ${cm(s.y)}h${cm(s.w)}v${cm(s.h)}h${-cm(s.w)}z`).join('');
+  const kinds = (['whole', 'cut', 'reused'] as const).filter((k) => shapes.some((s) => s.kind === k));
+  const [viewW, viewH] = shownRoom
+    ? [cm(Math.max(shownRoom.length, shownRoom.width)), cm(Math.min(shownRoom.length, shownRoom.width))] : [1, 1];
+
+  const field = (id: string, label: string, text: string, set: (v: string) => void, hint?: string) => (
+    <div>
+      <label htmlFor={`flooring-${id}`} className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      <input id={`flooring-${id}`} type="number" inputMode="decimal" min="0" step="any" value={text}
+        onChange={(e) => set(e.target.value)} className={inputClass} />
+      {hint && <p className="mt-1 text-xs text-gray-600">{hint}</p>}
+    </div>
+  );
+  const group = (id: string, label: string, columns: string, children: React.ReactNode, hint?: string) => (
+    <div role="group" aria-labelledby={`flooring-${id}`}>
+      <div id={`flooring-${id}`} className="block text-sm font-medium text-gray-700 mb-2">{label}</div>
+      <div className={`grid ${columns} gap-2`}>{children}</div>
+      {hint && <p className="mt-2 text-xs text-gray-600">{hint}</p>}
+    </div>
+  );
+  const choice = (key: string | number, active: boolean, onClick: () => void, label: string) => (
+    <button key={key} type="button" aria-pressed={active} onClick={onClick} className={chip(active)}>{label}</button>
+  );
+  const line = (label: string, text: string, strong = false) => (
+    <div key={label} className={`flex justify-between items-baseline gap-3 py-2 ${strong ? 'font-semibold text-gray-900' : 'text-gray-800'}`}>
+      <span className="min-w-0">{label}</span>
+      <span className="text-right whitespace-nowrap">{text}</span>
+    </div>
+  );
+
+  const headline = !need ? '' : roll ? squares(need.bought) : packText(need.packs);
+  const exportData = {
+    title: tr('heading'),
+    subtitle: roll ? tr(`materials.${material}`) : `${tr(`materials.${material}`)}, ${sizeText(piece)}\u00A0${tr(tile ? 'cm' : 'mm')} · ${tr(`layings.${laying}`)}`,
+    sections: need ? [
+      { title: tr('resultsTitle'), data: [{ label: tr('buy'), value: headline }, ...rows] },
+      { title: tr('costTitle'), data: costRows.map(({ label, value }) => ({ label, value })) },
+    ] : [],
+    footer: 'calk.kz',
+  };
 
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-8 flex items-center space-x-3">
-        <div className="w-10 h-10 bg-gradient-to-r from-amber-600 to-yellow-700 rounded-lg flex items-center justify-center flex-shrink-0">
-          <Grid3x3 className="w-5 h-5 text-white" />
+        <div className="w-10 h-10 flex-shrink-0 bg-gradient-to-r from-amber-600 to-yellow-700 rounded-lg flex items-center justify-center">
+          <Grid3x3 className="w-5 h-5 text-white" aria-hidden="true" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('flooring.title')}</h1>
-          <p className="text-gray-600">{t('flooring.subtitle')}</p>
+          <h1 className="text-2xl font-bold text-gray-900">{tr('heading')}</h1>
+          <p className="text-gray-600">{tr('subtitle')}</p>
         </div>
       </div>
 
+      <QuickAnswer calculatorId="flooring" />
+
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
-          <h2 className="text-xl font-semibold">{t('flooring.parameters')}</h2>
+          <h2 className="text-xl font-semibold text-gray-900">{tr('parameters')}</h2>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('flooring.material')}</label>
-            <div className="grid grid-cols-2 gap-2">
-              {(Object.keys(MATERIALS) as Material[]).map(m => (
-                <button key={m} onClick={() => setMaterial(m)}
-                  className={`p-3 rounded-lg border text-sm text-left ${material === m ? 'bg-amber-50 border-amber-500' : 'bg-white border-gray-300'}`}>
-                  <div className="font-medium">{t(`flooring.materials.${m}`)}</div>
-                  <div className="text-xs text-gray-500">~{MATERIALS[m].pricePerM2.toLocaleString(NUMBER_LOCALE)}&nbsp;₸/м²</div>
-                </button>
-              ))}
-            </div>
+          {group('material', tr('material'), 'grid-cols-2', MATERIALS.map((m) => choice(m, material === m, () => chooseMaterial(m), tr(`materials.${m}`))))}
+
+          {!roll && group('mode', tr('mode'), 'grid-cols-2', MODES.map((m) => choice(m, mode === m, () => setMode(m), tr(`modes.${m}`))))}
+
+          <div className="space-y-3">
+            {rooms.map((r, i) => (
+              <div key={r.id} className="flex items-end gap-2">
+                <div className={`flex-1 min-w-0 grid gap-3 items-end ${byArea ? '' : 'grid-cols-2'}`}>
+                  {byArea
+                    ? field(`area-${r.id}`, rooms.length > 1 ? tr('areaOf', { n: i + 1 }) : tr('area'), r.area, (v) => editRoom(r.id, 'area', v))
+                    : (
+                      <>
+                        {field(`length-${r.id}`, rooms.length > 1 ? tr('lengthOf', { n: i + 1 }) : tr('length'), r.length, (v) => editRoom(r.id, 'length', v))}
+                        {field(`width-${r.id}`, rooms.length > 1 ? tr('widthOf', { n: i + 1 }) : tr('width'), r.width, (v) => editRoom(r.id, 'width', v))}
+                      </>
+                    )}
+                </div>
+                {rooms.length > 1 && (
+                  <button type="button" onClick={() => setRooms(rooms.filter((x) => x.id !== r.id))} aria-label={tr('removeRoom', { n: i + 1 })}
+                    className="flex-shrink-0 w-11 h-[50px] flex items-center justify-center rounded-lg border border-gray-300 text-gray-700">
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            ))}
+            {rooms.length < MAX_ROOMS && (
+              <button type="button" onClick={addRoom} className="inline-flex items-center gap-1 min-h-[44px] px-3 rounded-lg border border-gray-300 text-sm font-medium text-amber-800">
+                <Plus className="w-4 h-4" aria-hidden="true" />{tr('addRoom')}
+              </button>
+            )}
+            {byArea && <p className="text-xs text-gray-600">{tr('areaHint')}</p>}
           </div>
 
-          <RangeSlider label={t('flooring.length')} value={parseFloat(length) || 0} onChange={v => setLength(String(v))}
-            min={1} max={20} step={0.1} formatValue={v => `${v} м`} />
-          <RangeSlider label={t('flooring.width')} value={parseFloat(width) || 0} onChange={v => setWidth(String(v))}
-            min={1} max={20} step={0.1} formatValue={v => `${v} м`} />
+          {roll && group('widest', tr('widest'), 'grid-cols-4', WIDEST.map((w) => choice(w, widest === w, () => setWidest(w), metres(w))), tr('widestHint'))}
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('flooring.layingMethod')}</label>
-            <div className="flex gap-2">
-              <button onClick={() => setMethod('straight')}
-                className={`flex-1 p-3 rounded-lg border ${method === 'straight' ? 'bg-amber-700 text-white border-amber-700' : 'bg-white border-gray-300'}`}>
-                {t('flooring.straight')} ({t('flooring.reserveShort')} {MATERIALS[material].reserve}%)
-              </button>
-              <button onClick={() => setMethod('diagonal')}
-                className={`flex-1 p-3 rounded-lg border ${method === 'diagonal' ? 'bg-amber-700 text-white border-amber-700' : 'bg-white border-gray-300'}`}>
-                {t('flooring.diagonal')} ({t('flooring.reserveShort')} {MATERIALS[material].reserve + 10}%)
-              </button>
+          {!roll && group('size', tr(tile ? 'sizeTile' : 'sizeBoard'), 'grid-cols-2', [
+            ...sizes.map((p, i) => choice(i, size === i, () => setSize(i), sizeText(p))),
+            choice('own', size === 'own', () => setSize('own'), tr('ownSize')),
+          ], size === 'own' ? undefined : tr('packHint', { n: piece.perPack, area: squares(packArea(piece)) }))}
+          {!roll && size === 'own' && (
+            <div className="grid grid-cols-3 gap-3 items-end">
+              {field('own-length', tr(tile ? 'ownLengthCm' : 'ownLengthMm'), own.length, (v) => setOwn({ ...own, length: v }))}
+              {field('own-width', tr(tile ? 'ownWidthCm' : 'ownWidthMm'), own.width, (v) => setOwn({ ...own, width: v }))}
+              {field('own-pack', tr('ownPack'), own.perPack, (v) => setOwn({ ...own, perPack: v }))}
             </div>
+          )}
+
+          {layings.length > 0 && group('laying', tr('laying'), layings.length === 3 ? 'grid-cols-3' : 'grid-cols-2',
+            layings.map((l) => choice(l, laying === l, () => chooseLaying(l), tr(`layings.${l}`))),
+            laying === 'herringbone' ? tr('herringboneHint') : undefined)}
+          {canTurn && group('along', tr(tile ? 'alongTile' : 'alongBoard'), 'grid-cols-2',
+            (['long', 'short'] as const).map((a) => choice(a, along === a, () => setAlong(a), tr(`alongs.${a}`))))}
+
+          <div className="grid grid-cols-2 gap-4 items-end">
+            {field('price', tr('price'), price, setOwnPrice)}
+            {field('labour', tr('labour'), labour, setOwnLabour)}
           </div>
+          <p className="!mt-1 text-xs text-gray-600">{tr('priceHint')}</p>
 
-          <div className="space-y-2 pt-2 border-t">
-            <div className="text-sm font-medium text-gray-700">{t('flooring.customParams')}</div>
-            <div>
-              <label htmlFor="flooring-f1" className="block text-xs text-gray-600 mb-1">{t('flooring.customPrice')}</label>
-              <input id="flooring-f1" type="number" value={customPrice} onChange={e => setCustomPrice(e.target.value)}
-                placeholder={`${MATERIALS[material].pricePerM2}`}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
-            </div>
-            <div>
-              <label htmlFor="flooring-f2" className="block text-xs text-gray-600 mb-1">{t('flooring.customPackArea')}</label>
-              <input id="flooring-f2" type="number" step="0.1" value={customPackArea} onChange={e => setCustomPackArea(e.target.value)}
-                placeholder={`${MATERIALS[material].areaPerPack}`}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
-            </div>
+          <div className="grid grid-cols-2 gap-4 items-end">
+            {field('doors', tr('doors'), doors, setDoors)}
+            {tile && field('joint', tr('joint'), joint, setJoint)}
+          </div>
+          <div className="space-y-1">
+            {([
+              ...(material === 'laminate' || material === 'parquet' ? [
+                ['underlay', extras.underlay, (v: boolean) => setExtras({ ...extras, underlay: v })],
+                ['film', extras.film, (v: boolean) => setExtras({ ...extras, film: v })],
+              ] : []),
+              ['skirting', skirting, setOwnSkirting],
+            ] as [string, boolean, (v: boolean) => void][]).map(([id, checked, set]) => (
+              <label key={id} className="flex items-center gap-3 min-h-[44px] text-sm text-gray-800">
+                <input type="checkbox" checked={checked} onChange={(e) => set(e.target.checked)} className="w-5 h-5 flex-shrink-0 accent-amber-700" />
+                {tr(`include.${id}`)}
+              </label>
+            ))}
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4">
-          <h2 className="text-xl font-semibold">{t('flooring.resultsTitle')}</h2>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4" aria-live="polite">
+          <h2 className="text-xl font-semibold text-gray-900">{tr('resultsTitle')}</h2>
 
-          {results && (
+          {!need ? (
+            <p className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-900">{tr('emptyNote')}</p>
+          ) : (
             <>
-              <div className="bg-gradient-to-r from-amber-50 to-yellow-50 rounded-lg p-6 border border-amber-200">
-                <div className="text-sm text-gray-600">{t('flooring.area')}</div>
-                <div className="text-4xl font-bold text-amber-700">{results.actualArea} м²</div>
-                <div className="text-xs text-gray-500 mt-1">{t('flooring.basicArea')}: {results.area} м² + {results.totalReserve}% {t('flooring.reserveLabel')}</div>
-              </div>
-
-              <div className="space-y-2 text-sm">
-                {results.lino && (
-                  <div className="flex justify-between text-sm">
-                    <span>📏 {t('flooring.rollCut')}</span>
-                    <span className="font-semibold">
-                      {results.lino.strips > 1 ? `${results.lino.strips} × ` : ''}{results.lino.rollWidth} × {results.lino.cutLength} м
-                    </span>
-                  </div>
-                )}
-                {results.packs > 0 && (
-                  <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
-                    <span>📦 {t('flooring.packs')}</span>
-                    <span className="font-semibold">{results.packs} {t('flooring.pcs')} ({results.actualArea} м²)</span>
-                  </div>
-                )}
-                <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
-                  <span>💰 {t('flooring.materialCost')}</span>
-                  <span className="font-semibold">{results.totalCost.toLocaleString('ru-KZ')}&nbsp;₸</span>
-                </div>
-                {results.needsUnderlay && (
-                  <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
-                    <span>🟦 {t('flooring.underlay')}</span>
-                    <span className="font-semibold">{results.underlayPrice.toLocaleString(NUMBER_LOCALE)}&nbsp;₸</span>
-                  </div>
-                )}
-                <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
-                  <span>🧰 {t('flooring.skirting')}</span>
-                  <span className="font-semibold">{results.skirtingLength} м • {results.skirtingPrice.toLocaleString(NUMBER_LOCALE)}&nbsp;₸</span>
+              <div className="bg-gradient-to-r from-amber-50 to-yellow-50 rounded-lg p-5 border border-amber-200">
+                <div className="text-sm text-gray-700">{tr(`materials.${material}`)}</div>
+                <div id="flooring-answer" className="text-3xl font-bold text-amber-800">{headline}</div>
+                <div className="text-sm text-gray-700 mt-1">
+                  {roll ? tr(need.cuts.some((c) => c.strips > 1) ? 'withSeam' : 'withoutSeam') : tr('packed', { area: squares(need.bought), pieces: pieceText(need.packs * piece.perPack) })}
                 </div>
               </div>
 
-              <div className="bg-green-50 border border-green-300 rounded-lg p-4">
-                <div className="text-sm text-green-900">{t('flooring.grandTotal')}</div>
-                <div className="text-2xl font-bold text-green-700">{results.grandTotal.toLocaleString('ru-KZ')}&nbsp;₸</div>
-                <div className="text-xs text-green-800">{t('flooring.totalNote')}</div>
+              <div className="divide-y divide-gray-100 text-sm">{rows.map((r) => line(r.label, r.value))}</div>
+
+              {byArea && <p className="text-xs text-gray-600">{tr('areaNote')}</p>}
+              {tight && need && (
+                <p className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900">
+                  {tr(fewer * piece.perPack > need.pieces ? 'tight' : 'exact', { packs: packText(fewer), spare: pieceText(fewer * piece.perPack - need.pieces) })}
+                </p>
+              )}
+              {other && (
+                <p className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-900">
+                  {tr(along === 'long' ? 'otherShort' : 'otherLong', { pieces: pieceText(other.pieces), packs: packText(other.packs) })}
+                </p>
+              )}
+              {one && one.lastRow < 0.05 && one.rows.length > 1 && (
+                <p className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900">{tr('narrowRow')}</p>
+              )}
+              {tooLong && limit && (
+                <p className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900">{tr('tooLong', { l: limit[0], w: limit[1] })}</p>
+              )}
+
+              <div>
+                <h3 className="font-semibold text-gray-900">{tr('costTitle')}</h3>
+                <div className="divide-y divide-gray-100 text-sm">{costRows.map((r) => line(r.label, r.value, 'strong' in r))}</div>
               </div>
             </>
           )}
         </div>
       </div>
 
-      {results && (
-        <div className="mt-8">
-          <ExportButtons
-            data={{
-              title: t('flooring.title'),
-              subtitle: t(`flooring.materials.${material}`),
-              sections: [{ title: t('flooring.resultsTitle'), data: [
-                { label: t('flooring.area'), value: `${results.actualArea} м²` },
-                ...(results.lino
-                  ? [{ label: t('flooring.rollCut'), value: `${results.lino.strips > 1 ? `${results.lino.strips} × ` : ''}${results.lino.rollWidth} × ${results.lino.cutLength} м` }]
-                  : [{ label: t('flooring.packs'), value: `${results.packs} ${t('flooring.pcs')}` }]),
-                { label: t('flooring.materialCost'), value: `${results.totalCost.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
-                { label: t('flooring.grandTotal'), value: `${results.grandTotal.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
-              ]}],
-              footer: 'Calk.kz'
-            }}
-            filename="flooring"
-          />
+      {shapes.length > 0 && shownRoom && (
+        <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <h2 className="text-xl font-semibold text-gray-900 mb-3">{tr(roll ? 'schemeRoll' : 'scheme')}</h2>
+          {filled.length > 1 && (
+            <div className="flex flex-wrap gap-2 mb-3">
+              {filled.map((r) => choice(r.id, shown.id === r.id, () => setDrawn(r.id), tr('room', { n: rooms.findIndex((x) => x.id === r.id) + 1 })))}
+            </div>
+          )}
+          <svg viewBox={`-2 -2 ${viewW + 4} ${viewH + 4}`} className="w-full max-h-[420px]" role="img"
+            aria-label={tr('schemeLabel', { l: metres(viewW / 100), w: metres(viewH / 100) })}>
+            <rect x="0" y="0" width={viewW} height={viewH} fill="#fff" stroke="#374151" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+            {kinds.map((k) => <path key={k} d={pathOf(k)} fill={roll ? (k === 'whole' ? '#fde68a' : '#fcd34d') : FILL[k]} stroke="#92400e" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
+          </svg>
+          {!roll && (
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-700">
+              {kinds.map((k) => (
+                <li key={k} className="flex items-center gap-1.5">
+                  <span className="inline-block w-4 h-3 rounded-sm border border-amber-900" style={{ backgroundColor: FILL[k] }} aria-hidden="true" />
+                  {tr(`legend.${k}`)}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-2 text-xs text-gray-600">{tr(roll ? 'schemeRollNote' : tile ? 'schemeTileNote' : 'schemeNote')}</p>
         </div>
       )}
 
+      {shownCuts.length > 1 && (
+        <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <h2 className="text-xl font-semibold text-gray-900 mb-3">{tr('cutsTitle')}</h2>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-gray-200 text-gray-700">
+                <th scope="col" className="py-2 text-left font-medium">{tr('cutsColumns.cut')}</th>
+                <th scope="col" className="py-2 text-right font-medium">{tr('cutsColumns.area')}</th>
+                <th scope="col" className="py-2 pl-2 text-right font-medium">{tr('cutsColumns.cost')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shownCuts.slice(0, 5).map((c, i) => (
+                <tr key={`${c.roll}-${c.cut}`} className={`border-b border-gray-100 align-top ${i === 0 ? 'font-semibold text-gray-900' : 'text-gray-800'}`}>
+                  <th scope="row" className="py-2 text-left font-[inherit]">
+                    <span className="whitespace-nowrap">{cutText(c)}</span>
+                    <span className="block text-xs font-normal text-gray-600">{tr(c.strips > 1 ? 'seams' : 'noSeam', { n: c.strips - 1 })}</span>
+                  </th>
+                  <td className="py-2 text-right whitespace-nowrap">{squares(c.area)}</td>
+                  <td className="py-2 pl-2 text-right whitespace-nowrap">{toNumber(price) > 0 ? tenge(c.area * toNumber(price)) : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-2 text-xs text-gray-600">{tr('cutsNote')}</p>
+        </div>
+      )}
+
+      {compare.length > 0 && (
+        <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <h2 className="text-xl font-semibold text-gray-900 mb-3">{tr('compareTitle')}</h2>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-gray-200 text-gray-700">
+                <th scope="col" className="py-2 text-left font-medium">{tr('columns.cover')}</th>
+                <th scope="col" className="py-2 text-right font-medium">{tr('columns.materials')}</th>
+                <th scope="col" className="py-2 pl-2 text-right font-medium">{tr('columns.total')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {compare.map((c) => (
+                <tr key={c.id} className={`border-b border-gray-100 align-top ${c.id === material ? 'font-semibold text-gray-900' : 'text-gray-800'}`}>
+                  <th scope="row" className="py-2 text-left font-[inherit]">
+                    {tr(`materials.${c.id}`)}
+                    <span className="block text-xs font-normal text-gray-600">{c.needText}</span>
+                  </th>
+                  <td className="py-2 text-right whitespace-nowrap">{c.e ? tenge(c.e.materials) : '—'}</td>
+                  <td className="py-2 pl-2 text-right whitespace-nowrap">{c.e ? tenge(c.e.materials + c.e.work) : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-2 text-xs text-gray-600">{tr('compareNote')}</p>
+        </div>
+      )}
+
+      {need && (
+        <div className="mt-8">
+          <ExportButtons data={exportData} filename="flooring" />
+        </div>
+      )}
+
+      <NextSteps calculatorId="flooring" />
+      <PageGuide guide={flooringGuide} />
       <LegalDisclaimer type="construction" />
       <ExpertBlock />
       <CalculatorExamples calculatorId="flooring" />
-      <FAQSection items={[
-        { question: t('flooring.faq.q1'), answer: t('flooring.faq.a1') },
-        { question: t('flooring.faq.q2'), answer: t('flooring.faq.a2') },
-        { question: t('flooring.faq.q3'), answer: t('flooring.faq.a3') },
-        { question: t('flooring.faq.q4'), answer: t('flooring.faq.a4') },
-        { question: t('flooring.faq.q5'), answer: t('flooring.faq.a5') },
-      ]} 
-          sources={getSources('flooring')}
-        />
-      <EmbedWidget calculatorId="flooring" calculatorTitle={t('flooring.title')} />
+      <MethodologySection calculatorId="flooring" />
+      <FAQSection
+        items={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({ question: tr(`faq.q${n}`), answer: tr(`faq.a${n}`) }))}
+        sources={getSources('flooring')}
+      />
+      <EmbedWidget calculatorId="flooring" calculatorTitle={tr('heading')} />
       <LastUpdated calculatorId="flooring" />
     </div>
   );
