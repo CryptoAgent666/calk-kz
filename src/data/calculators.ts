@@ -252,8 +252,8 @@ export const calculatorCategories: CalculatorCategory[] = [
       },
       {
         id: 'car-market-value',
-        title: 'Рыночная стоимость б/у авто',
-        description: 'Оценка стоимости подержанного авто с учётом года, пробега, региона и состояния',
+        title: 'Оценка авто онлайн',
+        description: 'Сколько стоит подержанная машина в Казахстане: цена по объявлениям, трейд-ин, пробег и ремонт',
         category: 'auto',
         icon: 'TrendingUp',
         component: React.lazy(() => import('../components/calculators/CarMarketValueCalculator'))
