@@ -477,8 +477,8 @@ export const calculatorCategories: CalculatorCategory[] = [
     calculators: [
       {
         id: 'farm-land-tax',
-        title: 'Калькулятор земельного налога на сельхозземли',
-        description: 'Расчет земельного налога по базовым ставкам ст. 576 НК РК: балл бонитета и почвенно-климатическая зона',
+        title: 'Калькулятор земельного налога',
+        description: 'Земельный налог на сельхозземлю, участок у дома, дачу, землю под бизнес и промзону; КФХ на спецрежиме',
         category: 'agriculture',
         icon: 'Wheat',
         component: React.lazy(() => import('../components/calculators/FarmLandTaxCalculator'))
