@@ -212,6 +212,12 @@ export const typicalKm = (year: number) => TYPICAL_KM[NEWEST_YEAR - clampYear(ye
 export const kmRate = (year: number) => (year >= 2021 ? 0.011 : year >= 2015 ? 0.0065 : 0.005);
 /** Доля от цены машины 2026 года */
 export const yearIndex = (year: number) => INDEX[NEWEST_YEAR - clampYear(year)];
+/** То же по возрасту машины в месяцах: между целыми годами — по прямой, старше таблицы — последнее значение */
+export function ageIndex(months: number): number {
+  const years = Math.max(0, Math.min(INDEX.length - 1, months / 12));
+  const i = Math.floor(years);
+  return INDEX[i] + ((INDEX[i + 1] ?? INDEX[i]) - INDEX[i]) * (years - i);
+}
 
 export const carOf = (id: string) => CARS.find((c) => c.id === id);
 export const carYears = (car: CarModel) => car.prices.map((_, i) => car.from - i);
