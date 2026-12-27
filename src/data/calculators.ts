@@ -606,7 +606,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'average-earnings',
         title: 'Калькулятор среднего заработка',
-        description: 'Расчёт среднего заработка для отпускных, больничного, декретных и выплат при увольнении по ТК РК',
+        description: 'Средний дневной заработок для отпускных, больничного и увольнения, средний доход для пособия по безработице и декретных',
         category: 'social',
         icon: 'TrendingUp',
         component: React.lazy(() => import('../components/calculators/AverageEarningsCalculator'))
