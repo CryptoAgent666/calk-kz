@@ -53,7 +53,7 @@ Calk.kz — платформа с онлайн-калькуляторами, о�
 - /calculator/kasko/ — Калькулятор КАСКО
 - /calculator/vehicle-tco/ — Полная стоимость владения авто (TCO)
 - /calculator/auto-leasing/ — Калькулятор автолизинга
-- /calculator/car-market-value/ — Рыночная стоимость б/у авто
+- /calculator/car-market-value/ — Оценка авто онлайн
 - /calculator/car-transfer/ — Стоимость переоформления авто
 - /calculator/fuel-cost/ — Калькулятор расхода топлива
 - /calculator/traffic-fines/ — Калькулятор штрафов ПДД

@@ -1,370 +1,248 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TopNote } from '../ui/TopNote';
-import { Car, Calculator, TrendingDown, TrendingUp, Info, MapPin, Tag, FileText } from 'lucide-react';
-import { FAQSection, MethodologySection } from '../ui/FAQSection';
+import { Car } from 'lucide-react';
+import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { ExpertBlock } from '../ui/ExpertBlock';
-import { LegalDisclaimer } from '../ui/LegalDisclaimer';
-import { LastUpdated } from '../ui/LastUpdated';
-import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
-import { getSources } from '../../data/calculatorSources';
+import { FAQSection, MethodologySection } from '../ui/FAQSection';
+import { LastUpdated } from '../ui/LastUpdated';
+import { LegalDisclaimer } from '../ui/LegalDisclaimer';
+import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
 import { QuickAnswer } from '../ui/QuickAnswer';
-import { BUDGET_YEAR } from '../../data/budgetConstants';
+import { getSources } from '../../data/calculatorSources';
+import {
+  CAR_DATE, carAds, carEstimate, carOf, carPrice, CARS, carYears, LEVELS, NEWEST_YEAR, OLDEST_YEAR, typicalKm, yearIndex,
+  type Drive, type Gear, type Level,
+} from '../../data/carPrices';
+import { carMarketValueGuide } from '../../data/guides/car-market-value';
+import { formatLongDate, NUMBER_LOCALE, toUiLang } from '../../utils/localeFormat';
+import { pluralize } from '../../utils/pluralize';
 
-interface CarPreset { id: string; labelKey: string; price: number; }
-type ConditionKey = 'excellent' | 'good' | 'average' | 'poor';
-type RegionKey = 'almaty-astana' | 'shymkent-karaganda' | 'other';
-type BodyKey = 'sedan' | 'suv' | 'hatchback' | 'wagon' | 'pickup';
-type DocsKey = 'original' | 'duplicate';
+const inputClass = 'w-full h-12 px-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-slate-500 focus:border-transparent';
+const chip = (active: boolean) =>
+  `px-2 py-2 min-h-[44px] rounded-lg border text-sm ${active ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-gray-800 border-gray-300'}`;
 
-// Текущий год — для возраста машины; берётся из бюджетного модуля, чтобы менялся вместе с МРП.
-const CURRENT_YEAR = BUDGET_YEAR;
-const NORMAL_KM_PER_YEAR = 15000;
-const MIN_VALUE_RATIO = 0.15;
+const toNumber = (s: string) => Math.max(0, parseFloat(s) || 0);
+const plain = (n: number, digits = 0) => n.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: digits });
+/** Оценка не точнее 10 000 ₸ */
+const about = (n: number) => `${plain(Math.round(n / 10000) * 10000)}\u00A0₸`;
+const change = (n: number) => `${n > 0 ? '+' : '−'}${about(Math.abs(n))}`;
 
-const CONDITION_K: Record<ConditionKey, number> = { excellent: 1.10, good: 1.00, average: 0.88, poor: 0.70 };
-const REGION_K: Record<RegionKey, number> = { 'almaty-astana': 1.10, 'shymkent-karaganda': 1.00, other: 0.93 };
-// Цена нового уже отражает кузов, поэтому коэффициент — только ликвидность на вторичке.
-const BODY_K: Record<BodyKey, number> = { sedan: 1.00, suv: 1.00, hatchback: 0.95, wagon: 0.92, pickup: 1.00 };
-const DOCS_K: Record<DocsKey, number> = { original: 1.00, duplicate: 0.93 };
+const OTHER = 'other';
+const BRANDS = [...new Set(CARS.map((c) => c.brand))];
+const ALL_YEARS = Array.from({ length: NEWEST_YEAR - OLDEST_YEAR + 1 }, (_, i) => NEWEST_YEAR - i);
 
 export default function CarMarketValueCalculator() {
-  const { t } = useTranslation('calculators');
+  const { t, i18n } = useTranslation('calculators');
+  const lang = toUiLang(i18n.language);
+  const tr = (key: string, options?: Record<string, unknown>) => t(`car-market-value.${key}`, options) as string;
 
-  const carPresets: CarPreset[] = [
-    { id: 'hyundai-tucson', labelKey: 'car-market-value.carHyundaiTucson', price: 18000000 },
-    { id: 'toyota-camry', labelKey: 'car-market-value.carToyotaCamry', price: 18500000 }, // toyotakz.com 02.12.2026: 16,69–20,79 млн, было 22 млн
-    { id: 'kia-sportage', labelKey: 'car-market-value.carKiaSportage', price: 17500000 },
-    { id: 'vw-polo', labelKey: 'car-market-value.carVwPolo', price: 12000000 },
-    { id: 'lada-vesta', labelKey: 'car-market-value.carLadaVesta', price: 8500000 },
-    { id: 'lexus-rx', labelKey: 'car-market-value.carLexusRx', price: 45000000 },
-    { id: 'bmw-x5', labelKey: 'car-market-value.carBmwX5', price: 42000000 },
+  const [modelId, setModelId] = useState('toyota-camry');
+  const [year, setYear] = useState(2020);
+  // null — пробег не трогали: стоит обычный для этого года
+  const [km, setKm] = useState<string | null>(null);
+  const [gear, setGear] = useState<Gear | null>(null);
+  const [drive, setDrive] = useState<Drive | null>(null);
+  const [level, setLevel] = useState<Level>('usual');
+  const [repair, setRepair] = useState('0');
+  const [refPrice, setRefPrice] = useState('12000000');
+  const [refYear, setRefYear] = useState(NEWEST_YEAR);
+
+  const car = carOf(modelId);
+  const years = car ? carYears(car) : ALL_YEARS;
+  const usualKm = typicalKm(year);
+  const kmText = km ?? String(usualKm);
+  const base = car ? carPrice(car, year) ?? 0 : (toNumber(refPrice) * yearIndex(year)) / yearIndex(refYear);
+  const chosenGear = car?.gear && (gear ?? car.gear);
+  const chosenDrive = car?.drive && (drive ?? car.drive);
+  const r = carEstimate({ base, year, km: toNumber(kmText), car, gear: chosenGear, drive: chosenDrive, level, repair: toNumber(repair) });
+  const ready = base > 0 && r.price > 0;
+  const ads = car ? carAds(car, year) : 0;
+  const carName = car ? `${car.brand} ${car.name}` : tr('otherName');
+
+  const chooseModel = (id: string) => {
+    setModelId(id);
+    setGear(null);
+    setDrive(null);
+    const list = carOf(id);
+    if (list) {
+      const available = carYears(list);
+      setYear((y) => Math.max(available[available.length - 1], Math.min(available[0], y)));
+    }
+  };
+
+  interface Line { label: string; value: string; long?: boolean }
+  const steps: Line[] = [{ label: car ? tr('lines.base', { year }) : tr('lines.otherBase', { year }), value: about(base) }];
+  const add = (label: string, diff: number) => { if (Math.abs(diff) >= 5000) steps.push({ label, value: change(diff) }); };
+  add(tr('lines.km', { km: plain(toNumber(kmText)) }), r.kmDiff);
+  if (chosenGear) add(tr(`lines.gear.${chosenGear}`), r.gearDiff);
+  if (chosenDrive) add(tr(`lines.drive.${chosenDrive}`), r.driveDiff);
+  add(tr(`lines.level.${level}`), r.levelDiff);
+  add(tr('lines.repair'), -toNumber(repair));
+  const range = (a: number, b: number) => `${about(a)} – ${about(b)}`;
+  const deals: Line[] = [
+    { label: tr('lines.trade'), value: range(r.tradeLow, r.tradeHigh), long: true },
+    { label: tr('lines.nextYear', { percent: plain(r.loss * 100, 1) }), value: about(r.nextYear) },
+    { label: tr('lines.per10k'), value: `−${plain(Math.round(r.per10k / 1000) * 1000)}\u00A0₸` },
+    { label: tr('lines.totalLoss'), value: about(r.totalLoss) },
   ];
 
-  const [selectedPreset, setSelectedPreset] = useState<string>('hyundai-tucson');
-  const [newPrice, setNewPrice] = useState<string>('18000000');
-  const [year, setYear] = useState<string>('2020');
-  const [mileage, setMileage] = useState<string>('90000');
-  const [condition, setCondition] = useState<ConditionKey>('good');
-  const [region, setRegion] = useState<RegionKey>('almaty-astana');
-  const [body, setBody] = useState<BodyKey>('suv');
-  const [isDamaged, setIsDamaged] = useState<boolean>(false);
-  const [docs, setDocs] = useState<DocsKey>('original');
-
-  const EMPTY_RESULTS = {
-    baseAfterDepreciation: 0, marketValue: 0, minPrice: 0, maxPrice: 0,
-    lossAmount: 0, lossPercent: 0, mileageK: 1, conditionK: 1,
-    regionK: 1, bodyK: 1, damagedK: 1, docsK: 1, sellPrice: 0, buyPrice: 0,
-  };
-
-  useEffect(() => {
-    const preset = carPresets.find((c) => c.id === selectedPreset);
-    if (preset) setNewPrice(String(preset.price));
-  }, [selectedPreset]);
-
-  const computeResults = () => {
-    const basePrice = parseFloat(newPrice) || 0;
-    const y = parseInt(year) || CURRENT_YEAR;
-    const km = parseFloat(mileage) || 0;
-    const age = Math.max(0, CURRENT_YEAR - y);
-
-    if (basePrice <= 0) {
-      return EMPTY_RESULTS;
-    }
-
-    let depreciated = basePrice;
-    for (let i = 1; i <= age; i++) {
-      const rate = i === 1 ? 0.20 : i <= 5 ? 0.10 : 0.07;
-      depreciated *= (1 - rate);
-    }
-    // Машина текущего года тоже уже не новая: в среднем ей полгода — половина нормы 1-го года. Раньше
-    // возраст 0 не давал уценки вовсе, и авто, купленное в январе, в декабре стоило 100% цены нового.
-    if (age === 0) depreciated *= 0.9;
-    const minValue = basePrice * MIN_VALUE_RATIO;
-    if (depreciated < minValue) depreciated = minValue;
-
-    // Машине текущего года засчитываем полгода нормы, иначе пробег не влиял бы вовсе.
-    const normalMileage = Math.max(age, 0.5) * NORMAL_KM_PER_YEAR;
-    const ratio = km / normalMileage;
-    let mileageK = 1;
-    if (ratio <= 0.8) mileageK = 1.10;
-    else if (ratio <= 1.2) mileageK = 1.00;
-    else if (ratio <= 1.6) mileageK = 0.88;
-    else mileageK = 0.75;
-
-    const conditionK = CONDITION_K[condition];
-    const regionK = REGION_K[region];
-    const bodyK = BODY_K[body];
-    const damagedK = isDamaged ? 0.75 : 1.00;
-    const docsK = DOCS_K[docs];
-
-    // Подержанная машина не дороже новой.
-    const marketValue = Math.min(basePrice, depreciated * mileageK * conditionK * regionK * bodyK * damagedK * docsK);
-    const lossAmount = basePrice - marketValue;
-
-    return {
-      baseAfterDepreciation: Math.round(depreciated),
-      marketValue: Math.round(marketValue),
-      minPrice: Math.round(marketValue * 0.90),
-      maxPrice: Math.round(Math.min(basePrice, marketValue * 1.10)),
-      lossAmount: Math.round(lossAmount),
-      lossPercent: Number(((lossAmount / basePrice) * 100).toFixed(1)),
-      mileageK, conditionK, regionK, bodyK, damagedK, docsK,
-      sellPrice: Math.round(marketValue * 0.90),
-      buyPrice: Math.round(marketValue * 0.95),
-    };
-  };
-
-  // Синхронный расчёт (не useState+useEffect): пререндер сохраняет страницу с
-  // числами, и первый клиентский рендер обязан выдать те же числа — иначе
-  // гидратация падает (#418/#425). См. эталонный рефакторинг BMICalculator.
-  const results = useMemo(
-    computeResults,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [newPrice, year, mileage, condition, region, body, isDamaged, docs]
+  const field = (id: string, label: string, text: string, set: (v: string) => void, hint?: string) => (
+    <div>
+      <label htmlFor={`car-${id}`} className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      <input id={`car-${id}`} type="number" inputMode="numeric" min="0" step="any" value={text}
+        onChange={(e) => set(e.target.value)} className={inputClass} />
+      {hint && <p className="mt-1 text-xs text-gray-600">{hint}</p>}
+    </div>
   );
-
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
-
-  const generateExportData = () => {
-    if (results.marketValue === 0) return null;
-    return `${t('car-market-value.exportTitle')}
-─────────────────────────────
-${t('car-market-value.newPrice')}: ${formatCurrency(parseFloat(newPrice) || 0)}
-${t('car-market-value.year')}: ${year}
-${t('car-market-value.mileage')}: ${parseFloat(mileage).toLocaleString('ru-KZ')} ${t('car-market-value.km')}
-${t('car-market-value.condition')}: ${t(`car-market-value.cond_${condition}`)}
-${t('car-market-value.region')}: ${t(`car-market-value.reg_${region}`)}
-${t('car-market-value.body')}: ${t(`car-market-value.body_${body}`)}
-${t('car-market-value.damaged')}: ${isDamaged ? t('car-market-value.yes') : t('car-market-value.no')}
-${t('car-market-value.docs')}: ${t(`car-market-value.docs_${docs}`)}
-
-${t('car-market-value.resultsTitle')}:
-─────────────────────────────
-${t('car-market-value.marketValue')}: ${formatCurrency(results.marketValue)}
-${t('car-market-value.priceRange')}: ${formatCurrency(results.minPrice)} — ${formatCurrency(results.maxPrice)}
-${t('car-market-value.lossAmount')}: ${formatCurrency(results.lossAmount)} (${results.lossPercent.toLocaleString('ru-KZ')}%)
-${t('car-market-value.sellPrice')}: ${formatCurrency(results.sellPrice)}
-${t('car-market-value.buyPrice')}: ${formatCurrency(results.buyPrice)}
-─────────────────────────────
-calk.kz`;
-  };
-
-  const renderBtnGroup = <T extends string>(
-    options: T[], selected: T, onSelect: (v: T) => void, labelFn: (v: T) => string, size: 'sm' | 'md' = 'md'
-  ) => (
-    <div className="flex flex-wrap gap-2">
-      {options.map((o) => (
-        <button
-          key={o}
-          onClick={() => onSelect(o)}
-          className={`${size === 'sm' ? 'px-3 py-2 text-xs' : 'px-4 py-2 text-sm'} rounded-lg border-2 font-medium transition-all ${
-            selected === o ? 'border-slate-500 bg-slate-50 text-slate-700' : 'border-gray-200 hover:border-gray-300 text-gray-600'
-          }`}
-        >{labelFn(o)}</button>
+  const chips = <T extends string>(id: string, label: string, options: readonly T[], value: T, set: (v: T) => void, text: (v: T) => string, grid: string, hint?: string) => (
+    <div role="group" aria-labelledby={`car-${id}`}>
+      <div id={`car-${id}`} className="block text-sm font-medium text-gray-700 mb-2">{label}</div>
+      <div className={`grid gap-2 ${grid}`}>
+        {options.map((o) => (
+          <button key={o} type="button" aria-pressed={value === o} onClick={() => set(o)} className={chip(value === o)}>{text(o)}</button>
+        ))}
+      </div>
+      {hint && <p className="mt-2 text-xs text-gray-600">{hint}</p>}
+    </div>
+  );
+  const yearSelect = (id: string, label: string, value: number, set: (y: number) => void, list: number[]) => (
+    <div>
+      <label htmlFor={`car-${id}`} className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      <select id={`car-${id}`} value={value} onChange={(e) => set(Number(e.target.value))} className={inputClass}>
+        {list.map((y) => <option key={y} value={y}>{y}</option>)}
+      </select>
+    </div>
+  );
+  const rows = (lines: Line[]) => (
+    <div className="divide-y divide-gray-100 text-sm">
+      {lines.map((l) => (
+        <div key={l.label} className={`flex justify-between items-baseline gap-x-3 py-2 text-gray-800 ${l.long ? 'flex-wrap' : ''}`}>
+          <span className="min-w-0">{l.label}</span>
+          <span className="text-right whitespace-nowrap">{l.value}</span>
+        </div>
       ))}
     </div>
   );
 
+  const exportData = {
+    title: tr('heading'),
+    subtitle: `${carName}, ${year}`,
+    sections: ready ? [{
+      title: tr('resultsTitle'),
+      data: [{ label: tr('main'), value: about(r.price) }, { label: tr('range'), value: range(r.low, r.high) }, ...steps, ...deals].map(({ label, value }) => ({ label, value })),
+    }] : [],
+    footer: 'calk.kz',
+  };
+
   return (
-    <div className="max-w-6xl mx-auto">
-      <div className="mb-8">
-        <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-slate-500 to-gray-700 rounded-lg flex items-center justify-center flex-shrink-0">
-            <Car className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('car-market-value.heading')}</h1>
-            <p className="text-gray-600">{t('car-market-value.subtitle')}</p>
-          </div>
+    <div className="max-w-4xl mx-auto">
+      <div className="mb-8 flex items-center space-x-3">
+        <div className="w-10 h-10 flex-shrink-0 bg-gradient-to-r from-slate-600 to-slate-800 rounded-lg flex items-center justify-center">
+          <Car className="w-5 h-5 text-white" aria-hidden="true" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">{tr('heading')}</h1>
+          <p className="text-gray-600">{tr('subtitle')}</p>
         </div>
       </div>
 
       <QuickAnswer calculatorId="car-market-value" />
 
-      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
-        <p className="text-amber-800 text-sm">{t('car-market-value.warning')}</p>
-      </TopNote>
-
       <div className="grid lg:grid-cols-2 gap-8">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">
-            <Calculator className="w-5 h-5 inline mr-2" />{t('car-market-value.parameters')}
-          </h2>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
+          <h2 className="text-xl font-semibold text-gray-900">{tr('parameters')}</h2>
 
-          <div className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                <Tag className="w-4 h-4 inline mr-1" />{t('car-market-value.carModel')}
-              </label>
-              {renderBtnGroup(carPresets.map(c => c.id), selectedPreset, setSelectedPreset,
-                (id) => t(carPresets.find(c => c.id === id)!.labelKey), 'sm')}
-            </div>
-
-            <div>
-              <label htmlFor="car-market-value-f1" className="block text-sm font-medium text-gray-700 mb-2">{t('car-market-value.newPrice')}</label>
-              <div className="relative">
-                <input id="car-market-value-f1" type="number" value={newPrice} onChange={(e) => setNewPrice(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-slate-500 focus:border-transparent" />
-                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                  <span className="text-gray-500 text-sm">₸</span>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="car-market-value-f2" className="block text-sm font-medium text-gray-700 mb-2">{t('car-market-value.year')}</label>
-              <RangeSlider
-                ariaLabel={t('car-market-value.year')} value={parseInt(year) || 2020} onChange={(v) => setYear(String(v))}
-                min={1990} max={CURRENT_YEAR} step={1} formatValue={(v) => String(v)} color="#475569" />
-              <input id="car-market-value-f2" type="number" value={year} onChange={(e) => setYear(e.target.value)} min={1990} max={CURRENT_YEAR}
-                className="mt-3 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-slate-500 focus:border-transparent" />
-            </div>
-
-            <div>
-              <label htmlFor="car-market-value-f3" className="block text-sm font-medium text-gray-700 mb-2">{t('car-market-value.mileage')}</label>
-              <RangeSlider
-                ariaLabel={t('car-market-value.mileage')} value={parseFloat(mileage) || 0} onChange={(v) => setMileage(String(v))}
-                min={0} max={400000} step={1000}
-                formatValue={(v) => `${v.toLocaleString('ru-KZ')} ${t('car-market-value.km')}`} color="#475569" />
-              <div className="relative mt-3">
-                <input id="car-market-value-f3" type="number" value={mileage} onChange={(e) => setMileage(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-slate-500 focus:border-transparent" />
-                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                  <span className="text-gray-500 text-sm">{t('car-market-value.km')}</span>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">{t('car-market-value.condition')}</label>
-              {renderBtnGroup<ConditionKey>(['excellent', 'good', 'average', 'poor'], condition, setCondition,
-                (c) => t(`car-market-value.cond_${c}`))}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                <MapPin className="w-4 h-4 inline mr-1" />{t('car-market-value.region')}
-              </label>
-              {renderBtnGroup<RegionKey>(['almaty-astana', 'shymkent-karaganda', 'other'], region, setRegion,
-                (r) => t(`car-market-value.reg_${r}`))}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">{t('car-market-value.body')}</label>
-              {renderBtnGroup<BodyKey>(['sedan', 'suv', 'hatchback', 'wagon', 'pickup'], body, setBody,
-                (b) => t(`car-market-value.body_${b}`))}
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <label className="flex items-center space-x-2 cursor-pointer bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <input type="checkbox" checked={isDamaged} onChange={(e) => setIsDamaged(e.target.checked)}
-                  className="w-4 h-4 text-slate-600 rounded" />
-                <span className="text-sm text-gray-700">{t('car-market-value.isDamaged')}</span>
-              </label>
-              <div className="flex gap-2">
-                {(['original', 'duplicate'] as DocsKey[]).map((d) => (
-                  <button key={d} onClick={() => setDocs(d)}
-                    className={`flex-1 px-3 py-2 rounded-lg border-2 text-xs font-medium transition-all ${
-                      docs === d ? 'border-slate-500 bg-slate-50 text-slate-700' : 'border-gray-200 hover:border-gray-300 text-gray-600'
-                    }`}>
-                    <FileText className="w-3 h-3 inline mr-1" />{t(`car-market-value.docs_${d}`)}
-                  </button>
-                ))}
-              </div>
-            </div>
+          <div>
+            <label htmlFor="car-model" className="block text-sm font-medium text-gray-700 mb-1">{tr('model')}</label>
+            <select id="car-model" value={modelId} onChange={(e) => chooseModel(e.target.value)} className={inputClass}>
+              <option value={OTHER}>{tr('other')}</option>
+              {BRANDS.map((brand) => (
+                <optgroup key={brand} label={brand}>
+                  {CARS.filter((c) => c.brand === brand).map((c) => <option key={c.id} value={c.id}>{`${brand} ${c.name}`}</option>)}
+                </optgroup>
+              ))}
+            </select>
           </div>
+
+          {!car && (
+            <div>
+              <div className="grid grid-cols-2 gap-4 items-end">
+                {field('ref-price', tr('refPrice'), refPrice, setRefPrice)}
+                {yearSelect('ref-year', tr('refYear'), refYear, setRefYear, ALL_YEARS)}
+              </div>
+              <p className="mt-1 text-xs text-gray-600">{tr('refHint')}</p>
+            </div>
+          )}
+
+          <div>
+            <div className="grid grid-cols-2 gap-4 items-end">
+              {yearSelect('year', tr('year'), year, setYear, years)}
+              {field('km', tr('km'), kmText, setKm)}
+            </div>
+            <p className="mt-1 text-xs text-gray-600">{tr('kmHint', { year, km: plain(usualKm) })}</p>
+          </div>
+
+          {car?.gear && chosenGear && chips('gear', tr('gear'), ['auto', 'manual'] as const, chosenGear, setGear, (g) => tr(`gears.${g}`), 'grid-cols-2')}
+          {car?.drive && chosenDrive && chips('drive', tr('drive'), ['two', 'awd'] as const, chosenDrive, setDrive, (d) => tr(`drives.${d}`), 'grid-cols-2')}
+
+          {chips('level', tr('level'), LEVELS, level, setLevel, (l) => tr(`levels.${l}`), 'grid-cols-3', tr(`levelHints.${level}`))}
+          {field('repair', tr('repair'), repair, setRepair, tr('repairHint'))}
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">
-            <TrendingUp className="w-5 h-5 inline mr-2" />{t('car-market-value.resultsTitle')}
-          </h2>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-4" aria-live="polite">
+          <h2 className="text-xl font-semibold text-gray-900">{tr('resultsTitle')}</h2>
 
-          <div className="space-y-5">
-            <div className="bg-gradient-to-r from-slate-50 to-gray-100 rounded-lg p-6">
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-lg font-semibold text-gray-900">{t('car-market-value.marketValue')}</span>
-                <span className="text-2xl font-bold text-slate-700">{formatCurrency(results.marketValue)}</span>
+          {!ready ? (
+            <p className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-900">{tr(base > 0 ? 'repairTooBig' : 'emptyNote')}</p>
+          ) : (
+            <>
+              <div className="bg-slate-50 rounded-lg p-5 border border-slate-200">
+                <div className="text-sm text-gray-700">{tr('main')}</div>
+                <div className="text-3xl font-bold text-slate-800">{about(r.price)}</div>
+                <div className="text-sm text-gray-700 mt-1">{tr('range')}: <span className="whitespace-nowrap">{range(r.low, r.high)}</span></div>
               </div>
-              <div className="text-sm text-gray-600">
-                {t('car-market-value.priceRange')}: {formatCurrency(results.minPrice)} — {formatCurrency(results.maxPrice)}
-              </div>
-            </div>
 
-            <div className="bg-red-50 rounded-lg p-4 flex justify-between items-center">
               <div>
-                <div className="text-sm text-red-600">
-                  <TrendingDown className="w-4 h-4 inline mr-1" />{t('car-market-value.lossAmount')}
-                </div>
-                <div className="text-lg font-bold text-red-700">{formatCurrency(results.lossAmount)}</div>
+                <h3 className="text-sm font-semibold text-gray-900">{tr('stepsTitle')}</h3>
+                {rows(steps)}
               </div>
-              <div className="text-xl font-bold text-red-700">−{results.lossPercent.toLocaleString('ru-KZ')}%</div>
-            </div>
+              <div>
+                <h3 className="text-sm font-semibold text-gray-900">{tr('dealsTitle')}</h3>
+                {rows(deals)}
+              </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="bg-green-50 rounded-lg p-4">
-                <div className="text-xs text-green-600">{t('car-market-value.sellPrice')}</div>
-                <div className="text-sm font-bold text-green-700">{formatCurrency(results.sellPrice)}</div>
-                <div className="text-xs text-green-600 mt-1">−10%</div>
-              </div>
-              <div className="bg-blue-50 rounded-lg p-4">
-                <div className="text-xs text-blue-600">{t('car-market-value.buyPrice')}</div>
-                <div className="text-sm font-bold text-blue-700">{formatCurrency(results.buyPrice)}</div>
-                <div className="text-xs text-blue-600 mt-1">−5%</div>
-              </div>
-            </div>
-
-            <div className="bg-gray-50 rounded-lg p-4">
-              <div className="text-sm font-semibold text-gray-900 mb-3">{t('car-market-value.breakdown')}</div>
-              <div className="space-y-1.5 text-sm">
-                {[
-                  { key: 'afterDepreciation', val: formatCurrency(results.baseAfterDepreciation) },
-                  { key: 'kMileage', val: `×${results.mileageK.toFixed(2).replace('.', ',')}` },
-                  { key: 'kCondition', val: `×${results.conditionK.toFixed(2).replace('.', ',')}` },
-                  { key: 'kRegion', val: `×${results.regionK.toFixed(2).replace('.', ',')}` },
-                  { key: 'kBody', val: `×${results.bodyK.toFixed(2).replace('.', ',')}` },
-                  { key: 'kDamaged', val: `×${results.damagedK.toFixed(2).replace('.', ',')}` },
-                  { key: 'kDocs', val: `×${results.docsK.toFixed(2).replace('.', ',')}` },
-                ].map((row) => (
-                  <div key={row.key} className="flex justify-between">
-                    <span className="text-gray-600">{t(`car-market-value.${row.key}`)}</span>
-                    <span className="font-medium text-gray-900">{row.val}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
-              <Info className="w-4 h-4 inline mr-1" />{t('car-market-value.infoNote')}
-            </div>
-          </div>
+              <p className="text-xs text-gray-600">
+                {car
+                  ? ads > 0
+                    ? tr('adsNote', { name: carName, year, date: formatLongDate(CAR_DATE, lang), ads: `${ads}\u00A0${pluralize(lang, ads, tr('adsForms.one'), tr('adsForms.many'), tr('adsForms.many'))}` })
+                    : tr('adsNone', { name: carName, year })
+                  : tr('otherNote')}
+              </p>
+            </>
+          )}
         </div>
       </div>
 
-      <div className="mt-8">
-        <ExportButtons data={generateExportData()} filename={t('car-market-value.exportFilename')} />
-      </div>
+      {ready && (
+        <div className="mt-8">
+          <ExportButtons data={exportData} filename="car-price" />
+        </div>
+      )}
 
-      <MethodologySection calculatorId="car-market-value" />
-
-      <FAQSection
-        items={[
-          { question: t('car-market-value.faq.q1'), answer: t('car-market-value.faq.a1') },
-          { question: t('car-market-value.faq.q2'), answer: t('car-market-value.faq.a2') },
-          { question: t('car-market-value.faq.q3'), answer: t('car-market-value.faq.a3') },
-          { question: t('car-market-value.faq.q4'), answer: t('car-market-value.faq.a4') },
-          { question: t('car-market-value.faq.q5'), answer: t('car-market-value.faq.a5') },
-        ]}
-      
-          sources={getSources('car-market-value')}
-        />
-
+      <NextSteps calculatorId="car-market-value" />
+      <PageGuide guide={carMarketValueGuide} />
       <LegalDisclaimer type="finance" />
       <ExpertBlock />
-      <EmbedWidget calculatorId="car-market-value" calculatorTitle={t('car-market-value.heading')} />
+      <CalculatorExamples calculatorId="car-market-value" />
+      <MethodologySection calculatorId="car-market-value" />
+      <FAQSection
+        items={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({ question: tr(`faq.q${n}`), answer: tr(`faq.a${n}`) }))}
+        sources={getSources('car-market-value')}
+      />
+      <EmbedWidget calculatorId="car-market-value" calculatorTitle={tr('heading')} />
       <LastUpdated calculatorId="car-market-value" />
     </div>
   );
