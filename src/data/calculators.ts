@@ -782,7 +782,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'flooring',
         title: 'Калькулятор напольного покрытия',
-        description: 'Расчёт ламината, паркета, плитки, линолеума и винила с подложкой, плинтусом и запасом на укладку',
+        description: 'Сколько упаковок ламината, SPC, паркета и плитки или метров линолеума нужно на комнату: раскладка на схеме, подрезка, цена с укладкой',
         category: 'construction',
         icon: 'Grid3x3',
         component: React.lazy(() => import('../components/calculators/FlooringCalculator'))
