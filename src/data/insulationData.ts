@@ -19,7 +19,7 @@
  * - эковата — 300 ₸/кг; работа по мокрому фасаду — 6 700–7 900 ₸/м² (sadi.kz/rascenki/fasadnye-raboty/almaty);
  *   клей 25 кг — 2 185–4 676 ₸, сетка — 170–185 ₸/м², дюбель — 25–40 ₸, «короед» 25 кг — 5 500–7 600 ₸.
  */
-import { GAS_TARIFFS } from './gasTariffs';
+import { GAS_AVERAGE, gasCity, gasPrice } from './gasTariffs';
 import { HEAT_FUELS } from './heatFuels';
 import { HEATING_TARIFFS } from './heatingTariffs';
 
@@ -199,7 +199,10 @@ export const FUEL_HEAT: Record<Fuel, number> = {
 };
 /** Цена единицы топлива в городе; где тарифа города нет — среднее */
 export const fuelPrice = (fuel: Fuel, cityId: string): number => {
-  if (fuel === 'gas') return (GAS_TARIFFS.find((c) => c.id === cityId) ?? GAS_TARIFFS[GAS_TARIFFS.length - 1]).tariffPerCubicMeter;
+  if (fuel === 'gas') {
+    const city = gasCity(cityId);
+    return city ? gasPrice(city) : GAS_AVERAGE;
+  }
   if (fuel === 'central') return (HEATING_TARIFFS.find((c) => c.id === cityId) ?? HEATING_TARIFFS[HEATING_TARIFFS.length - 1]).tariffPerGcal;
   return HEAT_FUELS[fuel].price;
 };

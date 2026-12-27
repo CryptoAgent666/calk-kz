@@ -837,8 +837,8 @@ export const calculatorCategories: CalculatorCategory[] = [
       },
       {
         id: 'gas',
-        title: 'Природный газ',
-        description: 'Расчет платы за потребление природного газа',
+        title: 'Счёт за газ',
+        description: 'Сколько платить за газ по счётчику и без него: цены по городам Казахстана',
         category: 'utilities',
         icon: 'Flame',
         component: React.lazy(() => import('../components/calculators/GasBillCalculator'))

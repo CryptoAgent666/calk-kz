@@ -9,8 +9,7 @@
  * E — больше чем на 50% (дома до 2000 года). Проверка на жизни: informburo.kz (2026) пишет про 7 т угля на дом
  * чуть больше 70 м² в Астане и около 27 тыс. ₸ в месяц за газ в доме 100 м² под Астаной — модель даёт 6–8 т и 26–27 тыс.
  *
- * Прочитано 27.12.2026. Газ — прайс QazaqGaz Aimaq с 01.12.2026, население, с НДС (в gasTariffs.ts — города
- * калькулятора газа). Электричество — data/electricityTariffs.ts, ставки «с электроплитами», с НДС:
+ * Прочитано 27.12.2026. Газ — data/gasTariffs.ts (прайс QazaqGaz Aimaq, население, с НДС). Электричество — data/electricityTariffs.ts, ставки «с электроплитами», с НДС:
  * - Уральск: уровней в открытом доступе нет, единый тариф 30,49 ₸ без НДС с 01.10.2026 (bes.media). Второй уровень
  *   у всех поставщиков — ровно 1,2 единого тарифа, третий — 1,5; первый в среднем 0,93;
  * - Конаев — тариф Алматы (АЖК обслуживает и область), Туркестан — тариф ОЖТ.
@@ -20,7 +19,7 @@
  */
 import { billByTiers, cityTariff, LEVEL_CITIES, type TariffTier } from './electricityTariffs';
 import { FUEL_CITIES, FUEL_MAIN } from './fuelPrices';
-import { GAS_TARIFFS } from './gasTariffs';
+import { gasCity, gasPrice } from './gasTariffs';
 import { HEAT_FUELS } from './heatFuels';
 import { cityById, degreeDays, indoorTemp, type InsulationCity } from './insulationData';
 
@@ -139,10 +138,6 @@ export const UNIT_HEAT: Record<Fuel, number> = {
 };
 export const PRICE_KEY: Record<Fuel, PriceKey> = { gas: 'gas', coal: 'coal', diesel: 'diesel', heatpump: 'electricity', electric: 'electricity' };
 
-/** Газ в городах, которых нет в калькуляторе газа: прайс QazaqGaz Aimaq с 01.12.2026, без НДС × 1,16 */
-const MORE_GAS: Record<string, number> = {
-  konaev: 62.75, taldykorgan: 64.42, taraz: 58.37, turkestan: 60.07, kyzylorda: 36.78, uralsk: 25.18, aktau: 25.32, kostanay: 41.87, zhezkazgan: 54.81,
-};
 /** ₸/т; остальные города — среднее по стране */
 const COAL: Record<string, number> = {
   astana: 20000, almaty: 25500, konaev: 25500, karaganda: 16500, zhezkazgan: 20000, kokshetau: 21000, petropavl: 24500,
@@ -170,7 +165,10 @@ export function powerCost(cityId: string, kwh: number, residents: number): numbe
 const FUEL_CITY_ID: Record<string, string> = { uralsk: 'oral' };
 /** Цена по умолчанию: ₸/м³, ₸/т, ₸/л; газа нет в прайсе города — null */
 export function defaultPrice(key: Exclude<PriceKey, 'electricity'>, cityId: string): number | null {
-  if (key === 'gas') return GAS_TARIFFS.find((c) => c.id === cityId)?.tariffPerCubicMeter ?? MORE_GAS[cityId] ?? null;
+  if (key === 'gas') {
+    const city = gasCity(cityId);
+    return city ? gasPrice(city) : null;
+  }
   if (key === 'coal') return COAL[cityId] ?? COAL_AVERAGE;
   return FUEL_CITIES.find((c) => c.id === (FUEL_CITY_ID[cityId] ?? cityId))?.prices.dt?.[1] ?? FUEL_MAIN.dt[1];
 }
@@ -209,8 +207,8 @@ export function flatElectricAverage(house: House, residents = 3): number {
   return months.reduce((sum, m) => sum + (HOUSEHOLD_KWH + m.amount) * flat - household, 0) / seasonMonths(house.city);
 }
 
-/** Норма газа на отопление без счётчика, м³ на 1 м² в месяц (G25K003112A, V16R0001297, G25T000035A) */
-export const NO_METER = { karaganda: 9.3, almaty: 6.7, atyrau: 12.4 } as const;
+/** Норма газа на отопление без счётчика, м³ на 1 м² в месяц (постановления акиматов — в data/gasTariffs.ts) */
+export const noMeter = (cityId: string) => gasCity(cityId)!.norms.heating;
 
 /**
  * Монтаж, 27.12.2026: котлы и тепловые насосы — предложения Satu.kz; радиаторы и работа — SADI.KZ, Алматы
