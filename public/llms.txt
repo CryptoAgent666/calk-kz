@@ -131,7 +131,7 @@ Calk.kz — платформа с онлайн-калькуляторами, о�
 - /calculator/electricity/ — Счет за электроэнергию
 - /calculator/water/ — Водоснабжение и канализация
 - /calculator/heating/ — Центральное отопление
-- /calculator/house-heating/ — Отопление частного дома
+- /calculator/house-heating/ — Калькулятор отопления частного дома
 - /calculator/gas/ — Природный газ
 
 ### Конвертеры и преобразователи
