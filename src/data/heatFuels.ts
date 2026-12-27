@@ -3,6 +3,7 @@
  * (HouseHeatingCalculator) и утепления (InsulationCalculator, data/guides/insulation.ts). Модуль без импортов.
  *
  * Теплота сгорания — физика; КПД и COP — типовые; цены — ориентир, в калькуляторах их можно поменять.
+ * Отопление берёт отсюда теплоту сгорания, КПД и среднюю цену угля, остальные цены — по городам (data/houseHeating.ts).
  * ⚠️ Rollover: сверять цены.
  */
 export const HEAT_FUELS = {
