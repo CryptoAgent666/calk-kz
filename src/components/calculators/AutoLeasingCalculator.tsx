@@ -1,545 +1,234 @@
-import React, { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TopNote } from '../ui/TopNote';
-import { Car, Calculator, TrendingUp, Info, Percent, Building2, User, Shield } from 'lucide-react';
-import { FAQSection, MethodologySection } from '../ui/FAQSection';
+import { Car } from 'lucide-react';
+import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { ExpertBlock } from '../ui/ExpertBlock';
-import { LegalDisclaimer } from '../ui/LegalDisclaimer';
-import { LastUpdated } from '../ui/LastUpdated';
-import { QuickAnswer } from '../ui/QuickAnswer';
-import { CalculatorExamples } from '../ui/CalculatorExamples';
-import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
+import { FAQSection, MethodologySection } from '../ui/FAQSection';
+import { LastUpdated } from '../ui/LastUpdated';
+import { LegalDisclaimer } from '../ui/LegalDisclaimer';
+import { NextSteps } from '../ui/NextSteps';
+import { PageGuide } from '../ui/PageGuide';
+import { QuickAnswer } from '../ui/QuickAnswer';
+import { capFor, CREDIT_RATE, FIRST_YEAR_LIMIT, leasing, START, TERMS, VAT_FREE_TERM, type Who } from '../../data/autoLeasing';
 import { getSources } from '../../data/calculatorSources';
-import { formatFixed } from '../../utils/localeFormat';
+import { autoLeasingGuide } from '../../data/guides/auto-leasing';
+import { NUMBER_LOCALE } from '../../utils/localeFormat';
 
-interface Preset {
-  key: string;
-  price: number;
-}
+const inputClass = 'w-full h-12 px-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent';
+const chip = (active: boolean) =>
+  `px-2 py-2 min-h-[44px] rounded-lg border text-sm ${active ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-gray-800 border-gray-300'}`;
 
-type Purpose = 'commercial' | 'individual';
+const toNumber = (s: string) => Math.max(0, parseFloat(s) || 0);
+const plain = (n: number, digits = 0) => n.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: digits });
+const money = (n: number) => `${plain(Math.round(n))}\u00A0₸`;
+/** Рыночная цена — оценка, точнее 10 000 ₸ не нужно */
+const about = (n: number) => money(Math.round(n / 10000) * 10000);
+const percent = (n: number) => `${plain(n, 1)}%`;
+
+const WHO: Who[] = ['person', 'business'];
+const NOTE = { good: 'bg-green-50 border-green-200 text-green-900', warn: 'bg-amber-50 border-amber-200 text-amber-900', bad: 'bg-red-50 border-red-200 text-red-900' };
+
+interface Line { label: string; value: string; strong?: boolean }
 
 export default function AutoLeasingCalculator() {
   const { t } = useTranslation('calculators');
+  const tr = (key: string, options?: Record<string, unknown>) => t(`auto-leasing.${key}`, options) as string;
 
-  const presets: Preset[] = [
-    { key: 'auto-leasing.presetBudget', price: 9_500_000 },
-    { key: 'auto-leasing.presetMidsize', price: 18_000_000 },
-    { key: 'auto-leasing.presetPremium', price: 42_000_000 },
-    { key: 'auto-leasing.presetCommercial', price: 14_000_000 },
+  const [who, setWho] = useState<Who>('person');
+  const [price, setPrice] = useState('15000000');
+  const [down, setDown] = useState('20');
+  const [term, setTerm] = useState(37);
+  const [rate, setRate] = useState(String(START.person.rate));
+  const [residual, setResidual] = useState(String(START.person.residual));
+  const [fee, setFee] = useState(String(START.person.fee));
+  const [kasko, setKasko] = useState('4');
+  const [creditRate, setCreditRate] = useState(String(CREDIT_RATE));
+
+  // Вместе с получателем меняем только те поля, которые человек не трогал
+  const chooseWho = (next: Who) => {
+    const keep = (from: number, to: number) => (value: string) => (value === String(from) ? String(to) : value);
+    setRate(keep(START[who].rate, START[next].rate));
+    setResidual(keep(START[who].residual, START[next].residual));
+    setFee(keep(START[who].fee, START[next].fee));
+    setWho(next);
+  };
+
+  const input = {
+    price: toNumber(price), down: toNumber(down), residual: toNumber(residual), fee: toNumber(fee), kasko: toNumber(kasko),
+    term, rate: toNumber(rate), creditRate: toNumber(creditRate),
+  };
+  const r = leasing(input);
+  const ready = input.price > 0 && input.down < 100 && input.down + input.residual <= 100 && r.gesv >= 0;
+  const cap = capFor(input.price);
+  const hasKasko = input.kasko > 0;
+  const capState = r.gesv > cap ? 'over' : hasKasko && !(r.gesvKasko <= cap) ? 'kasko' : 'ok';
+  const gain = r.market - r.buyout;
+
+  const totals: Line[] = [
+    { label: tr('lines.down'), value: money(r.down) },
+    { label: tr('lines.payments', { n: term }), value: money(r.payments) },
   ];
+  if (r.fee > 0) totals.push({ label: tr('lines.fee'), value: money(r.fee) });
+  if (r.buyout > 0) totals.push({ label: tr('lines.buyout'), value: money(r.buyout) });
+  totals.push({ label: tr('lines.total'), value: money(r.total), strong: true }, { label: tr('lines.over'), value: money(r.over) });
+  if (hasKasko) totals.push({ label: tr('lines.kasko'), value: money(r.kaskoSum) });
 
-  const [carPrice, setCarPrice] = useState<string>('15000000');
-  const [downPaymentPct, setDownPaymentPct] = useState<number>(20);
-  const [termMonths, setTermMonths] = useState<number>(36);
-  const [annualRate, setAnnualRate] = useState<number>(18);
-  // Ставка автокредита — отдельно: при одной ставке лизинг с выкупом всегда дороже кредита,
-  // и сравнение превращалось в тавтологию («Лизинг выгоднее» было недостижимо).
-  const [creditRate, setCreditRate] = useState<number>(18);
-  const [residualPct, setResidualPct] = useState<number>(25);
-  const [includeKasko, setIncludeKasko] = useState<boolean>(false);
-  const [purpose, setPurpose] = useState<Purpose>('commercial');
+  const rates: Line[] = [{ label: tr('lines.gesv'), value: percent(r.gesv) }];
+  if (hasKasko && r.gesvKasko >= 0) rates.push({ label: tr('lines.gesvKasko'), value: percent(r.gesvKasko) });
+  if (who === 'person') rates.push({ label: tr('lines.cap'), value: percent(cap) });
 
-  const EMPTY_RESULTS = {
-    downPaymentAmount: 0,
-    monthlyPayment: 0,
-    residualAmount: 0,
-    totalPayments: 0,
-    overpayment: 0,
-    effectiveRate: 0,
-    creditMonthly: 0,
-    creditTotal: 0,
-    diff: 0,
-    leasingBetter: true,
-    vatOnReward: 0,
-  };
+  const end: Line[] = [{ label: tr('lines.market'), value: about(r.market) }];
+  if (r.buyout > 0) end.push({ label: tr('lines.buyout'), value: money(r.buyout) });
 
-  const computeResults = () => {
-    const price = parseFloat(carPrice) || 0;
-    if (price <= 0 || termMonths <= 0) {
-      return EMPTY_RESULTS;
-    }
+  const credit: Line[] = [
+    { label: tr('lines.creditPayment'), value: money(r.creditPayment) },
+    { label: tr('lines.creditTotal'), value: money(r.creditTotal) },
+  ];
+  const verdict = tr(r.today === 0 ? 'equal' : r.today > 0 ? 'creditCheaper' : 'leaseCheaper', { sum: money(Math.abs(r.today)) });
 
-    const r = annualRate / 100 / 12;
-    const n = termMonths;
-    // КАСКО — 4 % в год от стоимости авто, которая дешевеет на 15 % в год; одинаково для лизинга
-    // и кредита (банк тоже требует КАСКО). До 26.10.2026 КАСКО моделировалось как +4 п.п.
-    // к ставке, то есть процентом от остатка долга: 15 млн на 36 мес — ≈1,06 млн вместо ≈1,54 млн.
-    let kaskoTotal = 0;
-    if (includeKasko) {
-      for (let m = 0; m < n; m++) kaskoTotal += price * 0.04 / 12 * Math.pow(0.85, Math.floor(m / 12));
-    }
-    const kaskoMonthly = kaskoTotal / n;
-
-    const downPaymentAmount = price * (downPaymentPct / 100);
-    const residualAmount = price * (residualPct / 100);
-
-    // Финансируемая сумма (без первоначального взноса)
-    const financed = price - downPaymentAmount;
-    // Текущая стоимость остаточного платежа (дисконтируем в начало)
-    const residualPV = residualAmount / Math.pow(1 + r, n);
-    // Тело платежа (без выкупа)
-    const principal = financed - residualPV;
-
-    // Аннуитетный платёж
-    const basePayment = r > 0 ? (principal * r) / (1 - Math.pow(1 + r, -n)) : principal / n;
-    // Освобождение вознаграждения от НДС — только для финансового лизинга на 3 года и больше
-    // (НК ст. 478 п. 1, ст. 213 п. 2). Короче — НДС 16% с вознаграждения ложится в платёж.
-    const reward = basePayment * n + residualAmount - financed;
-    const vatOnReward = n < 36 ? Math.max(0, reward) * 0.16 : 0;
-    const monthlyPayment = basePayment + vatOnReward / n + kaskoMonthly;
-
-    const totalPayments = downPaymentAmount + monthlyPayment * n + residualAmount;
-    const overpayment = totalPayments - price;
-    const effectiveRate = (overpayment / price / (termMonths / 12)) * 100;
-
-    // Сравнение с автокредитом: своя ставка, тот же срок и взнос, без остаточной, КАСКО — как у лизинга
-    const rc = creditRate / 100 / 12;
-    const creditPrincipal = price - downPaymentAmount;
-    const creditMonthly =
-      (rc > 0
-        ? (creditPrincipal * rc) / (1 - Math.pow(1 + rc, -n))
-        : creditPrincipal / n) + kaskoMonthly;
-    const creditTotal = downPaymentAmount + creditMonthly * n;
-
-    // Сравниваем в сегодняшних деньгах — дисконтируем оба потока по ставке автокредита. Сумма выплат по
-    // лизингу всегда больше из-за выкупа в конце срока; до 02.12.2026 вердикт шёл по этой сумме, и лизинг
-    // под 16% против кредита под 18% выходил «дороже на 373 804 ₸», хотя он дешевле.
-    const disc = (m: number) => (rc > 0 ? Math.pow(1 + rc, -m) : 1);
-    let pvLease = downPaymentAmount + residualAmount * disc(n);
-    let pvCredit = downPaymentAmount;
-    for (let m = 1; m <= n; m++) {
-      pvLease += monthlyPayment * disc(m);
-      pvCredit += creditMonthly * disc(m);
-    }
-    const pvDiff = Math.abs(pvLease - pvCredit) < 1000 ? 0 : Math.abs(pvLease - pvCredit);
-    const diff = pvDiff;
-    const leasingBetter = pvLease < pvCredit;
-
-    return {
-      downPaymentAmount: Math.round(downPaymentAmount),
-      monthlyPayment: Math.round(monthlyPayment),
-      residualAmount: Math.round(residualAmount),
-      totalPayments: Math.round(totalPayments),
-      overpayment: Math.round(overpayment),
-      effectiveRate: Number(effectiveRate.toFixed(2)),
-      creditMonthly: Math.round(creditMonthly),
-      creditTotal: Math.round(creditTotal),
-      diff: Math.round(diff),
-      leasingBetter,
-      vatOnReward: Math.round(vatOnReward),
-    };
-  };
-
-  // Синхронный расчёт (не useState+useEffect): пререндер сохраняет страницу с
-  // числами, и первый клиентский рендер обязан выдать те же числа — иначе
-  // гидратация падает (#418/#425). См. эталонный рефакторинг BMICalculator.
-  const results = useMemo(
-    computeResults,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [carPrice, downPaymentPct, termMonths, annualRate, creditRate, residualPct, includeKasko]
+  const field = (id: string, label: string, text: string, set: (v: string) => void, hint?: string) => (
+    <div>
+      <label htmlFor={`lease-${id}`} className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      <input id={`lease-${id}`} type="number" inputMode="decimal" min="0" step="any" value={text}
+        onChange={(e) => set(e.target.value)} className={inputClass} />
+      {hint && <p className="mt-1 text-xs text-gray-600">{hint}</p>}
+    </div>
   );
+  const rows = (lines: Line[]) => (
+    <div className="divide-y divide-gray-100 text-sm">
+      {lines.map((l) => (
+        <div key={l.label} className={`flex justify-between items-baseline gap-x-3 py-2 ${l.strong ? 'font-semibold text-gray-900' : 'text-gray-800'}`}>
+          <span className="min-w-0">{l.label}</span>
+          <span className="text-right whitespace-nowrap">{l.value}</span>
+        </div>
+      ))}
+    </div>
+  );
+  const note = (kind: keyof typeof NOTE, text: string) => <p className={`mt-1 border rounded-lg p-3 text-sm ${NOTE[kind]}`}>{text}</p>;
 
-  const formatCurrency = (num: number) => num.toLocaleString('ru-KZ') + '\u00A0₸';
-
-  const generateExportData = () => ({
-    title: t('auto-leasing.exportTitle'),
-    sections: [
-      {
-        title: t('auto-leasing.parameters'),
-        data: [
-          { label: t('auto-leasing.carPrice'), value: formatCurrency(parseFloat(carPrice) || 0) },
-          {
-            label: t('auto-leasing.downPayment'),
-            value: `${downPaymentPct}% (${formatCurrency(results.downPaymentAmount)})`,
-          },
-          { label: t('auto-leasing.term'), value: `${termMonths} ${t('auto-leasing.months')}` },
-          { label: t('auto-leasing.rate'), value: `${annualRate}%` },
-          { label: t('auto-leasing.creditRate'), value: `${creditRate}%` },
-          {
-            label: t('auto-leasing.residualValue'),
-            value: `${residualPct}% (${formatCurrency(results.residualAmount)})`,
-          },
-          { label: t('auto-leasing.includeKasko'), value: includeKasko ? '+' : '-' },
-        ],
-      },
-      {
-        title: t('auto-leasing.resultsTitle'),
-        data: [
-          { label: t('auto-leasing.monthlyPayment'), value: formatCurrency(results.monthlyPayment) },
-          { label: t('auto-leasing.totalPayments'), value: formatCurrency(results.totalPayments) },
-          { label: t('auto-leasing.overpayment'), value: formatCurrency(results.overpayment) },
-          { label: t('auto-leasing.effectiveRate'), value: `${formatFixed(results.effectiveRate, 2)}%` },
-        ],
-      },
-      {
-        title: t('auto-leasing.comparisonTitle'),
-        data: [
-          { label: t('auto-leasing.creditMonthly'), value: formatCurrency(results.creditMonthly) },
-          { label: t('auto-leasing.creditTotal'), value: formatCurrency(results.creditTotal) },
-        ],
-      },
-    ],
-    footer: t('common:buttons.calculatedOn'),
-  });
+  const exportData = {
+    title: tr('heading'),
+    subtitle: `${tr(`whos.${who}`)}, ${money(input.price)}`,
+    sections: ready ? [
+      { title: tr('main'), data: [{ label: tr('main'), value: money(r.payment) }, ...totals].map(({ label, value }) => ({ label, value })) },
+      { title: tr('gesvTitle'), data: rates.map(({ label, value }) => ({ label, value })) },
+      { title: tr('creditTitle'), data: credit.map(({ label, value }) => ({ label, value })) },
+    ] : [],
+    footer: 'calk.kz',
+  };
 
   return (
-    <div className="max-w-6xl mx-auto">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-lg flex items-center justify-center flex-shrink-0">
-            <Car className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('auto-leasing.heading')}</h1>
-            <p className="text-gray-600">{t('auto-leasing.subtitle')}</p>
-          </div>
+    <div className="max-w-4xl mx-auto">
+      <div className="mb-8 flex items-center space-x-3">
+        <div className="w-10 h-10 flex-shrink-0 bg-gradient-to-r from-indigo-600 to-violet-700 rounded-lg flex items-center justify-center">
+          <Car className="w-5 h-5 text-white" aria-hidden="true" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">{tr('heading')}</h1>
+          <p className="text-gray-600">{tr('subtitle')}</p>
         </div>
       </div>
 
-      {/* Warning banner */}
-      <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
-        <p className="text-amber-800 text-sm">{t('auto-leasing.warning')}</p>
-      </TopNote>
-
-      {/* Two-column layout */}
       <QuickAnswer calculatorId="auto-leasing" />
+
       <div className="grid lg:grid-cols-2 gap-8">
-        {/* Left: inputs */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">
-            <Calculator className="w-5 h-5 inline mr-2" />
-            {t('auto-leasing.parameters')}
-          </h2>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
+          <h2 className="text-xl font-semibold text-gray-900">{tr('parameters')}</h2>
 
-          <div className="space-y-6">
-            {/* Car price */}
-            <div>
-              <label htmlFor="auto-leasing-f1" className="block text-sm font-medium text-gray-700 mb-2">
-                <Car className="w-4 h-4 inline mr-1" />
-                {t('auto-leasing.carPrice')}
-              </label>
-              <div className="relative">
-                <input id="auto-leasing-f1"
-                  type="number"
-                  value={carPrice}
-                  onChange={(e) => setCarPrice(e.target.value)}
-                  placeholder={t('auto-leasing.carPricePlaceholder')}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors"
-                />
-                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                  <span className="text-gray-500 text-sm">₸</span>
-                </div>
-              </div>
+          <div role="group" aria-labelledby="lease-who">
+            <div id="lease-who" className="block text-sm font-medium text-gray-700 mb-2">{tr('who')}</div>
+            <div className="grid grid-cols-2 gap-2">
+              {WHO.map((w) => (
+                <button key={w} type="button" aria-pressed={who === w} onClick={() => chooseWho(w)} className={chip(who === w)}>{tr(`whos.${w}`)}</button>
+              ))}
             </div>
+            <p className="mt-2 text-xs text-gray-600">{tr(`whoHints.${who}`)}</p>
+          </div>
 
-            {/* Presets */}
-            <div className="bg-indigo-50 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-indigo-900 mb-3">
-                {t('auto-leasing.quickPresets')}
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {presets.map((p) => (
-                  <button
-                    key={p.key}
-                    onClick={() => setCarPrice(String(p.price))}
-                    className="px-3 py-1.5 bg-white border border-indigo-200 rounded-lg text-xs font-medium text-indigo-700 hover:bg-indigo-100 transition-colors"
-                  >
-                    {t(p.key)}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Down payment */}
+          {field('price', tr('price'), price, setPrice)}
+          <div className="grid grid-cols-2 gap-4 items-start">
+            {field('down', tr('down'), down, setDown, money(r.down))}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                {t('auto-leasing.downPayment')}
-              </label>
-              <RangeSlider
-                ariaLabel={t('auto-leasing.downPayment')}
-                value={downPaymentPct}
-                onChange={setDownPaymentPct}
-                min={10}
-                max={40}
-                step={1}
-                formatValue={(v) => `${v}%`}
-                color="#6366f1"
-              />
-              <div className="text-xs text-gray-500 mt-1">
-                {formatCurrency(results.downPaymentAmount)}
-              </div>
-            </div>
-
-            {/* Term */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                {t('auto-leasing.term')}
-              </label>
-              <RangeSlider
-                ariaLabel={t('auto-leasing.term')}
-                value={termMonths}
-                onChange={setTermMonths}
-                min={12}
-                max={60}
-                step={6}
-                formatValue={(v) => `${v} ${t('auto-leasing.months')}`}
-                color="#6366f1"
-              />
-            </div>
-
-            {/* Rate */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <Percent className="w-4 h-4 inline mr-1" />
-                {t('auto-leasing.rate')}
-              </label>
-              <RangeSlider ariaLabel={t('auto-leasing.rate')}
-                value={annualRate}
-                onChange={setAnnualRate}
-                min={15}
-                max={22}
-                step={0.5}
-                formatValue={(v) => `${v}%`}
-                color="#6366f1"
-              />
-            </div>
-
-            {/* Credit rate for comparison */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <Percent className="w-4 h-4 inline mr-1" />
-                {t('auto-leasing.creditRate')}
-              </label>
-              <RangeSlider
-                ariaLabel={t('auto-leasing.creditRate')}
-                value={creditRate}
-                onChange={setCreditRate}
-                min={4}
-                max={35}
-                step={0.5}
-                formatValue={(v) => `${v}%`}
-                color="#6366f1"
-              />
-            </div>
-
-            {/* Residual value */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                {t('auto-leasing.residualValue')}
-              </label>
-              <RangeSlider
-                ariaLabel={t('auto-leasing.residualValue')}
-                value={residualPct}
-                onChange={setResidualPct}
-                min={0}
-                max={50}
-                step={5}
-                formatValue={(v) => `${v}%`}
-                color="#6366f1"
-              />
-              <div className="text-xs text-gray-500 mt-1">
-                {formatCurrency(results.residualAmount)}
-              </div>
-            </div>
-
-            {/* KASKO */}
-            <label className="flex items-center space-x-3 cursor-pointer bg-gray-50 rounded-lg p-3 hover:bg-gray-100 transition-colors">
-              <input
-                type="checkbox"
-                checked={includeKasko}
-                onChange={(e) => setIncludeKasko(e.target.checked)}
-                className="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500"
-              />
-              <Shield className="w-4 h-4 text-indigo-600" />
-              <span className="text-sm text-gray-700">{t('auto-leasing.includeKasko')}</span>
-            </label>
-
-            {/* Purpose */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                {t('auto-leasing.purpose')}
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => setPurpose('commercial')}
-                  className={`px-4 py-3 rounded-lg border-2 text-sm font-medium transition-all ${
-                    purpose === 'commercial'
-                      ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                      : 'border-gray-200 hover:border-gray-300 text-gray-600'
-                  }`}
-                >
-                  <Building2 className="w-4 h-4 inline mr-1" />
-                  {t('auto-leasing.purposeCommercial')}
-                </button>
-                <button
-                  onClick={() => setPurpose('individual')}
-                  className={`px-4 py-3 rounded-lg border-2 text-sm font-medium transition-all ${
-                    purpose === 'individual'
-                      ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                      : 'border-gray-200 hover:border-gray-300 text-gray-600'
-                  }`}
-                >
-                  <User className="w-4 h-4 inline mr-1" />
-                  {t('auto-leasing.purposeIndividual')}
-                </button>
-              </div>
+              <label htmlFor="lease-term" className="block text-sm font-medium text-gray-700 mb-1">{tr('term')}</label>
+              <select id="lease-term" value={term} onChange={(e) => setTerm(Number(e.target.value))} className={inputClass}>
+                {TERMS.map((n) => <option key={n} value={n}>{tr('months', { n })}</option>)}
+              </select>
             </div>
           </div>
+          {field('rate', tr('rate'), rate, setRate, tr(`rateHints.${who}`))}
+          {field('residual', tr('residual'), residual, setResidual, tr('residualHint', { sum: money(r.buyout) }))}
+          <div className="grid grid-cols-2 gap-4 items-end">
+            {field('fee', tr('fee'), fee, setFee)}
+            {field('kasko', tr('kasko'), kasko, setKasko)}
+          </div>
+          <p className="!mt-1 text-xs text-gray-600">{tr('kaskoHint')}</p>
+          {field('credit', tr('creditRate'), creditRate, setCreditRate, tr('creditHint'))}
         </div>
 
-        {/* Right: results */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">
-            <TrendingUp className="w-5 h-5 inline mr-2" />
-            {t('auto-leasing.resultsTitle')}
-          </h2>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5" aria-live="polite">
+          <h2 className="text-xl font-semibold text-gray-900">{tr('resultsTitle')}</h2>
 
-          <div className="space-y-4">
-            {/* Main result: monthly payment */}
-            <div className="bg-gradient-to-r from-indigo-50 to-violet-50 rounded-lg p-6">
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-lg font-semibold text-gray-900">
-                  {t('auto-leasing.monthlyPayment')}
-                </span>
-                <span className="text-2xl font-bold text-indigo-700">
-                  {formatCurrency(results.monthlyPayment)}
-                </span>
+          {!ready ? (
+            <p className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-900">{tr('emptyNote')}</p>
+          ) : (
+            <>
+              <div className="bg-indigo-50 rounded-lg p-5 border border-indigo-200">
+                <div className="text-sm text-gray-700">{tr('main')}</div>
+                <div className="text-3xl font-bold text-indigo-800">{money(r.payment)}</div>
+                <div className="text-sm text-gray-700 mt-1">{tr('mainNote', { n: term })}</div>
               </div>
-              <div className="text-sm text-gray-600">
-                {termMonths} {t('auto-leasing.months')} · {annualRate}%
-                {includeKasko ? ` · ${t('auto-leasing.kaskoIncluded')}` : ''}
+              {r.vat > 0 && note('warn', tr('vatShort', { sum: money(r.vat) }))}
+              {term === VAT_FREE_TERM && note('warn', tr('vat36'))}
+              {term >= VAT_FREE_TERM && r.firstYearShare > FIRST_YEAR_LIMIT && note('warn', tr('firstYear', { percent: percent(r.firstYearShare * 100) }))}
+
+              <div>
+                <h3 className="text-sm font-semibold text-gray-900">{tr('totalTitle')}</h3>
+                {rows(totals)}
               </div>
-            </div>
-
-            {/* Down payment */}
-            <div className="bg-gray-50 rounded-lg p-4 flex justify-between items-center">
-              <span className="text-sm text-gray-600">{t('auto-leasing.downPaymentAmount')}</span>
-              <span className="text-lg font-bold text-gray-900">
-                {formatCurrency(results.downPaymentAmount)}
-              </span>
-            </div>
-
-            {/* Residual */}
-            <div className="bg-gray-50 rounded-lg p-4 flex justify-between items-center">
-              <span className="text-sm text-gray-600">{t('auto-leasing.residualAmount')}</span>
-              <span className="text-lg font-bold text-gray-900">
-                {formatCurrency(results.residualAmount)}
-              </span>
-            </div>
-
-            {/* Total */}
-            <div className="bg-blue-50 rounded-lg p-4 flex justify-between items-center">
-              <span className="text-sm text-blue-700">{t('auto-leasing.totalPayments')}</span>
-              <span className="text-xl font-bold text-blue-800">
-                {formatCurrency(results.totalPayments)}
-              </span>
-            </div>
-
-            {/* Overpayment */}
-            <div className="bg-red-50 rounded-lg p-4 flex justify-between items-center">
-              <span className="text-sm text-red-700">{t('auto-leasing.overpayment')}</span>
-              <span className="text-xl font-bold text-red-700">
-                {formatCurrency(results.overpayment)}
-              </span>
-            </div>
-
-            {/* Effective rate */}
-            <div className="bg-purple-50 rounded-lg p-4 flex justify-between items-center">
-              <span className="text-sm text-purple-700">{t('auto-leasing.effectiveRate')}</span>
-              <span className="text-lg font-bold text-purple-800">{results.effectiveRate.toLocaleString('ru-KZ')}%</span>
-            </div>
-
-            {/* Comparison block */}
-            <div className="mt-6 border-t border-gray-200 pt-6">
-              <h3 className="text-base font-semibold text-gray-900 mb-3">
-                {t('auto-leasing.comparisonTitle')}
-              </h3>
-              <div className="space-y-2">
-                <div className="flex justify-between items-center bg-gray-50 rounded-lg p-3">
-                  <span className="text-sm text-gray-600">{t('auto-leasing.creditMonthly')}</span>
-                  <span className="font-semibold text-gray-900">
-                    {formatCurrency(results.creditMonthly)}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center bg-gray-50 rounded-lg p-3">
-                  <span className="text-sm text-gray-600">{t('auto-leasing.creditTotal')}</span>
-                  <span className="font-semibold text-gray-900">
-                    {formatCurrency(results.creditTotal)}
-                  </span>
-                </div>
-                <div
-                  className={`rounded-lg p-3 text-sm font-medium ${
-                    results.leasingBetter
-                      ? 'bg-green-50 text-green-800'
-                      : 'bg-orange-50 text-orange-800'
-                  }`}
-                >
-                  {results.diff === 0
-                    ? t('auto-leasing.equalCost')
-                    : results.leasingBetter
-                      ? `${t('auto-leasing.leasingBetter')}: ${formatCurrency(results.diff)}`
-                      : `${t('auto-leasing.creditBetter')}: ${formatCurrency(results.diff)}`}
-                </div>
-                <p className="text-xs text-gray-500">{t('auto-leasing.pvNote')}</p>
-                {annualRate === creditRate && residualPct > 0 && (
-                  <p className="text-xs text-gray-500">{t('auto-leasing.sameRateNote')}</p>
-                )}
-                {results.vatOnReward > 0 && (
-                  <p className="text-xs text-amber-700">{t('auto-leasing.vatShortTerm', { sum: formatCurrency(results.vatOnReward) })}</p>
-                )}
+              <div>
+                <h3 className="text-sm font-semibold text-gray-900">{tr('gesvTitle')}</h3>
+                {rows(rates)}
+                {who === 'person' && note(capState === 'ok' ? 'good' : capState === 'kasko' ? 'warn' : 'bad', tr(`caps.${capState}`, { cap }))}
               </div>
-            </div>
-
-            {/* Recommendation */}
-            <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
-              <div className="flex items-start space-x-2">
-                <Info className="w-4 h-4 text-indigo-600 mt-0.5 flex-shrink-0" />
-                <div>
-                  <div className="text-sm font-semibold text-indigo-900 mb-1">
-                    {t('auto-leasing.recommendation')}
-                  </div>
-                  <div className="text-sm text-indigo-800">
-                    {purpose === 'commercial'
-                      ? t('auto-leasing.recommendLeasing')
-                      : t('auto-leasing.recommendCredit')}
-                  </div>
-                </div>
+              <div>
+                <h3 className="text-sm font-semibold text-gray-900">{tr('endTitle')}</h3>
+                {rows(end)}
+                {r.buyout > 0
+                  ? note(gain > 0 ? 'good' : 'warn', tr(gain > 0 ? 'keep' : 'giveBack', { sum: about(Math.abs(gain)) }))
+                  : <p className="mt-1 text-sm text-gray-700">{tr('noBuyout')}</p>}
+                <p className="mt-2 text-xs text-gray-600">{tr('marketNote')}</p>
               </div>
-            </div>
-          </div>
+              <div>
+                <h3 className="text-sm font-semibold text-gray-900">{tr('creditTitle')}</h3>
+                {rows(credit)}
+                {note(r.today > 0 ? 'warn' : 'good', verdict)}
+                <p className="mt-2 text-xs text-gray-600">{tr('creditNote', { n: term })}</p>
+              </div>
+              {who === 'business' && <p className="text-sm text-gray-700">{tr('priceVat', { sum: money(r.priceVat) })}</p>}
+            </>
+          )}
         </div>
       </div>
 
-      {/* Export buttons */}
-      <div className="mt-8">
-        <ExportButtons data={generateExportData()} filename={t('auto-leasing.exportFilename')} />
-      </div>
+      {ready && (
+        <div className="mt-8">
+          <ExportButtons data={exportData} filename="car-leasing" />
+        </div>
+      )}
 
-      {/* FAQ */}
+      <NextSteps calculatorId="auto-leasing" />
+      <PageGuide guide={autoLeasingGuide} />
+      <LegalDisclaimer type="finance" />
+      <ExpertBlock />
       <CalculatorExamples calculatorId="auto-leasing" />
       <MethodologySection calculatorId="auto-leasing" />
       <FAQSection
-        items={[
-          { question: t('auto-leasing.faq.q1'), answer: t('auto-leasing.faq.a1') },
-          { question: t('auto-leasing.faq.q2'), answer: t('auto-leasing.faq.a2') },
-          { question: t('auto-leasing.faq.q3'), answer: t('auto-leasing.faq.a3') },
-          { question: t('auto-leasing.faq.q4'), answer: t('auto-leasing.faq.a4') },
-          { question: t('auto-leasing.faq.q5'), answer: t('auto-leasing.faq.a5') },
-        ]}
-      
-          sources={getSources('auto-leasing')}
-        />
-
-      {/* Expert block */}
-      <LegalDisclaimer type="finance" />
-      <ExpertBlock />
-
-      {/* Embed widget */}
-      <EmbedWidget calculatorId="auto-leasing" calculatorTitle={t('auto-leasing.heading')} />
+        items={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({ question: tr(`faq.q${n}`), answer: tr(`faq.a${n}`) }))}
+        sources={getSources('auto-leasing')}
+      />
+      <EmbedWidget calculatorId="auto-leasing" calculatorTitle={tr('heading')} />
       <LastUpdated calculatorId="auto-leasing" />
     </div>
   );

@@ -4,6 +4,7 @@ import { Car, Calculator, TrendingUp, Fuel, Shield, Wrench, DollarSign, Info, Ma
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { getSources } from '../../data/calculatorSources';
 import { FUEL_MAIN } from '../../data/fuelPrices';
+import { ageIndex } from '../../data/carPrices';
 import { LPG_RATIO } from '../../data/fuelRoutes';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { LastUpdated } from '../ui/LastUpdated';
@@ -162,11 +163,9 @@ export default function VehicleTCOCalculator() {
       return 0.05;
     };
 
-    // 6. Амортизация — по той же кривой, что и калькулятор рыночной стоимости на сайте: 1-й год −20%,
-    // 2–5-й — −10%, дальше −7% в год от текущей цены. До 02.12.2026 стояли постоянные 15% независимо от
-    // возраста: трёхлетняя машина теряла столько же, сколько новая, и совет «берите с пробегом 3–5 лет»
-    // в расчёте не проявлялся.
-    const depreciationRateForAge = (ageAtYearEnd: number) => (ageAtYearEnd <= 1 ? 0.20 : ageAtYearEnd <= 5 ? 0.10 : 0.07);
+    // 6. Амортизация — по ценам объявлений (data/carPrices.ts), как в калькуляторе оценки авто. До 27.12.2026
+    // стояло −20% / −10% / −7% в год: за пять лет новая машина теряла 47,5%, а в объявлениях — 23,5%.
+    const valueAtAge = (a: number) => price * (ageIndex(a * 12) / ageIndex(age * 12));
 
     // Расчёт по годам
     const yearlyData: YearlyBreakdown[] = [];
@@ -204,7 +203,7 @@ export default function VehicleTCOCalculator() {
         total: Math.round(yFuel + yInsurance + yearlyTax + yMaintenance + yTires),
       });
 
-      currentValue = currentValue * (1 - depreciationRateForAge(currentAge));
+      currentValue = valueAtAge(currentAge);
     }
 
     const residualValue = currentValue;

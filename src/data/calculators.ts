@@ -244,8 +244,8 @@ export const calculatorCategories: CalculatorCategory[] = [
       },
       {
         id: 'auto-leasing',
-        title: 'Калькулятор автолизинга',
-        description: 'Сравнение лизинга с автокредитом: первоначальный взнос, остаточная стоимость, удорожание',
+        title: 'Калькулятор лизинга авто',
+        description: 'Платёж, ГЭСВ и переплата по автолизингу для физлиц, ИП и ТОО, сравнение с автокредитом',
         category: 'auto',
         icon: 'Wallet',
         component: React.lazy(() => import('../components/calculators/AutoLeasingCalculator'))
