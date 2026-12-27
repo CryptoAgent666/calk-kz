@@ -11120,6 +11120,118 @@
         "MoralDamageCalculator",
         "guides/moral-damage.ts"
       ]
+    },
+    {
+      "key": "school_grade_scale_from_pct",
+      "value": "40 / 65 / 85",
+      "official_value": "40 / 65 / 85",
+      "unit": "percent",
+      "law": "Типовые правила текущего контроля успеваемости (приказ МОН № 125, V080005191_), ред. № 257-НҚ от 16.09.2026, приложение 1",
+      "source_url": "https://adilet.zan.kz/rus/docs/V080005191_",
+      "verify_note": "2026-12-28: 0–39 — «2», 40–64 — «3», 65–84 — «4», 85–100 — «5», 2–11 классы.",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [],
+      "status": "current",
+      "audit_status": "clean",
+      "reverified": "2026-12-28",
+      "verified_date": "2026-12-28",
+      "verify_method": "primary-text",
+      "used_by": [
+        "data/gradeRules.ts",
+        "QuarterGradeCalculator",
+        "guides/quarter-grade.ts",
+        "guides/percentage.ts"
+      ]
+    },
+    {
+      "key": "school_quarter_grade_weights_pct",
+      "value": "25 / 25 / 50",
+      "official_value": "25 / 25 / 50",
+      "unit": "percent",
+      "law": "Типовые правила текущего контроля успеваемости (приказ МОН № 125, V080005191_), ред. № 257-НҚ от 16.09.2026, п. 28",
+      "source_url": "https://adilet.zan.kz/rus/docs/V080005191_",
+      "verify_note": "2026-12-28: ФО / СОР / СОЧ в 5–11 классах. При 1 часе в неделю — полугодие по ФО и СОР, доли не названы, берём 50/50. В 2027 году министерство обещало пересмотреть оценивание в 5–9 классах.",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [],
+      "status": "current",
+      "audit_status": "clean",
+      "reverified": "2026-12-28",
+      "verified_date": "2026-12-28",
+      "verify_method": "primary-text",
+      "used_by": [
+        "data/gradeRules.ts",
+        "QuarterGradeCalculator",
+        "guides/quarter-grade.ts",
+        "guides/percentage.ts"
+      ]
+    },
+    {
+      "key": "school_primary_interim_max_points",
+      "value": "12 / 14 / 16",
+      "official_value": "12 / 14 / 16",
+      "unit": "points",
+      "law": "Типовые правила текущего контроля успеваемости (приказ МОН № 125, V080005191_), ред. № 257-НҚ от 16.09.2026, п. 2-9",
+      "source_url": "https://adilet.zan.kz/rus/docs/V080005191_",
+      "verify_note": "2026-12-28: Промежуточная работа во 2 / 3 / 4 классе. Четвертная — половина ФО, половина промежуточные работы (п. 2-14).",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [],
+      "status": "current",
+      "audit_status": "clean",
+      "reverified": "2026-12-28",
+      "verified_date": "2026-12-28",
+      "verify_method": "primary-text",
+      "used_by": [
+        "data/gradeRules.ts",
+        "QuarterGradeCalculator",
+        "guides/quarter-grade.ts"
+      ]
+    },
+    {
+      "key": "school_sor_max_points_range",
+      "value": "7–20",
+      "official_value": "7–20",
+      "unit": "points",
+      "law": "Типовые правила текущего контроля успеваемости (приказ МОН № 125, V080005191_), ред. № 257-НҚ от 16.09.2026, п. 9",
+      "source_url": "https://adilet.zan.kz/rus/docs/V080005191_",
+      "verify_note": "2026-12-28: Максимум баллов за СОР.",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [],
+      "status": "current",
+      "audit_status": "clean",
+      "reverified": "2026-12-28",
+      "verified_date": "2026-12-28",
+      "verify_method": "primary-text",
+      "used_by": [
+        "data/gradeRules.ts",
+        "QuarterGradeCalculator",
+        "guides/quarter-grade.ts"
+      ]
+    },
+    {
+      "key": "school_final_grade_exam_share_pct",
+      "value": 30,
+      "official_value": 30,
+      "unit": "percent",
+      "law": "Типовые правила текущего контроля успеваемости (приказ МОН № 125, V080005191_), ред. № 257-НҚ от 16.09.2026, п. 35 и 78",
+      "source_url": "https://adilet.zan.kz/rus/docs/V080005191_",
+      "verify_note": "2026-12-28: Экзамен 30%, четвертные (для казахского языка в 5–8, 10 классах — годовая) 70%.",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [],
+      "status": "current",
+      "audit_status": "clean",
+      "reverified": "2026-12-28",
+      "verified_date": "2026-12-28",
+      "verify_method": "primary-text",
+      "used_by": [
+        "data/gradeRules.ts",
+        "QuarterGradeCalculator",
+        "guides/quarter-grade.ts"
+      ]
     }
   ],
   "estimates_excluded": [
