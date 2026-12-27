@@ -355,8 +355,10 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   'electricity': [
     { title: 'АО «Алатау Жарық Компаниясы» — «Энергосбыт»: тарифы для населения', url: 'https://www.esalmaty.kz/ru/home-tariffs' },
     { title: 'АО «Астана-РЭК»: тарифы для физических лиц', url: 'https://astrec.kz/abonentam/tarify-dlia-fizicheskih-lits' },
-    { title: 'ТОО «Энергопоток» (Шымкент): тарифы', url: 'https://energopotok.kz/' },
-    { title: 'Комитет по регулированию естественных монополий МНЭ РК', url: 'https://kremzk.gov.kz/' },
+    { title: '«Оңтүстік Жарық Транзит» (Шымкент): тарифы', url: 'https://energopotok.kz/' },
+    { title: '«Қарағанды Жарық»: тарифы для населения', url: 'https://k-zharyk.kz/ru/node/329' },
+    { title: 'Правила дифференциации тарифов на электроэнергию (приказ № 57-ОД)', url: 'https://adilet.zan.kz/rus/docs/V090005602_' },
+    { title: 'Комитет по регулированию естественных монополий МНЭ РК', url: 'https://www.gov.kz/memleket/entities/krem?lang=ru' },
   ],
   'water': [
     { title: 'ГКП «Алматы Су» — тарифы', url: 'https://almatysu.kz/tarify.html' },
@@ -365,7 +367,7 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     { title: 'Комитет по регулированию естественных монополий МНЭ РК', url: 'https://www.gov.kz/memleket/entities/krem?lang=ru' },
   ],
   'heating': [
-    { title: 'Комитет по регулированию ЕРР', url: 'https://kremzk.gov.kz/' },
+    { title: 'Комитет по регулированию естественных монополий МНЭ РК', url: 'https://www.gov.kz/memleket/entities/krem?lang=ru' },
   ],
   'gas': [
     { title: 'АО «QazaqGaz Aimaq»: цены на газ с 01.12.2026', url: 'https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc' },

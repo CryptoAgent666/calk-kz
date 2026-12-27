@@ -490,7 +490,7 @@ export default function GasBillCalculator() {
         sources={[
           { title: i18n.language === 'kk' ? '«QazaqGaz Aimaq» АҚ: 01.12.2026 бастап газ бағалары' : 'АО «QazaqGaz Aimaq»: цены на газ с 01.12.2026', url: 'https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc' },
           { title: i18n.language === 'kk' ? 'QazaqGaz (бұрынғы ҚазТрансГаз)' : 'QazaqGaz (бывш. КазТрансГаз)', url: 'https://qazaqgaz.kz/ru/' },
-          { title: i18n.language === 'kk' ? 'ҚР ҰЭМ Табиғи монополияларды реттеу комитеті — газ тарифтері' : 'Комитет по регулированию естественных монополий МНЭ РК — тарифы на газ', url: 'https://kremzk.gov.kz/' },
+          { title: i18n.language === 'kk' ? 'ҚР ҰЭМ Табиғи монополияларды реттеу комитеті — газ тарифтері' : 'Комитет по регулированию естественных монополий МНЭ РК — тарифы на газ', url: 'https://www.gov.kz/memleket/entities/krem?lang=ru' },
         ]}
       />
 

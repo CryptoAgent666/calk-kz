@@ -12,6 +12,7 @@ import categoriesKk from './locales/kk/categories.json';
 import calculatorsKk from './locales/kk/calculators.json';
 import legalKk from './locales/kk/legal.json';
 import seoKk from './locales/kk/seo.json';
+import { electricityVars } from '../data/electricityVars';
 import { fuelVars } from '../data/fuelVars';
 import { pilgrimageVars } from '../data/pilgrimagePrices';
 import { houseHeatingVars } from '../data/houseHeatingVars';
@@ -73,6 +74,7 @@ i18n
         ...fuelVars, // цены топлива {{fuel92}} и др. — из data/fuelPrices.ts
         ...pilgrimageVars, // цены умры и хаджа {{umraFrom}} и др. — из data/pilgrimagePrices.ts
         ...housingVars, // цены квартир {{hpAlmAsk}} и др. — из data/housingPrices.ts
+        ...electricityVars, // тарифы на свет {{elAstana1}} и др. — из data/electricityTariffs.ts
         ...houseHeatingVars, // счета за отопление {{hhGasAstana}} и др. — из data/houseHeating.ts
         ...romanVars, // год и его римская запись {{romanYear}}, {{romanYearText}} — из data/romanNumerals.ts
         deduction: `${formatMrpNumber(30 * MRP_BY_YEAR[MRP_CURRENT_YEAR])} ₸`, // ИПН: базовый вычет 30 МРП
