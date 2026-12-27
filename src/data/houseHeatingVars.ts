@@ -1,5 +1,5 @@
 import {
-  boilerPower, COAL_FINE, defaultPrice, exampleHouse, heatingCost, INSTALL, installCost, NO_METER, peakLoss, seasonHeat,
+  boilerPower, COAL_FINE, defaultPrice, exampleHouse, flatElectricAverage, heatingCost, INSTALL, installCost, NO_METER, peakLoss, seasonHeat,
   type Fuel, type HeatingCost,
 } from './houseHeating';
 
@@ -47,6 +47,7 @@ export const houseHeatingVars = {
   hhCoalCost: about(coal.cost),
   hhElectricAstana: about(electric.average),
   hhElectricPeak: about(electric.peak),
+  hhElectricFlat: about(flatElectricAverage(house)),
   hhElectricAlmaty: about(cost('almaty', 'electric').average),
   hhElectricOskemen: about(cost('oskemen', 'electric').average),
   hhElectricKwh: about(electric.amount),

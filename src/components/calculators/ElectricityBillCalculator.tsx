@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Zap, Calculator, MapPin, Home, Info, AlertTriangle, TrendingUp, Lightbulb, BarChart3 } from 'lucide-react';
+import { Zap, MapPin, Lightbulb } from 'lucide-react';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LastUpdated } from '../ui/LastUpdated';
@@ -9,127 +9,71 @@ import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
-import { TaxPieChart } from '../ui/ChartComponents';
-import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
+import { NUMBER_LOCALE, toUiLang } from '../../utils/localeFormat';
 import { getSources } from '../../data/calculatorSources';
 import { NextSteps } from '../ui/NextSteps';
 import { PageGuide } from '../ui/PageGuide';
 import { electricityGuide } from '../../data/guides/electricity';
-import { ELECTRICITY_TARIFFS, type TariffTier } from '../../data/electricityTariffs';
+import { billByTiers, chargeByTiers, cityTariff, ELECTRICITY_TARIFFS, type TariffTier } from '../../data/electricityTariffs';
+
+type Stove = 'electricStove' | 'gasStove';
+const STOVES: { id: Stove; title: string; hint: string }[] = [
+  { id: 'electricStove', title: 'electricStove', hint: 'higherThresholds' },
+  { id: 'gasStove', title: 'gasStove', hint: 'lowerThresholds' },
+];
+const FAQ = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+/** Сначала дешёвые города; «Другой город» — среднее, в сравнение не входит */
+const COMPARED = ELECTRICITY_TARIFFS.filter((c) => c.id !== 'other').sort((a, b) => a.flat - b.flat);
+
+const number = (value: number, min: number, max = min) =>
+  value.toLocaleString(NUMBER_LOCALE, { minimumFractionDigits: min, maximumFractionDigits: max });
+const tenge = (value: number) => `${number(Math.round(value), 0)}\u00a0₸`;
+
+/** Оценка — на человека: пороги уровней тоже на человека, и 250 кВт·ч на семью из 4 — это мало */
+function assessment(perPerson: number) {
+  if (perPerson > 200) return { key: 'recommendationHigh', box: 'bg-red-50 border-red-200 text-red-900', icon: 'text-red-600' };
+  if (perPerson > 150) return { key: 'recommendationAboveAverage', box: 'bg-amber-50 border-amber-200 text-amber-900', icon: 'text-amber-600' };
+  if (perPerson < 50) return { key: 'recommendationLow', box: 'bg-green-50 border-green-200 text-green-900', icon: 'text-green-600' };
+  return { key: 'recommendationModerate', box: 'bg-blue-50 border-blue-200 text-blue-900', icon: 'text-blue-600' };
+}
 
 export default function ElectricityBillCalculator() {
   const { t, i18n } = useTranslation('calculators');
-  const [city, setCity] = useState<string>('astana');
-  const [consumption, setConsumption] = useState<string>('150');
-  const [stoveType, setStoveType] = useState<'electric' | 'gas'>('electric');
-  const [residents, setResidents] = useState<string>('2');
+  const lang = toUiLang(i18n.language);
+  const [cityId, setCityId] = useState('astana');
+  const [consumption, setConsumption] = useState('150');
+  const [stove, setStove] = useState<Stove>('electricStove');
+  const [residents, setResidents] = useState(2);
+  const [lone, setLone] = useState(false);
 
-  const EMPTY_RESULTS = {
-    totalAmount: 0,
-    breakdown: [] as Array<{tier: number, consumption: number, rate: number, amount: number, label: string}>,
-    averageRate: 0,
-    recommendationKey: ''
-  };
+  const kwhUnit = t('common:exportDoc.kwh');
+  const city = cityTariff(cityId);
+  const kwh = Math.max(0, parseFloat(consumption) || 0);
+  const canBeLone = residents === 1 && Boolean(city.lone);
+  const tiers = canBeLone && lone ? city.lone![stove] : city[stove];
+  const single = tiers.length === 1;
 
-  // Тарифы и пороги по городам — src/data/electricityTariffs.ts (общие с разбором guides/electricity.ts).
-  const cityTariffs = ELECTRICITY_TARIFFS;
+  const charges = useMemo(() => chargeByTiers(tiers, kwh, residents), [tiers, kwh, residents]);
+  const total = charges.reduce((sum, c) => sum + c.amount, 0);
+  const flatTotal = kwh * city.flat;
+  const flatDiff = Math.round(flatTotal) - Math.round(total);
 
-  const residentsCount = Math.max(1, Math.round(parseFloat(residents) || 1));
-  const tierLabel = (tier: TariffTier, n = residentsCount) => tier.max === Infinity
-    ? t('electricity.tierAbove', { min: tier.min * n })
+  const perKwh = (rate: number) => `${number(rate, 2, 4)}\u00a0₸/${kwhUnit}`;
+  const tierLabel = (tier: TariffTier) => tier.max === Infinity
+    ? t('electricity.tierAbove', { min: tier.min * residents })
     : tier.min === 0
-      ? t('electricity.tierFirst', { max: tier.max * n })
-      : t('electricity.tierRange', { min: tier.min * n, max: tier.max * n });
+      ? t('electricity.tierFirst', { max: tier.max * residents })
+      : t('electricity.tierRange', { min: tier.min * residents, max: tier.max * residents });
 
-  const calculateElectricityBill = () => {
-    const kwhConsumed = parseFloat(consumption) || 0;
-
-    if (kwhConsumed <= 0) {
-      return EMPTY_RESULTS;
-    }
-
-    const selectedCity = cityTariffs.find(c => c.id === city);
-    if (!selectedCity) return EMPTY_RESULTS;
-
-    const tariffs = stoveType === 'electric' ? selectedCity.electricStove : selectedCity.gasStove;
-
-    let totalAmount = 0;
-    let remainingConsumption = kwhConsumed;
-    const breakdown = [];
-
-    for (let i = 0; i < tariffs.length; i++) {
-      const tariff = tariffs[i];
-
-      if (remainingConsumption <= 0) break;
-
-      const tierMax = tariff.max === Infinity ? remainingConsumption : Math.min((tariff.max - tariff.min) * residentsCount, remainingConsumption);
-      const tierConsumption = Math.min(tierMax, remainingConsumption);
-
-      if (tierConsumption > 0) {
-        const tierAmount = tierConsumption * tariff.rate;
-        totalAmount += tierAmount;
-
-        breakdown.push({
-          tier: i + 1,
-          consumption: tierConsumption,
-          rate: tariff.rate,
-          amount: tierAmount,
-          label: tierLabel(tariff)
-        });
-
-        remainingConsumption -= tierConsumption;
-      }
-    }
-
-    const averageRate = totalAmount / kwhConsumed;
-
-    // Оценка — на человека: пороги ступеней тоже на человека, и 250 кВт·ч на семью из 4 — это мало, а не «высокое».
-    const perPerson = kwhConsumed / residentsCount;
-    let recommendationKey = '';
-    if (perPerson > 200) {
-      recommendationKey = 'calculators:electricity.recommendationHigh';
-    } else if (perPerson > 150) {
-      recommendationKey = 'calculators:electricity.recommendationAboveAverage';
-    } else if (perPerson < 50) {
-      recommendationKey = 'calculators:electricity.recommendationLow';
-    } else {
-      recommendationKey = 'calculators:electricity.recommendationModerate';
-    }
-
-    return {
-      totalAmount: Math.round(totalAmount),
-      breakdown,
-      averageRate: Number(averageRate.toFixed(2)),
-      recommendationKey
-    };
-  };
-
-  // Синхронный расчёт (не useState+useEffect): пререндер сохраняет страницу с
-  // числами, и первый клиентский рендер обязан выдать те же числа — иначе
-  // гидратация падает (#418/#425). См. эталонный рефакторинг BMICalculator.
-  const results = useMemo(
-    calculateElectricityBill,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [city, consumption, stoveType, residents, i18n.language]
-  );
-
-  const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\u00A0₸';
-  };
-
-  const formatRate = (rate: number) => {
-    return rate.toLocaleString('ru-KZ', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ` ₸/${t('common:exportDoc.kwh')}`;
-  };
-
-  const selectedCityData = cityTariffs.find(c => c.id === city);
-  const currentTariffs = selectedCityData ? (stoveType === 'electric' ? selectedCityData.electricStove : selectedCityData.gasStove) : [];
+  const cityName = (city.label ?? city.name)[lang];
+  const rating = assessment(kwh / residents);
 
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center space-x-3 mb-4">
           <div className="w-10 h-10 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
-            <Zap className="w-5 h-5 text-white" />
+            <Zap className="w-5 h-5 text-white" aria-hidden="true" />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-gray-900">{t('electricity.heading')}</h1>
@@ -147,194 +91,180 @@ export default function ElectricityBillCalculator() {
           <div className="space-y-6">
             <div>
               <label htmlFor="city" className="block text-sm font-medium text-gray-700 mb-2">
-                <MapPin className="w-4 h-4 inline mr-1" />
+                <MapPin className="w-4 h-4 inline mr-1" aria-hidden="true" />
                 {t('electricity.cityRegion')}
               </label>
               <select
                 id="city"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
+                value={cityId}
+                onChange={(e) => setCityId(e.target.value)}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
               >
-                {cityTariffs.map((cityOption) => (
-                  <option key={cityOption.id} value={cityOption.id}>
-                    {t(cityOption.nameKey)}
-                  </option>
+                {ELECTRICITY_TARIFFS.map((c) => (
+                  <option key={c.id} value={c.id}>{(c.label ?? c.name)[lang]}</option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="consumption" className="block text-sm font-medium text-gray-700 mb-2">
                 {t('electricity.consumptionVolume')}
               </label>
               <RangeSlider
                 ariaLabel={t('electricity.consumptionVolume')}
-                value={parseFloat(consumption) || 0}
+                value={kwh}
                 onChange={(val) => setConsumption(String(val))}
                 min={0}
                 max={1000}
                 step={10}
-                formatValue={(v) => `${v} ${t('common:exportDoc.kwh')}`}
+                formatValue={(v) => `${v} ${kwhUnit}`}
                 color="#eab308"
               />
               <div className="relative mt-3">
                 <input
                   type="number"
+                  inputMode="decimal"
                   id="consumption"
                   value={consumption}
                   onChange={(e) => setConsumption(e.target.value)}
                   placeholder={t('electricity.enterConsumption')}
+                  min="0"
                   step="0.1"
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
                 />
                 <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                  <span className="text-gray-500 text-sm">{t('common:exportDoc.kwh')}</span>
+                  <span className="text-gray-500 text-sm">{kwhUnit}</span>
                 </div>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                {t('electricity.residentsLabel')}
-              </label>
+              <div className="block text-sm font-medium text-gray-700 mb-2">{t('electricity.residentsLabel')}</div>
               <RangeSlider
                 ariaLabel={t('electricity.residentsLabel')}
-                value={residentsCount}
-                onChange={(val) => setResidents(String(val))}
+                value={residents}
+                onChange={(val) => setResidents(Math.max(1, Math.round(val)))}
                 min={1}
                 max={10}
                 step={1}
                 formatValue={(v) => `${v}`}
                 color="#eab308"
               />
-              <p className="text-xs text-gray-500 mt-1">{t('electricity.residentsHint')}</p>
+              <p className="text-xs text-gray-600 mt-1">{t('electricity.residentsHint')}</p>
+              {canBeLone && (
+                <label className="mt-3 flex items-start gap-3 min-h-[44px] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    id="lone"
+                    checked={lone}
+                    onChange={(e) => setLone(e.target.checked)}
+                    className="mt-0.5 h-5 w-5 flex-shrink-0 rounded border-gray-300"
+                  />
+                  <span className="text-sm text-gray-800">
+                    {t('electricity.loneLabel')}
+                    <span className="block text-xs text-gray-600 mt-0.5">{t('electricity.loneHint')}</span>
+                  </span>
+                </label>
+              )}
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                {t('electricity.stoveType')}
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <button
-                  onClick={() => setStoveType('electric')}
-                  className={`p-4 rounded-lg border-2 transition-all ${
-                    stoveType === 'electric'
-                      ? 'border-yellow-500 bg-yellow-50 text-yellow-700'
-                      : 'border-gray-200 hover:border-gray-300 text-gray-600'
-                  }`}
-                >
-                  <Zap className="w-5 h-5 mx-auto mb-2" />
-                  <div className="font-medium">{t('electricity.electricStove')}</div>
-                  <div className="text-xs text-gray-600 mt-1">{t('electricity.higherThresholds')}</div>
-                </button>
-                <button
-                  onClick={() => setStoveType('gas')}
-                  className={`p-4 rounded-lg border-2 transition-all ${
-                    stoveType === 'gas'
-                      ? 'border-yellow-500 bg-yellow-50 text-yellow-700'
-                      : 'border-gray-200 hover:border-gray-300 text-gray-600'
-                  }`}
-                >
-                  <div className="text-lg mx-auto mb-2">🔥</div>
-                  <div className="font-medium">{t('electricity.gasStove')}</div>
-                  <div className="text-xs text-gray-600 mt-1">{t('electricity.lowerThresholds')}</div>
-                </button>
-              </div>
-            </div>
-
-            <div className="bg-blue-50 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-blue-900 mb-2">
-                {t('electricity.tariffsFor')} {selectedCityData ? t(selectedCityData.nameKey) : ''} ({stoveType === 'electric' ? t('electricity.electricStoveLabel') : t('electricity.gasStoveLabel')}):
-              </h3>
-              <div className="space-y-1 text-xs text-blue-800">
-                {currentTariffs.map((tariff, index) => (
-                  <div key={index}>
-                    • {tierLabel(tariff)}: <strong>{formatRate(tariff.rate)}</strong>
-                  </div>
+            <div role="group" aria-labelledby="electricity-stove">
+              <div id="electricity-stove" className="block text-sm font-medium text-gray-700 mb-3">{t('electricity.stoveType')}</div>
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                {STOVES.map(({ id, title, hint }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={stove === id}
+                    onClick={() => setStove(id)}
+                    className={`p-3 sm:p-4 rounded-lg border-2 transition-all ${
+                      stove === id
+                        ? 'border-yellow-500 bg-yellow-50 text-yellow-800'
+                        : 'border-gray-200 hover:border-gray-300 text-gray-600'
+                    }`}
+                  >
+                    <span className="block font-medium">{t(`electricity.${title}`)}</span>
+                    <span className="block text-xs text-gray-600 mt-1">{t(`electricity.${hint}`)}</span>
+                  </button>
                 ))}
               </div>
+              <p className="text-xs text-gray-600 mt-2">{t('electricity.stoveHint')}</p>
+            </div>
+
+            <div className="bg-blue-50 rounded-lg p-4 text-sm text-blue-900">
+              <h3 className="font-medium mb-2">{cityName}</h3>
+              {single ? (
+                <p>{t('electricity.singleRate')} <strong>{perKwh(city.flat)}</strong></p>
+              ) : (
+                <ul className="space-y-1">
+                  {tiers.map((tier) => (
+                    <li key={tier.min}>{tierLabel(tier)}: <strong className="whitespace-nowrap">{perKwh(tier.rate)}</strong></li>
+                  ))}
+                </ul>
+              )}
+              <p className="mt-2 text-xs text-blue-800">
+                {city.source ? (
+                  <>
+                    {t('electricity.tariffSince', { date: city.since })}{' '}
+                    <a href={city.source} target="_blank" rel="noopener noreferrer" className="underline">{city.supplier}</a>
+                  </>
+                ) : t('electricity.averageHint')}
+              </p>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6" aria-live="polite">
           <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('electricity.billCalculation')}</h2>
 
           <div className="space-y-6">
-            <div className="bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg p-6">
-              <div className="flex justify-between items-center mb-2">
+            <div className="bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg p-5 sm:p-6">
+              <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
                 <span className="text-lg font-semibold text-gray-900">{t('electricity.amountToPay')}</span>
-                <div className="flex items-center space-x-2">
-                  <Zap className="w-6 h-6 text-yellow-600" />
-                  <span className="text-2xl font-bold text-yellow-700">{formatNumber(results.totalAmount)}</span>
-                </div>
+                <span className="text-2xl font-bold text-yellow-800 whitespace-nowrap">{tenge(total)}</span>
               </div>
-              {consumption && parseFloat(consumption) > 0 && (
-                <div className="text-sm text-gray-600">
-                  {t('electricity.averageTariff')}: {formatRate(results.averageRate)} {t('electricity.for')} {consumption} {t('common:exportDoc.kwh')}
-                </div>
+              {kwh > 0 && (
+                <p className="mt-2 text-sm text-gray-700">
+                  {t('electricity.averageRate', { rate: number(total / kwh, 2) })}
+                </p>
               )}
             </div>
 
-            {results.breakdown.length > 0 && (
+            {!single && charges.length > 0 && (
               <div>
-                <h3 className="font-semibold text-gray-900 mb-4">{t('electricity.calculationBreakdown')}</h3>
-                <div className="space-y-3">
-                  {results.breakdown.map((item, index) => (
-                    <div key={index} className="border border-gray-200 rounded-lg p-4">
-                      <div className="flex justify-between items-start mb-2">
-                        <div>
-                          <div className="font-medium text-gray-900">
-                            {t('electricity.level')} {item.tier}: {item.label}
-                          </div>
-                          <div className="text-sm text-gray-600">
-                            {formatFixed(item.consumption, 1)} {t('common:exportDoc.kwh')} × {formatRate(item.rate)}
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="font-bold text-gray-900">{formatNumber(item.amount)}</div>
-                        </div>
+                <h3 className="font-semibold text-gray-900 mb-3">{t('electricity.calculationBreakdown')}</h3>
+                <ul className="divide-y divide-gray-100 border border-gray-200 rounded-lg">
+                  {charges.map((c) => (
+                    <li key={c.tier} className="flex justify-between items-start gap-3 p-4">
+                      <div>
+                        <div className="font-medium text-gray-900">{t('electricity.level')} {c.tier}</div>
+                        <div className="text-sm text-gray-600">{number(c.kwh, 0, 1)} {kwhUnit} × {number(c.rate, 2, 4)}&nbsp;₸</div>
                       </div>
-                    </div>
+                      <div className="font-bold text-gray-900 whitespace-nowrap">{number(c.amount, 2)}&nbsp;₸</div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             )}
 
-            {results.recommendationKey && (
-              <div className={`rounded-lg p-4 ${
-                parseFloat(consumption) / residentsCount > 200 ? 'bg-red-50 border border-red-200' :
-                parseFloat(consumption) / residentsCount > 150 ? 'bg-amber-50 border border-amber-200' :
-                parseFloat(consumption) / residentsCount < 50 ? 'bg-green-50 border border-green-200' :
-                'bg-blue-50 border border-blue-200'
-              }`}>
-                <div className="flex items-start space-x-2">
-                  <Lightbulb className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
-                    parseFloat(consumption) / residentsCount > 200 ? 'text-red-600' :
-                    parseFloat(consumption) / residentsCount > 150 ? 'text-amber-600' :
-                    parseFloat(consumption) / residentsCount < 50 ? 'text-green-600' :
-                    'text-blue-600'
-                  }`} />
-                  <div>
-                    <h3 className={`font-medium mb-1 ${
-                      parseFloat(consumption) / residentsCount > 200 ? 'text-red-900' :
-                      parseFloat(consumption) / residentsCount > 150 ? 'text-amber-900' :
-                      parseFloat(consumption) / residentsCount < 50 ? 'text-green-900' :
-                      'text-blue-900'
-                    }`}>
-                      {t('electricity.consumptionAssessment')}
-                    </h3>
-                    <p className={`text-sm ${
-                      parseFloat(consumption) / residentsCount > 200 ? 'text-red-800' :
-                      parseFloat(consumption) / residentsCount > 150 ? 'text-amber-800' :
-                      parseFloat(consumption) / residentsCount < 50 ? 'text-green-800' :
-                      'text-blue-800'
-                    }`}>
-                      {t(results.recommendationKey)}
-                    </p>
-                  </div>
+            {!single && kwh > 0 && (
+              <div className={`rounded-lg border p-4 ${flatDiff < 0 ? 'bg-green-50 border-green-200 text-green-900' : 'bg-gray-50 border-gray-200 text-gray-800'}`}>
+                <div className="flex flex-wrap justify-between items-baseline gap-x-3">
+                  <h3 className="font-medium">{t('electricity.flatTitle', { rate: number(city.flat, 2) })}</h3>
+                  <span className="font-bold whitespace-nowrap">{tenge(flatTotal)}</span>
                 </div>
+                <p className="mt-1 text-sm">
+                  {flatDiff === 0
+                    ? t('electricity.flatSame')
+                    : t(flatDiff < 0 ? 'electricity.flatCheaper' : 'electricity.flatDearer', { diff: number(Math.abs(flatDiff), 0) })}
+                </p>
+              </div>
+            )}
+
+            {kwh > 0 && (
+              <div className={`rounded-lg border p-4 flex items-start gap-2 ${rating.box}`}>
+                <Lightbulb className={`w-5 h-5 flex-shrink-0 mt-0.5 ${rating.icon}`} aria-hidden="true" />
+                <p className="text-sm">{t(`electricity.${rating.key}`)}</p>
               </div>
             )}
           </div>
@@ -343,99 +273,76 @@ export default function ElectricityBillCalculator() {
 
       <NextSteps calculatorId="electricity" />
 
-      <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('electricity.tariffComparison')} ({t('electricity.year2026')})</h2>
-
-        <div className="table-scroll -mx-4 sm:mx-0">
-          <table className="w-full">
+      <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+        <h2 className="text-xl font-semibold text-gray-900 mb-2">{t('electricity.comparisonHeading')}</h2>
+        <p className="text-sm text-gray-600 mb-4">
+          {t(stove === 'electricStove' ? 'electricity.comparisonIntroElectric' : 'electricity.comparisonIntroGas')}
+        </p>
+        <div className="table-scroll -mx-2 px-2">
+          <table id="electricity-cities" className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">{t('electricity.city')}</th>
-                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('electricity.level1')}</th>
-                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('electricity.level2')}</th>
-                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('electricity.level3')}</th>
+              <tr className="border-b border-gray-200 text-gray-700">
+                <th scope="col" className="text-left py-2 pr-1 sm:pr-3 font-semibold">{t('electricity.city')}</th>
+                {['level1', 'level2', 'level3'].map((key) => (
+                  <th key={key} scope="col" className="text-right py-2 px-1 sm:px-3 font-semibold whitespace-nowrap">{t(`electricity.${key}`)}</th>
+                ))}
+                <th scope="col" className="text-right py-2 pl-1 sm:pl-3 font-semibold">{t('electricity.yourBill')}</th>
               </tr>
             </thead>
             <tbody>
-              {cityTariffs.filter(city => city.id !== 'other').map((cityData) => (
-                <tr key={cityData.id} className="border-b border-gray-100">
-                  <td className="py-3 px-4 font-medium text-gray-900">{t(cityData.nameKey)}</td>
-                  <td className="py-3 px-4 text-center text-sm">
-                    <div>{formatRate(cityData.electricStove[0].rate)}</div>
-                    <div className="text-xs text-gray-500">{tierLabel(cityData.electricStove[0], 1)} {t('electricity.perPerson')}</div>
-                  </td>
-                  <td className="py-3 px-4 text-center text-sm">
-                    <div>{formatRate(cityData.electricStove[1].rate)}</div>
-                    <div className="text-xs text-gray-500">{tierLabel(cityData.electricStove[1], 1)} {t('electricity.perPerson')}</div>
-                  </td>
-                  <td className="py-3 px-4 text-center text-sm">
-                    <div>{formatRate(cityData.electricStove[2].rate)}</div>
-                    <div className="text-xs text-gray-500">{tierLabel(cityData.electricStove[2], 1)} {t('electricity.perPerson')}</div>
-                  </td>
-                </tr>
-              ))}
+              {COMPARED.map((c) => {
+                const own = c.id === cityId;
+                return (
+                  <tr key={c.id} aria-current={own || undefined} className={`border-b border-gray-100 ${own ? 'bg-yellow-50' : ''}`}>
+                    <th scope="row" className="text-left py-2 pr-1 sm:pr-3 font-medium text-gray-900 hyphens-auto break-words">{c.name[lang]}</th>
+                    {c[stove].length === 1 ? (
+                      <td colSpan={3} className="py-2 px-1 sm:px-3 text-center text-gray-800">
+                        <span className="tabular-nums">{number(c.flat, 2)}</span>
+                        <span className="block text-xs text-gray-500">{t('electricity.noLevels')}</span>
+                      </td>
+                    ) : c[stove].map((tier) => (
+                      <td key={tier.min} className="py-2 px-1 sm:px-3 text-right text-gray-800 tabular-nums whitespace-nowrap">
+                        {number(tier.rate, 2)}
+                        <span className="block text-xs text-gray-500">{tier.max === Infinity ? `>${tier.min}` : `${tier.min}–${tier.max}`}</span>
+                      </td>
+                    ))}
+                    <td className="py-2 pl-1 sm:pl-3 text-right font-semibold text-gray-900 tabular-nums whitespace-nowrap">
+                      {kwh > 0 ? number(Math.round(billByTiers(c[stove], kwh, residents)), 0) : '—'}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
-
-        <div className="mt-6 p-4 bg-amber-50 rounded-lg">
-          <div className="flex items-start space-x-2">
-            <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-            <div>
-              <h3 className="text-sm font-medium text-amber-900 mb-1">
-                {t('electricity.tariffFeatures')}
-              </h3>
-              <div className="text-amber-800 text-sm space-y-1">
-                <p>• {t('electricity.feature1')}</p>
-                <p>• {t('electricity.feature2')}</p>
-                <p>• {t('electricity.feature3')}</p>
-                <p>• {t('electricity.feature4')}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <p className="mt-3 text-xs text-gray-600">{t('electricity.comparisonNote')}</p>
       </div>
 
       <PageGuide guide={electricityGuide} />
-      {/* FAQ */}
       <CalculatorExamples calculatorId="electricity" />
       <MethodologySection calculatorId="electricity" />
       <FAQSection
-        items={[
-          { question: t('electricity.faq.q1'), answer: t('electricity.faq.a1') },
-          { question: t('electricity.faq.q2'), answer: t('electricity.faq.a2') },
-          { question: t('electricity.faq.q3'), answer: t('electricity.faq.a3') },
-          { question: t('electricity.faq.q4'), answer: t('electricity.faq.a4') },
-          { question: t('electricity.faq.q5'), answer: t('electricity.faq.a5') }
-        ]}
+        items={FAQ.map((i) => ({ question: t(`electricity.faq.q${i}`), answer: t(`electricity.faq.a${i}`) }))}
         sources={getSources('electricity')}
       />
 
-      {/* Диаграмма */}
-      {results && results.totalAmount > 0 && (
-        <div className="mt-8">
-          <TaxPieChart
-            data={[
-              { name: i18n.language === 'kk' ? 'Электр энергиясы' : 'Электроэнергия', value: results.totalAmount },
-            ]}
-            title={i18n.language === 'kk' ? 'Электр энергиясы үшін төлем' : 'Оплата за электроэнергию'}
-          />
-        </div>
-      )}
-
-      {/* Экспорт результатов */}
-      {results && results.totalAmount > 0 && (
+      {total > 0 && (
         <div className="mt-8">
           <ExportButtons
             data={{
               title: t('electricity.exportDoc.title'),
-              subtitle: selectedCityData ? t(selectedCityData.nameKey) : '',
+              subtitle: cityName,
               sections: [
                 {
                   title: t('common:exportDoc.results'),
                   data: [
-                    { label: t('electricity.exportDoc.consumption'), value: `${consumption} ${t('common:exportDoc.kwh')}` },
-                    { label: t('electricity.exportDoc.toPay'), value: `${results.totalAmount.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
+                    { label: t('electricity.exportDoc.consumption'), value: `${number(kwh, 0, 1)} ${kwhUnit}` },
+                    { label: t('electricity.residentsLabel'), value: String(residents) },
+                    ...(single ? [] : charges.map((c) => ({
+                      label: `${t('electricity.level')} ${c.tier}: ${number(c.kwh, 0, 1)} × ${number(c.rate, 2, 4)}\u00a0₸`,
+                      value: `${number(c.amount, 2)}\u00a0₸`,
+                    }))),
+                    { label: t('electricity.exportDoc.toPay'), value: tenge(total) },
                   ]
                 }
               ],
@@ -446,7 +353,6 @@ export default function ElectricityBillCalculator() {
         </div>
       )}
 
-      {/* Виджет для встраивания */}
       <ExpertBlock />
       <EmbedWidget
         calculatorId="electricity"

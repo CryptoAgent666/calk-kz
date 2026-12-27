@@ -10,20 +10,15 @@
  * чуть больше 70 м² в Астане и около 27 тыс. ₸ в месяц за газ в доме 100 м² под Астаной — модель даёт 6–8 т и 26–27 тыс.
  *
  * Прочитано 27.12.2026. Газ — прайс QazaqGaz Aimaq с 01.12.2026, население, с НДС (в gasTariffs.ts — города
- * калькулятора газа). Электричество — ставки «с электроплитами», с НДС:
- * - Караганда: Қарағанды Жарық с 15.12.2026 (k-zharyk.kz/ru/node/329);
- * - Костанай: ЭПК-forfait с 01.10.2026; Актобе: ТОО «Энергосистема» с 01.10.2026 (sbyt.energosystema.kz/tariffs);
- * - Павлодар и Экибастуз: таблица ДКРЕМ на 01.12.2026 (gov.kz, документ 1109480), без НДС × 1,16;
- * - Атырау: письмо ДКРЕМ № 23-03-13/520-И от 25.09.2026, с 01.10.2026, без НДС × 1,16;
- * - Усть-Каменогорск, Семей, Риддер: АО «ОЭСК» с 15.08.2026 (besk.kz), без НДС × 1,16;
- * - Кызылорда (с 25.10.2026), Уральск (с 01.10.2026), Талдыкорган (с 01.11.2026): опубликован только средний тариф
- *   32,50 / 30,49 без НДС / 34,34 ₸. Второй уровень у всех поставщиков выше — ровно 1,2 среднего, третий — 1,5.
+ * калькулятора газа). Электричество — data/electricityTariffs.ts, ставки «с электроплитами», с НДС:
+ * - Уральск: уровней в открытом доступе нет, единый тариф 30,49 ₸ без НДС с 01.10.2026 (bes.media). Второй уровень
+ *   у всех поставщиков — ровно 1,2 единого тарифа, третий — 1,5; первый в среднем 0,93;
  * - Конаев — тариф Алматы (АЖК обслуживает и область), Туркестан — тариф ОЖТ.
  * Уголь, ₸/т, без доставки: Астана — iKOMEK109 на 07.12.2026; Алматинская обл. — акимат, 12.11.2026; Караганда,
  * Кокшетау, Петропавловск, Павлодар, Туркестан, Жезказган, Усть-Каменогорск — сводки акиматов в СМИ, осень 2026;
  * Актобе — energyprom, декабрь 2025. Остальные — среднее по стране.
  */
-import { chargeByTiers, ELECTRICITY_TARIFFS, type TariffTier } from './electricityTariffs';
+import { billByTiers, cityTariff, LEVEL_CITIES, type TariffTier } from './electricityTariffs';
 import { FUEL_CITIES, FUEL_MAIN } from './fuelPrices';
 import { GAS_TARIFFS } from './gasTariffs';
 import { HEAT_FUELS } from './heatFuels';
@@ -155,47 +150,21 @@ const COAL: Record<string, number> = {
 };
 const COAL_AVERAGE = HEAT_FUELS.coal.price * 1000;
 
-interface PowerTariff { rates: [number, number, number]; limits: [number, number] }
-const fromBill = (id: string): PowerTariff => {
-  const tiers = ELECTRICITY_TARIFFS.find((c) => c.id === id)!.electricStove;
-  return { rates: [tiers[0].rate, tiers[1].rate, tiers[2].rate], limits: [tiers[0].max, tiers[1].max] };
-};
-/** Опубликован только средний тариф: первый уровень — около 0,93 среднего, пороги — типичные 100 и 180 кВт·ч на человека */
-const fromAverage = (average: number, first = average * 0.93): PowerTariff => ({ rates: [first, average * 1.2, average * 1.5], limits: [100, 180] });
-const OSKEMEN: PowerTariff = { rates: [18.07, 24.29, 30.36], limits: [90, 170] };
-const POWER: Record<string, PowerTariff> = {
-  astana: fromBill('astana'),
-  almaty: fromBill('almaty'),
-  shymkent: fromBill('shymkent'),
-  karaganda: { rates: [23.35, 31.04, 38.8], limits: [100, 180] },
-  kostanay: { rates: [37.33, 46.21, 57.77], limits: [130, 190] },
-  aktobe: { rates: [20.62, 27.76, 34.71], limits: [90, 140] },
-  pavlodar: { rates: [23.76, 31.61, 39.52], limits: [110, 180] },
-  ekibastuz: { rates: [31.97, 39.41, 49.27], limits: [110, 180] },
-  atyrau: { rates: [26.94, 34.13, 42.66], limits: [110, 190] },
-  oskemen: OSKEMEN,
-  kyzylorda: fromAverage(32.5, 30.8),
-  uralsk: fromAverage(35.37),
-  taldykorgan: fromAverage(34.34),
-};
-/** Города с тарифом поставщика — для таблицы разбора */
-export const POWER_CITIES = ['aktobe', 'almaty', 'astana', 'atyrau', 'karaganda', 'kostanay', 'oskemen', 'pavlodar', 'shymkent', 'ekibastuz'];
-const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
-const POWER_AVERAGE: PowerTariff = fromAverage(mean(Object.values(POWER).map((p) => p.rates[2])) / 1.5);
 const SAME_POWER: Record<string, string> = { konaev: 'almaty', turkestan: 'shymkent', semey: 'oskemen', ridder: 'oskemen' };
-export const powerTariff = (cityId: string): PowerTariff => POWER[SAME_POWER[cityId] ?? cityId] ?? POWER_AVERAGE;
+const URALSK_FLAT = 35.37;
+const { electricStove: AVERAGE_TIERS } = cityTariff('other');
+const URALSK: TariffTier[] = AVERAGE_TIERS.map((tier, i) => ({ ...tier, rate: URALSK_FLAT * [0.93, 1.2, 1.5][i] }));
+/** Уровни тарифа с электроплитой; города нет в списке — среднее по стране */
+export const powerTiers = (cityId: string): TariffTier[] =>
+  cityId === 'uralsk' ? URALSK : cityTariff(SAME_POWER[cityId] ?? cityId).electricStove;
+/** Города с уровнями тарифа — для таблицы разбора */
+export const POWER_CITIES = LEVEL_CITIES.filter((c) => c.id in MONTH_TEMP);
 /** Тариф города найден: иначе в калькуляторе стоит среднее по стране */
-export const hasPowerTariff = (cityId: string) => (SAME_POWER[cityId] ?? cityId) in POWER;
-const tiersOf = ({ rates, limits }: PowerTariff): TariffTier[] => [
-  { min: 0, max: limits[0], rate: rates[0] },
-  { min: limits[0], max: limits[1], rate: rates[1] },
-  { min: limits[1], max: Infinity, rate: rates[2] },
-];
+export const hasPowerTariff = (cityId: string) => cityId === 'uralsk' || cityTariff(SAME_POWER[cityId] ?? cityId).id !== 'other';
 /** На сколько вырастет счёт за свет, если к обычному расходу семьи добавить kwh на отопление */
 export function powerCost(cityId: string, kwh: number, residents: number): number {
-  const tiers = tiersOf(powerTariff(cityId));
-  const bill = (q: number) => chargeByTiers(tiers, q, residents).reduce((sum, x) => sum + x.amount, 0);
-  return bill(HOUSEHOLD_KWH + kwh) - bill(HOUSEHOLD_KWH);
+  const tiers = powerTiers(cityId);
+  return billByTiers(tiers, HOUSEHOLD_KWH + kwh, residents) - billByTiers(tiers, HOUSEHOLD_KWH, residents);
 }
 
 const FUEL_CITY_ID: Record<string, string> = { uralsk: 'oral' };
@@ -230,6 +199,14 @@ export function heatingCost(house: House, fuel: Fuel, residents = 3, prices: Par
   });
   const cost = months.reduce((sum, m) => sum + m.cost, 0);
   return { fuel, amount: heat / UNIT_HEAT[fuel], cost, average: cost / seasonMonths(house.city), months, peak: Math.max(...months.map((m) => m.cost)) };
+}
+
+/** Электрокотёл по единому тарифу без уровней, в среднем за месяц: прибавка к обычному счёту семьи по уровням, ₸ */
+export function flatElectricAverage(house: House, residents = 3): number {
+  const { flat, electricStove } = cityTariff(house.city.id);
+  const household = billByTiers(electricStove, HOUSEHOLD_KWH, residents);
+  const months = heatingCost(house, 'electric', residents)!.months;
+  return months.reduce((sum, m) => sum + (HOUSEHOLD_KWH + m.amount) * flat - household, 0) / seasonMonths(house.city);
 }
 
 /** Норма газа на отопление без счётчика, м³ на 1 м² в месяц (G25K003112A, V16R0001297, G25T000035A) */
