@@ -132,8 +132,13 @@ export const NEXT_STEPS: Record<string, NextStep[]> = {
     salaryNext,
     { id: 'overtime', ru: 'Оплата сверхурочных и праздничных', kk: 'Үстеме және мереке күнгі жұмыс ақысы' },
   ],
+  'average-earnings': [
+    salaryNext,
+    { id: 'production-calendar', ru: 'Рабочие дни 2026 и 2027 года', kk: '2026 және 2027 жылғы жұмыс күндері' },
+    { id: 'work-experience', ru: 'Трудовой стаж для пособия', kk: 'Төлемге арналған еңбек өтілі' },
+  ],
   'business-trip': [
-    { id: 'average-earnings', ru: 'Средний заработок за дни командировки', kk: 'Іссапар күндеріндегі орташа жалақы' },
+    { id: 'production-calendar', ru: 'Рабочие и праздничные дни', kk: 'Жұмыс және мереке күндері' },
     { id: 'fuel-cost', ru: 'Стоимость поездки на машине', kk: 'Көлікпен сапар құны' },
     salaryNext,
   ],
