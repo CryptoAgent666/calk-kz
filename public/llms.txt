@@ -132,7 +132,7 @@ Calk.kz — платформа с онлайн-калькуляторами, о�
 - /calculator/water/ — Водоснабжение и канализация
 - /calculator/heating/ — Центральное отопление
 - /calculator/house-heating/ — Калькулятор отопления частного дома
-- /calculator/gas/ — Природный газ
+- /calculator/gas/ — Счёт за газ
 
 ### Конвертеры и преобразователи
 - /calculator/currency-converter/ — Конвертер валют по курсу Нацбанка
