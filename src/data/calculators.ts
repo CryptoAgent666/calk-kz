@@ -829,8 +829,8 @@ export const calculatorCategories: CalculatorCategory[] = [
       },
       {
         id: 'house-heating',
-        title: 'Отопление частного дома',
-        description: 'Сравнение стоимости отопления: уголь, газ, электрокотёл, тепловой насос',
+        title: 'Калькулятор отопления частного дома',
+        description: 'Сколько стоит отопить дом газом, углём, электричеством, тепловым насосом: в месяц и за сезон по 23 городам',
         category: 'utilities',
         icon: 'Flame',
         component: React.lazy(() => import('../components/calculators/HouseHeatingCalculator'))

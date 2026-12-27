@@ -54,7 +54,7 @@ export const GAS_TARIFFS: CityGasData[] = [
   {
     id: 'atyrau',
     nameKey: 'calculators:gas.cityAtyrau',
-    tariffPerCubicMeter: 17.90, // 15 431,30 тг/1000 м3 без НДС с 01.10.2026 (было 11 691,95 → 13,56)
+    tariffPerCubicMeter: 18.82, // 16 224,14 тг/1000 м3 без НДС с 01.01.2027 (было 15 431,30 → 17,90)
     averageMonthlyConsumption: { apartment: 28, house: 50 }
   },
   {
@@ -62,8 +62,8 @@ export const GAS_TARIFFS: CityGasData[] = [
     nameKey: 'calculators:gas.otherRegions',
     // Единой цены «для прочих регионов» не публикуется: QazaqGaz Aimaq утверждает
     // её отдельно по каждому филиалу. Здесь — среднее по шести филиалам выше;
-    // в интерфейсе подписано как ориентир, а не как утверждённый тариф. Пересчитано 26.10.2026.
-    tariffPerCubicMeter: 44.91,
+    // в интерфейсе подписано как ориентир, а не как утверждённый тариф. Пересчитано на 01.01.2027.
+    tariffPerCubicMeter: 45.06,
     averageMonthlyConsumption: { apartment: 30, house: 50 }
   }
 ];
