@@ -311,7 +311,7 @@ export default function WaterBillCalculator() {
                 </div>
               </div>
             ) : (
-              <div className="bg-blue-50 rounded-lg p-4">
+              <div key="tariffs" className="bg-blue-50 rounded-lg p-4">
                 <h3 className="text-sm font-medium text-blue-900 mb-2">
                   {t('water.tariffsFor')} {selectedCityData ? t(selectedCityData.nameKey) : ''}:
                 </h3>

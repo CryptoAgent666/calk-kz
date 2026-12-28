@@ -51,6 +51,7 @@ export const HERRINGBONE = 20;
 
 const EPS = 1e-9;
 const MAX_ROWS = 2000;
+const MAX_PIECES = 100_000; // длинный ряд из случайно введённого числа вешал страницу
 const HIDDEN = 0.005; // полоску до 5 мм закроет плинтус, м
 const ceil = (x: number) => Math.ceil(x - 1e-6);
 
@@ -149,7 +150,7 @@ export function layPlanks(along: number, across: number, piece: { length: number
   const B = across - 2 * GAP;
   if (!(A > 0 && B > 0 && piece.length > MIN_PIECE && piece.width > 0)) return null;
   const n = ceil(B / piece.width);
-  if (n > MAX_ROWS) return null;
+  if (n > MAX_ROWS || n * (A / piece.length) > MAX_PIECES) return null;
   const lastRow = B - (n - 1) * piece.width;
   const strips = Array.from({ length: n }, (_, i) => ({ from: 0, to: A, width: i === n - 1 ? lastRow : piece.width }));
   return { ...layRows(strips, piece.length, joint), lastRow };

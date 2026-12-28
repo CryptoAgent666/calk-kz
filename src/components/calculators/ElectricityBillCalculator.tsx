@@ -205,7 +205,7 @@ export default function ElectricityBillCalculator() {
               <p className="mt-2 text-xs text-blue-800">
                 {city.source ? (
                   <>
-                    {t('electricity.tariffSince', { date: city.since })}{' '}
+                    <span>{t('electricity.tariffSince', { date: city.since })}</span>{' '}
                     <a href={city.source} target="_blank" rel="noopener noreferrer" className="underline">{city.supplier}</a>
                   </>
                 ) : t('electricity.averageHint')}
