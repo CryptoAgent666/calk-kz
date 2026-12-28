@@ -17,8 +17,9 @@ import { teacherSalaryGuide } from '../../data/guides/teacher-salary';
 import { NextSteps } from '../ui/NextSteps';
 import { NO_AD_INTENTS } from '../../utils/adIntents';
 import {
-  BANDS, CABINET, CATEGORIES, CLASS_TEACHER, COEFFICIENTS, CURRENT_CATEGORIES, GRID_LABEL, MONTH_HOURS, NORM_HOURS,
-  NOTEBOOK, OLD_CATEGORIES, SPECIAL_NEEDS, bandIndex, bdoShare, notebookSum, teacherPay,
+  BANDS, CABINET, CATEGORIES, CLASS_TEACHER, COEFFICIENTS, CURRENT_CATEGORIES, GRID_LABEL, NORM, NOTEBOOK,
+  OLD_CATEGORIES, POSITIONS, PRESCHOOL_FACTOR, SPECIAL_NEEDS, TEACHER_FACTOR, bandIndex, bdoShare, monthHours,
+  notebookSum, teacherPay,
   type Category, type Education, type Position, type SchoolLevel, type Tier,
 } from '../../data/teacherPay';
 
@@ -26,6 +27,10 @@ import {
 
 const TIERS: Tier[] = [1, 2, 3, 4];
 const RATES = ['0.5', '0.75', '1', '1.25', '1.5'];
+/** Подсказка под часами или ставкой */
+const LOAD_HINT: Record<Position, string> = {
+  teacher: 'standardHours', educator: 'educatorHours', social: 'rateHintSocial', assistant: 'rateHint',
+};
 
 const inputClass = 'w-full px-4 py-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent';
 const labelClass = 'block text-sm font-medium text-gray-700 mb-2';
@@ -37,7 +42,8 @@ export default function TeacherSalaryCalculator() {
   const [education, setEducation] = useState<Education>('higher');
   const [category, setCategory] = useState<Category>('moderator');
   const [experience, setExperience] = useState<string>('10');
-  const [hoursPerWeek, setHoursPerWeek] = useState<string>('16');
+  // У каждой нормируемой должности своё поле часов: 16 у учителя, 24 у воспитателя
+  const [hoursByPosition, setHoursByPosition] = useState<Partial<Record<Position, string>>>({ teacher: '16', educator: '24' });
   const [rate, setRate] = useState<string>('1');
   const [schoolLevel, setSchoolLevel] = useState<SchoolLevel>('secondary');
   const [flags, setFlags] = useState({
@@ -52,11 +58,18 @@ export default function TeacherSalaryCalculator() {
   type Flag = keyof typeof flags;
 
   const isTeacher = position === 'teacher';
-  const hours = parseFloat(hoursPerWeek) || 0;
-  // Учителю платят по часам (Правила № 191, п. 13), ассистенту — за ставку: нормы часов для него нет
-  const load = isTeacher ? hours / NORM_HOURS : parseFloat(rate);
+  const norm = NORM[position];
+  const hoursPerWeek = hoursByPosition[position] ?? '';
+  // Учителю и воспитателю платят по часам (Правила № 191, п. 12 и 13), остальным — за ставку: нормы часов для них нет
+  const load = norm ? (parseFloat(hoursPerWeek) || 0) / norm : parseFloat(rate);
   const years = parseFloat(experience) || 0;
   const expIndex = bandIndex(years);
+
+  const choosePosition = (next: Position) => {
+    setPosition(next);
+    // Ассистент работает с детьми с ООП всегда, воспитатель и социальный педагог — не обязательно
+    setFlags((prev) => ({ ...prev, specialNeeds: next === 'assistant' }));
+  };
 
   const results = useMemo(
     () => teacherPay({ position, education, category, years, load, level: schoolLevel, ...flags }),
@@ -70,6 +83,8 @@ export default function TeacherSalaryCalculator() {
     return CATEGORIES[id].rate > 0 ? `${name}, +${pct(CATEGORIES[id].rate)}` : name;
   };
   const gridLabel = GRID_LABEL[results.grid];
+  const factorLabel = formatFixed(TEACHER_FACTOR, 1) + (position === 'educator' ? `\u00A0×\u00A0${formatFixed(PRESCHOOL_FACTOR, 1)}` : '');
+  const lessonLabel = t(isTeacher ? 'teacher-salary.lesson' : 'teacher-salary.substituteHour');
 
   // Строки ответа: доплаты в процентах от оклада и в процентах от БДО
   const additions = [
@@ -101,14 +116,14 @@ export default function TeacherSalaryCalculator() {
           title: t('teacher-salary.parameters'),
           data: [
             { label: t('teacher-salary.position'), value: t(`teacher-salary.positions.${position}`) },
-            { label: t('teacher-salary.education'), value: t(`teacher-salary.educations.${education}`) },
+            { label: t('teacher-salary.education'), value: t(`teacher-salary.educations.${position === 'social' ? 'higher' : education}`) },
             { label: t('teacher-salary.category'), value: categoryLabel(category) },
             { label: t('teacher-salary.experience'), value: experience },
-            isTeacher
+            norm
               ? { label: t('teacher-salary.hoursPerWeek'), value: hoursPerWeek }
               : { label: t('teacher-salary.rate'), value: rate.replace('.', ',') },
             { label: t('teacher-salary.coefficient'), value: `${formatFixed(results.coeff, 2)} (${gridLabel}-${results.tier})` },
-            { label: t('teacher-salary.correctionFactor'), value: '2,0' },
+            { label: t('teacher-salary.correctionFactor'), value: factorLabel },
           ],
         },
         {
@@ -120,9 +135,9 @@ export default function TeacherSalaryCalculator() {
             { label: t('teacher-salary.grossSalary'), value: formatCurrency(results.gross) },
             { label: t('teacher-salary.totalDeductions'), value: formatCurrency(results.gross - results.net) },
             { label: t('teacher-salary.netSalary'), value: formatCurrency(results.net) },
-            ...(isTeacher ? [
+            ...(norm ? [
               { label: t('teacher-salary.weeklyHour'), value: formatCurrency(results.weeklyHour) },
-              { label: t('teacher-salary.lesson'), value: formatCurrency(results.lesson) },
+              { label: lessonLabel, value: formatCurrency(results.lesson) },
             ] : []),
           ],
         },
@@ -203,12 +218,14 @@ export default function TeacherSalaryCalculator() {
           <div className="space-y-6">
             <div>
               <div id="teacher-position-label" className={labelClass}>{t('teacher-salary.position')}</div>
-              {toggle<Position>(['teacher', 'assistant'], position, setPosition, (v) => t(`teacher-salary.positions.${v}`), 'teacher-position-label')}
+              {toggle<Position>(POSITIONS, position, choosePosition, (v) => t(`teacher-salary.positions.${v}`), 'teacher-position-label')}
             </div>
 
             <div>
               <div id="teacher-education-label" className={labelClass}>{t('teacher-salary.education')}</div>
-              {toggle<Education>(['higher', 'college'], education, setEducation, (v) => t(`teacher-salary.educations.${v}`), 'teacher-education-label')}
+              {position === 'social'
+                ? <p className="text-sm text-gray-700">{t('teacher-salary.socialEducation')}</p>
+                : toggle<Education>(['higher', 'college'], education, setEducation, (v) => t(`teacher-salary.educations.${v}`), 'teacher-education-label')}
             </div>
 
             {/* Категория задаёт и ступень сетки, и доплату */}
@@ -245,7 +262,7 @@ export default function TeacherSalaryCalculator() {
                   className={inputClass}
                 />
               </div>
-              {isTeacher ? (
+              {norm ? (
                 <div>
                   <label htmlFor="teacher-hoursPerWeek" className={labelClass}>{t('teacher-salary.hoursPerWeek')}</label>
                   <input
@@ -253,9 +270,9 @@ export default function TeacherSalaryCalculator() {
                     type="number"
                     inputMode="decimal"
                     value={hoursPerWeek}
-                    onChange={(e) => setHoursPerWeek(e.target.value)}
+                    onChange={(e) => { const { value } = e.target; setHoursByPosition((prev) => ({ ...prev, [position]: value })); }}
                     min="1"
-                    max="40"
+                    max="48"
                     className={inputClass}
                   />
                 </div>
@@ -270,7 +287,7 @@ export default function TeacherSalaryCalculator() {
                 </div>
               )}
               <p className="col-span-2 -mt-2 text-xs text-gray-500">
-                {t(isTeacher ? 'teacher-salary.standardHours' : 'teacher-salary.rateHint')}
+                {t(`teacher-salary.${LOAD_HINT[position]}`)}
               </p>
             </div>
 
@@ -373,7 +390,7 @@ export default function TeacherSalaryCalculator() {
             </div>
 
             {/* Price of one hour */}
-            {isTeacher && (
+            {norm > 0 && (
               <div className="border border-gray-200 rounded-lg p-4 space-y-2" id="teacher-hour">
                 <div className="font-semibold text-gray-900">
                   <Clock className="w-4 h-4 inline mr-1" />
@@ -384,11 +401,11 @@ export default function TeacherSalaryCalculator() {
                   <span className="font-bold text-gray-900 whitespace-nowrap">{formatCurrency(results.weeklyHour)}</span>
                 </div>
                 <div className="flex justify-between gap-4 text-sm">
-                  <span className="text-gray-600">{t('teacher-salary.lesson')}</span>
+                  <span className="text-gray-600">{lessonLabel}</span>
                   <span className="font-bold text-gray-900 whitespace-nowrap">{formatCurrency(results.lesson)}</span>
                 </div>
                 <p className="text-xs text-gray-500">
-                  {t('teacher-salary.hourNote', { rate: formatCurrency(results.fullRate), hours: formatFixed(MONTH_HOURS, 2) })}
+                  {t('teacher-salary.hourNote', { rate: formatCurrency(results.fullRate), norm, hours: formatFixed(monthHours(norm), 2) })}
                 </p>
               </div>
             )}
@@ -453,7 +470,7 @@ export default function TeacherSalaryCalculator() {
         </div>
         <p className="text-xs text-gray-500 mt-3">
           <Info className="w-3 h-3 inline mr-1" />
-          {t('teacher-salary.coeffNote')}
+          {t('teacher-salary.coeffNote', { factor: factorLabel })}
         </p>
       </div>
 
@@ -464,6 +481,8 @@ export default function TeacherSalaryCalculator() {
         items={[
           { question: t('teacher-salary.faq.q1'), answer: t('teacher-salary.faq.a1') },
           { question: t('teacher-salary.faq.q6'), answer: t('teacher-salary.faq.a6') },
+          { question: t('teacher-salary.faq.q9'), answer: t('teacher-salary.faq.a9') },
+          { question: t('teacher-salary.faq.q10'), answer: t('teacher-salary.faq.a10') },
           { question: t('teacher-salary.faq.q7'), answer: t('teacher-salary.faq.a7') },
           { question: t('teacher-salary.faq.q8'), answer: t('teacher-salary.faq.a8') },
           { question: t('teacher-salary.faq.q3'), answer: t('teacher-salary.faq.a3') },
