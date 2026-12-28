@@ -103,7 +103,7 @@ Calk.kz — платформа с онлайн-калькуляторами, о�
 - /calculator/average-earnings/ — Калькулятор среднего заработка
 - /calculator/overtime/ — Калькулятор сверхурочных и ночных
 - /calculator/second-job/ — Калькулятор совместительства
-- /calculator/teacher-salary/ — Калькулятор зарплаты учителя 2026
+- /calculator/teacher-salary/ — Калькулятор зарплаты учителя 2027
 - /calculator/enpf-threshold/ — Порог достаточности ЕНПФ
 - /calculator/gph-tax/ — Налоги по договору ГПХ
 - /calculator/production-calendar/ — Производственный календарь 2027
@@ -175,7 +175,7 @@ Calk.kz — платформа с онлайн-калькуляторами, о�
 - /calculator/bad-habits-cost/ — Стоимость курения и алкоголя
 
 ### Образование
-- /calculator/teacher-salary/ — Калькулятор зарплаты учителя 2026
+- /calculator/teacher-salary/ — Калькулятор зарплаты учителя 2027
 - /calculator/quarter-grade/ — Калькулятор СОР и СОЧ
 - /calculator/ent-score/ — Калькулятор баллов ЕНТ
 - /calculator/gpa/ — Калькулятор GPA
