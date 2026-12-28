@@ -237,6 +237,8 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     GFSS,
     // Раньше: P1500001076 — это проект указа о госслужбе, а не пособия по рождению
     { title: 'Социальный кодекс РК, ст. 76–85 — выплаты по беременности и родам, по уходу, пособие на рождение', url: 'https://adilet.zan.kz/rus/docs/K2300000224' },
+    { title: 'Правила № 248 — расчёт, перерасчёт и сроки социальных выплат', url: 'https://adilet.zan.kz/rus/docs/V2300032912' },
+    { title: 'Приказ № ҚР ДСМ-198/2020 — лист нетрудоспособности и перечень осложнённых родов', url: 'https://adilet.zan.kz/rus/docs/V2000021660' },
   ],
   'pension': [
     ENPF,
