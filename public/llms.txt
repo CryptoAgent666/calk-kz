@@ -71,7 +71,7 @@ Calk.kz — платформа с онлайн-калькуляторами, о�
 - /calculator/microloan/ — Калькулятор микрокредита
 - /calculator/early-repayment/ — Калькулятор досрочного погашения кредита
 - /calculator/otbasy-bank/ — Программы Отбасы Банк
-- /calculator/mortgage-compare/ — Сравнение госипотек 2026
+- /calculator/mortgage-compare/ — Сравнение госипотек
 - /calculator/fire/ — Калькулятор FIRE
 - /calculator/business-roi/ — ROI бизнеса и NPV
 - /calculator/break-even/ — Точка безубыточности
