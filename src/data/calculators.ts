@@ -389,7 +389,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       },
       {
         id: 'mortgage-compare',
-        title: 'Сравнение госипотек 2026',
+        title: 'Сравнение госипотек',
         description: '7-20-25, Наурыз, Отау или рыночная — где платёж ниже',
         category: 'finance',
         icon: 'Scale',
