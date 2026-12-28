@@ -3151,7 +3151,70 @@
       "audit_status": "clean",
       "source_url": "https://adilet.zan.kz/rus/docs/P1500001193",
       "official_value": "40% от БДО",
-      "verify_note": "Добавлено 28.12.2026, в калькуляторе — у педагога-ассистента.",
+      "verify_note": "Добавлено 28.12.2026, в калькуляторе — у педагога-ассистента. У воспитателя и социального педагога — отдельной галочкой, по умолчанию выключена.",
+      "confidence": "high",
+      "reverified": "2026-12-28"
+    },
+    {
+      "key": "preschool_teacher_correction_factor",
+      "value": 1.3,
+      "unit": "multiplier",
+      "law": "ПП РК № 1193 от 31.12.2015, п. 3 пп. 2 — педагогам дошкольного воспитания и обучения с 01.09.2023, поверх 2,0",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [
+        "preschool_teacher_correction_factor"
+      ],
+      "status": "current",
+      "used_by": [
+        "TeacherSalaryCalculator"
+      ],
+      "audit_status": "clean",
+      "source_url": "https://adilet.zan.kz/rus/docs/P1500001193",
+      "official_value": "1,3",
+      "verify_note": "Добавлено 28.12.2026. Умножается на 2,0, а не заменяет его: пример Минпросвещения от 11.10.2023 (gos24.kz/official-clarification/901) — воспитатель В3-3, модератор, стаж 8 лет: 266 687 ₸ в городе, 333 359 ₸ в селе = 17 697 × 4,14 × 2,0 × 1,3 × 1,4 (× 1,25).",
+      "confidence": "high",
+      "reverified": "2026-12-28"
+    },
+    {
+      "key": "preschool_teacher_weekly_norm_hours",
+      "value": 24,
+      "unit": "hours_per_week",
+      "law": "Закон РК «О статусе педагога» № 293-VI, ст. 8 п. 3 пп. 3 — детские сады, предшкольные группы и классы; Правила № 191, п. 12",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [
+        "preschool_teacher_weekly_norm_hours"
+      ],
+      "status": "current",
+      "used_by": [
+        "TeacherSalaryCalculator"
+      ],
+      "audit_status": "clean",
+      "source_url": "https://adilet.zan.kz/rus/docs/Z1900000293",
+      "official_value": "24 часа",
+      "verify_note": "Добавлено 28.12.2026. В предшкольном классе школы — одна ставка за класс независимо от числа занятий.",
+      "confidence": "high",
+      "reverified": "2026-12-28"
+    },
+    {
+      "key": "kindergarten_group_teacher_units",
+      "value": "5-дневка: 9 ч — 2 / 10,5 ч — 2,25 / 12 ч — 2,5; 6-дневка: 9 ч — 2,25 / 10 ч — 2,5 / 12 ч — 3",
+      "unit": "staff_units_per_group",
+      "law": "Типовые штаты работников государственных организаций образования, приказ и.о. министра просвещения РК от 21.07.2023 № 224, глава 1",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [
+        "kindergarten_group_teacher_units"
+      ],
+      "status": "current",
+      "used_by": [
+        "TeacherSalaryCalculator"
+      ],
+      "audit_status": "clean",
+      "source_url": "https://adilet.zan.kz/rus/docs/V2300033166",
+      "official_value": "как в value",
+      "verify_note": "Добавлено 28.12.2026: ставки воспитателя на группу, у ясельных и дошкольных групп до 12 часов одинаковы (на 24 часа — разные, на сайте не показаны).",
       "confidence": "high",
       "reverified": "2026-12-28"
     },

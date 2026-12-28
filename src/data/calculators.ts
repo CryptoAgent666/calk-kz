@@ -630,7 +630,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'teacher-salary',
         title: 'Калькулятор зарплаты учителя 2026',
-        description: 'Оклад по категории и стажу, доплаты 30% и 10%, классное руководство, село, цена одного часа, педагог-ассистент',
+        description: 'Учитель, воспитатель детсада, социальный педагог, ассистент: оклад по категории и стажу, доплаты, цена одного часа',
         category: 'social',
         icon: 'GraduationCap',
         component: React.lazy(() => import('../components/calculators/TeacherSalaryCalculator'))
@@ -1144,7 +1144,7 @@ export const calculatorCategories: CalculatorCategory[] = [
         // Кросс-листинг из «Социальных выплат»: 17.09.2026 учителя (2 231 чел.) искали его здесь
         id: 'teacher-salary',
         title: 'Калькулятор зарплаты учителя 2026',
-        description: 'Оклад по категории и стажу, доплаты 30% и 10%, классное руководство, село, цена одного часа, педагог-ассистент',
+        description: 'Учитель, воспитатель детсада, социальный педагог, ассистент: оклад по категории и стажу, доплаты, цена одного часа',
         category: 'education',
         icon: 'GraduationCap',
         component: React.lazy(() => import('../components/calculators/TeacherSalaryCalculator'))
