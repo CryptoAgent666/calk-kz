@@ -15,7 +15,7 @@ const DTI_MAX = 0.5; // КДН, Нормативы № 52 п. 36
 const GESV_CAP_UNSECURED = 46; // совм. пост. № 84/51, п. 1
 const GESV_CAP_SECURED = 35;
 
-const TABLE_AMOUNTS = [500000, 1000000, 2000000, 3000000, 5000000, 10000000, 20000000];
+const TABLE_AMOUNTS = [500000, 1000000, 2000000, 3000000, 5000000, 10000000];
 const TABLE_TERMS = [12, 24, 36, 60];
 const SCHEDULE_MONTHS = [1, 2, 3, 6, 12, 18, 24];
 const TABLE_RATES = [10, 15, 18, 20, 25, 30, 35, 38];
@@ -94,27 +94,21 @@ export const creditGuide: PageGuide = (lang, f) => {
     if (kk) return `${m} ай (${y} жыл)`;
     return `${m} мес. (${y} ${y === 1 ? 'год' : y < 5 ? 'года' : 'лет'})`;
   };
-  const amountRows = TABLE_AMOUNTS.map((a) => [f.money(a), ...TABLE_TERMS.map((m) => f.money(annuity(a, RATE, m)))]);
+  const amountRows = TABLE_AMOUNTS.map((a) => [`${f.num(a / 1e6, a % 1e6 ? 1 : 0)} млн`, ...TABLE_TERMS.map((m) => f.num(annuity(a, RATE, m)))]);
+  const twenty5y = annuity(20000000, RATE, 60);
   const scheduleRows = SCHEDULE_MONTHS.map((m) => {
     const a = c.ann[m - 1];
     const d = c.diff[m - 1];
-    return [String(m), f.money(a.payment), f.money(a.interest), f.money(d.payment), f.money(d.interest)];
+    return [String(m), f.num(a.payment), f.num(a.interest), f.num(d.payment), f.num(d.interest)];
   });
-  scheduleRows.push([
-    kk ? 'Барлығы' : 'Итого',
-    f.money(c.total),
-    f.money(c.interest),
-    f.money(AMOUNT + c.diffInterest),
-    f.money(c.diffInterest),
-  ]);
   const rateRows = TABLE_RATES.map((rate) => {
     const p = annuity(RATE_TABLE_AMOUNT, rate, RATE_TABLE_MONTHS);
     return [
       `${rate}%`,
       `${f.num(rate / 12, 2)}%`,
-      `≈ ${f.num(gesvApprox(rate), 1)}%`,
-      f.money(p),
-      f.money(p * RATE_TABLE_MONTHS - RATE_TABLE_AMOUNT),
+      `${f.num(gesvApprox(rate), 1)}%`,
+      f.num(p),
+      f.num(p * RATE_TABLE_MONTHS - RATE_TABLE_AMOUNT),
     ];
   });
   const gesv38 = gesvApprox(38);
@@ -137,21 +131,21 @@ export const creditGuide: PageGuide = (lang, f) => {
         {
           heading: `Айына қанша төлеу керек: ${f.money(TABLE_AMOUNTS[0])} – ${f.money(TABLE_AMOUNTS[TABLE_AMOUNTS.length - 1])} кредит`,
           intro: `Аннуитеттік төлем, жылдық ${RATE}%, комиссиясыз. Басқа мөлшерлемені калькуляторда есептеңіз.`,
-          columns: ['Кредит сомасы', ...TABLE_TERMS.map(termLabel)],
+          columns: ['Сома', ...TABLE_TERMS.map(termLabel)],
           rows: amountRows,
-          note: `Мысалы, 5 млн ₸ 5 жылға — айына ${f.money(fiveM.pay)}, артық төлем ${f.money(fiveM.interest)}. БЖК 0,5 кезінде басқа кредиттерсіз табыс кемінде ${f.money(fiveM.pay / DTI_MAX)} болуы керек.`,
+          note: `Төлем сомаға тура пропорционал: 20 млн ₸ 5 жылға — айына ${f.money(twenty5y)}. 5 млн ₸ 5 жылға — айына ${f.money(fiveM.pay)}, артық төлем ${f.money(fiveM.interest)}. БЖК 0,5 кезінде басқа кредиттерсіз табыс кемінде ${f.money(fiveM.pay / DTI_MAX)} болуы керек.`,
         },
         {
           heading: `Төлем кестесі: ${f.money(AMOUNT)} ${MONTHS} айға, аннуитет және сараланған әдіс`,
           intro: `Жылдық ${RATE}%. Аннуитетте төлем өзгермейді, ал сыйақы үлесі азаяды; сараланған әдісте негізгі борыш тең бөліктермен (${f.money(c.part)}) өтеледі, төлем ай сайын кемиді.`,
-          columns: ['Ай', 'Аннуитет: төлем', 'оның ішінде сыйақы', 'Сараланған: төлем', 'оның ішінде сыйақы'],
+          columns: ['Ай', 'Аннуи\u00ADтет, төлем', 'сыйақы', 'Сара\u00ADланған, төлем', 'сыйақы'],
           rows: scheduleRows,
-          note: 'Кестедегі «Барлығы» жолы — төлемдер мен сыйақының (артық төлемнің) жалпы сомасы. Банктің кестесі төлем күндеріне және сыйақы есептеу базасына (365/366 немесе 360/30) байланысты бірнеше теңгеге өзгеше болуы мүмкін.',
+          note: `Барлығы ${MONTHS} айда: аннуитетпен ${f.money(c.total)}, оның ішінде сыйақы ${f.money(c.interest)}; сараланған әдіспен ${f.money(AMOUNT + c.diffInterest)}, сыйақы ${f.money(c.diffInterest)}. Кестедегі сомалар — теңгемен. Банктің кестесі төлем күндеріне және сыйақы есептеу базасына (365/366 немесе 360/30) байланысты бірнеше теңгеге өзгеше болуы мүмкін.`,
         },
         {
           heading: 'Жылдық 38% — айына қанша: мөлшерлемелер және ЖТСМ',
           intro: `Айлық мөлшерлеме = жылдық ÷ 12. ЖТСМ — комиссиясыз жуық мән. Төлем мен артық төлем — ${f.money(RATE_TABLE_AMOUNT)} ${RATE_TABLE_MONTHS} айға.`,
-          columns: ['Жылдық мөлшерлеме', 'Айына', 'ЖТСМ', 'Ай сайынғы төлем', 'Артық төлем'],
+          columns: ['Жылдық', 'Айына', 'ЖТСМ', 'Төлем, ₸', 'Артық төлем, ₸'],
           rows: rateRows,
           note: `Кепілсіз қарыздар бойынша ЖТСМ шегі — ${GESV_CAP_UNSECURED}%, кепілмен қамтамасыз етілгендер бойынша — ${GESV_CAP_SECURED}%. Ай сайынғы төлемде жылдық 38% ЖТСМ-ді ≈ ${f.num(gesv38, 1)}%-ға жеткізеді, ал 40% — ≈ ${f.num(gesv40, 1)}%: мұндай кепілсіз кредитті банк беруге құқылы емес, ал кез келген комиссия ЖТСМ-ді одан әрі көтереді.`,
         },
@@ -186,21 +180,21 @@ export const creditGuide: PageGuide = (lang, f) => {
       {
         heading: `Сколько платить в месяц: кредит от ${f.money(TABLE_AMOUNTS[0])} до ${f.money(TABLE_AMOUNTS[TABLE_AMOUNTS.length - 1])}`,
         intro: `Аннуитетный платёж под ${RATE}% годовых, без комиссий. Другую ставку посчитайте в калькуляторе.`,
-        columns: ['Сумма кредита', ...TABLE_TERMS.map(termLabel)],
+        columns: ['Сумма', ...TABLE_TERMS.map(termLabel)],
         rows: amountRows,
-        note: `Например, 5 млн ₸ на 5 лет — ${f.money(fiveM.pay)} в месяц, переплата ${f.money(fiveM.interest)}. При КДН 0,5 и без других кредитов доход должен быть не меньше ${f.money(fiveM.pay / DTI_MAX)}.`,
+        note: `Платёж пропорционален сумме: 20 млн ₸ на 5 лет — ${f.money(twenty5y)} в месяц. 5 млн ₸ на 5 лет — ${f.money(fiveM.pay)} в месяц, переплата ${f.money(fiveM.interest)}. При КДН 0,5 и без других кредитов доход должен быть не меньше ${f.money(fiveM.pay / DTI_MAX)}.`,
       },
       {
         heading: `График платежей: ${f.money(AMOUNT)} на ${MONTHS} месяца, аннуитет и дифференцированный`,
         intro: `Ставка ${RATE}% годовых. В аннуитете платёж не меняется, а доля процентов падает; в дифференцированном долг гасится равными частями (${f.money(c.part)}) и платёж уменьшается каждый месяц.`,
-        columns: ['Месяц', 'Аннуитет: платёж', 'в т. ч. проценты', 'Дифференц.: платёж', 'в т. ч. проценты'],
+        columns: ['Месяц', 'Аннуи\u00ADтет, платёж', 'из него про\u00ADценты', 'Дифф., платёж', 'из него про\u00ADценты'],
         rows: scheduleRows,
-        note: 'Строка «Итого» — сумма всех платежей и процентов (переплата). График банка может отличаться на несколько тенге из-за дат платежей и базы начисления процентов (365/366 или 360/30 дней).',
+        note: `Всего за ${MONTHS} месяца: аннуитет — ${f.money(c.total)}, из них проценты ${f.money(c.interest)}; дифференцированный — ${f.money(AMOUNT + c.diffInterest)}, проценты ${f.money(c.diffInterest)}. Суммы в таблице — в тенге. График банка может отличаться на несколько тенге из-за дат платежей и базы начисления процентов (365/366 или 360/30 дней).`,
       },
       {
         heading: '38% годовых — это сколько в месяц: ставки и ГЭСВ',
         intro: `Месячная ставка = годовая ÷ 12. ГЭСВ — приблизительно, без комиссий. Платёж и переплата — по кредиту ${f.money(RATE_TABLE_AMOUNT)} на ${RATE_TABLE_MONTHS} месяцев.`,
-        columns: ['Ставка годовых', 'В месяц', 'ГЭСВ', 'Платёж в месяц', 'Переплата'],
+        columns: ['Годовых', 'В месяц', 'ГЭСВ', 'Платёж, ₸', 'Пере\u00ADплата, ₸'],
         rows: rateRows,
         note: `Предельная ГЭСВ — ${GESV_CAP_UNSECURED}% по беззалоговым займам и ${GESV_CAP_SECURED}% по займам с залогом. При ежемесячных платежах 38% годовых дают ГЭСВ ≈ ${f.num(gesv38, 1)}%, а 40% — уже ≈ ${f.num(gesv40, 1)}%: такой беззалоговый кредит банк выдать не вправе, а любая комиссия поднимает ГЭСВ ещё выше.`,
       },

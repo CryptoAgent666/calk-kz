@@ -285,14 +285,14 @@ export default function FancyPlatesCalculator() {
       {/* Full table */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('fancy-plates.referenceTable')}</h3>
-        <div className="table-scroll">
+        <div className="table-scroll -mx-4 px-2 sm:mx-0 sm:px-0">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-2 text-gray-600">{t('fancy-plates.category')}</th>
-                <th className="text-left py-3 px-2 text-gray-600">{t('fancy-plates.example')}</th>
-                <th className="text-right py-3 px-2 text-gray-600">{mrpUnit}</th>
-                <th className="text-right py-3 px-2 text-gray-600">{t('fancy-plates.amountTenge')}</th>
+                <th className="text-left py-3 px-1.5 sm:px-2 text-gray-600">{t('fancy-plates.category')}</th>
+                <th className="text-left py-3 px-1.5 sm:px-2 text-gray-600">{t('fancy-plates.example')}</th>
+                <th className="text-right py-3 px-1.5 sm:px-2 text-gray-600">{mrpUnit}</th>
+                <th className="text-right py-3 px-1.5 sm:px-2 text-gray-600">{t('fancy-plates.amountTenge')}</th>
               </tr>
             </thead>
             <tbody>
@@ -302,10 +302,10 @@ export default function FancyPlatesCalculator() {
                   className={`border-b border-gray-50 cursor-pointer hover:bg-gray-50 ${selectedCategory === cat.id ? 'bg-amber-50' : ''}`}
                   onClick={() => pickCategory(cat)}
                 >
-                  <td className="py-2 px-2">{t(cat.labelKey)}</td>
-                  <td className="py-2 px-2 font-mono text-gray-500">{cat.example}</td>
-                  <td className="py-2 px-2 text-right font-medium">{cat.mrp.toLocaleString(NUMBER_LOCALE)}</td>
-                  <td className="py-2 px-2 text-right">{formatCurrency(cat.mrp * MRP_2026)}</td>
+                  <td className="py-2 px-1.5 sm:px-2">{t(cat.labelKey)}</td>
+                  <td className="py-2 px-1.5 sm:px-2 font-mono text-gray-500">{cat.example}</td>
+                  <td className="py-2 px-1.5 sm:px-2 text-right font-medium">{cat.mrp.toLocaleString(NUMBER_LOCALE)}</td>
+                  <td className="py-2 px-1.5 sm:px-2 text-right">{formatCurrency(cat.mrp * MRP_2026)}</td>
                 </tr>
               ))}
             </tbody>

@@ -12,6 +12,7 @@ import { formatFixed } from '../../utils/localeFormat';
 import { NextSteps } from '../ui/NextSteps';
 import { PageGuide } from '../ui/PageGuide';
 import { heatingGuide } from '../../data/guides/heating';
+import { shyCity } from '../../data/guides/shy';
 import { HEATING_TARIFFS } from '../../data/heatingTariffs';
 
 export default function HeatingBillCalculator() {
@@ -462,15 +463,15 @@ export default function HeatingBillCalculator() {
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('heating.tariffComparison')} ({t('heating.year2026')}, {t('heating.noOdpu')})</h2>
 
-        <div className="table-scroll">
-          <table className="w-full">
+        <div className="table-scroll -mx-4 px-2 sm:mx-0 sm:px-0">
+          <table className="w-full text-[13px] sm:text-sm">
             <thead>
               <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">{t('heating.city')}</th>
-                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('heating.tariffPerGcalLabel')}</th>
-                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('heating.averageNormLabel')}</th>
-                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('heating.costPerSqmLabel')}</th>
-                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('heating.heatingSeasonLabel')}</th>
+                <th className="text-left py-3 px-1 sm:px-4 font-medium text-gray-700">{t('heating.city')}</th>
+                <th className="text-center py-3 px-1.5 sm:px-4 font-medium text-gray-700">{t('heating.tableTariff')}</th>
+                <th className="text-center py-3 px-1.5 sm:px-4 font-medium text-gray-700">{t('heating.tableNorm')}</th>
+                <th className="text-center py-3 px-1.5 sm:px-4 font-medium text-gray-700">{t('heating.tableCost')}</th>
+                <th className="text-center py-3 px-1.5 sm:px-4 font-medium text-gray-700">{t('heating.tableSeason')}</th>
               </tr>
             </thead>
             <tbody>
@@ -480,13 +481,13 @@ export default function HeatingBillCalculator() {
                 const avgCostPerSqm = cityData.perM2NoOdpu ?? (cityData.tariffNoOdpu ?? cityData.tariffPerGcal) * cityData.averageNorm;
                 return (
                   <tr key={cityData.id} className="border-b border-gray-100">
-                    <td className="py-3 px-4 font-medium text-gray-900">{t(cityData.nameKey)}</td>
-                    <td className="py-3 px-4 text-center text-sm">{cityData.perM2NoOdpu ? '—' : formatTariff(cityData.tariffNoOdpu ?? cityData.tariffPerGcal)}</td>
-                    <td className="py-3 px-4 text-center text-sm">{formatNorm(cityData.averageNorm)}</td>
-                    <td className="py-3 px-4 text-center text-sm font-semibold text-red-600">
-                      {formatNumber(avgCostPerSqm)}/м²
+                    <td className="py-3 px-1 sm:px-4 font-medium text-gray-900">{shyCity(t(cityData.nameKey).replace(/^г\.\s|\sқ\.$/g, ''))}</td>
+                    <td className="py-3 px-1.5 sm:px-4 text-center">{cityData.perM2NoOdpu ? '—' : (cityData.tariffNoOdpu ?? cityData.tariffPerGcal).toLocaleString('ru-KZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td className="py-3 px-1.5 sm:px-4 text-center">{formatFixed(cityData.averageNorm, 4)}</td>
+                    <td className="py-3 px-1.5 sm:px-4 text-center font-semibold text-red-600">
+                      {avgCostPerSqm.toLocaleString('ru-KZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
-                    <td className="py-3 px-4 text-center text-sm">{cityData.monthlyNorms.length} {t('heating.monthsShort')}</td>
+                    <td className="py-3 px-1.5 sm:px-4 text-center">{cityData.monthlyNorms.length} {t('heating.monthsShort')}</td>
                   </tr>
                 );
               })}

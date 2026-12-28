@@ -1,4 +1,5 @@
 import type { PageGuide } from './types';
+import { shy } from './shy';
 
 // ⚠️ Rollover: константы года. В ветке rollover-2027 TeacherSalaryCalculator.tsx берёт МРП и МЗП
 // из budgetConstants: YEAR 2027, MRP 4 693 (вычет 30 МРП = 140 790 ₸), MZP 110 000 (потолки
@@ -69,16 +70,15 @@ export const teacherSalaryGuide: PageGuide = (lang, f) => {
   const coeffStr = f.num(r.coeff, 2);
   const factorStr = f.num(TEACHER_FACTOR, 1);
 
-  const rowsFor = (labels: Record<Ped, string>, noBonus: string) => PEDS.map((p) => {
+  const rowsFor = (labels: Record<Ped, string>) => PEDS.map((p) => {
     const t = pay(EXPERIENCE, NORM_HOURS, p, false, false, false);
     const tc = pay(EXPERIENCE, NORM_HOURS, p, false, true, false);
     return [
-      labels[p],
+      PED_RATE[p] > 0 ? `${labels[p]}, +${pct(PED_RATE[p])}` : labels[p],
       // «на руки» — сразу за категорией: на телефоне итог виден без прокрутки таблицы
-      f.money(t.net),
-      f.money(tc.net),
-      f.money(t.gross),
-      PED_RATE[p] > 0 ? `${pct(PED_RATE[p])} · ${f.money(t.pedBonus)}` : noBonus,
+      f.num(t.net),
+      f.num(tc.net),
+      f.num(t.gross),
     ];
   });
   const t16 = pay(EXPERIENCE, NORM_HOURS, 'none', false, true, false);
@@ -103,9 +103,9 @@ export const teacherSalaryGuide: PageGuide = (lang, f) => {
       tables: [{
         heading: `${YEAR} жылы мұғалімнің жалақысы санаттар бойынша: кесте`,
         intro: `Бір ставка — аптасына ${NORM_HOURS} сағат, 2-саты (бірінші санат), өтілі ${EXPERIENCE} жыл, қалалық мектеп. Бір ставкаға лауазымдық жалақы — ${f.money(t16.baseOklad)}; санат үшін үстемақы осы сомадан пайызбен есептеледі.`,
-        columns: ['Санат', 'Қолға', 'Қолға + сынып жетекшілігі', 'Есептелген', 'Үстемақы'],
-        rows: rowsFor({ none: 'Педагог / санатсыз', moderator: 'Педагог-модератор', expert: 'Педагог-сарапшы', researcher: 'Педагог-зерттеуші', master: 'Педагог-шебер' }, '—'),
-        note: `«Қолға + сынып жетекшілігі» бағаны — 5–11 сыныптардағы сынып жетекшілігімен: ${f.num(BDO)} × ${pct(CLASS_TEACHER_5_11)} = ${f.money(t16.classBonus)}. Ауылдық үстеме мен дәптер тексеру кестеге кірмейді. Ұсталымдар: МЗЖ 10%, МӘМС 2%, ${DEDUCTION_MRP} АЕК (${f.money(DEDUCTION_MRP * MRP)}) шегерімінен кейін ЖТС 10%.`,
+        columns: ['Санат, үстемақы', 'Қолға, ₸', shy('Сынып жетек|шілігімен, ₸'), shy('Ұсталым|дарға дейін, ₸')],
+        rows: rowsFor({ none: 'Педагог / санатсыз', moderator: 'Педагог-модератор', expert: 'Педагог-сарапшы', researcher: shy('Педагог-зерт|теуші'), master: 'Педагог-шебер' }),
+        note: `«Сынып жетекшілігімен» бағаны — қолға тиетін сома 5–11 сыныптардағы сынып жетекшілігімен: ${f.num(BDO)} × ${pct(CLASS_TEACHER_5_11)} = ${f.money(t16.classBonus)}. Ауылдық үстеме мен дәптер тексеру кестеге кірмейді. Ұсталымдар: МЗЖ 10%, МӘМС 2%, ${DEDUCTION_MRP} АЕК (${f.money(DEDUCTION_MRP * MRP)}) шегерімінен кейін ЖТС 10%.`,
       }],
       lawHeading: 'Нормативтік база: есеп қандай заңдарға негізделген',
       laws: [
@@ -142,9 +142,9 @@ export const teacherSalaryGuide: PageGuide = (lang, f) => {
     tables: [{
       heading: `Зарплата учителя в ${YEAR} году по категориям: таблица`,
       intro: `Одна ставка — ${NORM_HOURS} часов в неделю, ступень 2 (первая категория), стаж ${EXPERIENCE} лет, городская школа. Оклад за ставку — ${f.money(t16.baseOklad)}; доплата за категорию — процент от этой суммы.`,
-      columns: ['Категория', 'На руки', 'На руки + классное руководство', 'Начислено', 'Доплата'],
-      rows: rowsFor({ none: 'Педагог / без категории', moderator: 'Педагог-модератор', expert: 'Педагог-эксперт', researcher: 'Педагог-исследователь', master: 'Педагог-мастер' }, '—'),
-      note: `Столбец «На руки + классное руководство» — с классным руководством в 5–11 классах: ${f.num(BDO)} × ${pct(CLASS_TEACHER_5_11)} = ${f.money(t16.classBonus)}. Сельская надбавка и проверка тетрадей в таблицу не входят. Удержания: ОПВ 10%, ВОСМС 2%, ИПН 10% после вычета ${DEDUCTION_MRP} МРП (${f.money(DEDUCTION_MRP * MRP)}).`,
+      columns: ['Категория и доплата', 'На руки, ₸', shy('С классным руко|водством, ₸'), shy('До удер|жаний, ₸')],
+      rows: rowsFor({ none: 'Педагог / без категории', moderator: 'Педагог-модератор', expert: 'Педагог-эксперт', researcher: shy('Педагог-иссле|дователь'), master: 'Педагог-мастер' }),
+      note: `Столбец «С классным руководством» — сумма на руки с классным руководством в 5–11 классах: ${f.num(BDO)} × ${pct(CLASS_TEACHER_5_11)} = ${f.money(t16.classBonus)}. Сельская надбавка и проверка тетрадей в таблицу не входят. Удержания: ОПВ 10%, ВОСМС 2%, ИПН 10% после вычета ${DEDUCTION_MRP} МРП (${f.money(DEDUCTION_MRP * MRP)}).`,
     }],
     laws: [
       { act: 'Постановление Правительства РК от 31.12.2015 № 1193', article: 'п. 1 пп. 1, п. 3 пп. 2', what: `базовый должностной оклад (БДО) — ${f.money(BDO)}; должностной оклад = коэффициент × БДО, для педагогов школ с 1 января 2023 года применяется поправочный коэффициент ${factorStr}.`, doc: 'P1500001193' },

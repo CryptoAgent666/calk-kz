@@ -43,20 +43,21 @@ export const earlyRepaymentGuide: PageGuide = (lang, f) => {
   const kk = lang === 'kk';
   const c = calc(BALANCE, RATE, MONTHS, EXTRA);
   const fewer = MONTHS - c.term;
-  const months = (m: number) => {
+  // Коротко для таблиц: «3 г. 5 мес.» — полные слова на телефоне не помещаются
+  const monthsShort = (m: number) => {
     const y = Math.floor(m / 12);
     const rest = m % 12;
-    if (kk) return [y ? `${y} жыл` : '', rest ? `${rest} ай` : ''].filter(Boolean).join(' ') || '0 ай';
-    return [y ? `${y} ${y === 1 ? 'год' : y < 5 ? 'года' : 'лет'}` : '', rest ? `${rest} мес.` : ''].filter(Boolean).join(' ') || '0 мес.';
+    const yy = y ? (kk ? `${y} ж.` : `${y} ${y < 5 ? 'г.' : 'л.'}`) : '';
+    return [yy, rest || !y ? `${rest} ${kk ? 'ай' : 'мес.'}` : ''].filter(Boolean).join(' ');
   };
   const rateStr = f.num(c.r * 100, 4);
   const extraRows = TABLE_EXTRA.map((d) => {
     const x = calc(BALANCE, RATE, MONTHS, d);
-    return [f.money(d), f.money(x.savedTerm), months(MONTHS - x.term), f.money(x.savedPay), f.money(x.newPay)];
+    return [f.num(d), f.num(x.savedTerm), monthsShort(MONTHS - x.term), f.num(x.savedPay)];
   });
   const rateRows = TABLE_RATES.map((rate) => {
     const x = calc(BALANCE, rate, MONTHS, EXTRA);
-    return [`${rate}%`, f.money(x.savedTerm), months(MONTHS - x.term), f.money(x.savedPay), f.money(x.pay)];
+    return [`${rate}%`, f.num(x.savedTerm), monthsShort(MONTHS - x.term), f.num(x.savedPay)];
   });
 
   if (kk) {
@@ -76,14 +77,14 @@ export const earlyRepaymentGuide: PageGuide = (lang, f) => {
         {
           heading: 'Мерзімінен бұрын өтеуден қанша үнемдейсіз: енгізілетін сома бойынша кесте',
           intro: `Қалдық ${f.money(BALANCE)}, жылдық ${RATE}%, ${MONTHS} ай қалды, аннуитет: ай сайынғы төлем ${f.money(c.pay)}.`,
-          columns: ['Мерзімінен бұрын енгізу', 'Үнем (мерзім)', 'Мерзім қысқарады', 'Үнем (төлем)', 'Жаңа төлем'],
+          columns: ['Енгізу, ₸', 'Мерзім қысқарса, үнем, ₸', 'Мерзім қысқа\u00ADрады', 'Төлем азайса, үнем, ₸'],
           rows: extraRows,
           note: 'Үнем — кредиттің қалған мерзіміндегі сыйақы бойынша артық төлемнің айырмасы. Нақты сома банк кестесіне және енгізу күніне байланысты: калькулятормен өз деректеріңізді есептеңіз.',
         },
         {
           heading: `Мөлшерлеме пайдаға қалай әсер етеді: ${f.money(EXTRA)} енгізу`,
           intro: `Қалдық ${f.money(BALANCE)}, ${MONTHS} ай қалды, мерзімінен бұрын ${f.money(EXTRA)}. Ипотека әдетте 7–20%, тұтынушылық кредит — 25–40%.`,
-          columns: ['Жылдық мөлшерлеме', 'Үнем (мерзім)', 'Мерзім қысқарады', 'Үнем (төлем)', 'Қазіргі төлем'],
+          columns: ['Мөлшер\u00ADлеме', 'Мерзім қысқарса, үнем, ₸', 'Мерзім қысқа\u00ADрады', 'Төлем азайса, үнем, ₸'],
           rows: rateRows,
           note: 'Мөлшерлеме неғұрлым жоғары болса, мерзімінен бұрын өтеу соғұрлым тиімді: әр енгізілген теңге сол мөлшерлемемен есептелетін сыйақыны үнемдейді.',
         },
@@ -113,14 +114,14 @@ export const earlyRepaymentGuide: PageGuide = (lang, f) => {
       {
         heading: 'Сколько сэкономите на досрочном погашении: таблица по сумме взноса',
         intro: `Остаток ${f.money(BALANCE)}, ${RATE}% годовых, ${MONTHS} месяцев до конца, аннуитет: платёж ${f.money(c.pay)} в месяц.`,
-        columns: ['Досрочный взнос', 'Экономия (срок)', 'Срок короче на', 'Экономия (платёж)', 'Новый платёж'],
+        columns: ['Взнос, ₸', 'Выгода, если короче срок, ₸', 'Срок короче на', 'Выгода, если меньше платёж, ₸'],
         rows: extraRows,
         note: 'Экономия — разница переплаты по процентам за оставшийся срок кредита. Точная сумма зависит от графика банка и даты взноса: посчитайте свои данные в калькуляторе.',
       },
       {
         heading: `Как ставка влияет на выгоду: взнос ${f.money(EXTRA)}`,
         intro: `Остаток ${f.money(BALANCE)}, ${MONTHS} месяцев до конца, досрочно ${f.money(EXTRA)}. Ипотека обычно 7–20%, потребительский кредит — 25–40%.`,
-        columns: ['Ставка годовых', 'Экономия (срок)', 'Срок короче на', 'Экономия (платёж)', 'Платёж сейчас'],
+        columns: ['Ставка', 'Выгода, если короче срок, ₸', 'Срок короче на', 'Выгода, если меньше платёж, ₸'],
         rows: rateRows,
         note: 'Чем выше ставка, тем выгоднее досрочное погашение: каждый внесённый тенге перестаёт обрастать процентами по этой ставке.',
       },

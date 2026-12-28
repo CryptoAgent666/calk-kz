@@ -582,11 +582,15 @@ export default function SocialAssistanceCalculator() {
           { question: t('social-assistance.faq.q2'), answer: t('social-assistance.faq.a2') },
           { question: t('social-assistance.faq.q3'), answer: t('social-assistance.faq.a3') },
           { question: t('social-assistance.faq.q4'), answer: t('social-assistance.faq.a4') },
-          { question: t('social-assistance.faq.q5'), answer: t('social-assistance.faq.a5') }
+          { question: t('social-assistance.faq.q5'), answer: t('social-assistance.faq.a5') },
+          { question: t('social-assistance.faq.q6'), answer: t('social-assistance.faq.a6') },
+          { question: t('social-assistance.faq.q7'), answer: t('social-assistance.faq.a7') },
+          { question: t('social-assistance.faq.q8'), answer: t('social-assistance.faq.a8') }
         ]}
         sources={[
           { title: i18n.language === 'kk' ? 'ҚР Әлеуметтік кодексі (АӘК)' : 'Социальный кодекс РК (АСП)', url: 'https://adilet.zan.kz/rus/docs/K2300000224' },
           { title: i18n.language === 'kk' ? 'Еңбекминінің № 160 бұйрығы — кедейлік шегінің мөлшері' : 'Приказ Минтруда № 160 — размер черты бедности', url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/V2300032547` },
+          { title: i18n.language === 'kk' ? 'Үкіметтің № 931 қаулысы — 2027 жылдан АӘК мөлшері, шарттары мен бас тарту өлшемшарттары' : 'Постановление Правительства № 931 — размер, условия и критерии отказа в АСП с 2027 года', url: `https://adilet.zan.kz/${i18n.language === 'kk' ? 'kaz' : 'rus'}/docs/P2600000931` },
         ]}
       />
 
