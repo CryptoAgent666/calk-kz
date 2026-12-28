@@ -2617,14 +2617,17 @@
       "status": "current",
       "used_by": [
         "AgeCalculator",
-        "PensionAnnuityCalculator"
+        "PensionAnnuityCalculator",
+        "PensionCalculator",
+        "data/retirementAge.ts",
+        "guides/pension.ts"
       ],
       "audit_status": "clean",
       "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
       "official_value": "63",
-      "verify_note": "Пенсионный возраст мужчин = 63 года. Подтверждено для 2026. | Tier-2 2026-09-18 (сверка шапки llms.txt, old.adilet.zan.kz): ст. 207 п. 1 дословно: «мужчинам по достижении 63 лет». Закон «О пенсионном обеспечении» (ст. 11) утратил силу с 01.07.2023. | calkcheck 2026-10-06 б7: ст. 207 п. 1 СК — 63 года, без изменений.",
-      "reverified": "2026-10-06",
-      "verified_date": "2026-10-06",
+      "verify_note": "Пенсионный возраст мужчин = 63 года. Подтверждено для 2026. | Tier-2 2026-09-18 (сверка шапки llms.txt, old.adilet.zan.kz): ст. 207 п. 1 дословно: «мужчинам по достижении 63 лет». Закон «О пенсионном обеспечении» (ст. 11) утратил силу с 01.07.2023. | calkcheck 2026-10-06 б7: ст. 207 п. 1 СК — 63 года, без изменений. | 2026-12-28: ст. 207 п. 1 перечитана на old.adilet.zan.kz (рус. и каз.), ступени без изменений; график вынесен в src/data/retirementAge.ts, решения о заморозке или снижении возраста нет.",
+      "reverified": "2026-12-28",
+      "verified_date": "2026-12-28",
       "verify_method": "calkcheck-primary"
     },
     {
@@ -2641,16 +2644,42 @@
       "status": "current",
       "used_by": [
         "AgeCalculator",
-        "PensionAnnuityCalculator"
+        "PensionAnnuityCalculator",
+        "PensionCalculator",
+        "data/retirementAge.ts",
+        "guides/pension.ts"
       ],
       "audit_status": "clean",
       "source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
       "official_value": "61",
-      "verify_note": "Пенсионный возраст женщин = 61 год в 2026 (действует мораторий на повышение до 2028). Дальнейший рост с 01.01.2028 (61,5) до 63 лет к 2031. Подтверждено. | Tier-2 2026-09-18 (сверка шапки llms.txt, old.adilet.zan.kz): ст. 207 п. 1 дословно: «с 1 января 2023 года – по достижении 61 года; с 1 января 2028 года – по достижении 61,5 года», далее +0,5 в год до 63 с 01.01.2031. На 2026 — 61. Закон «О пенсионном обеспечении» утратил силу с 01.07.2023. | calkcheck 2026-10-06 б7: AgeCalculator брал фиксированные 61 год для любой даты — женщине 1990 г. р. показывал пенсию в 2051 вместо 2053. Теперь возраст берётся по году, в котором он наступает (график ст. 207). PensionAnnuityCalculator показывает возраст на 2026 год (61) — верно.",
-      "reverified": "2026-10-06",
-      "verified_date": "2026-10-06",
+      "verify_note": "Пенсионный возраст женщин = 61 год в 2026 (действует мораторий на повышение до 2028). Дальнейший рост с 01.01.2028 (61,5) до 63 лет к 2031. Подтверждено. | Tier-2 2026-09-18 (сверка шапки llms.txt, old.adilet.zan.kz): ст. 207 п. 1 дословно: «с 1 января 2023 года – по достижении 61 года; с 1 января 2028 года – по достижении 61,5 года», далее +0,5 в год до 63 с 01.01.2031. На 2026 — 61. Закон «О пенсионном обеспечении» утратил силу с 01.07.2023. | calkcheck 2026-10-06 б7: AgeCalculator брал фиксированные 61 год для любой даты — женщине 1990 г. р. показывал пенсию в 2051 вместо 2053. Теперь возраст берётся по году, в котором он наступает (график ст. 207). PensionAnnuityCalculator показывает возраст на 2026 год (61) — верно. | 2026-12-28: ст. 207 п. 1 перечитана на old.adilet.zan.kz (рус. и каз.), ступени без изменений; график вынесен в src/data/retirementAge.ts, решения о заморозке или снижении возраста нет.",
+      "reverified": "2026-12-28",
+      "verified_date": "2026-12-28",
       "verify_method": "calkcheck-primary",
       "changes_next_fy": "2028 — 61,5; 2029 — 62; 2030 — 62,5; 2031 — 63 (ст. 207 п. 1 СК)"
+    },
+    {
+      "key": "pension_application_days_before",
+      "value": 10,
+      "unit": "days",
+      "law": "Разъяснение ЕНПФ (gov.kz, 07.10.2026): заявление принимают за 10 дней до пенсионного возраста; назначение со дня обращения — Социальный кодекс РК, ст. 199 п. 3",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [
+        "pension_application_days_before"
+      ],
+      "status": "current",
+      "used_by": [
+        "guides/pension.ts",
+        "PensionCalculator"
+      ],
+      "audit_status": "clean",
+      "source_url": "https://www.gov.kz/org/karaganda-osakarovka-nikolaev/press/news/details/1306650?directionId=_39981&lang=ru",
+      "official_value": "10",
+      "verify_note": "В Правилах № 232 срока в днях нет, он есть в разъяснениях ЕНПФ (09.02, 07.09 и 07.10.2026). Приём одним заявлением (композитная услуга) — п. 4 Правил № 232 в ред. приказа от 06.10.2026 № 390.",
+      "reverified": "2026-12-28",
+      "verified_date": "2026-12-28",
+      "verify_method": "primary"
     },
     {
       "key": "enpf_standard_payout_period_years",

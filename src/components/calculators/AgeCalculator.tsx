@@ -12,18 +12,13 @@ import { formatLongDate } from '../../utils/localeFormat';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { pluralizeRu } from '../../utils/pluralize';
 import { toIsoDateLocal } from '../../utils/workingTime';
+import { RETIREMENT_AGE_MEN, WOMEN_AGE_MONTHS, womenAgeMonthsInYear } from '../../data/retirementAge';
 
 type Gender = 'male' | 'female';
 
 // Подпись на странице — «при средней продолжительности жизни 75 лет» (РК, 2024 — ~75,4 года).
 // Раньше в коде стояло 73 и процент расходился с подписью.
 const LIFE_EXPECTANCY_YEARS = 75;
-const RETIREMENT_AGE_MALE = 63;
-// СК РК ст. 207 п. 1: женщины — 61 год до 2027 г. включительно, с 2028 — 61,5, с 2029 — 62,
-// с 2030 — 62,5, с 2031 — 63. Возраст берётся по году, в котором он наступает, поэтому для
-// женщины 1990 г. р. пенсия — в 63 (2053), а не в 61, как считал фиксированный RETIREMENT_AGE_FEMALE.
-const femaleRequiredAgeMonths = (year: number) =>
-  year >= 2031 ? 756 : year === 2030 ? 750 : year === 2029 ? 744 : year === 2028 ? 738 : 732;
 
 // Даты — календарные дни без времени. Считаем номер дня в UTC: new Date('YYYY-MM-DD') — это
 // полночь UTC, и в поясах западнее Гринвича getDate() давал вчерашнее число.
@@ -73,9 +68,10 @@ const toLocalDate = ({ y, m, d }: Ymd) => {
 };
 
 const femaleRetirement = (birth: Ymd) => {
-  for (const ageMonths of [732, 738, 744, 750, 756]) {
+  // Возраст берётся по году, в котором он наступает (data/retirementAge.ts): женщине 1990 г. р. — 63, а не 61
+  for (const ageMonths of WOMEN_AGE_MONTHS) {
     const date = addMonthsClamped(birth, ageMonths);
-    if (femaleRequiredAgeMonths(date.y) <= ageMonths) return { date, ageMonths };
+    if (womenAgeMonthsInYear(date.y) <= ageMonths) return { date, ageMonths };
   }
   return { date: addMonthsClamped(birth, 756), ageMonths: 756 };
 };
@@ -141,8 +137,8 @@ export default function AgeCalculator() {
 
     // Пенсия: 63 года у мужчин, у женщин — по графику ст. 207 СК (61–63 года, шаг полгода)
     const female = gender === 'female' ? femaleRetirement(birth) : null;
-    const retirementAge = female ? female.ageMonths / 12 : RETIREMENT_AGE_MALE;
-    const retirement = female ? female.date : addMonthsClamped(birth, RETIREMENT_AGE_MALE * 12);
+    const retirementAge = female ? female.ageMonths / 12 : RETIREMENT_AGE_MEN;
+    const retirement = female ? female.date : addMonthsClamped(birth, RETIREMENT_AGE_MEN * 12);
     const isRetired = dayNumber(retirement) <= targetDay;
     let yearsUntilRetirement = 0;
     let monthsUntilRetirement = 0;

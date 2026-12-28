@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react';
-import { Clock, Calculator, Users, DollarSign, TrendingUp, Info, AlertTriangle, Building, PiggyBank, BarChart3 } from 'lucide-react';
+import { Clock, Calculator, Users, Info, AlertTriangle, Building, PiggyBank } from 'lucide-react';
 import SharePrintButtons from '../SharePrintButtons';
 import { useTranslation } from 'react-i18next';
 import { TopNote } from '../ui/TopNote';
-import { TaxPieChart, TrendLineChart } from '../ui/ChartComponents';
+import { TaxPieChart } from '../ui/ChartComponents';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -18,6 +18,8 @@ import { pensionGuide } from '../../data/guides/pension';
 import { NUMBER_LOCALE, decimalComma } from '../../utils/localeFormat';
 import { pluralizeRu } from '../../utils/pluralize';
 import { NextSteps } from '../ui/NextSteps';
+import LocalizedLink from '../LocalizedLink';
+import { RETIREMENT_AGE_MEN, womenRetirement } from '../../data/retirementAge';
 
 export default function PensionCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -43,7 +45,8 @@ export default function PensionCalculator() {
     accumulativePension: 0,
     enpfLumpSum: 0,
     totalMonthlyPension: 0,
-    retirementAge: { men: 63, women: 61 },
+    retirementAge: { men: RETIREMENT_AGE_MEN, women: [61] },
+    retirementYears: [] as number[],
     yearsToRetirement: 0,
     estimatedAccumulationsAtRetirement: 0
   };
@@ -75,14 +78,12 @@ export default function PensionCalculator() {
     const age = CURRENT_YEAR - year;
     const totalWorkExperience = experienceBefore + experienceAfter;
 
-    // Пенсионный возраст в РК (Социальный кодекс, ст. 207 п. 1): мужчины — 63; женщины — 61 до
-    // 2027 г. включительно, затем 61,5 — 2028, 62 — 2029, 62,5 — 2030, 63 — с 2031. Женщине нужен
-    // возраст, который действует в году, когда она его достигает. Месяц рождения неизвестен —
-    // считаем по первому полугодию (при рождении во втором полугодии бывает на 0,5 года больше).
-    // Раньше было 61 для всех: женщине 1975 г. р. показывало 10 лет до пенсии вместо 12.
-    const retirementAgeMen = 63;
-    const womenAgeInYear = (y: number) => (y <= 2027 ? 61 : y >= 2031 ? 63 : 61 + (y - 2027) * 0.5);
-    const retirementAgeWomen = [61, 61.5, 62, 62.5, 63].find(a => womenAgeInYear(year + Math.floor(a)) <= a) ?? 63;
+    // Пенсионный возраст — data/retirementAge.ts (Социальный кодекс, ст. 207 п. 1). Месяц рождения
+    // неизвестен: у женщин 1967 и 1968 г. р. возраст зависит от полугодия, поэтому показываем оба
+    // варианта, а «до выхода на пенсию» и прогноз считаем по первому полугодию.
+    const women = [womenRetirement(year, 1), womenRetirement(year, 2)];
+    const retirementAgeWomen = women[0].ageMonths / 12;
+    const uniq = (list: number[]) => list.filter((v, i) => list.indexOf(v) === i);
 
     // 1. Базовая государственная пенсия (ст. 206 п. 1): при стаже 10 лет и меньше или без стажа —
     // 70% ПМ, +2% за каждый полный год сверх 10, максимум 118% ПМ (60 004 ₸ при ПМ 50 851 ₸).
@@ -107,7 +108,7 @@ export default function PensionCalculator() {
     }
 
     // 3. Накопительная пенсия
-    const yearsToRetirement = Math.max((gender === 'female' ? retirementAgeWomen : retirementAgeMen) - age, 0);
+    const yearsToRetirement = Math.max((gender === 'female' ? retirementAgeWomen : RETIREMENT_AGE_MEN) - age, 0);
 
     // Прогноз накоплений к пенсии
     let estimatedAccumulationsAtRetirement = accumulations;
@@ -143,7 +144,8 @@ export default function PensionCalculator() {
       accumulativePension: Math.round(accumulativePension),
       enpfLumpSum: Math.round(enpfLumpSum),
       totalMonthlyPension: Math.round(totalMonthlyPension),
-      retirementAge: { men: retirementAgeMen, women: retirementAgeWomen },
+      retirementAge: { men: RETIREMENT_AGE_MEN, women: uniq(women.map(w => w.ageMonths / 12)) },
+      retirementYears: gender === 'female' ? uniq(women.map(w => w.year)) : [year + RETIREMENT_AGE_MEN],
       yearsToRetirement: Math.max(yearsToRetirement, 0),
       estimatedAccumulationsAtRetirement: Math.round(estimatedAccumulationsAtRetirement)
     };
@@ -160,6 +162,10 @@ export default function PensionCalculator() {
   const formatNumber = (num: number) => {
     return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
+
+  const or = ` ${t('pension.or')} `;
+  const womenAges = results.retirementAge.women;
+  const womenAgeText = `${decimalComma(womenAges.join(or))} ${yearsWord(womenAges[womenAges.length - 1])}`;
 
   const generateExportData = () => {
     if (results.age === 0) return '';
@@ -180,7 +186,8 @@ ${t('pension.pensionComponents')}:
 ${results.enpfLumpSum > 0 ? `- ${t('pension.enpfLumpSum', { amount: formatNumber(results.enpfLumpSum) })}\n` : ''}
 ${t('pension.result')}:
 - ${t('pension.totalPensionSize')}: ${formatNumber(results.totalMonthlyPension)} ${t('pension.perMonth')}
-- ${t('pension.retirementAge')}: ${results.retirementAge.men} ${yearsWord(results.retirementAge.men)} (${t('pension.men')}) / ${decimalComma(String(results.retirementAge.women))} ${yearsWord(results.retirementAge.women)} (${t('pension.women')})
+- ${t('pension.retirementAge')}: ${results.retirementAge.men} ${yearsWord(results.retirementAge.men)} (${t('pension.men')}) / ${womenAgeText} (${t('pension.women')})
+- ${t('pension.retirementYear')}: ${results.retirementYears.join(or)}
 - ${t('pension.untilRetirement')}: ${decimalComma(String(results.yearsToRetirement))} ${yearsWord(results.yearsToRetirement)}
 ${results.estimatedAccumulationsAtRetirement > 0 ? `- ${t('pension.estimatedAccumulationsAtRetirement')}: ${formatNumber(results.estimatedAccumulationsAtRetirement)}` : ''}`;
   };
@@ -369,7 +376,14 @@ ${results.estimatedAccumulationsAtRetirement > 0 ? `- ${t('pension.estimatedAccu
                   <div>{t('pension.age')}: {results.age} {yearsWord(results.age)}</div>
                   <div>{t('pension.totalWorkExperience')}: {results.totalWorkExperience} {yearsWord(results.totalWorkExperience)}</div>
                   <div>{t('pension.untilRetirement')}: {decimalComma(String(results.yearsToRetirement))} {yearsWord(results.yearsToRetirement)}</div>
-                  <div>{t('pension.retirementAge')}: {results.retirementAge.men} {yearsWord(results.retirementAge.men)} ({t('pension.men')}) / {decimalComma(String(results.retirementAge.women))} {yearsWord(results.retirementAge.women)} ({t('pension.women')})</div>
+                  <div>{t('pension.retirementAge')}: {results.retirementAge.men} {yearsWord(results.retirementAge.men)} ({t('pension.men')}) / {womenAgeText} ({t('pension.women')})</div>
+                  <div>
+                    {t('pension.retirementYear')}: <strong>{results.retirementYears.join(or)}</strong>
+                    {results.retirementYears.length > 1 && <> — {t('pension.retirementYearDepends')}</>}
+                  </div>
+                  <LocalizedLink to="/calculator/age/" className="inline-flex items-center min-h-[44px] font-medium text-blue-800 underline">
+                    {t('pension.exactDateLink')}
+                  </LocalizedLink>
                 </div>
               </div>
 
@@ -484,6 +498,9 @@ ${results.estimatedAccumulationsAtRetirement > 0 ? `- ${t('pension.estimatedAccu
       <FAQSection
         items={[
           { question: t('pension.faq.q1'), answer: t('pension.faq.a1') },
+          { question: t('pension.faq.q6'), answer: t('pension.faq.a6') },
+          { question: t('pension.faq.q7'), answer: t('pension.faq.a7') },
+          { question: t('pension.faq.q8'), answer: t('pension.faq.a8') },
           { question: t('pension.faq.q2'), answer: t('pension.faq.a2') },
           { question: t('pension.faq.q3'), answer: t('pension.faq.a3') },
           { question: t('pension.faq.q4'), answer: t('pension.faq.a4') },
