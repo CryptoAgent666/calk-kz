@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Baby, Calculator, Users, Wallet, Heart, Info, AlertTriangle, CheckCircle, Calendar, FileText, Building2, Clock, Briefcase, BarChart3 } from 'lucide-react';
+import { Baby, Calculator, Users, Wallet, Heart, Info, AlertTriangle, CheckCircle, Calendar, FileText, Building2, Clock, Briefcase } from 'lucide-react';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
@@ -13,11 +13,13 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
-import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
+import { NUMBER_LOCALE, formatFixed, formatMonthYear, toUiLang } from '../../utils/localeFormat';
+import { SO_CAP_MZP, mzpOf, monthOf, yearOf } from '../../data/averageEarnings';
+import { DEFAULT_START, START_MONTHS, averageBase, capsOf, leaveBeforeBirth } from '../../data/maternityIncome';
 // BENEFIT_MRP — МРП для государственных пособий семьям с детьми (на рождение, по уходу для
 // неработающих и минимум выплаты по уходу работающим, равный пособию ст. 82): закон о бюджете
 // на 2027–2029 годы, ст. 11 пп. 1, — не общий МРП (ст. 8). Выплаты из ГФСС считаются от МЗП
-// текущего года (потолок 7 МЗП).
+// года, за месяц которого платили отчисления (data/maternityIncome).
 import { MZP, BENEFIT_MRP } from '../../data/budgetConstants';
 import { NextSteps } from '../ui/NextSteps';
 
@@ -38,6 +40,8 @@ export default function MaternityBenefitsCalculator() {
   // (ст. 78 п. 2, ст. 85 п. 1). По умолчанию из 24 месяцев 22: 2 месяца декрета до родов без СО.
   const [monthsWithSO12, setMonthsWithSO12] = useState<string>('12');
   const [monthsWithSO24, setMonthsWithSO24] = useState<string>('22');
+  // Месяц начала отпуска: от него зависит, сколько месяцев расчёта считаются с МЗП 2027 года
+  const [startMonth, setStartMonth] = useState<number>(DEFAULT_START);
   const [childNumber, setChildNumber] = useState<number>(1);
   const [birthType, setBirthType] = useState<BirthType>('normal');
   // Сколько детей родилось одновременно. При двойне и тройне пособие на рождение и выплата по уходу
@@ -46,7 +50,6 @@ export default function MaternityBenefitsCalculator() {
   const [babies, setBabies] = useState<number>(1);
 
   // МЗП — из закона о бюджете текущего года (data/budgetConstants); МРП пособий — BENEFIT_MRP выше
-  const MAX_INCOME_FOR_CALCULATION = 7 * MZP; // 2027: 770 000 тенге
   const OPV_RATE = 0.10;
   const effectiveBirthType: BirthType = babies > 1
     ? (birthType === 'normal' ? 'complicated' : birthType === 'zone' ? 'zoneComplicated' : birthType)
@@ -57,6 +60,9 @@ export default function MaternityBenefitsCalculator() {
   // была меньше положенной (270 000 ₸ дохода: 1 260 000 вместо 1 269 000).
   const MATERNITY_COEFFICIENT = Math.round((maternityDays / 30) * 10) / 10;
   const CHILDCARE_RATE = 0.4;
+  const birthMonth = startMonth + leaveBeforeBirth(birthType === 'zone' || birthType === 'zoneComplicated');
+  const caps12 = capsOf(startMonth, 12);
+  const caps24 = capsOf(birthMonth, 24);
 
   // Пособия для неработающих (в МРП)
   const monthlyChildcareBenefitMRP = {
@@ -74,15 +80,13 @@ export default function MaternityBenefitsCalculator() {
   const calculateBenefits = () => {
     if (isEmployed) {
       // Расчет для работающих. В поля вводят зарплату; выплаты считаются от дохода, с которого
-      // платились СО (Соцкодекс ст. 78 п. 2, ст. 85 п. 1): зарплата минус ОПВ, не менее 1 и не более
-      // 7 МЗП (ст. 245 п. 1). Раньше брали саму зарплату — выплаты были завышены на ~11%.
-      const soObject = (salary: number) =>
-        salary > 0 ? Math.min(Math.max(salary * (1 - OPV_RATE), MZP), MAX_INCOME_FOR_CALCULATION) : 0;
-      // Раньше минимум и потолок применялись к введённому «среднему» — при месяцах без отчислений
-      // выплата завышалась (1 млн ₸ за 22 из 24 мес.: 238 000 вместо 218 167 ₸ по уходу до ОПВ).
+      // платились СО (Соцкодекс ст. 78 п. 2, ст. 85 п. 1): зарплата минус ОПВ, в каждом месяце не менее
+      // 1 и не более 7 МЗП года этого месяца (ст. 245 п. 1) — см. data/maternityIncome.
       const clampMonths = (v: string, max: number) => Math.min(Math.max(Math.floor(parseFloat(v) || 0), 0), max);
-      const maternityIncome = soObject(parseFloat(averageIncomeForMaternity) || 0) * clampMonths(monthsWithSO12, 12) / 12;
-      const childcareIncome = soObject(parseFloat(averageIncomeForChildcare) || 0) * clampMonths(monthsWithSO24, 24) / 24;
+      const salary12 = parseFloat(averageIncomeForMaternity) || 0;
+      const salary24 = parseFloat(averageIncomeForChildcare) || 0;
+      const maternityIncome = averageBase(salary12, startMonth, 12, clampMonths(monthsWithSO12, 12));
+      const childcareIncome = averageBase(salary24, birthMonth, 24, clampMonths(monthsWithSO24, 24), birthMonth - startMonth);
       // Пособие на рождение из бюджета получают все, независимо от занятости (ст. 79–80).
       const birthBenefitEmployed = birthBenefitMRP * BENEFIT_MRP;
 
@@ -93,7 +97,7 @@ export default function MaternityBenefitsCalculator() {
 
       // Ежемесячная выплата по уходу за ребенком — Социальный кодекс ст. 85 п. 1: доход × 0,40;
       // п. 2: не менее пособия по уходу для неработающих (ст. 82) с ОПВ сверху, не более 40 % от 7 МЗП
-      // (потолок реализован обрезкой дохода до 7 МЗП выше).
+      // на дату рождения (потолок выполняется сам: доход каждого месяца уже обрезан по 7 МЗП).
       // На каждого ребёнка — своя выплата со своим минимумом по номеру ребёнка (ст. 84 п. 1).
       const grossChildcareBenefit = childOrders.reduce((sum, n) => sum + Math.max(
         childcareIncome * CHILDCARE_RATE,
@@ -104,8 +108,8 @@ export default function MaternityBenefitsCalculator() {
       // Общая сумма за первые 1,5 года: по беременности и родам + 18 месяцев по уходу + на рождение
       const totalFirstYearBenefits = netMaternityBenefit + (netChildcareBenefit * 18) + birthBenefitEmployed;
 
-      const isIncomeExceedsLimit = (parseFloat(averageIncomeForMaternity) || 0) * (1 - OPV_RATE) > MAX_INCOME_FOR_CALCULATION ||
-                                  (parseFloat(averageIncomeForChildcare) || 0) * (1 - OPV_RATE) > MAX_INCOME_FOR_CALCULATION;
+      // Предел первого месяца периода — самый низкий: превышен он — часть месяцев уже считают по пределу
+      const isIncomeExceedsLimit = salary12 * (1 - OPV_RATE) > caps12[0] || salary24 * (1 - OPV_RATE) > caps24[0];
 
       return {
         maternityBenefit: Math.round(grossMaternityBenefit),
@@ -114,6 +118,7 @@ export default function MaternityBenefitsCalculator() {
         childcareOPV: Math.round(childcareOPV),
         netMaternityBenefit: Math.round(netMaternityBenefit),
         netChildcareBenefit: Math.round(netChildcareBenefit),
+        averageIncome: Math.round(maternityIncome),
         birthBenefit: Math.round(birthBenefitEmployed),
         monthlyChildcareBenefit: 0,
         totalFirstYearBenefits: Math.round(totalFirstYearBenefits),
@@ -134,6 +139,7 @@ export default function MaternityBenefitsCalculator() {
         childcareOPV: 0,
         netMaternityBenefit: 0,
         netChildcareBenefit: 0,
+        averageIncome: 0,
         birthBenefit: Math.round(birthBenefit),
         monthlyChildcareBenefit: Math.round(monthlyChildcareBenefit),
         totalFirstYearBenefits: Math.round(totalFirstYearBenefits),
@@ -147,13 +153,20 @@ export default function MaternityBenefitsCalculator() {
   const results = useMemo(
     calculateBenefits,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isEmployed, averageIncomeForMaternity, averageIncomeForChildcare, monthsWithSO12, monthsWithSO24, childNumber, birthType, babies]
+    [isEmployed, averageIncomeForMaternity, averageIncomeForChildcare, monthsWithSO12, monthsWithSO24, startMonth, childNumber, birthType, babies]
   );
 
   const formatNumber = (num: number) => {
     const locale = NUMBER_LOCALE; // не 'kk-KZ': ICU браузера → разный текст, см. utils/localeFormat
     return num.toLocaleString(locale) + '\u00A0₸';
   };
+
+  const monthName = (index: number) =>
+    formatMonthYear(`${yearOf(index)}-${String(monthOf(index) + 1).padStart(2, '0')}-01`, toUiLang(i18n.language));
+  // «595 000 ₸» или «595 000 ₸ в месяцах 2026 года, 770 000 ₸ — 2027 года»
+  const capText = ([from, to]: [number, number]) => (from === to
+    ? formatNumber(to)
+    : t('maternity-benefits.capTwoYears', { from: formatNumber(from), to: formatNumber(to) }));
 
   const formatMRP = (mrpAmount: number) => {
     return `${mrpAmount.toLocaleString(NUMBER_LOCALE)} ${t('maternity-benefits.mrp')} (${formatNumber(mrpAmount * BENEFIT_MRP)})`;
@@ -235,6 +248,25 @@ export default function MaternityBenefitsCalculator() {
           {isEmployed ? (
             <div className="space-y-6">
               <div>
+                <label htmlFor="maternityStart" className="block text-sm font-medium text-gray-700 mb-2">
+                  {t('maternity-benefits.startMonth')}
+                </label>
+                <select
+                  id="maternityStart"
+                  value={startMonth}
+                  onChange={(e) => setStartMonth(Number(e.target.value))}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                >
+                  {START_MONTHS.map((m, i) => (
+                    <option key={m} value={m}>{monthName(m)}{i === 0 ? ` ${t('maternity-benefits.startEarlier')}` : ''}</option>
+                  ))}
+                </select>
+                <p className="text-xs text-gray-600 mt-1">
+                  {t('maternity-benefits.startMonthHint', { cap2026: formatNumber(SO_CAP_MZP * mzpOf(START_MONTHS[0])), cap2027: formatNumber(SO_CAP_MZP * mzpOf(DEFAULT_START)) })}
+                </p>
+              </div>
+
+              <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   {t('maternity-benefits.birthTypeLabel')}
                 </label>
@@ -251,7 +283,7 @@ export default function MaternityBenefitsCalculator() {
                     >
                       <div className="text-sm font-medium">{t(`maternity-benefits.birthType.${bt}`)}</div>
                       <div className="text-xs text-gray-500">
-                        {BIRTH_DAYS[bt]} {t('maternity-benefits.daysShort')} · ×{formatFixed(BIRTH_DAYS[bt] / 30, (BIRTH_DAYS[bt] * 10) % 30 === 0 ? 1 : 3)}
+                        {BIRTH_DAYS[bt]} {t('maternity-benefits.daysShort')} · ×{formatFixed(Math.round((BIRTH_DAYS[bt] / 30) * 10) / 10, 1)}
                       </div>
                     </button>
                   ))}
@@ -287,7 +319,7 @@ export default function MaternityBenefitsCalculator() {
                   </div>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  {t('maternity-benefits.maxForCalculation')}: {formatNumber(MAX_INCOME_FOR_CALCULATION)} (7 {t('maternity-benefits.mzp')})
+                  {t('maternity-benefits.maxForCalculation')}: {capText(caps12)} (7 {t('maternity-benefits.mzp')})
                 </p>
                 <label htmlFor="monthsWithSO12" className="block text-sm font-medium text-gray-700 mt-3 mb-1">
                   {t('maternity-benefits.monthsWithSO12')}
@@ -473,6 +505,10 @@ export default function MaternityBenefitsCalculator() {
                 </p>
 
                 <div className="space-y-2">
+                  <div className="flex justify-between gap-3 text-sm">
+                    <span className="text-gray-600">{t('maternity-benefits.averageBase')}</span>
+                    <span className="font-medium whitespace-nowrap">{formatNumber(results.averageIncome)}</span>
+                  </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">{t('maternity-benefits.calculatedAmount')}</span>
                     <span className="font-medium">{formatNumber(results.maternityBenefit)}</span>
@@ -523,7 +559,7 @@ export default function MaternityBenefitsCalculator() {
                     <div>
                       <h3 className="font-medium text-amber-900">{t('maternity-benefits.incomeLimit')}</h3>
                       <p className="text-amber-800 text-sm">
-                        {t('maternity-benefits.incomeLimitWarning')} ({formatNumber(MAX_INCOME_FOR_CALCULATION)}). {t('maternity-benefits.calculatedWithLimit')}
+                        {t('maternity-benefits.incomeLimitWarning')} ({capText(caps12)}). {t('maternity-benefits.calculatedWithLimit')}
                       </p>
                     </div>
                   </div>
@@ -900,6 +936,7 @@ export default function MaternityBenefitsCalculator() {
         items={[
           { question: t('maternity-benefits.faq.q1'), answer: t('maternity-benefits.faq.a1') },
           { question: t('maternity-benefits.faq.q2'), answer: t('maternity-benefits.faq.a2') },
+          { question: t('maternity-benefits.faq.q6'), answer: t('maternity-benefits.faq.a6') },
           { question: t('maternity-benefits.faq.q3'), answer: t('maternity-benefits.faq.a3') },
           { question: t('maternity-benefits.faq.q4'), answer: t('maternity-benefits.faq.a4') },
           { question: t('maternity-benefits.faq.q5'), answer: t('maternity-benefits.faq.a5') }
