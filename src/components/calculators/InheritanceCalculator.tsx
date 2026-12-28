@@ -320,7 +320,7 @@ export default function InheritanceCalculator() {
                   <>
                     <div className="text-sm text-gray-700">{lawTitle}</div>
                     <div className="text-3xl font-bold text-slate-800">{money(e.net / d.parts)}</div>
-                    <div className="text-sm text-gray-700 mt-1">{tr(`queue.${d.queue}`)}{d.people > 1 ? `, ${tr('equal')}` : ''}.</div>
+                    <div className="text-sm text-gray-700 mt-1">{`${tr(`queue.${d.queue}`)}${d.people > 1 ? `, ${tr('equal')}` : ''}.`}</div>
                   </>
                 ) : w.people > 0 ? (
                   <>

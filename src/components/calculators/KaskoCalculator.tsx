@@ -486,14 +486,14 @@ export default function KaskoCalculator() {
                 {results.finalPremium > results.ogpoReference ? (
                   <>
                     <TrendingUp className="w-3 h-3 mr-1" />
-                    {t('kasko.kaskoMoreExpensive', {
+                    <span>{t('kasko.kaskoMoreExpensive', {
                       times: (results.finalPremium / results.ogpoReference).toFixed(1).replace('.', ','),
-                    })}
+                    })}</span>
                   </>
                 ) : (
                   <>
                     <TrendingDown className="w-3 h-3 mr-1" />
-                    {t('kasko.kaskoCheaper')}
+                    <span>{t('kasko.kaskoCheaper')}</span>
                   </>
                 )}
               </div>

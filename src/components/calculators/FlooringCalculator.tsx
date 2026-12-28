@@ -48,7 +48,7 @@ function shapesFor(room: Room, material: Material, piece: Piece, along: 'long' |
   const [L, W] = along === 'long' ? [long, short] : [short, long];
   const shapes: Shape[] = [];
   if (material === 'linoleum') {
-    if (!cut || cut.strips < 2) return []; // одно полотно рисовать незачем
+    if (!cut || cut.strips < 2 || cut.strips > MAX_DRAWN) return []; // одно полотно рисовать незачем
     const across = cut.cut < long ? long : short;
     for (let i = 0; i < cut.strips; i += 1) {
       const y = i * cut.roll;

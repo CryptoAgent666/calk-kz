@@ -382,7 +382,8 @@ ${results.estimatedAccumulationsAtRetirement > 0 ? `- ${t('pension.estimatedAccu
                   <div>{t('pension.retirementAge')}: {results.retirementAge.men} {yearsWord(results.retirementAge.men)} ({t('pension.men')}) / {womenAgeText} ({t('pension.women')})</div>
                   <div>
                     {t('pension.retirementYear')}: <strong>{results.retirementYears.join(or)}</strong>
-                    {results.retirementYears.length > 1 && <> — {t('pension.retirementYearDepends')}</>}
+                    {/* span, а не голый текст: Ad intents вставляет в текст ссылки, и React падает, удаляя заменённый узел */}
+                    {results.retirementYears.length > 1 && <span> — {t('pension.retirementYearDepends')}</span>}
                   </div>
                   <LocalizedLink to="/calculator/age/" className="inline-flex items-center min-h-[44px] font-medium text-blue-800 underline">
                     {t('pension.exactDateLink')}
