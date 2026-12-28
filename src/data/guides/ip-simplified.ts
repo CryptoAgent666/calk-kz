@@ -60,20 +60,22 @@ export const ipSimplifiedGuide: PageGuide = (lang, f) => {
 
   const halfRows = TABLE_INCOMES.map((i) => {
     const x = halfYear(i);
-    return [f.money(i), f.money(x.tax), f.money(x.contrib), f.money(x.total), pct(x.share)];
+    return [f.num(i), f.num(x.tax), f.num(x.total), pct(x.share)];
   });
   const contribRows = TABLE_MZP.map((k) => {
     const c = contributions(k * cur.mzp, cur.mzp, cur.opvr);
-    const label = kk ? `${f.money(k * cur.mzp)} (${k} ЕТЖ)` : `${f.money(k * cur.mzp)} (${k} МЗП)`;
-    return [label, f.money(c.total), f.money(c.opv), f.money(c.opvr), f.money(c.so), f.money(c.vosms)];
+    const label = kk ? `${f.num(k * cur.mzp)} (${k} ЕТЖ)` : `${f.num(k * cur.mzp)} (${k} МЗП)`;
+    return [label, f.num(c.total), f.num(c.opv), f.num(c.opvr), f.num(c.so)];
   });
   const curMin = contributions(cur.mzp, cur.mzp, cur.opvr);
   const y = YEARS.map((v) => ({ ...v, min: contributions(v.mzp, v.mzp, v.opvr) }));
+  // «2,595 млрд», а не «2 595 000 000 ₸»: два таких столбца на телефоне не помещаются
+  const short = (n: number, d: number) => f.num(n, d).replace(/(,\d*?)0+$/, '$1').replace(/,$/, '');
   const compareRows = (labels: string[]) => [
     [labels[0], ...y.map((v) => f.money(v.mrp))],
     [labels[1], ...y.map((v) => f.money(v.mzp))],
-    [labels[2], ...y.map((v) => f.money(LIMIT_MRP * v.mrp))],
-    [labels[3], ...y.map((v) => f.money(PAYROLL_MRP * v.mrp))],
+    [labels[2], ...y.map((v) => `${short((LIMIT_MRP * v.mrp) / 1e9, 4)} млрд ₸`)],
+    [labels[3], ...y.map((v) => `${short((PAYROLL_MRP * v.mrp) / 1e6, 3)} млн ₸`)],
     [labels[4], ...y.map(() => pct(TAX_RATE))],
     [labels[5], ...y.map((v) => pct(v.opvr))],
     [labels[6], ...y.map((v) => f.money(v.min.vosms))],
@@ -102,15 +104,15 @@ export const ipSimplifiedGuide: PageGuide = (lang, f) => {
       tables: [
         {
           heading: `${half}: табысқа қарай ЖК қанша төлейді`,
-          intro: `Қызметкерлерсіз, мөлшерлеме 4%, өзі үшін жарналар 1 ЕТЖ-ден (${f.money(DECL_MZP)}).`,
-          columns: ['Жартыжылдық табыс', 'Салық 4%', '6 айға жарналар', 'Барлығы', 'Табыстағы үлесі'],
+          intro: `Қызметкерлерсіз, мөлшерлеме 4%, өзі үшін жарналар 1 ЕТЖ-ден (${f.money(DECL_MZP)}): 6 айға ${f.money(ex.contrib)}, табысқа байланысты емес.`,
+          columns: ['Жарты\u00ADжылдық табыс, ₸', 'Салық 4%, ₸', 'Жарна\u00ADлармен, ₸', 'Үлесі'],
           rows: halfRows,
           note: `Қызметкерлері бар ЖК-да салық азырақ: жыл басынан бергі табыс ${f.num(PAYROLL_MRP)} АЕК-тен (${f.money(PAYROLL_MRP * DECL_MRP)}) асқан айдан бастап ол қызметкерлердің жалақысы шегерілген табыстан есептеледі. Бұл нұсқаны жоғарыдағы калькулятор есептейді.`,
         },
         {
           heading: `${cur.year} жылы ЖК өзі үшін жарналары: айына қанша төлеу керек`,
-          intro: `Жарналар үшін табысты ЖК өзі таңдайды, бірақ 1 ЕТЖ-ден (${f.money(cur.mzp)}) кем емес. МЗЖ мен ЖМЗЖ 50 ЕТЖ-ден, ӘА 7 ЕТЖ-ден аспайтын табыстан есептеледі. МӘМС — тіркелген сома.`,
-          columns: ['Жарналар үшін табыс', 'Айына барлығы', 'МЗЖ 10%', `ЖМЗЖ ${pct(cur.opvr)}`, 'ӘА 5%', 'МӘМС'],
+          intro: `Жарналар үшін табысты ЖК өзі таңдайды, бірақ 1 ЕТЖ-ден (${f.money(cur.mzp)}) кем емес. МЗЖ мен ЖМЗЖ 50 ЕТЖ-ден, ӘА 7 ЕТЖ-ден аспайтын табыстан есептеледі. МӘМС — тіркелген сома, айына ${f.money(curMin.vosms)}: «Айына» бағанына кіреді.`,
+          columns: ['Жарна базасы, ₸', 'Айына, ₸', 'МЗЖ 10%', `ЖМЗЖ ${pct(cur.opvr)}`, 'ӘА 5%'],
           rows: contribRows,
           note: `ЖМЗЖ-сыз (1975 жылға дейін туғандар) ең төменгі сома — ${f.money(curMin.total - curMin.opvr)}. Жарналар үшін табыс неғұрлым жоғары болса, зейнетақы жинағы мен МӘСҚ төлемдері (декреттік, жұмыстан айырылу бойынша) соғұрлым көп.`,
         },
@@ -170,15 +172,15 @@ export const ipSimplifiedGuide: PageGuide = (lang, f) => {
     tables: [
       {
         heading: `Сколько платит ИП на упрощёнке за ${half}: таблица по доходу`,
-        intro: `Без работников, ставка 4%, взносы за себя с 1 МЗП (${f.money(DECL_MZP)}).`,
-        columns: ['Доход за полугодие', 'Налог 4%', 'Взносы за 6 месяцев', 'Всего', 'Доля от дохода'],
+        intro: `Без работников, ставка 4%, взносы за себя с 1 МЗП (${f.money(DECL_MZP)}): ${f.money(ex.contrib)} за 6 месяцев при любом доходе.`,
+        columns: ['Доход за полугодие, ₸', 'Налог 4%, ₸', 'Вместе со взносами, ₸', 'Доля дохода'],
         rows: halfRows,
         note: `С работниками налог меньше: с месяца, когда доход с начала года превысит ${f.num(PAYROLL_MRP)} МРП (${f.money(PAYROLL_MRP * DECL_MRP)}), его считают с дохода за минусом зарплат работников. Этот вариант считает калькулятор выше.`,
       },
       {
         heading: `Взносы ИП за себя в ${cur.year} году: сколько платить в месяц`,
-        intro: `Доход для взносов ИП выбирает сам, но не меньше 1 МЗП (${f.money(cur.mzp)}). ОПВ и ОПВР считают не больше чем с 50 МЗП, СО — не больше чем с 7 МЗП. ВОСМС — фиксированная сумма.`,
-        columns: ['Доход для взносов', 'Итого в месяц', 'ОПВ 10%', `ОПВР ${pct(cur.opvr)}`, 'СО 5%', 'ВОСМС'],
+        intro: `Доход для взносов ИП выбирает сам, но не меньше 1 МЗП (${f.money(cur.mzp)}). ОПВ и ОПВР считают не больше чем с 50 МЗП, СО — не больше чем с 7 МЗП. ВОСМС — фиксированная сумма, ${f.money(curMin.vosms)} в месяц: она входит в «Итого».`,
+        columns: ['Доход для взносов, ₸', 'Итого в месяц, ₸', 'ОПВ 10%', `ОПВР ${pct(cur.opvr)}`, 'СО 5%'],
         rows: contribRows,
         note: `Без ОПВР (родившиеся до 1975 года) минимум — ${f.money(curMin.total - curMin.opvr)}. Чем выше доход для взносов, тем больше пенсионные накопления и выплаты из ГФСС (декретные, по потере работы).`,
       },

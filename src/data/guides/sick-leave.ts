@@ -1,4 +1,5 @@
 import type { PageGuide } from './types';
+import { shy } from './shy';
 
 // ⚠️ Rollover: константы года — 2027 (ветка rollover-2027): MRP 4 693 (budgetConstants.ts),
 // лимит 25 МРП = 117 325 ₸; рабочих дней в 2027 тоже 247 (workingTime.ts).
@@ -16,7 +17,7 @@ const SALARY = 400_000;
 const DAYS = 7;
 
 const TABLE_SALARIES = [150_000, 250_000, 400_000, 600_000, 1_000_000];
-const TABLE_DAYS = [3, 5, 10];
+const TABLE_DAYS = [5, 10]; // столбец «за 1 день» — средний дневной заработок
 
 export const sickLeaveGuide: PageGuide = (lang, f) => {
   const kk = lang === 'kk';
@@ -36,9 +37,9 @@ export const sickLeaveGuide: PageGuide = (lang, f) => {
     const d = (s * 12) / WORKING_DAYS_YEAR;
     const cells = TABLE_DAYS.map((n) => {
       const v = d * n;
-      return v > limit ? `${f.money(limit)}*` : f.money(v);
+      return v > limit ? `${f.num(limit)}*` : f.num(v);
     });
-    return [f.money(s), f.money(d), ...cells, String(Math.floor(limit / d))];
+    return [s % 1e6 ? f.num(s) : `${f.num(s / 1e6)} млн`, f.num(d), ...cells, String(Math.floor(limit / d))];
   });
 
   if (kk) {
@@ -59,7 +60,7 @@ export const sickLeaveGuide: PageGuide = (lang, f) => {
       tables: [{
         heading: `${YEAR} жылы ауру парағына қанша төленеді: жалақы бойынша кесте`,
         intro: `Ұсталымдарға дейінгі жәрдемақы: орташа күндік табыс × ауру парағының жұмыс күндері, бір айда ${f.money(limit)}-ден аспайды.`,
-        columns: ['Айлық жалақы', 'Орташа күндік', `${TABLE_DAYS[0]} жұмыс күні`, `${TABLE_DAYS[1]} жұмыс күні`, `${TABLE_DAYS[2]} жұмыс күні`, 'Шектеуге дейінгі күндер'],
+        columns: ['Айлық жалақы, ₸', '1 күн үшін, ₸', ...TABLE_DAYS.map((n) => `${n} күн үшін, ₸`), shy('Шек|теуге дейін, күн')],
         rows,
         note: `* ${LIMIT_MRP} АЕК айлық шектеуге жетті. Есеп 12 ай толық жұмыс істеп, ${YEAR} жылғы ${WORKING_DAYS_YEAR} жұмыс күні бойынша. Ауру парағы екі айға түссе, шектеу әр айға бөлек қолданылады.`,
       }],
@@ -92,8 +93,8 @@ export const sickLeaveGuide: PageGuide = (lang, f) => {
     note: `Без лимита пособие составило бы ${f.money(gross)}: при зарплате ${f.money(SALARY)} лимит ${LIMIT_MRP} МРП наступает уже на ${Math.ceil(limit / daily)}-й рабочий день. Разницу (${f.money(gross - limit)}) работодатель вправе доплатить сам (ст. 133 п. 5 ТК). При трудовом увечье и профзаболевании лимита нет — 100% средней зарплаты.`,
     tables: [{
       heading: `Сколько платят за больничный в ${YEAR} году: таблица по зарплате`,
-      intro: `Пособие до удержаний: средний дневной заработок × рабочие дни больничного, не больше ${f.money(limit)} за месяц.`,
-      columns: ['Зарплата в месяц', 'Средний дневной', `${TABLE_DAYS[0]} раб. дня`, `${TABLE_DAYS[1]} раб. дней`, `${TABLE_DAYS[2]} раб. дней`, 'Дней до лимита'],
+      intro: `Пособие до удержаний: средний дневной заработок × рабочие дни больничного, не больше ${f.money(limit)} за месяц. Последний столбец — сколько рабочих дней укладывается в этот лимит.`,
+      columns: [shy('Зар|плата в месяц, ₸'), 'За 1 день, ₸', ...TABLE_DAYS.map((n) => `За ${n} дней, ₸`), 'Лимит дней'],
       rows,
       note: `* Упирается в лимит ${LIMIT_MRP} МРП за месяц. Расчёт при полностью отработанных 12 месяцах и ${WORKING_DAYS_YEAR} рабочих днях ${YEAR} года. Если больничный приходится на два месяца, лимит применяется к каждому месяцу отдельно.`,
     }],

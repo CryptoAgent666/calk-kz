@@ -537,32 +537,35 @@ export default function TeacherSalaryCalculator() {
       {/* Coefficient table */}
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('teacher-salary.coeffTable')}</h3>
-        <div className="table-scroll">
-          <table className="w-full text-xs">
+        <div className="table-scroll -mx-4 px-2 sm:mx-0 sm:px-0">
+          {/* Стаж — строками, ступени — столбцами: 11 столбцов стажа на телефоне не помещались */}
+          <table className="w-full text-[13px] sm:text-sm">
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-2 px-1 text-gray-600">{t('teacher-salary.qualCategory')}</th>
-                {EXPERIENCE_RANGES.map((r, i) => (
-                  <th key={i} className="text-center py-2 px-1 text-gray-600">
-                    {Number.isFinite(r.max) ? `${r.min}-${r.max}` : `${r.min}+`}
+              <tr className="border-b border-gray-200 align-bottom">
+                <th scope="col" className="text-left py-2 px-1 font-semibold text-gray-700">{t('teacher-salary.experience')}</th>
+                {QUAL_CATEGORIES.map((cat) => (
+                  <th key={cat} scope="col" className={`text-center py-2 px-1 font-semibold text-gray-700 ${qualCategory === cat ? 'bg-blue-50' : ''}`}>
+                    {t(`teacher-salary.qualCategories.${cat}`)}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {QUAL_CATEGORIES.map((cat) => (
-                <tr key={cat} className={`border-b border-gray-50 ${qualCategory === cat ? 'bg-blue-50' : ''}`}>
-                  <td className="py-2 px-1 font-medium">{t(`teacher-salary.qualCategories.${cat}`)}</td>
-                  {COEFFICIENTS[cat].map((c, i) => (
+              {EXPERIENCE_RANGES.map((r, i) => (
+                <tr key={r.min} className="border-b border-gray-50">
+                  <th scope="row" className="text-left py-2 px-1 font-medium text-gray-900 whitespace-nowrap">
+                    {Number.isFinite(r.max) ? `${r.min}–${r.max}` : `${r.min}+`}
+                  </th>
+                  {QUAL_CATEGORIES.map((cat) => (
                     <td
-                      key={i}
+                      key={cat}
                       className={`text-center py-2 px-1 ${
-                        qualCategory === cat && results.expIndex === i
-                          ? 'bg-blue-200 font-bold rounded'
+                        qualCategory === cat
+                          ? results.expIndex === i ? 'bg-blue-200 font-bold rounded' : 'bg-blue-50'
                           : ''
                       }`}
                     >
-                      {formatFixed(c, 2)}
+                      {formatFixed(COEFFICIENTS[cat][i], 2)}
                     </td>
                   ))}
                 </tr>

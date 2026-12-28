@@ -83,12 +83,13 @@ export function PageGuide({ guide }: PageGuideProps) {
         <section key={ti} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-xl font-bold text-gray-900 mb-3">{tb.heading}</h2>
           {tb.intro && <p className="text-gray-700 leading-relaxed mb-4">{tb.intro}</p>}
-          <div className="table-scroll -mx-2 px-2">
-            <table className="w-full text-sm border-collapse">
+          <div className="table-scroll -mx-4 px-2 sm:-mx-2">
+            {/* Числовые таблицы на телефоне — 13 px: иначе пять столбцов не помещаются в 309 px */}
+            <table className={`w-full border-collapse ${tb.text ? 'text-sm' : 'text-[13px] sm:text-sm'}`}>
               <thead>
                 <tr className="bg-gray-50">
                   {tb.columns.map((c, ci) => (
-                    <th key={ci} scope="col" className={`px-2 sm:px-3 py-2 font-semibold text-gray-700 border-b border-gray-200 ${ci === 0 || tb.text ? 'text-left' : 'text-right'}`}>
+                    <th key={ci} scope="col" className={`px-1.5 sm:px-3 py-2 font-semibold text-gray-700 border-b border-gray-200 ${ci === 0 || tb.text ? 'text-left' : 'text-right'}`}>
                       {c}
                     </th>
                   ))}
@@ -99,8 +100,8 @@ export function PageGuide({ guide }: PageGuideProps) {
                   <tr key={ri} className="border-b border-gray-100 last:border-0">
                     {r.map((cell, ci) => (
                       ci === 0
-                        ? <th key={ci} scope="row" className={`px-2 sm:px-3 py-2 text-left font-medium text-gray-900${tb.text ? ' align-top' : ''}`}>{glueNumbers(cell)}</th>
-                        : <td key={ci} className={`px-2 sm:px-3 py-2 text-gray-800 ${tb.text ? 'text-left align-top' : 'text-right whitespace-nowrap'}`}>{cell}</td>
+                        ? <th key={ci} scope="row" className={`px-1.5 sm:px-3 py-2 text-left font-medium text-gray-900${tb.text ? ' align-top' : ''}`}>{glueNumbers(cell)}</th>
+                        : <td key={ci} className={`px-1.5 sm:px-3 py-2 text-gray-800 ${tb.text ? 'text-left align-top' : 'text-right whitespace-nowrap'}`}>{cell}</td>
                     ))}
                   </tr>
                 ))}

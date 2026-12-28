@@ -485,46 +485,46 @@ export default function NotaryServicesCalculator() {
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('notary.popularServices')}</h2>
 
-        <div className="table-scroll">
+        <div className="table-scroll -mx-4 px-2 sm:mx-0 sm:px-0">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">{t('notary.serviceColumn')}</th>
-                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('notary.stateFeeColumn')}</th>
-                <th className="text-right py-3 px-4 text-sm font-medium text-gray-700">{t('notary.totalColumn')}</th>
+                <th className="text-left py-3 px-1.5 sm:px-4 text-sm font-medium text-gray-700">{t('notary.serviceColumn')}</th>
+                <th className="text-center py-3 px-1.5 sm:px-4 text-sm font-medium text-gray-700">{t('notary.stateFeeColumn')}</th>
+                <th className="text-right py-3 px-1.5 sm:px-4 text-sm font-medium text-gray-700">{t('notary.totalColumn')}</th>
               </tr>
             </thead>
             <tbody>
               <tr className="border-b border-gray-100">
-                <td className="py-3 px-4 text-sm text-gray-900">
+                <td className="py-3 px-1.5 sm:px-4 text-sm text-gray-900">
                   {t('notary.apartmentSaleExample')}<br />
                   <span className="text-xs text-gray-500">{t('notary.cityIndividualsNotRelated')}</span>
                 </td>
-                <td className="py-3 px-4 text-center text-sm">{formatMRP(12)}</td>
-                <td className="py-3 px-4 text-right font-semibold">{formatNumber(12 * MRP)}</td>
+                <td className="py-3 px-1.5 sm:px-4 text-center text-sm">{formatMRP(12)}</td>
+                <td className="py-3 px-1.5 sm:px-4 text-right font-semibold">{formatNumber(12 * MRP)}</td>
               </tr>
               <tr className="border-b border-gray-100">
-                <td className="py-3 px-4 text-sm text-gray-900">
+                <td className="py-3 px-1.5 sm:px-4 text-sm text-gray-900">
                   {t('notary.carSaleExample')}<br />
                   <span className="text-xs text-gray-500">{t('notary.individualsNotRelated')}</span>
                 </td>
-                <td className="py-3 px-4 text-center text-sm">{formatMRP(10)}</td>
-                <td className="py-3 px-4 text-right font-semibold">{formatNumber(10 * MRP)}</td>
+                <td className="py-3 px-1.5 sm:px-4 text-center text-sm">{formatMRP(10)}</td>
+                <td className="py-3 px-1.5 sm:px-4 text-right font-semibold">{formatNumber(10 * MRP)}</td>
               </tr>
               <tr className="border-b border-gray-100">
-                <td className="py-3 px-4 text-sm text-gray-900">{t('notary.willExample')}</td>
-                <td className="py-3 px-4 text-center text-sm">{formatMRP(3)}</td>
-                <td className="py-3 px-4 text-right font-semibold">{formatNumber(3 * MRP)}</td>
+                <td className="py-3 px-1.5 sm:px-4 text-sm text-gray-900">{t('notary.willExample')}</td>
+                <td className="py-3 px-1.5 sm:px-4 text-center text-sm">{formatMRP(3)}</td>
+                <td className="py-3 px-1.5 sm:px-4 text-right font-semibold">{formatNumber(3 * MRP)}</td>
               </tr>
               <tr className="border-b border-gray-100">
-                <td className="py-3 px-4 text-sm text-gray-900">{t('notary.powerOfAttorneyExample')}</td>
-                <td className="py-3 px-4 text-center text-sm">{formatMRP(2.5)}</td>
-                <td className="py-3 px-4 text-right font-semibold">{formatNumber(2.5 * MRP)}</td>
+                <td className="py-3 px-1.5 sm:px-4 text-sm text-gray-900">{t('notary.powerOfAttorneyExample')}</td>
+                <td className="py-3 px-1.5 sm:px-4 text-center text-sm">{formatMRP(2.5)}</td>
+                <td className="py-3 px-1.5 sm:px-4 text-right font-semibold">{formatNumber(2.5 * MRP)}</td>
               </tr>
               <tr className="border-b border-gray-100">
-                <td className="py-3 px-4 text-sm text-gray-900">{t('notary.copyExample')}</td>
-                <td className="py-3 px-4 text-center text-sm">{formatMRP(0.1)}</td>
-                <td className="py-3 px-4 text-right font-semibold">{formatNumber(0.1 * MRP)}</td>
+                <td className="py-3 px-1.5 sm:px-4 text-sm text-gray-900">{t('notary.copyExample')}</td>
+                <td className="py-3 px-1.5 sm:px-4 text-center text-sm">{formatMRP(0.1)}</td>
+                <td className="py-3 px-1.5 sm:px-4 text-right font-semibold">{formatNumber(0.1 * MRP)}</td>
               </tr>
             </tbody>
           </table>
