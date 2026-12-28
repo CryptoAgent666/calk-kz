@@ -542,6 +542,7 @@ ${t('alimony.exportAlimonyCalc')}
       <FAQSection
         items={[
           { question: t('alimony.faq.q1'), answer: t('alimony.faq.a1') },
+          { question: t('alimony.faq.q6'), answer: t('alimony.faq.a6') },
           { question: t('alimony.faq.q2'), answer: t('alimony.faq.a2') },
           { question: t('alimony.faq.q3'), answer: t('alimony.faq.a3') },
           { question: t('alimony.faq.q4'), answer: t('alimony.faq.a4') },
