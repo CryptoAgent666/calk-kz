@@ -629,7 +629,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       },
       {
         id: 'teacher-salary',
-        title: 'Калькулятор зарплаты учителя 2026',
+        title: 'Калькулятор зарплаты учителя 2027',
         description: 'Учитель, воспитатель детсада, социальный педагог, ассистент: оклад по категории и стажу, доплаты, цена одного часа',
         category: 'social',
         icon: 'GraduationCap',
@@ -1143,7 +1143,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         // Кросс-листинг из «Социальных выплат»: 17.09.2026 учителя (2 231 чел.) искали его здесь
         id: 'teacher-salary',
-        title: 'Калькулятор зарплаты учителя 2026',
+        title: 'Калькулятор зарплаты учителя 2027',
         description: 'Учитель, воспитатель детсада, социальный педагог, ассистент: оклад по категории и стажу, доплаты, цена одного часа',
         category: 'education',
         icon: 'GraduationCap',
