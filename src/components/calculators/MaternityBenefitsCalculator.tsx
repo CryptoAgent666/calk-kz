@@ -19,7 +19,8 @@ import { DEFAULT_START, START_MONTHS, averageBase, capsOf, leaveBeforeBirth } fr
 import { NextSteps } from '../ui/NextSteps';
 
 // Продолжительность отпуска по беременности и родам, ст. 99 ТК РК (дни / 30 = коэффициент):
-//   обычные — 126 (70+56); осложнённые/оперативные или 2+ детей — 140 (+14);
+//   обычные — 126 (70+56); осложнённые или 2+ детей — 140 (+14). Кесарево (O82.0–O82.9) входит в перечень
+//   осложнённых родов: приложение 4 к правилам выдачи листов, приказ № ҚР ДСМ-198/2020;
 //   зона ядерных испытаний (Семипалатинск) — 170; зона ЯИ + осложнённые/многоплодные — 184.
 type BirthType = 'normal' | 'complicated' | 'zone' | 'zoneComplicated';
 const BIRTH_DAYS: Record<BirthType, number> = { normal: 126, complicated: 140, zone: 170, zoneComplicated: 184 };
@@ -56,6 +57,9 @@ export default function MaternityBenefitsCalculator() {
   // 170/30 = 5,7; 184/30 = 6,1. Раньше брали 4,667 — при двойне и осложнённых родах выплата
   // была меньше положенной (270 000 ₸ дохода: 1 260 000 вместо 1 269 000).
   const MATERNITY_COEFFICIENT = Math.round((maternityDays / 30) * 10) / 10;
+  // Доплата за 14 дней сверх обычных родов: новая сумма минус назначенная (Правила № 248, п. 49 и 64)
+  const isExtended = effectiveBirthType === 'complicated' || effectiveBirthType === 'zoneComplicated';
+  const BASE_COEFFICIENT = Math.round((BIRTH_DAYS[effectiveBirthType === 'zoneComplicated' ? 'zone' : 'normal'] / 30) * 10) / 10;
   const CHILDCARE_RATE = 0.4;
   const birthMonth = startMonth + leaveBeforeBirth(birthType === 'zone' || birthType === 'zoneComplicated');
   const caps12 = capsOf(startMonth, 12);
@@ -114,6 +118,7 @@ export default function MaternityBenefitsCalculator() {
         maternityOPV: Math.round(maternityOPV),
         childcareOPV: Math.round(childcareOPV),
         netMaternityBenefit: Math.round(netMaternityBenefit),
+        extraDaysNet: Math.round(maternityIncome * (MATERNITY_COEFFICIENT - BASE_COEFFICIENT) * (1 - OPV_RATE)),
         netChildcareBenefit: Math.round(netChildcareBenefit),
         averageIncome: Math.round(maternityIncome),
         birthBenefit: Math.round(birthBenefitEmployed),
@@ -135,6 +140,7 @@ export default function MaternityBenefitsCalculator() {
         maternityOPV: 0,
         childcareOPV: 0,
         netMaternityBenefit: 0,
+        extraDaysNet: 0,
         netChildcareBenefit: 0,
         averageIncome: 0,
         birthBenefit: Math.round(birthBenefit),
@@ -518,6 +524,15 @@ export default function MaternityBenefitsCalculator() {
                     <span className="font-semibold">{t('maternity-benefits.toReceive')}</span>
                     <span className="font-bold text-green-600">{formatNumber(results.netMaternityBenefit)}</span>
                   </div>
+                  {isExtended && results.extraDaysNet > 0 && (
+                    <div id="maternity-extra" className="rounded-lg bg-pink-50 p-3 text-sm">
+                      <div className="grid grid-cols-[1fr_auto] gap-3">
+                        <span className="text-gray-800">{t('maternity-benefits.extraDays')}</span>
+                        <span className="font-semibold text-gray-900 whitespace-nowrap">{formatNumber(results.extraDaysNet)}</span>
+                      </div>
+                      <p className="text-xs text-gray-600 mt-1">{t('maternity-benefits.extraDaysHint')}</p>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -932,6 +947,8 @@ export default function MaternityBenefitsCalculator() {
         title={t('maternity-benefits.faqTitle')}
         items={[
           { question: t('maternity-benefits.faq.q1'), answer: t('maternity-benefits.faq.a1') },
+          { question: t('maternity-benefits.faq.q7'), answer: t('maternity-benefits.faq.a7') },
+          { question: t('maternity-benefits.faq.q8'), answer: t('maternity-benefits.faq.a8') },
           { question: t('maternity-benefits.faq.q2'), answer: t('maternity-benefits.faq.a2') },
           { question: t('maternity-benefits.faq.q6'), answer: t('maternity-benefits.faq.a6') },
           { question: t('maternity-benefits.faq.q3'), answer: t('maternity-benefits.faq.a3') },

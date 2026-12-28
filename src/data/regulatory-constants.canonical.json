@@ -8602,7 +8602,7 @@
       "key": "maternity_leave_days_complicated_birth",
       "value": 140,
       "unit": "days",
-      "law": "ТК РК ст. 99 — осложнённые роды / многоплодная беременность",
+      "law": "ТК РК ст. 99 — осложнённые роды / рождение двух и более детей; кесарево (O82.0–O82.9) — в перечне осложнённых родов, приложение 4 к приказу № ҚР ДСМ-198/2020",
       "year": "2026",
       "change_frequency": "rare",
       "aliases": [],
@@ -8610,13 +8610,98 @@
       "used_by": [
         "MaternityBenefitsCalculator"
       ],
-      "note": "Referenced via i18n keys days140/days140Breakdown in UI; calculator logic only implements the 126-day case (coefficient 4.2 = 126/30), no 4.",
+      "note": "Калькулятор считает 140 дней с коэффициентом 4,7 и показывает доплату против 126 дней.",
       "origin": "diff_sweep_2026-06-11",
       "audit_status": "clean",
       "source_url": "https://tkrk.kz/chast-2/razdel-2/glava-7/statya-99",
       "official_value": "140",
-      "verify_note": "При осложнённых родах / многоплодной беременности отпуск = 140 дней (70 до + 70 после). Подтверждено ст.99 ТК РК.",
-      "reverified": "2026-06-23"
+      "verify_note": "140 дней (70 до + 70 после), ст. 99 ТК РК. 28.12.2026: приложение 4 прочитано целиком, кесарево — коды O82.0, O82.1, O82.2, O82.8, O82.9 (и O84.2); продление на 14 дней — п. 57 пп. 3.",
+      "reverified": "2026-12-28",
+      "secondary_source_url": "https://adilet.zan.kz/rus/docs/V2000021660"
+    },
+    {
+      "key": "maternity_payment_decision_days_online",
+      "value": 4,
+      "unit": "working_days",
+      "law": "Правила № 248, п. 24, приложение 4 п. 3",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [
+        "maternity_payment_decision_days_online"
+      ],
+      "status": "current",
+      "used_by": [
+        "MaternityBenefitsCalculator"
+      ],
+      "audit_status": "clean",
+      "source_url": "https://adilet.zan.kz/rus/docs/V2300032912",
+      "official_value": "4",
+      "verify_note": "Решение ГФСС при обращении через портал или проактивную услугу. Добавлено 28.12.2026.",
+      "confidence": "high",
+      "reverified": "2026-12-28"
+    },
+    {
+      "key": "maternity_payment_decision_days_office",
+      "value": 8,
+      "unit": "working_days",
+      "law": "Правила № 248, п. 23–24 (2 + 2 + 4), приложение 4 п. 3",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [
+        "maternity_payment_decision_days_office"
+      ],
+      "status": "current",
+      "used_by": [
+        "MaternityBenefitsCalculator"
+      ],
+      "audit_status": "clean",
+      "source_url": "https://adilet.zan.kz/rus/docs/V2300032912",
+      "official_value": "8",
+      "verify_note": "Решение при обращении через Госкорпорацию (ЦОН). Добавлено 28.12.2026.",
+      "confidence": "high",
+      "reverified": "2026-12-28"
+    },
+    {
+      "key": "maternity_payment_transfer_days",
+      "value": 3,
+      "unit": "working_days",
+      "law": "Правила № 248, п. 70 (ред. приказа 08.07.2026 № 296)",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [
+        "maternity_payment_transfer_days"
+      ],
+      "status": "current",
+      "used_by": [
+        "MaternityBenefitsCalculator"
+      ],
+      "audit_status": "clean",
+      "source_url": "https://adilet.zan.kz/rus/docs/V2300032912",
+      "official_value": "3",
+      "verify_note": "Перечисление со дня решения о назначении. Добавлено 28.12.2026.",
+      "confidence": "high",
+      "reverified": "2026-12-28"
+    },
+    {
+      "key": "maternity_recalculation_deadline_months",
+      "value": 12,
+      "unit": "months",
+      "law": "Правила № 248, п. 64",
+      "year": "2026",
+      "change_frequency": "rare",
+      "aliases": [
+        "maternity_recalculation_deadline_months"
+      ],
+      "status": "current",
+      "used_by": [
+        "MaternityBenefitsCalculator"
+      ],
+      "audit_status": "clean",
+      "source_url": "https://adilet.zan.kz/rus/docs/V2300032912",
+      "official_value": "12",
+      "verify_note": "Срок обращения за перерасчётом при осложнённых родах и рождении двух и более детей — со дня возникновения права на выплату. Добавлено 28.12.2026.",
+      "confidence": "high",
+      "reverified": "2026-12-28"
     },
     {
       "key": "pdl_max_term_days",
