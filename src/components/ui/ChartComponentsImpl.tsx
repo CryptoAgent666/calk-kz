@@ -85,8 +85,10 @@ export function TaxPieChart({
             data={data}
             cx="50%"
             cy="50%"
-            innerRadius={60}
-            outerRadius={100}
+            // Доли от ширины, а не пиксели: на телефоне подписи процентов обрезались по краям
+            innerRadius="38%"
+            outerRadius="62%"
+            fontSize={14}
             paddingAngle={2}
             dataKey="value"
             label={({ name, percent }) => `${(percent * 100).toFixed(0)}%`}
