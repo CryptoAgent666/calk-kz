@@ -15,9 +15,10 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
-import { MRP, BUDGET_YEAR } from '../../data/budgetConstants';
+import { MRP_BY_YEAR, MRP_CURRENT_YEAR } from '../../data/mrpRates';
 import {
   AVG_WORKING_DAYS_PER_MONTH,
+  CALENDAR_YEARS,
   MAX_WORKING_DAYS_IN_MONTH,
   parseIsoDate,
   splitWorkingDaysByMonth,
@@ -25,6 +26,20 @@ import {
 } from '../../utils/workingTime';
 import { NextSteps } from '../ui/NextSteps';
 import { NO_AD_INTENTS } from '../../utils/adIntents';
+
+const MAX_BENEFIT_MRP = 25;
+const LAST_MRP_YEAR = Math.max(...Object.keys(MRP_BY_YEAR).map(Number));
+/** МРП года, на который приходится месяц болезни (ст. 133 п. 4-1 ТК: больничный через Новый год
+ *  считают с МРП каждого года отдельно). Года ещё нет в законе о бюджете — берём последний известный. */
+const mrpOf = (year: number) => MRP_BY_YEAR[year] ?? MRP_BY_YEAR[LAST_MRP_YEAR];
+const limitOf = (year: number) => MAX_BENEFIT_MRP * mrpOf(year);
+
+/** Месяц больничного: рабочие дни, предел 25 МРП этого года и сумма к начислению. */
+interface MonthBenefit extends MonthWorkingDays {
+  limit: number;
+  amount: number;
+  limited: boolean;
+}
 
 export default function SickLeaveCalculator() {
   const { t } = useTranslation('calculators');
@@ -37,13 +52,13 @@ export default function SickLeaveCalculator() {
   // и лимит 25 МРП считается по каждому месяцу точно, а не по оценке.
   const [startDate, setStartDate] = useState<string>('');
 
-  // МРП текущего года (budgetConstants): лимит 25 МРП — 2027: 117 325 ₸ в месяц.
-  const MAX_BENEFIT_MRP = 25;
-  const MONTHLY_LIMIT = MAX_BENEFIT_MRP * MRP;
+  // Без даты начала считаем по МРП текущего года; с датой — по году каждого месяца.
+  const MRP = mrpOf(MRP_CURRENT_YEAR);
+  const MONTHLY_LIMIT = limitOf(MRP_CURRENT_YEAR);
   const OPV_RATE = 0.10;
   const IPN_RATE = 0.10;
   const VOSMS_RATE = 0.02;
-  const IPN_DEDUCTION = 30 * MRP;
+  const IPN_DEDUCTION_MRP = 30;
 
   // Результаты считаются СИНХРОННО (useMemo ниже), а не через
   // useState(нули) + useEffect: пререндер сохраняет страницу уже с числами, и
@@ -61,7 +76,7 @@ export default function SickLeaveCalculator() {
     effectiveRate: 0,
     limitMonths: 1,
     benefitLimit: MONTHLY_LIMIT,
-    perMonth: [] as MonthWorkingDays[]
+    perMonth: [] as MonthBenefit[]
   };
 
   const computeSickLeave = () => {
@@ -88,7 +103,12 @@ export default function SickLeaveCalculator() {
     // Лимит 25 МРП — на пособие за КАЖДЫЙ календарный месяц, а не пропорция по дням
     // (раньше 25 МРП ÷ 30 × дни резали 5-дневный больничный до 18 021 ₸ при МРП 2026).
     const start = parseIsoDate(startDate);
-    const perMonth = start ? splitWorkingDaysByMonth(start, days) : [];
+    const perMonth: MonthBenefit[] = (start ? splitWorkingDaysByMonth(start, days) : []).map(m => {
+      const limit = limitOf(Number(m.month.slice(0, 4)));
+      const full = averageDailyIncome * m.days;
+      const limited = sickLeaveType === 'regular' && full > limit;
+      return { ...m, limit, limited, amount: limited ? limit : full };
+    });
 
     let limitMonths: number;
     let benefitLimit: number;
@@ -96,21 +116,25 @@ export default function SickLeaveCalculator() {
     // Базовый вычет 30 МРП (ст. 403 НК РК) даётся раз в месяц на весь доход: в месяц,
     // который частично отработан, его забирает зарплата. Поэтому к пособию он идёт только
     // за месяцы, целиком проведённые на больничном.
-    let fullSickMonths: number;
+    let ipnBase: number;
+    const taxable = (gross: number, deduction: number) =>
+      Math.max(0, gross * (1 - OPV_RATE - VOSMS_RATE) - deduction);
 
     if (perMonth.length > 0) {
-      // Дата известна: лимит применяется к пособию за каждый месяц отдельно.
+      // Дата известна: лимит применяется к пособию за каждый месяц отдельно, МРП — года месяца.
       limitMonths = perMonth.length;
-      benefitLimit = MONTHLY_LIMIT * limitMonths;
-      grossBenefit = perMonth.reduce((sum, m) => {
-        const monthBenefit = averageDailyIncome * m.days;
-        if (sickLeaveType === 'regular' && monthBenefit > MONTHLY_LIMIT) {
-          isAtLimit = true;
-          return sum + MONTHLY_LIMIT;
-        }
-        return sum + monthBenefit;
+      benefitLimit = perMonth.reduce((sum, m) => sum + m.limit, 0);
+      grossBenefit = perMonth.reduce((sum, m) => sum + m.amount, 0);
+      isAtLimit = perMonth.some(m => m.limited);
+      // ИПН — по каждому календарному году: вычет одного года на другой не переходит.
+      ipnBase = [...new Set(perMonth.map(m => m.month.slice(0, 4)))].reduce((sum, year) => {
+        const months = perMonth.filter(m => m.month.startsWith(year));
+        const fullSickMonths = months.filter(m => m.days >= m.monthWorkingDays).length;
+        return sum + taxable(
+          months.reduce((s, m) => s + m.amount, 0),
+          IPN_DEDUCTION_MRP * mrpOf(Number(year)) * fullSickMonths
+        );
       }, 0);
-      fullSickMonths = perMonth.filter(m => m.days >= m.monthWorkingDays).length;
     } else {
       // Дат нет: берём наименьшее число месяцев, на которое может прийтись период.
       limitMonths = Math.max(1, Math.ceil(days / MAX_WORKING_DAYS_IN_MONTH));
@@ -119,12 +143,12 @@ export default function SickLeaveCalculator() {
         grossBenefit = benefitLimit;
         isAtLimit = true;
       }
-      fullSickMonths = Math.floor(days / AVG_WORKING_DAYS_PER_MONTH);
+      const fullSickMonths = Math.floor(days / AVG_WORKING_DAYS_PER_MONTH);
+      ipnBase = taxable(grossBenefit, IPN_DEDUCTION_MRP * MRP * fullSickMonths);
     }
 
     const opv = grossBenefit * OPV_RATE;
     const vosms = grossBenefit * VOSMS_RATE;
-    const ipnBase = Math.max(0, grossBenefit - opv - vosms - IPN_DEDUCTION * fullSickMonths);
     const ipn = ipnBase * IPN_RATE;
     const totalDeductions = opv + ipn + vosms;
     const netBenefit = grossBenefit - totalDeductions;
@@ -159,6 +183,16 @@ export default function SickLeaveCalculator() {
   const formatNumber = (num: number) => {
     return num.toLocaleString('ru-KZ') + '\u00A0₸';
   };
+  /** '2027-01' → '01.2027' */
+  const monthLabel = (month: string) => `${month.slice(5)}.${month.slice(0, 4)}`;
+  const limitText = results.perMonth.length > 0
+    ? t('sick-leave.limitByMonths', {
+        list: results.perMonth.map(m => `${monthLabel(m.month)} — ${formatNumber(m.limit)}`).join(', '),
+      })
+    : t('sick-leave.limitForDays', { months: results.limitMonths, monthly: formatNumber(MONTHLY_LIMIT), amount: formatNumber(results.benefitLimit) });
+  const yearLimits = CALENDAR_YEARS.map(year =>
+    t('sick-leave.limitForYear', { year, mrp: mrpOf(year).toLocaleString('ru-KZ'), limit: formatNumber(limitOf(year)) })
+  );
 
   const generateExportData = () => {
     if (!averageMonthlyIncome || !sickDays || parseFloat(averageMonthlyIncome) <= 0 || parseFloat(sickDays) <= 0) {
@@ -178,7 +212,7 @@ ${t('sick-leave.benefitCalculation')}:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 • ${t('sick-leave.averageDailyIncome')}: ${formatNumber(results.averageDailyIncome)}
 • ${t('sick-leave.grossBenefit')}: ${formatNumber(results.grossBenefit)}
-${results.isAtLimit ? `⚠ ${t('sick-leave.limitApplied')} ${formatNumber(results.benefitLimit)} (${results.limitMonths} × ${formatNumber(MONTHLY_LIMIT)})` : ''}
+${results.isAtLimit ? `⚠ ${t('sick-leave.limitApplied')}. ${limitText}` : ''}
 
 ${t('sick-leave.deductions')}:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -194,8 +228,7 @@ ${t('sick-leave.finalPayment')}:
 
 ${t('sick-leave.referenceInfo')}:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• ${t('sick-leave.maxMonthlyPayment')}: ${formatNumber(MONTHLY_LIMIT)} (${MAX_BENEFIT_MRP} ${t('sick-leave.mrp')})
-• ${t('sick-leave.mrp2026')}: ${formatNumber(MRP)}
+${yearLimits.map(line => `• ${line}`).join('\n')}
 
 ${t('sick-leave.calculationBasis')}:
 - ${t('sick-leave.laborCode')}
@@ -327,8 +360,8 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  min={`${BUDGET_YEAR}-01-01`}
-                  max={`${BUDGET_YEAR}-12-31`}
+                  min={`${CALENDAR_YEARS[0]}-01-01`}
+                  max={`${CALENDAR_YEARS[CALENDAR_YEARS.length - 1]}-12-31`}
                   className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all"
                 />
                 <p className="text-xs text-gray-500 mt-1">{t('sick-leave.startDateHint')}</p>
@@ -404,12 +437,20 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
                       {results.isAtLimit && ` (${t('sick-leave.limitAppliedShort')})`}
                     </p>
                     {results.perMonth.length > 1 && (
-                      <p className="text-xs text-gray-500 mt-1">
-                        {t('sick-leave.byMonths')}:{' '}
-                        {results.perMonth
-                          .map(m => `${m.month.slice(5)}.${m.month.slice(0, 4)} — ${m.days} ${t('sick-leave.workDaysShort')}`)
-                          .join(' · ')}
-                      </p>
+                      <div className="mt-3 text-sm">
+                        <p className="font-medium text-gray-700 mb-1">{t('sick-leave.byMonths')}</p>
+                        <ul className="divide-y divide-gray-100">
+                          {results.perMonth.map(m => (
+                            <li key={m.month} className="flex justify-between gap-3 py-1.5">
+                              <span className="text-gray-600">
+                                {monthLabel(m.month)}, {m.days} {t('sick-leave.workDaysShort')}
+                                {m.limited && ` (${t('sick-leave.limitAppliedShort')})`}
+                              </span>
+                              <span className="font-medium text-gray-900 whitespace-nowrap">{formatNumber(Math.round(m.amount))}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     )}
                   </div>
 
@@ -420,8 +461,7 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
                         <div className="text-sm text-yellow-900">
                           <p className="font-semibold mb-1">{t('sick-leave.legislativeLimitApplied')}</p>
                           <p>
-                            {t('sick-leave.maxPaymentIs')} {MAX_BENEFIT_MRP} {t('sick-leave.mrp')} {t('sick-leave.perMonth')} ({formatNumber(MONTHLY_LIMIT)}).{' '}
-                            {t('sick-leave.limitForDays', { months: results.limitMonths, monthly: formatNumber(MONTHLY_LIMIT), amount: formatNumber(results.benefitLimit) })}
+                            {t('sick-leave.maxPaymentIs')} {MAX_BENEFIT_MRP} {t('sick-leave.mrp')} {t('sick-leave.perMonth')}. {limitText}
                           </p>
                         </div>
                       </div>
@@ -470,8 +510,7 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
                     <h3 className="font-semibold text-blue-900 mb-2">{t('sick-leave.legislativeBase')}</h3>
                     <ul className="space-y-1 text-blue-800">
                       <li>• {t('sick-leave.laborCodeItem')}</li>
-                      <li>• {t('sick-leave.mrp2026Item')}: {formatNumber(MRP)}</li>
-                      <li>• {t('sick-leave.maxPaymentItem')}: {MAX_BENEFIT_MRP} {t('sick-leave.mrp')} ({formatNumber(MONTHLY_LIMIT)}/{t('sick-leave.month')})</li>
+                      {yearLimits.map(line => <li key={line}>• {line}</li>)}
                     </ul>
                   </div>
 
@@ -619,6 +658,9 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
           { question: t('sick-leave.faq.q2'), answer: t('sick-leave.faq.a2') },
           { question: t('sick-leave.faq.q3'), answer: t('sick-leave.faq.a3') },
           { question: t('sick-leave.faq.q4'), answer: t('sick-leave.faq.a4') },
+          { question: t('sick-leave.faq.q6'), answer: t('sick-leave.faq.a6') },
+          { question: t('sick-leave.faq.q7'), answer: t('sick-leave.faq.a7') },
+          { question: t('sick-leave.faq.q8'), answer: t('sick-leave.faq.a8') },
           { question: t('sick-leave.faq.q5'), answer: t('sick-leave.faq.a5') }
         ]}
         sources={[
