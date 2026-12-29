@@ -11,6 +11,7 @@ import { initLiveUpdates } from './liveUpdates';
 import { initPurchases } from './purchases';
 import { initAds } from './ads';
 import { trackAdIntents } from './utils/adIntents';
+import { protectDom } from './utils/domGuard';
 import { isScreenshotMode } from './utils/screenshotMode';
 
 // Метка нативной платформы на <html> — ВНЕ React-дерева, поэтому не влияет на
@@ -20,6 +21,9 @@ import { isScreenshotMode } from './utils/screenshotMode';
 try {
   if (Capacitor.isNativePlatform()) document.documentElement.dataset.native = '1';
 } catch { /* веб — метки нет */ }
+
+// До первого рендера: рекламные ссылки в тексте не должны ронять React
+protectDom();
 
 const container = document.getElementById('root');
 
