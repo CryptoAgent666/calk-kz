@@ -93,7 +93,7 @@ export function ProgressBar({
   color = '#0ea5e9',
   showPercentage = true 
 }: ProgressBarProps) {
-  const percentage = Math.min((value / max) * 100, 100);
+  const percentage = max > 0 ? Math.min((value / max) * 100, 100) : 0;
   
   return (
     <div className="w-full">

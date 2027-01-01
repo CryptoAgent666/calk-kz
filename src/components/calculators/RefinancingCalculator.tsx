@@ -15,6 +15,7 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart, ComparisonBarChart } from '../ui/ChartComponents';
 import { ScenarioComparison } from '../ui/ScenarioComparison';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { annuityPayment } from '../../utils/annuity';
 
 interface CalculationResults {
   currentMonthlyPayment: number;
@@ -76,12 +77,8 @@ export default function RefinancingCalculator() {
     return null;
   };
 
-  const calculateMonthlyPayment = (principal: number, annualRate: number, months: number): number => {
-    const monthlyRate = annualRate / 100 / 12;
-    if (monthlyRate === 0) return principal / months;
-    return principal * (monthlyRate * Math.pow(1 + monthlyRate, months)) /
-           (Math.pow(1 + monthlyRate, months) - 1);
-  };
+  const calculateMonthlyPayment = (principal: number, annualRate: number, months: number): number =>
+    annuityPayment(principal, annualRate / 100 / 12, months);
 
   const formatNumber = (num: number) => {
     return Math.round(num).toLocaleString('ru-KZ') + '\u00A0₸';

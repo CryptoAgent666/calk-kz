@@ -358,7 +358,7 @@ ${results.capitalizationBonus > 0 ? `- ${t('deposit.additionalIncome')}: ${forma
                   type="number"
                   id="nominalRate"
                   value={nominalRate}
-                  onChange={(e) => setNominalRate(clampInput(e.target.value, 1000))}
+                  onChange={(e) => setNominalRate(clampInput(e.target.value, 100))}
                   placeholder={t('deposit.nominalRatePlaceholder')}
                   step="0.1"
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"

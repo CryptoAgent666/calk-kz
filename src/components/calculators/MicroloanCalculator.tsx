@@ -18,6 +18,7 @@ import { NUMBER_LOCALE, formatFixed, decimalComma } from '../../utils/localeForm
 // МРП текущего года (закон о бюджете, data/budgetConstants). Лимиты микрофинансирования
 // заданы в МРП, поэтому держим множитель, а не плоские тенге.
 import { MRP } from '../../data/budgetConstants';
+import { annuityBalance, annuityPayment } from '../../utils/annuity';
 
 /** Потолок регулярного микрокредита с рассрочкой: 1100 МРП.
  *  Требования к осуществлению микрофинансовой деятельности, пост. Правления
@@ -228,27 +229,22 @@ ${t('microloan.export.calculator')}: Calk.kz`;
         const monthlyRate = annualRate / 100 / 12;
         dailyRate = annualRate / 365;
 
-        if (monthlyRate > 0) {
-          monthlyPayment = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, loanTerm)) /
-                          (Math.pow(1 + monthlyRate, loanTerm) - 1);
-        } else {
-          monthlyPayment = loanAmount / loanTerm;
-        }
+        monthlyPayment = annuityPayment(loanAmount, monthlyRate, loanTerm);
 
         totalInterest = monthlyPayment * loanTerm - loanAmount;
         effectiveRate = gesvAnnuity(loanAmount - loanCommission, monthlyPayment, loanTerm);
 
         let balance = loanAmount;
         for (let i = 1; i <= loanTerm; i++) {
-          const interest = balance * monthlyRate;
-          const principal = monthlyPayment - interest;
-          balance -= principal;
+          const balanceAfter = annuityBalance(loanAmount, monthlyRate, loanTerm, i);
+          const principal = balance - balanceAfter;
+          balance = balanceAfter;
           payments.push({
             period: i,
             payment: Math.round(monthlyPayment),
             principal: Math.round(principal),
-            interest: Math.round(interest),
-            balance: Math.round(Math.max(0, balance))
+            interest: Math.round(monthlyPayment - principal),
+            balance: Math.round(balance)
           });
         }
       }

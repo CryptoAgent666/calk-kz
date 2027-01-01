@@ -26,6 +26,28 @@ const addMonthsClamped = (d: Date, months: number) => {
   return new Date(y, m, Math.min(d.getDate(), daysInMonth(y, m)));
 };
 const DAY_MS = 1000 * 60 * 60 * 24;
+// В поле даты можно набрать и шестизначный год: у его границы new Date() недействительна («NaN undefined NaN»).
+const MAX_YEAR = 9999;
+const MAX_DATE = `${MAX_YEAR}-12-31`;
+
+const EMPTY_RESULTS = {
+  resultDate: '',
+  resultDateFormatted: '',
+  totalDaysChanged: 0,
+  dayOfWeek: '',
+  isWeekend: false,
+  monthName: '',
+  yearInfo: '',
+
+  daysDifference: 0,
+  weeksDifference: 0,
+  monthsDifference: 0,
+  yearsDifference: 0,
+  diffDescription: '',
+  exactDays: 0,
+
+  warnings: [] as string[]
+};
 
 interface DateCalculation {
   startDate: Date;
@@ -58,24 +80,7 @@ export default function DateCalculator() {
 
   const [history, setHistory] = useState<CalculationHistory[]>([]);
 
-  const [results, setResults] = useState({
-    resultDate: '',
-    resultDateFormatted: '',
-    totalDaysChanged: 0,
-    dayOfWeek: '',
-    isWeekend: false,
-    monthName: '',
-    yearInfo: '',
-
-    daysDifference: 0,
-    weeksDifference: 0,
-    monthsDifference: 0,
-    yearsDifference: 0,
-    diffDescription: '',
-    exactDays: 0,
-
-    warnings: [] as string[]
-  });
+  const [results, setResults] = useState(EMPTY_RESULTS);
 
   // Склонения: в ru «1 день / 2 дня / 5 дней», в kk форма одна
   const unit = (n: number, key: 'days' | 'weeks' | 'months' | 'years') => {
@@ -122,12 +127,7 @@ export default function DateCalculator() {
 
   const calculateDate = () => {
     if (!startDate) {
-      setResults({
-        resultDate: '', resultDateFormatted: '', totalDaysChanged: 0,
-        dayOfWeek: '', isWeekend: false, monthName: '', yearInfo: '',
-        daysDifference: 0, weeksDifference: 0, monthsDifference: 0, yearsDifference: 0,
-        diffDescription: '', exactDays: 0, warnings: []
-      });
+      setResults(EMPTY_RESULTS);
       return;
     }
 
@@ -136,11 +136,8 @@ export default function DateCalculator() {
     const monthsToAdd = parseInt(months) || 0;
     const daysToAdd = parseInt(days) || 0;
 
-    if (isNaN(baseDate.getTime())) {
-      setResults(prev => ({
-        ...prev,
-        warnings: [t('date-calculator.invalidStartDate')]
-      }));
+    if (isNaN(baseDate.getTime()) || baseDate.getFullYear() > MAX_YEAR) {
+      setResults({ ...EMPTY_RESULTS, warnings: [t('date-calculator.invalidStartDate')] });
       return;
     }
 
@@ -300,12 +297,7 @@ export default function DateCalculator() {
     setDays('');
     setEndDateForDiff('');
     setCalculateDifference(false);
-    setResults({
-      resultDate: '', resultDateFormatted: '', totalDaysChanged: 0,
-      dayOfWeek: '', isWeekend: false, monthName: '', yearInfo: '',
-      daysDifference: 0, weeksDifference: 0, monthsDifference: 0, yearsDifference: 0,
-      diffDescription: '', exactDays: 0, warnings: []
-    });
+    setResults(EMPTY_RESULTS);
   };
 
   const copyResult = () => {
@@ -470,6 +462,7 @@ export default function DateCalculator() {
                   </div>
                   <input
                     type="date"
+                    max={MAX_DATE}
                     id="startDate"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
@@ -641,6 +634,7 @@ export default function DateCalculator() {
                   </label>
                   <input
                     type="date"
+                    max={MAX_DATE}
                     id="startDateDiff"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
@@ -654,6 +648,7 @@ export default function DateCalculator() {
                   </label>
                   <input
                     type="date"
+                    max={MAX_DATE}
                     id="endDateForDiff"
                     value={endDateForDiff}
                     onChange={(e) => setEndDateForDiff(e.target.value)}
@@ -826,7 +821,7 @@ export default function DateCalculator() {
                 </div>
               ) : (
                 <div className="text-center py-8 text-gray-500">
-                  {t('date-calculator.enterDateAndPeriod')}
+                  {results.warnings[0] ?? t('date-calculator.enterDateAndPeriod')}
                 </div>
               )
             )}

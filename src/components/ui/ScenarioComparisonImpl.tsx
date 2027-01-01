@@ -97,9 +97,9 @@ export function ScenarioComparison({
 
   const getDifference = (field: typeof resultFields[0], value: number, baseValue: number) => {
     const diff = value - baseValue;
-    if (Math.abs(diff) < 0.01) return null;
+    if (Math.abs(diff) < 0.01 || baseValue === 0) return null; // от нуля процент не считается
 
-    const percentage = baseValue !== 0 ? formatFixed((diff / baseValue) * 100, 1) : '∞';
+    const percentage = formatFixed((diff / baseValue) * 100, 1);
     const isPositive = diff > 0;
     const isBetter = field.higherIsBetter ? isPositive : !isPositive;
 
@@ -241,7 +241,7 @@ export function ScenarioComparison({
         {scenarios.length > 1 && (
           <div className="mt-4 text-center text-sm text-gray-500">
             <ArrowRight className="w-4 h-4 inline mr-1" />
-            Сравнение относительно первого сценария
+            {t('scenarios.relativeToFirst')}
           </div>
         )}
       </div>

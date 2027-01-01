@@ -15,6 +15,7 @@ import { TaxPieChart, ComparisonBarChart, TrendLineChart } from '../ui/ChartComp
 import { ScenarioComparison } from '../ui/ScenarioComparison';
 import { pluralize } from '../../utils/pluralize';
 import { NUMBER_LOCALE, formatFixed } from '../../utils/localeFormat';
+import { annuityBalance, annuityPayment } from '../../utils/annuity';
 
 export default function RentOrBuyCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -94,25 +95,15 @@ export default function RentOrBuyCalculator() {
 
     const monthlyRate = mortgageRateDecimal / 12;
     const numberOfPayments = termYears * 12;
-    const monthlyMortgagePayment = loanAmount <= 0 ? 0
-      : monthlyRate === 0 ? loanAmount / numberOfPayments // ставка 0: без ветки 0/0 = NaN
-      : loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) /
-        (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
+    const monthlyMortgagePayment = loanAmount <= 0 ? 0 : annuityPayment(loanAmount, monthlyRate, numberOfPayments);
+    const balanceAfter = (months: number) => loanAmount <= 0 ? 0 : annuityBalance(loanAmount, monthlyRate, numberOfPayments, months);
 
     const monthsInAnalysis = Math.min(years * 12, numberOfPayments);
     const totalMortgagePayments = monthlyMortgagePayment * monthsInAnalysis;
 
-    let remainingBalance = loanAmount;
-    let totalInterestPaid = 0;
-
-    for (let month = 1; month <= monthsInAnalysis; month++) {
-      const interestPayment = remainingBalance * monthlyRate;
-      const principalPayment = monthlyMortgagePayment - interestPayment;
-      totalInterestPaid += interestPayment;
-      remainingBalance = Math.max(0, remainingBalance - principalPayment);
-    }
-
+    const remainingBalance = balanceAfter(monthsInAnalysis);
     const equityBuilt = loanAmount - remainingBalance;
+    const totalInterestPaid = totalMortgagePayments - equityBuilt;
 
     const totalAdditionalCosts = (annualTax + annualIns + annualMaint) * years;
 
@@ -135,17 +126,10 @@ export default function RentOrBuyCalculator() {
     {
       let fund = downPay;
       let contributed = downPay;
-      let bal = loanAmount;
       let rentNow = rent;
       for (let y = 1; y <= horizon; y++) {
         for (let m = 1; m <= 12; m++) {
-          let payment = 0;
-          if (bal > 0) {
-            const interest = bal * monthlyRate;
-            const principal = Math.min(monthlyMortgagePayment - interest, bal);
-            payment = interest + principal;
-            bal -= principal;
-          }
+          const payment = y <= termYears ? monthlyMortgagePayment : 0;
           const delta = payment + monthlyExtras - rentNow;
           fund = fund * (1 + monthlyOppRate) + delta;
           contributed += delta;
@@ -175,22 +159,11 @@ export default function RentOrBuyCalculator() {
     let cumulativeOwnership = downPay;
     let cumulativeRenting = 0;
     let currentRent = rent;
-    let currentBalance = loanAmount;
 
     const yearlyData = [];
 
     for (let year = 1; year <= Math.max(years, 15); year++) {
-      const yearlyMortgagePayments = Math.min(monthlyMortgagePayment * 12,
-        currentBalance > 0 ? monthlyMortgagePayment * 12 : 0);
-
-      let yearlyPrincipalPaid = 0;
-      for (let month = 1; month <= 12 && currentBalance > 0; month++) {
-        const interestPayment = currentBalance * monthlyRate;
-        const principalPayment = Math.min(monthlyMortgagePayment - interestPayment, currentBalance);
-        yearlyPrincipalPaid += principalPayment;
-        currentBalance -= principalPayment;
-      }
-
+      const yearlyMortgagePayments = year <= termYears ? monthlyMortgagePayment * 12 : 0;
       const yearlyAdditionalCosts = annualTax + annualIns + annualMaint;
 
       cumulativeOwnership += yearlyMortgagePayments + yearlyAdditionalCosts;
@@ -199,7 +172,7 @@ export default function RentOrBuyCalculator() {
 
       const propertyValueThisYear = price * Math.pow(1 + propertyGrowthRate, year);
 
-      const equityThisYear = propertyValueThisYear - Math.max(0, loanAmount - (loanAmount - currentBalance));
+      const equityThisYear = propertyValueThisYear - balanceAfter(year * 12);
 
       const opportunityCostThisYear = opportunityByYear[year];
       const netOwnershipCostThisYear = cumulativeOwnership + opportunityCostThisYear - equityThisYear;
@@ -408,7 +381,7 @@ export default function RentOrBuyCalculator() {
                     type="number"
                     id="downPaymentPercent"
                     value={downPaymentPercent}
-                    onChange={(e) => setDownPaymentPercent(e.target.value)}
+                    onChange={(e) => setDownPaymentPercent(clampInput(e.target.value, 100))}
                     placeholder={t('rent-vs-buy.propertyDetails.downPaymentPercentPlaceholder')}
                     min="0"
                     max="100"
@@ -460,7 +433,7 @@ export default function RentOrBuyCalculator() {
                     type="number"
                     id="mortgageRate"
                     value={mortgageRate}
-                    onChange={(e) => setMortgageRate(e.target.value)}
+                    onChange={(e) => setMortgageRate(clampInput(e.target.value, 100))}
                     placeholder={t('rent-vs-buy.mortgageConditions.interestRatePlaceholder')}
                     step="0.1"
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
@@ -583,7 +556,7 @@ export default function RentOrBuyCalculator() {
                       type="number"
                       id="rentIncrease"
                       value={rentIncrease}
-                      onChange={(e) => setRentIncrease(e.target.value)}
+                      onChange={(e) => setRentIncrease(clampInput(e.target.value, 100))}
                       placeholder={t('rent-vs-buy.additionalParams.percentPerYearPlaceholder')}
                       step="0.1"
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
@@ -603,7 +576,7 @@ export default function RentOrBuyCalculator() {
                       type="number"
                       id="propertyAppreciation"
                       value={propertyAppreciation}
-                      onChange={(e) => setPropertyAppreciation(e.target.value)}
+                      onChange={(e) => setPropertyAppreciation(clampInput(e.target.value, 100))}
                       placeholder={t('rent-vs-buy.additionalParams.percentPerYearPlaceholder')}
                       step="0.1"
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
@@ -623,7 +596,7 @@ export default function RentOrBuyCalculator() {
                       type="number"
                       id="opportunityCostRate"
                       value={opportunityCostRate}
-                      onChange={(e) => setOpportunityCostRate(e.target.value)}
+                      onChange={(e) => setOpportunityCostRate(clampInput(e.target.value, 100))}
                       placeholder={t('rent-vs-buy.additionalParams.investmentReturnPlaceholder')}
                       step="0.1"
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"

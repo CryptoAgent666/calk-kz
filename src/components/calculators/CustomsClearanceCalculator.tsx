@@ -30,6 +30,7 @@ const ETP_UP_TO_3Y = [
   { maxEur: 169000, pct: 0.48, minEurPerCc: 15 },
   { maxEur: Infinity, pct: 0.48, minEurPerCc: 20 },
 ];
+const DEFAULT_USD_RATE = 459; // НБРК 07.12.2026: 459,10 (гайд customs-clearance.ts считает по этому же курсу)
 const ETP_VOLUME_BANDS_CC = [1000, 1500, 1800, 2300, 3000, Infinity];
 const ETP_EUR_PER_CC_3_TO_5Y = [1.5, 1.7, 2.5, 2.7, 3, 3.6];
 const ETP_EUR_PER_CC_OVER_5Y = [3, 3.2, 3.5, 4.8, 5, 5.7];
@@ -44,7 +45,9 @@ export default function CustomsClearanceCalculator() {
   const [engineVolume, setEngineVolume] = useState<string>('2000');
   const [customsValue, setCustomsValue] = useState<string>('15000');
   const [currency, setCurrency] = useState<'USD' | 'KZT'>('USD');
-  const [exchangeRate, setExchangeRate] = useState<string>('459'); // НБРК 07.12.2026: 459,10 (гайд customs-clearance.ts считает по этому же курсу)
+  const [exchangeRate, setExchangeRate] = useState<string>(String(DEFAULT_USD_RATE));
+  // Один курс и для расчёта, и для итога в долларах: при стёртом поле итог делился на NaN («≈ $не число»).
+  const usdRate = parseFloat(exchangeRate) || DEFAULT_USD_RATE;
   const [fuel, setFuel] = useState<'petrol' | 'diesel'>('petrol');
   const [eurRate, setEurRate] = useState<string>('496'); // НБРК 07.12.2026: 495,60 — минимальные ставки пошлины заданы в €/см³
   const [isElectric, setIsElectric] = useState<boolean>(false); // электромобиль (растаможка ВТО 0%)
@@ -81,14 +84,13 @@ export default function CustomsClearanceCalculator() {
     const value = parseFloat(customsValue) || 0;
     const volume = parseInt(engineVolume) || 0;
     const year = parseInt(manufactureYear) || BUDGET_YEAR;
-    const rate = parseFloat(exchangeRate) || 459;
     const eur = parseFloat(eurRate) || 496;
 
     if (value <= 0) {
       return EMPTY_RESULTS;
     }
 
-    const customsValueKZT = currency === 'USD' ? value * rate : value;
+    const customsValueKZT = currency === 'USD' ? value * usdRate : value;
 
     // Текущий год — из budgetConstants, не из часов клиента: пререндер и первый рендер должны совпадать.
     const currentYear = BUDGET_YEAR;
@@ -513,7 +515,7 @@ export default function CustomsClearanceCalculator() {
 
             {currency === 'USD' && results.totalPayments > 0 && (
               <div className="text-center text-gray-600">
-                ≈ {formatUSD(Math.round(results.totalPayments / parseFloat(exchangeRate)))}
+                ≈ {formatUSD(Math.round(results.totalPayments / usdRate))}
               </div>
             )}
 

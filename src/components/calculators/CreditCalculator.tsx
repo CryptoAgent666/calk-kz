@@ -19,6 +19,7 @@ import { formatFixed } from '../../utils/localeFormat';
 import { NextSteps } from '../ui/NextSteps';
 import { PageGuide } from '../ui/PageGuide';
 import { creditGuide } from '../../data/guides/credit';
+import { annuityBalance, annuityPayment } from '../../utils/annuity';
 
 const MAX_TERM_MONTHS = 600; // 50 лет
 
@@ -86,8 +87,7 @@ ${results.payments.length > 12 ? `${t('credit.andMore')} ${results.payments.leng
     const monthlyRate = rate / 100 / 12;
     const numberOfPayments = term;
 
-    const monthlyPayment = amount * (monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) /
-                          (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
+    const monthlyPayment = annuityPayment(amount, monthlyRate, numberOfPayments);
 
     const totalPayment = monthlyPayment * numberOfPayments;
     const totalInterest = totalPayment - amount;
@@ -96,16 +96,17 @@ ${results.payments.length > 12 ? `${t('credit.andMore')} ${results.payments.leng
     let remainingBalance = amount;
 
     for (let i = 1; i <= numberOfPayments; i++) {
-      const interestPayment = remainingBalance * monthlyRate;
-      const principalPayment = monthlyPayment - interestPayment;
-      remainingBalance -= principalPayment;
+      const balanceAfter = annuityBalance(amount, monthlyRate, numberOfPayments, i);
+      const principalPayment = remainingBalance - balanceAfter;
+      const interestPayment = monthlyPayment - principalPayment;
+      remainingBalance = balanceAfter;
 
       payments.push({
         month: i,
         payment: Math.round(monthlyPayment),
         principal: Math.round(principalPayment),
         interest: Math.round(interestPayment),
-        balance: Math.round(Math.max(0, remainingBalance))
+        balance: Math.round(remainingBalance)
       });
     }
 
