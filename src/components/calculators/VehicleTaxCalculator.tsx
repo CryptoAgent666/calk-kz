@@ -12,6 +12,14 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP_BY_YEAR, PREV_YEAR } from '../../data/budgetConstants';
+
+// Налоговый период — ПРОШЛЫЙ год. С января по март 2027 платят налог за 2026 год (срок — 1 апреля
+// 2027), и ставки берутся по МРП на 1 января налогового периода (НК ст. 565 п. 2) — т.е. МРП 2026 года,
+// а не МРП 2027. Тексты i18n («за 2026 год … до 1 апреля 2027») согласованы с этим. После 1 апреля
+// 2027 перевести на текущий год (BUDGET_YEAR / MRP) вместе с текстами vehicle-tax.*.
+const TAX_YEAR = PREV_YEAR;
+const MRP_TAX_YEAR = MRP_BY_YEAR[TAX_YEAR];
 import { PageGuide } from '../ui/PageGuide';
 import { vehicleTaxGuide } from '../../data/guides/vehicle-tax';
 import { NextSteps } from '../ui/NextSteps';
@@ -24,8 +32,6 @@ export default function VehicleTaxCalculator() {
   const [cargoCapacity, setCargoCapacity] = useState<string>('5');
   const [seatingCapacity, setSeatingCapacity] = useState<string>('30');
   const [vehicleAge, setVehicleAge] = useState<string>('5');
-
-  const MRP_2026 = 4325;
 
   const carTaxRates = [
     { minVolume: 0, maxVolume: 1100, rate: 1, descriptionKey: 'calculators:vehicle-tax.rate_car_1' },
@@ -65,7 +71,7 @@ export default function VehicleTaxCalculator() {
       if (rateInfo) {
         category = t(rateInfo.descriptionKey);
         taxRate = rateInfo.rate;
-        taxAmount = taxRate * MRP_2026;
+        taxAmount = taxRate * MRP_TAX_YEAR;
 
         // С 2026: доплата 7 тенге за каждый куб.см свыше 1500
         if (volume > 1500) {
@@ -79,7 +85,7 @@ export default function VehicleTaxCalculator() {
 
       if (rateInfo) {
         taxRate = rateInfo.rate;
-        taxAmount = taxRate * MRP_2026;
+        taxAmount = taxRate * MRP_TAX_YEAR;
         category = t(rateInfo.descriptionKey);
       }
     } else if (vehicleType === 'bus' && seatingCapacity) {
@@ -88,7 +94,7 @@ export default function VehicleTaxCalculator() {
 
       if (rateInfo) {
         taxRate = rateInfo.rate;
-        taxAmount = taxRate * MRP_2026;
+        taxAmount = taxRate * MRP_TAX_YEAR;
         category = t(rateInfo.descriptionKey);
       }
     }
@@ -144,7 +150,7 @@ export default function VehicleTaxCalculator() {
   };
 
   const formatMRP = (rate: number) => {
-    return `${rate} ${i18n.language === 'kk' ? 'АЕК' : 'МРП'} (${formatNumber(rate * MRP_2026)})`;
+    return `${rate} ${i18n.language === 'kk' ? 'АЕК' : 'МРП'} (${formatNumber(rate * MRP_TAX_YEAR)})`;
   };
 
   return (
@@ -434,7 +440,7 @@ export default function VehicleTaxCalculator() {
 
         <div className="mt-6 p-4 bg-blue-50 rounded-lg">
           <p className="text-sm text-blue-800">
-            <strong>{t('vehicle-tax.mrpFor2026')}</strong> {formatNumber(MRP_2026)}
+            <strong>{t('vehicle-tax.mrpFor2026')}</strong> {formatNumber(MRP_TAX_YEAR)}
             <br />
             <strong>{t('vehicle-tax.importantNote')}</strong>
           </p>

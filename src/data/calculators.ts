@@ -84,7 +84,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'corporate-income-tax',
         title: 'КПН для ТОО',
-        description: 'Корпоративный подоходный налог 20% / 10% / 6% по НК РК 2026',
+        description: 'Корпоративный подоходный налог 20% / 10% / 6% по НК РК 2027',
         category: 'tax',
         icon: 'Briefcase',
         component: React.lazy(() => import('../components/calculators/CorporateIncomeTaxCalculator'))
@@ -124,7 +124,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'unified-payment',
         title: 'Единый платёж с ФОТ',
-        description: 'ЕП 24.8% — упрощённый налог с фонда оплаты труда',
+        description: 'ЕП 25,8% — упрощённый налог с фонда оплаты труда',
         category: 'tax',
         icon: 'Users',
         component: React.lazy(() => import('../components/calculators/UnifiedPaymentCalculator'))
@@ -132,7 +132,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'tax-regime-comparison',
         title: 'Сравнение налоговых режимов ИП',
-        description: 'Упрощёнка / ОУР / Розничный — какой режим выгоднее по НК РК 2026',
+        description: 'Упрощёнка / ОУР / Самозанятые — какой режим выгоднее по НК РК',
         category: 'tax',
         icon: 'BarChart3',
         component: React.lazy(() => import('../components/calculators/TaxRegimeComparisonCalculator'))
@@ -140,7 +140,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'dividend-tax',
         title: 'Налог на дивиденды',
-        description: 'ИПН с дивидендов ТОО 2026: 5% до 230 000 МРП, 15% сверх',
+        description: 'ИПН с дивидендов ТОО 2027: 5% до 230 000 МРП, 15% сверх',
         category: 'tax',
         icon: 'TrendingUp',
         component: React.lazy(() => import('../components/calculators/DividendTaxCalculator'))
@@ -148,7 +148,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'self-employed',
         title: 'Калькулятор самозанятого',
-        description: 'СНР 2026: 4% соцплатежей, без ИП — такси, курьеры, аренда',
+        description: 'СНР 2027: 4% соцплатежей, без ИП — такси, курьеры, аренда',
         category: 'tax',
         icon: 'Briefcase',
         component: React.lazy(() => import('../components/calculators/SelfEmployedCalculator'))
@@ -156,7 +156,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'mobile-transfers',
         title: 'Проверка мобильных переводов',
-        description: 'Критерии КГД 2026: 100 отправителей / 3 месяца / 12 МЗП',
+        description: 'Критерии КГД 2027: 100 отправителей / 3 месяца / 12 МЗП',
         category: 'tax',
         icon: 'Smartphone',
         component: React.lazy(() => import('../components/calculators/MobileTransfersCalculator'))
@@ -164,7 +164,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'ip-payments',
         title: 'Платежи ИП «за себя»',
-        description: 'Сколько ИП платит за себя в месяц — ОПВ, ОПВР 3,5%, СО, ВОСМС и налог 4%',
+        description: 'Сколько ИП платит за себя в месяц — ОПВ, ОПВР 4,5%, СО, ВОСМС и налог 4%',
         category: 'tax',
         icon: 'Banknote',
         component: React.lazy(() => import('../components/calculators/IpPaymentsCalculator'))
@@ -389,7 +389,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       },
       {
         id: 'mortgage-compare',
-        title: 'Сравнение госипотек 2026',
+        title: 'Сравнение госипотек',
         description: '7-20-25, Наурыз, Отау или рыночная — где платёж ниже',
         category: 'finance',
         icon: 'Scale',
@@ -629,7 +629,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       },
       {
         id: 'teacher-salary',
-        title: 'Калькулятор зарплаты учителя 2026',
+        title: 'Калькулятор зарплаты учителя 2027',
         description: 'Учитель, воспитатель детсада, социальный педагог, ассистент: оклад по категории и стажу, доплаты, цена одного часа',
         category: 'social',
         icon: 'GraduationCap',
@@ -638,7 +638,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'enpf-threshold',
         title: 'Порог достаточности ЕНПФ',
-        description: 'Сколько можно снять на жильё или лечение: ПМД 2026 и ваш излишек',
+        description: 'Сколько можно снять на жильё или лечение: ПМД 2027 и ваш излишек',
         category: 'social',
         icon: 'Wallet',
         component: React.lazy(() => import('../components/calculators/EnpfThresholdCalculator'))
@@ -646,7 +646,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'gph-tax',
         title: 'Налоги по договору ГПХ',
-        description: 'ОПВ, ВОСМС, СО и ИПН с договора ГПХ 2026 — на руки',
+        description: 'ОПВ, ВОСМС, СО и ИПН с договора ГПХ 2027 — на руки',
         category: 'social',
         icon: 'FileSignature',
         component: React.lazy(() => import('../components/calculators/GphTaxCalculator'))
@@ -918,7 +918,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         id: 'mrp-converter',
         title: 'МРП и МЗП в тенге',
-        description: 'Конвертер: сколько тенге в N МРП или МЗП (2026) + история по годам',
+        description: 'Конвертер: сколько тенге в N МРП или МЗП (2027) + история по годам',
         category: 'converters',
         icon: 'ArrowLeftRight',
         component: React.lazy(() => import('../components/calculators/MrpConverterCalculator'))
@@ -1143,7 +1143,7 @@ export const calculatorCategories: CalculatorCategory[] = [
       {
         // Кросс-листинг из «Социальных выплат»: 17.09.2026 учителя (2 231 чел.) искали его здесь
         id: 'teacher-salary',
-        title: 'Калькулятор зарплаты учителя 2026',
+        title: 'Калькулятор зарплаты учителя 2027',
         description: 'Учитель, воспитатель детсада, социальный педагог, ассистент: оклад по категории и стажу, доплаты, цена одного часа',
         category: 'education',
         icon: 'GraduationCap',

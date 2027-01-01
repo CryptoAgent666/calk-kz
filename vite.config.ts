@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { BUDGET_YEAR } from './src/data/budgetConstants';
 
 // Дата сборки по Алматы (UTC+5) — для «Обновлено: …» и © в футере. Константа
 // сборки, а не new Date() визита: статика пререндера и первый клиентский рендер
@@ -56,7 +57,18 @@ function assertBuildEnv(mode: string) {
 export default defineConfig(({ command, mode }) => {
   if (command === 'build') assertBuildEnv(mode);
   return {
-    plugins: [react()],
+    plugins: [
+      react(),
+      // Год в запасном заголовке и подвале index.html — тот же, что у МРП и МЗП. До 29.12.2026
+      // он был вписан руками, и ветка 2027 года оставалась с «законодательством РК 2026 года».
+      {
+        name: 'budget-year-html',
+        transformIndexHtml: {
+          order: 'pre' as const,
+          handler: (html: string) => html.replaceAll('%BUDGET_YEAR%', String(BUDGET_YEAR)),
+        },
+      },
+    ],
     define: {
       __BUILD_DATE__: JSON.stringify(BUILD_DATE),
       __BUILD_VERSION__: JSON.stringify(readBuildVersion()),

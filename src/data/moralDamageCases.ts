@@ -1,3 +1,5 @@
+import { MRP } from './budgetConstants';
+
 /**
  * Моральный вред: решения судов РК, госпошлина и расчёт. Общие данные калькулятора и разбора на странице.
  *
@@ -31,8 +33,8 @@ export interface MoralCase {
   url: string;
 }
 
-/** ⚠️ Rollover: МРП года. В ветке rollover-2027 — из budgetConstants.ts. */
-export const MRP = 4325;
+/** МРП года — из закона о бюджете */
+export { MRP };
 
 type Row = [date: string, claimed: number, awarded: number, ru: string, kk: string, url: string];
 

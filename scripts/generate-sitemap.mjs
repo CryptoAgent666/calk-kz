@@ -8,7 +8,7 @@ const __dirname = path.dirname(__filename);
 const BASE_URL = 'https://calk.kz';
 const TODAY = new Date().toISOString().split('T')[0];
 // Дата содержимого страниц «N МРП в тенге» (как LastUpdated у калькуляторов) — менять при правке фактов/МРП.
-const MRP_LASTMOD = '2026-12-10';
+const MRP_LASTMOD = '2027-01-01'; // rollover-2027: страницы показывают 2027 год текущим
 
 function loadCalculatorCategories() {
   const dataPath = path.join(__dirname, '..', 'src', 'data', 'calculators.ts');

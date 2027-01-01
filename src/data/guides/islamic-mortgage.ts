@@ -19,7 +19,7 @@ const YEARS = [3, 5, 10, 15];
 const PRICES = [15, 20, 25, 30, 40, 50]; // млн ₸
 const EXTRA = [3, 5, 10, 15]; // надбавка застройщика к цене, %
 const EXTRA_MONTHS = [12, 24, 36];
-const LOW_MARKUP = 12;
+const LOW_MARKUP = 10;
 
 const ADCB_URL = 'https://24.kz/ru/news/economyc/805783-v-kazakhstane-poyavilsya-pervyj-bank-s-islamskim-oknom-litsenziyu-poluchil-abu-dhabi-commercial-bank';
 const OTBASY_URL = 'https://tengrinews.kz/home-news/islamskaya-ipoteka-kazahstane-otbasyi-banke-rasskazali-608556/';

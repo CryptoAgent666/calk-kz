@@ -1,23 +1,25 @@
 import type { PageGuide } from './types';
 import { RETIREMENT_AGE_MEN, womenRetirement } from '../retirementAge';
 
-// ⚠️ Rollover: константы года. В ветке rollover-2027 (src/data/budgetConstants.ts и
+// ⚠️ Rollover: константы года — 2027 (src/data/budgetConstants.ts и
 // PensionCalculator.tsx): YEAR 2027, PM 55 173, MRP 4 693 (потолок дохода 55 МРП = 258 115 ₸),
 // MIN_PENSION 74 919 (12 минимальных пенсий = 899 028 ₸), MIN_BASE_PENSION 38 622,
 // BASE_MAX_PCT 120 (Соцкодекс ст. 206 п. 1 «с 1 января 2027 года»: потолок наступает на 35-м году
 // стажа, строки таблицы перестраиваются сами). Закон о бюджете на 2027–2029 годы (№ 14-I от
 // 30.11.2026) в «Әділет» — Z2600000014: заменить BUDGET_LAW (doc, статью — там ст. 8).
 // Ставки ст. 206/210/211 и Методики ПП № 521 (6,5 %, +5 %, 70 % ПМ, 12 мин. пенсий) в 2027 те же.
-const YEAR = 2026;
-const PM = 50851;
-const MRP = 4325;
-const MIN_PENSION = 69049;
-const MIN_BASE_PENSION = 35596;
-const BASE_MAX_PCT = 118;
-const BUDGET_LAW = {
-  ru: { act: 'Закон РК «О республиканском бюджете на 2026–2028 годы» № 239-VIII', article: 'ст. 7' },
-  kk: { act: '«2026–2028 жылдарға арналған республикалық бюджет туралы» ҚР Заңы № 239-VIII', article: '7-бап' },
-  doc: 'Z2500000239',
+const YEAR = 2027;
+const PM = 55173;
+const MRP = 4693;
+const MIN_PENSION = 74919;
+const MIN_BASE_PENSION = 38622;
+const BASE_MAX_PCT = 120;
+// Закон о бюджете на 2027–2029 годы (№ 14-I от 30.11.2026) в «Әділет» на 03.12.2026 ещё нет —
+// ссылка не строится (doc пустой). Когда опубликуют, вписать doc (вероятно Z26000000xx).
+const BUDGET_LAW: { ru: { act: string; article: string }; kk: { act: string; article: string }; doc?: string } = {
+  ru: { act: 'Закон РК от 30.11.2026 № 14-I «О республиканском бюджете на 2027–2029 годы»', article: 'ст. 8' },
+  kk: { act: '«2027–2029 жылдарға арналған республикалық бюджет туралы» ҚР 30.11.2026 № 14-I Заңы', article: '8-бап' },
+  doc: 'Z2600000014',
 };
 
 // Формулы — как в PensionCalculator.tsx

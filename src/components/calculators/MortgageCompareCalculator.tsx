@@ -21,6 +21,7 @@ import { decimalComma } from '../../utils/localeFormat';
  * по городам, только первичка), Наурыз (7% соц.уязвимые / 9% остальные,
  * ≤19 лет, лимит 36/30 млн, заявки — кампаниями), Отау (7% соц.уязвимые / 9%, ≤19 лет, 36/30 млн),
  * рыночная (ГЭСВ ~23–25%, дефолт 23,5%). Базовая ставка НБРК 15,75% (27.10.2026).
+ * С 01.01.2027 рыночная ГЭСВ ограничена пределом по КЗЗ (gesvCapPct).
  */
 type CityTier = 'capital' | 'big' | 'karaganda' | 'other';
 // Лимит стоимости жилья по 7-20-25: Астана/Алматы/Актау/Атырау/Шымкент 30 млн, Караганда 25, прочие 20
@@ -28,6 +29,14 @@ const CAP_72025: Record<CityTier, number> = { capital: 30_000_000, big: 30_000_0
 // Лимит займа Наурыз/Отау: Астана/Алматы 36 млн, регионы 30 млн
 const CAP_OTBASY: Record<CityTier, number> = { capital: 36_000_000, big: 30_000_000, karaganda: 30_000_000, other: 30_000_000 };
 const MARKET_RATE_DEFAULT = 23.5;
+
+// Предельная ГЭСВ по ипотечным жилищным займам с 01.01.2027 — совм. пост. АРРФР № 84 / НБ РК № 51,
+// п. 5 в ред. № 101/79 от 30.06.2026: 20% при КЗЗ (заём / стоимость залога) до 0,7 включительно,
+// 25% при КЗЗ свыше 0,7. Стоимость залога здесь — цена жилья, поэтому КЗЗ ≤ 0,7 ⇔ взнос ≥ 30%.
+// Сравнение по процентам взноса, а не по дроби займа — без ошибок округления на границе 0,7.
+function gesvCapPct(downPct: number): number {
+  return downPct >= 30 ? 20 : 25;
+}
 
 function annuity(loan: number, ratePct: number, years: number): number {
   const i = ratePct / 100 / 12;
@@ -70,7 +79,7 @@ export default function MortgageCompareCalculator() {
     const dp = Math.min(90, Math.max(0, parseFloat(downPercent) || 0));
     const term = Math.max(1, parseFloat(termYears) || 1);
     const loan = p * (1 - dp / 100);
-    const mkt = parseFloat(marketRate) || MARKET_RATE_DEFAULT;
+    const mkt = Math.min(parseFloat(marketRate) || MARKET_RATE_DEFAULT, gesvCapPct(dp));
 
     // rate — для показа (у рынка это ГЭСВ), calcRate — номинал для аннуитета.
     const mk = (id: string, rate: number, maxTerm: number, eligible: boolean, reasonKey?: string, calcRate = rate): ProgramResult => {
@@ -120,6 +129,8 @@ export default function MortgageCompareCalculator() {
   const fmt = (n: number) => n.toLocaleString('ru-KZ') + '\u00A0₸';
   const rateText = (pr: ProgramResult) => `${decimalComma(String(pr.rate))}%${pr.id === 'market' ? ` ${t('mortgage-compare.gesvShort')}` : ''}`;
   const loan = Math.round((parseFloat(price) || 0) * (1 - (Math.min(90, Math.max(0, parseFloat(downPercent) || 0))) / 100));
+  const gesvCap = gesvCapPct(Math.min(90, Math.max(0, parseFloat(downPercent) || 0)));
+  const marketCapped = (parseFloat(marketRate) || MARKET_RATE_DEFAULT) > gesvCap;
   const eligible = programs.filter((pr) => pr.eligible);
   // «Выгоднее» — по переплате: у Наурыз/Отау первые 8 лет платёж выше, зато потом в разы ниже.
   const best = eligible.length ? eligible.reduce((a, b) => (a.overpay <= b.overpay ? a : b)) : null;
@@ -237,6 +248,9 @@ ${rows}`;
                 formatValue={(v) => `${v}%`}
                 color="#6366f1"
               />
+              {marketCapped && (
+                <p className="text-xs text-amber-700 mt-1">{t('mortgage-compare.gesvCapNote', { cap: gesvCap })}</p>
+              )}
             </div>
           </div>
         </div>

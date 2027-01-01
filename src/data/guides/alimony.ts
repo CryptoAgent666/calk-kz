@@ -2,14 +2,13 @@ import type { PageGuide } from './types';
 import { WAGE_STATS } from '../averageEarnings';
 import { shy } from './shy';
 
-// ⚠️ Rollover: константы года. В ветке rollover-2027: YEAR 2027, MRP 4 693, MZP 110 000 (как в
-// AlimonyCalculator ветки), NEXT = null — колонка «с 1 января следующего года» в таблице твёрдых сумм
-// исчезает, пока закон о бюджете на 2028 год не принят. Доли 1/4, 1/3, 1/2 (КоБС ст. 139), ставки
+// ⚠️ Rollover: константы года — 2027 (МРП 4 693, МЗП 110 000, как в AlimonyCalculator через budgetConstants).
+// NEXT = null — колонки «с 1 января следующего года» нет, пока закон о бюджете на 2028 год не принят. Доли 1/4, 1/3, 1/2 (КоБС ст. 139), ставки
 // ОПВ 10 %, ВОСМС 2 %, ИПН 10/15 % и вычет 30 МРП от года не зависят.
-const YEAR = 2026;
-const MRP = 4325;
-const MZP = 85000;
-const NEXT: { year: number; mrp: number } | null = { year: 2027, mrp: 4693 };
+const YEAR = 2027;
+const MRP = 4693;
+const MZP = 110000;
+const NEXT: { year: number; mrp: number } | null = null;
 
 // Логика — копия AlimonyCalculator.tsx (резидент, основное место работы, без инвалидности):
 // ОПВ 10 % с дохода не больше 50 МЗП, ВОСМС 2 % не больше 20 МЗП, базовый вычет 30 МРП,
@@ -21,7 +20,7 @@ const IPN_THRESHOLD_MRP = 8500;
 
 // Пример: зарплата 300 000 ₸ до удержаний, один ребёнок
 const GROSS = 300000;
-const TABLE_GROSS = [100000, 150000, 200000, 250000, 300000, 400000, 500000, 700000, 1000000];
+const TABLE_GROSS = [110000, 150000, 200000, 250000, 300000, 400000, 500000, 700000, 1000000];
 const FIXED_MRP = [2, 3, 5, 7, 10, 15, 20];
 const LATE_DAYS = 30;
 

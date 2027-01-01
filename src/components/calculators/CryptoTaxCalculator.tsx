@@ -14,13 +14,13 @@ import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { getSources } from '../../data/calculatorSources';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP } from '../../data/budgetConstants';
 
 type OperationType = 'trade' | 'mining' | 'staking' | 'swap';
 type PayerType = 'individual' | 'ip' | 'too';
 
-const MRP_2026 = 4325;
 /** Порог прогрессивной шкалы ИПН: 8 500 МРП совокупного годового дохода (ст. 363 пп. 1 НК РК). */
-const IPN_THRESHOLD = 8500 * MRP_2026; // 36 762 500 ₸
+const IPN_THRESHOLD = 8500 * MRP; // 39 890 500 ₸ при МРП 2027
 
 export default function CryptoTaxCalculator() {
   const { t } = useTranslation('calculators');
@@ -33,7 +33,7 @@ export default function CryptoTaxCalculator() {
   // Базовый вычет физлица (до 360 МРП/год) — в декларации 270.00, если работодатель его не применял
   // (НК ст. 401 п. 2 пп. 2, ст. 403, ст. 409 п. 2, ст. 411 п. 1).
   const [selfBaseDeduction, setSelfBaseDeduction] = useState<boolean>(false);
-  const SELF_BASE_DEDUCTION_ANNUAL = 360 * MRP_2026;
+  const SELF_BASE_DEDUCTION_ANNUAL = 360 * MRP;
 
   const computeResults = () => {
     // Майнинг разрешён только ИП и юрлицам (Закон о цифровых активах, ст. 1 пп. 7, ст. 8 п. 5) —

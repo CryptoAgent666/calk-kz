@@ -22,7 +22,7 @@ export const DEAL = {
   sale: 25_000_000,
   purchase: 20_000_000,
   registered: '2026-03-10',
-  sold: '2026-12-28',
+  sold: '2027-02-15',
 } as const;
 
 const BUDGET: Record<number, { mrp: number; mzp: number }> = {

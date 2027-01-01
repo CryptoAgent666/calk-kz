@@ -7,10 +7,10 @@ import type { PageGuide } from './types';
 // IPSimplifiedCalculator.tsx (4% и взносы с 1 МЗП), ГПХ — копия GphTaxCalculator.tsx.
 // Прочитано 25.12.2026 на old.adilet (ru + kk): НК ст. 716–721; Соцкодекс ст. 101-1, 102-1, 243, 248;
 // Закон об ОСМС ст. 26, 28; ПП № 994 (ред. № 918 от 15.10.2026); Правила № 248 п. 43; Правила V2400035173.
-const YEAR = 2026;
-const MRP = 4325;
-const MZP = 85000;
-const NEXT = { year: 2027, mrp: 4693, mzp: 110000 } as { year: number; mrp: number; mzp: number } | null;
+const YEAR = 2027;
+const MRP = 4693;
+const MZP = 110000;
+const NEXT = null as { year: number; mrp: number; mzp: number } | null;
 
 const OPVR_IP = ({ 2026: 0.035, 2027: 0.045 } as Record<number, number>)[YEAR] ?? 0.05; // ОПВР ИП за себя, Соцкодекс ст. 251 п. 1
 

@@ -101,7 +101,7 @@ export default function SickLeaveCalculator() {
     let grossBenefit = averageDailyIncome * days;
 
     // Лимит 25 МРП — на пособие за КАЖДЫЙ календарный месяц, а не пропорция по дням
-    // (раньше 25 МРП ÷ 30 × дни резали 5-дневный больничный до 18 021 ₸).
+    // (раньше 25 МРП ÷ 30 × дни резали 5-дневный больничный до 18 021 ₸ при МРП 2026).
     const start = parseIsoDate(startDate);
     const perMonth: MonthBenefit[] = (start ? splitWorkingDaysByMonth(start, days) : []).map(m => {
       const limit = limitOf(Number(m.month.slice(0, 4)));

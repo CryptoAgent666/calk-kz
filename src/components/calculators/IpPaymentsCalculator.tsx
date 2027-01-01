@@ -14,30 +14,31 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
-import { MZP_2026, calculateIpSelfPayments2026 } from '../../utils/ipSelfPayments2026';
+import { calculateIpSelfPayments } from '../../utils/ipSelfPayments2026';
+import { MZP } from '../../data/budgetConstants';
 
 /**
- * Платежи ИП «за себя» 2026 (упрощёнка):
- *  - соцплатежи ОПВ, ОПВР, СО, ВОСМС — calculateIpSelfPayments2026
+ * Платежи ИП «за себя» (упрощёнка, НК-2026):
+ *  - соцплатежи ОПВ, ОПВР, СО, ВОСМС — calculateIpSelfPayments
  *    (utils/ipSelfPayments2026.ts, там же ставки и статьи; тот же расчёт
  *    использует сравнение налоговых режимов);
  *  - налог упрощёнки 4% от фактического дохода (ст. 726 НК-2026; СН отменён,
  *    деления 1,5+1,5 больше нет; маслихаты могут менять ставку ±50% → 2–6%).
- * Минимальный пакет при заявляемом доходе 1 МЗП: 21 675 ₸/мес
- * (8 500 + 2 975 + 4 250 + 5 950); без ОПВР (род. до 1975) — 18 700 ₸/мес.
+ * Минимальный пакет при заявляемом доходе 1 МЗП (2027: 110 000 ₸): 29 150 ₸/мес
+ * (11 000 + 4 950 + 5 500 + 7 700, ОПВР 4,5%); без ОПВР (род. до 1975) — 24 200 ₸/мес.
  */
 const TAX_RATE = 0.04;
 
 export default function IpPaymentsCalculator() {
   const { t, i18n } = useTranslation('calculators');
-  const [declaredIncome, setDeclaredIncome] = useState<string>(String(MZP_2026));
+  const [declaredIncome, setDeclaredIncome] = useState<string>(String(MZP));
   const [actualIncome, setActualIncome] = useState<string>('600000');
   const [bornBefore1975, setBornBefore1975] = useState(false);
 
   const computeResults = () => {
     const declared = Math.max(parseFloat(declaredIncome) || 0, 0);
     const actual = Math.max(parseFloat(actualIncome) || 0, 0);
-    const self = calculateIpSelfPayments2026(declared, bornBefore1975);
+    const self = calculateIpSelfPayments(declared, bornBefore1975);
     const tax = actual * TAX_RATE;
     return {
       opv: Math.round(self.opv),
@@ -121,7 +122,7 @@ ${t('ip-payments.results')}:
                 ariaLabel={t('ip-payments.declaredLabel')}
                 value={parseFloat(declaredIncome) || 0}
                 onChange={(val) => setDeclaredIncome(String(val))}
-                min={MZP_2026}
+                min={MZP}
                 max={1000000}
                 step={5000}
                 formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}

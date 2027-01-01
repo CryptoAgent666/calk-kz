@@ -11,6 +11,7 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { CALENDAR_YEARS, isNonWorkingHolidayIso, isSixDayHolidayIso, parseIsoDate } from '../../utils/workingTime';
+import { BUDGET_YEAR } from '../../data/budgetConstants';
 import { NextSteps } from '../ui/NextSteps';
 import { PageGuide } from '../ui/PageGuide';
 import { productionCalendarGuide } from '../../data/guides/production-calendar';
@@ -73,9 +74,8 @@ function countDays(from: Date, to: Date, sixDay = false) {
 
 const FIRST_YEAR = CALENDAR_YEARS[0];
 const LAST_YEAR = CALENDAR_YEARS[CALENDAR_YEARS.length - 1];
-// В main год по умолчанию — последний заданный (2027: в декабре ищут календарь следующего года);
-// в ветке rollover-2027 — BUDGET_YEAR.
-const DEFAULT_YEAR = LAST_YEAR;
+// Год по умолчанию — бюджетный (в main до выкладки rollover — последний заданный, 2027).
+const DEFAULT_YEAR = Math.min(Math.max(BUDGET_YEAR, FIRST_YEAR), LAST_YEAR);
 
 type HolidayKey = 'newYear' | 'christmas' | 'womensDay' | 'constitutionDay' | 'nauryz' | 'unityDay'
   | 'defenderDay' | 'victoryDay' | 'kurbanAit' | 'capitalDay' | 'republicDay' | 'independenceDay';

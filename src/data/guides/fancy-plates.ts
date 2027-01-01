@@ -9,9 +9,9 @@ import type { PageGuide } from './types';
 // Перечень букв в текст не выносим — калькулятор предупреждает по введённому номеру.
 //
 // ⚠️ Rollover: MRP, YEAR, NEXT. В ветке rollover-2027: MRP 4 693, YEAR 2027, NEXT = null.
-const MRP = 4_325;
-const YEAR = 2026;
-const NEXT: { year: number; mrp: number } | null = { year: 2027, mrp: 4_693 };
+const MRP = 4_693;
+const YEAR = 2027;
+const NEXT: { year: number; mrp: number } | null = null;
 
 const PLAIN = 2.8;
 const CHOSEN = 10;

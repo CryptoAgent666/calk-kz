@@ -10,7 +10,7 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
 import { QuickAnswer } from '../ui/QuickAnswer';
-const BUDGET_YEAR = 2026; // в ветке 2027 — из data/budgetConstants
+import { BUDGET_YEAR } from '../../data/budgetConstants';
 
 type Status = 'civilServant' | 'quasiGov' | 'founder' | 'lawyer' | 'regular';
 // 2024 убран: за 2024 год подавали все граждане (4-й этап, до 15.09.2025), а расчёт для «обычного

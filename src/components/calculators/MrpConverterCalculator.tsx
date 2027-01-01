@@ -11,6 +11,7 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
+import { MRP, MZP, MRP_BY_YEAR, MZP_BY_YEAR, BUDGET_YEAR } from '../../data/budgetConstants';
 import { PageGuide } from '../ui/PageGuide';
 import { mrpConverterGuide } from '../../data/guides/mrp-converter';
 import { NextSteps } from '../ui/NextSteps';
@@ -19,25 +20,19 @@ import { MRP_AMOUNTS, mrpSlug } from '../../data/mrpAmounts';
 
 /**
  * МРП/МЗП-конвертер: N МРП (МЗП) → тенге и обратно. SEO-страница под запросы
- * «10 МРП в тенге», «сколько 30 МРП» и т.п. Значения — Закон о бюджете на 2026.
- * ⚠️ Rollover: при смене года обновить константы + историческую таблицу.
+ * «10 МРП в тенге», «сколько 30 МРП» и т.п. Значения — закон о бюджете текущего
+ * года (data/budgetConstants); история — оттуда же, последние 5 лет (с 2023 при 2027).
  */
-const MRP_2026 = 4325;
-const MZP_2026 = 85000;
-const HISTORY: { year: number; mrp: number; mzp: number }[] = [
-  { year: 2026, mrp: 4325, mzp: 85000 },
-  { year: 2025, mrp: 3932, mzp: 85000 },
-  { year: 2024, mrp: 3692, mzp: 85000 },
-  { year: 2023, mrp: 3450, mzp: 70000 },
-];
-// Справочная таблица: текущий год и следующий — 2027 уже утверждён Законом РК от 30.11.2026
-// № 14-I (МРП 4 693 ₸, МЗП 110 000 ₸). Люди ищут «200 мрп в тенге» и т.п. заранее.
-const CURRENT_YEAR = 2026;
-const YEAR_RATES: Record<number, { mrp: number; mzp: number }> = {
-  2026: { mrp: 4325, mzp: 85000 },
-  2027: { mrp: 4693, mzp: 110000 },
-};
-const TABLE_YEARS = [2026, 2027];
+const HISTORY: { year: number; mrp: number; mzp: number }[] = [0, 1, 2, 3, 4]
+  .map((back) => BUDGET_YEAR - back)
+  .filter((year) => MRP_BY_YEAR[year] != null && MZP_BY_YEAR[year] != null)
+  .map((year) => ({ year, mrp: MRP_BY_YEAR[year], mzp: MZP_BY_YEAR[year] }));
+// Справочная таблица: прошлый и текущий год рядом (люди ищут «200 мрп в тенге» и сравнивают).
+const CURRENT_YEAR = BUDGET_YEAR;
+const TABLE_YEARS = [BUDGET_YEAR - 1, BUDGET_YEAR].filter((y) => MRP_BY_YEAR[y] != null && MZP_BY_YEAR[y] != null);
+const YEAR_RATES: Record<number, { mrp: number; mzp: number }> = Object.fromEntries(
+  TABLE_YEARS.map((y) => [y, { mrp: MRP_BY_YEAR[y], mzp: MZP_BY_YEAR[y] }])
+);
 // Частые значения — по запросам «N мрп в тенге» в Search Console (03.12.2026: 200, 20, 100,
 // 1000, 50, 10, 1, 2000, 1600…): штрафы, пошлины, вычеты, лимиты. МЗП — кратности для пособий.
 const COMMON_MRP = [0.5, 1, 2, 3, 5, 7, 10, 15, 20, 30, 50, 70, 80, 100, 160, 200, 300, 360, 500, 1000, 1600, 2000, 5000, 8500, 20000];
@@ -54,7 +49,8 @@ export default function MrpConverterCalculator() {
   const [unit, setUnit] = useState<Unit>('mrp');
   const [direction, setDirection] = useState<Direction>('toKzt');
 
-  const rate = unit === 'mrp' ? MRP_2026 : MZP_2026;
+  const rate = unit === 'mrp' ? MRP : MZP;
+  const yearLabel = `${BUDGET_YEAR} ${i18n.language === 'kk' ? 'жыл' : 'год'}`;
 
   // Синхронный расчёт (не useState+useEffect): пререндер сохраняет страницу с
   // числами, и первый клиентский рендер обязан выдать те же числа — иначе
@@ -74,7 +70,7 @@ export default function MrpConverterCalculator() {
   const commonValues = unit === 'mrp' ? COMMON_MRP : COMMON_MZP;
 
   // При смене направления пересчитываем введённое значение, чтобы пара оставалась равной
-  // (10 МРП → 43 250 ₸), а не превращалась в «10 ₸ = 0,0023 МРП».
+  // (10 МРП → 46 930 ₸ в 2027), а не превращалась в «10 ₸ = 0,0023 МРП».
   const switchDirection = (d: Direction) => {
     if (d === direction) return;
     const a = parseFloat(amount) || 0;
@@ -87,8 +83,8 @@ export default function MrpConverterCalculator() {
     const a = parseFloat(amount) || 0;
     if (a <= 0) return '';
     return direction === 'toKzt'
-      ? `${fmt(a)} ${unitName} = ${fmt(result)}\u00A0₸ (${t('mrp-converter.year2026')})`
-      : `${fmt(a)}\u00A0₸ = ${fmtUnits(result)} ${unitName} (${t('mrp-converter.year2026')})`;
+      ? `${fmt(a)} ${unitName} = ${fmt(result)}\u00A0₸ (${yearLabel})`
+      : `${fmt(a)}\u00A0₸ = ${fmtUnits(result)} ${unitName} (${yearLabel})`;
   };
 
   return (
@@ -119,7 +115,7 @@ export default function MrpConverterCalculator() {
                     unit === u ? 'border-cyan-500 bg-cyan-50 text-cyan-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50'
                   }`}
                 >
-                  {t(`mrp-converter.unit_${u}`)} — {fmt(u === 'mrp' ? MRP_2026 : MZP_2026)}&nbsp;₸
+                  {t(`mrp-converter.unit_${u}`)} — {fmt(u === 'mrp' ? MRP : MZP)}&nbsp;₸
                 </button>
               ))}
             </div>
@@ -248,8 +244,8 @@ export default function MrpConverterCalculator() {
                 title: t('mrp-converter.export.results'),
                 data: [
                   { label: `${fmt(parseFloat(amount) || 0)} ${direction === 'toKzt' ? unitName : '₸'}`, value: `${fmt(result)} ${direction === 'toKzt' ? '₸' : unitName}` },
-                  { label: t('mrp-converter.unit_mrp'), value: `${fmt(MRP_2026)}\u00A0₸` },
-                  { label: t('mrp-converter.unit_mzp'), value: `${fmt(MZP_2026)}\u00A0₸` },
+                  { label: t('mrp-converter.unit_mrp'), value: `${fmt(MRP)}\u00A0₸` },
+                  { label: t('mrp-converter.unit_mzp'), value: `${fmt(MZP)}\u00A0₸` },
                 ],
               }],
               footer: t('mrp-converter.export.footer'),
@@ -267,8 +263,8 @@ export default function MrpConverterCalculator() {
       <FAQSection
         items={[1, 2, 3, 4, 5].map((n) => ({ question: t(`mrp-converter.faq.q${n}`), answer: t(`mrp-converter.faq.a${n}`) }))}
         sources={[
-          { title: i18n.language === 'kk' ? '2026 бюджет туралы заң (АЕК/ЕТЖ)' : 'Закон о бюджете на 2026 (МРП/МЗП)', url: 'https://adilet.zan.kz/rus/docs/Z2500000239' },
-          { title: i18n.language === 'kk' ? '2027–2029 бюджет туралы заң № 14-I' : 'Закон о бюджете на 2027–2029 № 14-I (МРП/МЗП 2027)', url: 'https://adilet.zan.kz/rus/docs/Z2600000014' },
+          { title: i18n.language === 'kk' ? '2027–2029 жылдарға арналған бюджет туралы заң № 14-I (АЕК/ЕТЖ)' : 'Закон о бюджете на 2027–2029 годы № 14-I (МРП/МЗП)', url: 'https://adilet.zan.kz/rus/docs/Z2600000014' },
+          { title: i18n.language === 'kk' ? '2026–2028 жылдарға арналған бюджет туралы заң (2026 жылғы мәндер)' : 'Закон о бюджете на 2026–2028 годы (значения 2026)', url: 'https://adilet.zan.kz/rus/docs/Z2500000239' },
         ]}
       />
       <LegalDisclaimer type="tax" />

@@ -5,11 +5,11 @@ import { shy } from './shy';
 // В ветке rollover-2027: YEAR 2027, PM 55 173, MIN_BASE_PENSION 38 622 (закон о бюджете № 14-I ст. 8),
 // BASE_MAX_PCT 120 (Соцкодекс ст. 206 п. 1 «с 1 января 2027 года»), RULES_2027 = true — выплата по
 // потере работы не больше 3 месяцев (ст. 118 в ред. Закона № 306-VIII). Сам пример стажа от года не зависит.
-const YEAR = 2026;
-const PM = 50851;
-const MIN_BASE_PENSION = 35596;
-const BASE_MAX_PCT = 118;
-const RULES_2027 = false;
+const YEAR = 2027;
+const PM = 55173;
+const MIN_BASE_PENSION = 38622;
+const BASE_MAX_PCT = 120;
+const RULES_2027 = true;
 
 // Базовая пенсия — как в PensionCalculator.tsx и гайде pension.ts (ст. 206 п. 1)
 const BASE_MIN_PCT = 70;

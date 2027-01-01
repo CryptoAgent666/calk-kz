@@ -3,6 +3,7 @@ import {
   AWARDED_SHARE, CLAIMED_CASES, courtFee, FEE_FLAT_MRP, FUND_MRP, INCOME_TAX_RATE, LAWYER_CAP_MRP, MORAL_CASES, MORAL_CATEGORIES, MRP, practiceOf,
   shortRange, shortSum, type MoralCategory,
 } from '../moralDamageCases';
+import { BUDGET_YEAR as YEAR } from '../budgetConstants';
 
 // Решения, доли, пошлина и МРП — в data/moralDamageCases.ts, общие с калькулятором.
 //
@@ -36,8 +37,6 @@ const LABELS: Record<MoralCategory, [ru: string, kk: string]> = {
   adminArrest: [`Незаконный админ${SHY}арест`, `Заңсыз әкімші${SHY}лік қамау`],
   criminal: [`Незакон${SHY}ное уголов${SHY}ное дело`, `Заңсыз қылмыс${SHY}тық іс`],
 };
-/** ⚠️ Rollover: год МРП из moralDamageCases.ts */
-const YEAR = 2026;
 const KGD_URL = 'https://cdb.kz/sistema/pravovaya-baza/oblagaetsya-li-ipn-u-istochnika-vyplaty-vozmeshchenie-moralnogo-ushcherba/';
 
 const NBSP = String.fromCharCode(160);

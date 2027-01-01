@@ -5,7 +5,7 @@
  * rollover-2027 — 2027 (и добавить 2028, когда закон о бюджете на 2028 год будет принят).
  * Конвертер (MrpConverterCalculator.tsx) держит свои константы — менять в обоих местах.
  */
-export const MRP_CURRENT_YEAR = 2026;
+export const MRP_CURRENT_YEAR = 2027; // rollover-2027: с 01.01.2027 текущий год — 2027
 
 /** МРП, ₸, по законам о республиканском бюджете; 2027 — Закон РК от 30.11.2026 № 14-I. */
 export const MRP_BY_YEAR: Record<number, number> = {

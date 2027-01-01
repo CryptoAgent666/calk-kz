@@ -20,7 +20,7 @@ export type BuyYear = 2026 | 2027;
 
 export const MRP: Record<BuyYear, number> = { 2026: 4325, 2027: 4693 };
 export const BUY_YEARS: BuyYear[] = [2026, 2027];
-export const BUY_YEAR: BuyYear = 2026;
+export const BUY_YEAR: BuyYear = 2027;
 
 export const TAX_YEAR = 2026;
 export const TAX_MRP = MRP[TAX_YEAR];

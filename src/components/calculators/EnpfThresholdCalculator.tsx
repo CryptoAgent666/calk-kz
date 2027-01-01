@@ -13,6 +13,7 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { formatFixed } from '../../utils/localeFormat';
+import { BUDGET_YEAR } from '../../data/budgetConstants';
 
 /**
  * Пороги минимальной достаточности (ПМД) ЕНПФ и доступный излишек на
@@ -21,7 +22,7 @@ import { formatFixed } from '../../utils/localeFormat';
  * Таблица опубликована ЕНПФ 06.06.2026, обновляется ежегодно (декабрь,
  * после закона о бюджете). Формула: излишек = накопления − ПМД(возраст).
  * Для получателей пенсии по возрасту ПМД не применяется.
- * ⚠️ Rollover: при новой таблице ЕНПФ обновить PMD_2026 разом.
+ * ⚠️ Rollover: при новой таблице ЕНПФ обновить PMD_BY_YEAR разом.
  */
 const PMD_2026: Record<number, number> = {
   20: 6670000, 21: 6960000, 22: 7250000, 23: 7540000, 24: 7840000,
@@ -34,13 +35,36 @@ const PMD_2026: Record<number, number> = {
   55: 19950000, 56: 20450000, 57: 20950000, 58: 21460000, 59: 21970000,
   60: 22500000, 61: 23030000, 62: 23570000,
 };
+/**
+ * 2027 — таблица ЕНПФ «Пороги минимальной достаточности на 2027 год» (enpf.kz/ru/services/vyplaty/57499/,
+ * замечена монитором 08.12.2026). До публикации здесь стоял расчёт по п. 4 методики (12 × МАКС(m × МП;
+ * n × МЗП) × ä, МП 74 919 ₸, МЗП 110 000 ₸) — он разошёлся с официальной таблицей не больше чем на 10 000 ₸
+ * в 16 возрастах из 43 (округление). Рост к 2026 году — 34–43%.
+ */
+const PMD_2027: Record<number, number> = {
+  20: 9560000, 21: 9940000, 22: 10320000, 23: 10700000, 24: 11100000,
+  25: 11500000, 26: 11900000, 27: 12320000, 28: 12730000, 29: 13160000,
+  30: 13590000, 31: 14030000, 32: 14480000, 33: 14930000, 34: 15390000,
+  35: 15860000, 36: 16340000, 37: 16820000, 38: 17310000, 39: 17810000,
+  40: 18310000, 41: 18830000, 42: 19350000, 43: 19880000, 44: 20410000,
+  45: 20960000, 46: 21510000, 47: 22080000, 48: 22650000, 49: 23230000,
+  50: 23820000, 51: 24410000, 52: 25020000, 53: 25640000, 54: 26260000,
+  55: 26890000, 56: 27540000, 57: 28190000, 58: 28850000, 59: 29530000,
+  60: 30210000, 61: 30900000, 62: 31610000,
+};
+const PMD_BY_YEAR: Record<number, Record<number, number>> = { 2026: PMD_2026, 2027: PMD_2027 };
+// Годы, где таблица ещё не опубликована и посчитана нами по методике (показывается estimatedNote).
+const PMD_ESTIMATED_YEARS = new Set<number>();
+const PMD_YEAR = PMD_BY_YEAR[BUDGET_YEAR] ? BUDGET_YEAR : 2026;
+const PMD = PMD_BY_YEAR[PMD_YEAR];
+const PMD_ESTIMATED = PMD_ESTIMATED_YEARS.has(PMD_YEAR);
 const MIN_AGE = 20;
 const MAX_AGE = 62;
 
 export default function EnpfThresholdCalculator() {
   const { t, i18n } = useTranslation('calculators');
   const [age, setAge] = useState<string>('35');
-  const [savings, setSavings] = useState<string>('12000000');
+  const [savings, setSavings] = useState<string>('17000000');
 
   // Синхронный расчёт (не useState+useEffect): пререндер сохраняет страницу с
   // числами, и первый клиентский рендер обязан выдать те же числа — иначе
@@ -48,7 +72,7 @@ export default function EnpfThresholdCalculator() {
   const computeResults = () => {
     const a = Math.min(Math.max(parseInt(age) || MIN_AGE, MIN_AGE), MAX_AGE);
     const s = parseFloat(savings) || 0;
-    const pmd = PMD_2026[a] ?? PMD_2026[MAX_AGE];
+    const pmd = PMD[a] ?? PMD[MAX_AGE];
     const diff = s - pmd;
     return {
       pmd,
@@ -86,7 +110,7 @@ ${t('enpf-threshold.results')}:
             <Wallet className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('enpf-threshold.heading')}</h1>
+            <h1 className="text-2xl font-bold text-gray-900">{t('enpf-threshold.heading', { year: PMD_YEAR })}</h1>
             <p className="text-gray-600">{t('enpf-threshold.subtitle')}</p>
           </div>
         </div>
@@ -95,6 +119,7 @@ ${t('enpf-threshold.results')}:
       <TopNote className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
         <p className="text-amber-800 text-sm">
           <strong>{t('enpf-threshold.methodTitle')}</strong> {t('enpf-threshold.methodText')}
+          {PMD_ESTIMATED && <> {t('enpf-threshold.estimatedNote', { year: PMD_YEAR })}</>}
         </p>
       </TopNote>
 
@@ -268,7 +293,7 @@ ${t('enpf-threshold.results')}:
 
       <LegalDisclaimer type="finance" />
       <ExpertBlock />
-      <EmbedWidget calculatorId="enpf-threshold" calculatorTitle={t('enpf-threshold.heading')} />
+      <EmbedWidget calculatorId="enpf-threshold" calculatorTitle={t('enpf-threshold.heading', { year: PMD_YEAR })} />
       <LastUpdated calculatorId="enpf-threshold" />
     </div>
   );

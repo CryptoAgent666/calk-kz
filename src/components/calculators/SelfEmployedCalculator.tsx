@@ -17,6 +17,7 @@ import { PageGuide } from '../ui/PageGuide';
 import { selfEmployedGuide } from '../../data/guides/self-employed';
 import LocalizedLink from '../LocalizedLink';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP, MZP } from '../../data/budgetConstants';
 
 /**
  * СНР для самозанятых 2026 (гл. 77, ст. 718–721 нового НК РК, с 01.01.2026).
@@ -32,15 +33,15 @@ import { NUMBER_LOCALE } from '../../utils/localeFormat';
  * Вычет комиссии предлагали депутаты, правительство не поддержало (декабрь 2026). До 25.12.2026
  * калькулятор считал 4% после комиссии — платёж был занижен.
  */
-const MRP_2026 = 4325;
+// МРП и МЗП — текущего года (budgetConstants): лимит и потолок СО считаются по МРП/МЗП
+// месяца получения дохода.
 const LIMIT_MRP = 300;
-const LIMIT_KZT = LIMIT_MRP * MRP_2026; // 1 297 500 ₸/мес
+const LIMIT_KZT = LIMIT_MRP * MRP; // 2027: 1 407 900 ₸/мес
 // Разбивка 4% по компонентам (по 1%)
 const COMPONENTS = ['opv', 'opvr', 'so', 'vosms'] as const;
 // База СО самозанятого — не выше 7 МЗП в месяц (Соцкодекс ст. 101-1 п. 3; для платформ —
 // ст. 102-1 п. 2). ОПВ, ОПВР и ВОСМС ограничены только порогом режима (300 МРП).
-const MZP_2026 = 85000;
-const SO_BASE_CAP = 7 * MZP_2026; // 595 000 ₸
+const SO_BASE_CAP = 7 * MZP; // 2027: 770 000 ₸
 
 // Кто что платит. Соцкодекс: ОПВ — ст. 248 п. 3 (пенсионный возраст, I–II группа бессрочно),
 // ОПВР — ст. 248 п. 6 (они же и родившиеся до 01.01.1975), СО — ст. 243 (кроме достигших

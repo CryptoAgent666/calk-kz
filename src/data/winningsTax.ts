@@ -21,7 +21,7 @@ export type WinYear = 2026 | 2027;
 
 export const MRP: Record<WinYear, number> = { 2026: 4325, 2027: 4693 };
 export const WIN_YEARS: WinYear[] = [2026, 2027];
-export const WIN_YEAR: WinYear = 2026;
+export const WIN_YEAR: WinYear = 2027;
 
 export const RATE = 0.1;
 export const TOP_RATE = 0.15;

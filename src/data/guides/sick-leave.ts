@@ -1,10 +1,10 @@
 import type { PageGuide } from './types';
 import { shy } from './shy';
 
-// ⚠️ Rollover: константы года. В ветке rollover-2027 — YEAR 2027, MRP 4 693
-// (budgetConstants.ts); рабочих дней в 2027 тоже 247 (workingTime.ts).
-const YEAR = 2026;
-const MRP = 4325;
+// ⚠️ Rollover: константы года — 2027 (ветка rollover-2027): MRP 4 693 (budgetConstants.ts),
+// лимит 25 МРП = 117 325 ₸; рабочих дней в 2027 тоже 247 (workingTime.ts).
+const YEAR = 2027;
+const MRP = 4693;
 const WORKING_DAYS_YEAR = 247;
 
 const LIMIT_MRP = 25;

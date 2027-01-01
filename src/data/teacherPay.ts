@@ -1,16 +1,16 @@
 import { AVG_WORKING_DAYS_PER_MONTH } from '../utils/workingTime';
+import { BUDGET_YEAR, MRP, MZP } from './budgetConstants';
 
 /**
  * Зарплата педагогов государственных школ и детских садов — учителя, воспитателя, социального педагога, ассистента:
  * ПП РК № 1193 от 31.12.2015, Закон «О статусе педагога», Правила исчисления зарплаты педагогов (приказ МОН РК № 191
  * от 11.05.2020). Считают отсюда и TeacherSalaryCalculator.tsx, и разбор guides/teacher-salary.ts. Сверено 28.12.2026.
  *
- * ⚠️ Rollover: МРП и МЗП нужны только для удержаний. В ветке rollover-2027 они берутся из budgetConstants.
+ * МРП и МЗП нужны только для удержаний и берутся из budgetConstants.
  * БДО 17 697 ₸ не меняли с 2016 года (ПП № 643 от 2026 года оставило его прежним).
  */
-export const PAY_YEAR = 2026;
-export const MRP = 4_325;
-const MZP = 85_000;
+export const PAY_YEAR = BUDGET_YEAR;
+export { MRP };
 
 export const BDO = 17_697;
 /** П. 3 пп. 2 ПП № 1193: педагоги всех организаций образования, кроме вузов, с 01.01.2023 */

@@ -1,13 +1,13 @@
 import type { PageGuide } from './types';
 
-// ⚠️ Rollover: константы года. В ветке rollover-2027: YEAR 2027, MRP 4 693 (госпошлина 0,3 МРП = 1 408 ₸).
+// ⚠️ Rollover: константы года — здесь уже 2027 (МРП 4 693, госпошлина 0,3 МРП = 1 408 ₸). Calculator берёт MRP из budgetConstants.
 // Плата ЗАГС от МРП не зависит: 6 900 ₸ без НДС (приказ МЦРИАП № 175/НҚ в ред. № 78/НҚ) + НДС 16% — как в
 // DivorceCalculator; сумма к оплате расчётная, см. память kz-zags-fees-exclude-vat.
 // Нормы (прочитаны 10.12.2026 на zakon.uchet.kz): КоБС (K1100000518, ред. 25.08.2026) ст. 16, 17, 19, 20, 22,
 // 23, 240; НК РК 2026 (K2500000214) ст. 665 п. 1 пп. 1 и 5, ст. 668 пп. 4; ГПК (K1500000377) ст. 104 п. 1 пп. 4.
 // Сверка с калькулятором — div/check.mjs в scratchpad.
-const YEAR = 2026;
-const MRP = 4325;
+const YEAR = 2027;
+const MRP = 4693;
 
 const ZAGS_FEE_NET = 6900;
 const ZAGS_ONE_SPOUSE_NET = 345;

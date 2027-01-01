@@ -13,6 +13,7 @@ import { getSources } from '../../data/calculatorSources';
 import { pluralize } from '../../utils/pluralize';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
+import { MRP, MZP } from '../../data/budgetConstants';
 
 type PropertyType = 'residential' | 'commercial';
 type TaxRegime = 'individual' | 'patent' | 'simplified';
@@ -29,16 +30,14 @@ interface RegimeResult {
 export default function RentalIncomeTaxCalculator() {
   const { t, i18n } = useTranslation('calculators');
 
-  // Константы 2026
-  const MRP = 4325; // МРП 2026
-  const MZP = 85000; // МЗП 2026
-  const VOSMS_FIXED = 5950; // ВОСМС за себя
+  // МРП и МЗП — текущего года (budgetConstants). ВОСМС ИП за себя — 5% от 1,4 МЗП (2027: 7 700 ₸).
+  const VOSMS_FIXED = Math.round(0.05 * 1.4 * MZP);
   const OPV_MAX_BASE = 50 * MZP;
   const SO_MAX_BASE = 7 * MZP;
   // СНР на основе патента УПРАЗДНЁН с 01.01.2026 (из 7 СНР осталось 3).
   // Преемник — СНР для самозанятых (без регистрации ИП): ИПН 0% + соцплатежи 4% от дохода
   // (ОПВ 1% + ОПВР 1% + СО 1% + ОСМС 1%), учёт через мобильное приложение.
-  // Лимит дохода — 300 МРП в МЕСЯЦ (≈1 297 500 ₸ при МРП 4325), а не полугодовой лимит патента.
+  // Лимит дохода — 300 МРП в МЕСЯЦ (2027: 1 407 900 ₸ при МРП 4 693), а не полугодовой лимит патента.
   const SELF_EMPLOYED_RATE = 0.04; // суммарные соцплатежи самозанятого: 4% от дохода
   const SELF_EMPLOYED_LIMIT_MONTHLY = 300 * MRP;
   // Лимит дохода упрощёнки — 600 000 МРП в ГОД (новый НК K2500000214, ст.722-723);
@@ -67,7 +66,7 @@ export default function RentalIncomeTaxCalculator() {
 
     if (regime === 'individual') {
       // ИПН декларанта по ст. 363 пп. 1 НК: 10% с годового облагаемого дохода до 8 500 МРП
-      // (36 762 500 ₸) и 15% с превышения. Раньше — плоские 10% с любой суммы (calkcheck 06.10.2026).
+      // (2027: 39 890 500 ₸) и 15% с превышения. Раньше — плоские 10% с любой суммы (calkcheck 06.10.2026).
       const IPN_THRESHOLD = 8500 * MRP;
       const ipnBase = Math.max(0, taxableIncome - ipnDeduction);
       incomeTax = ipnBase <= IPN_THRESHOLD
@@ -88,7 +87,7 @@ export default function RentalIncomeTaxCalculator() {
       const base = Math.min(MZP, OPV_MAX_BASE);
       const baseSO = Math.min(MZP, SO_MAX_BASE);
       const opv = base * 0.10;
-      const opvr = base * 0.035;
+      const opvr = base * 0.045; // ОПВР 4,5% с 01.01.2027 (Соцкодекс ст. 251 п. 1)
       const so = baseSO * 0.05;
       const vosms = VOSMS_FIXED;
       socialPayments = (opv + opvr + so + vosms) * months;

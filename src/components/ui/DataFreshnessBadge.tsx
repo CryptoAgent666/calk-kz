@@ -1,5 +1,6 @@
 import { BadgeCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BUDGET_YEAR, MRP, MZP } from '../../data/budgetConstants';
 import { getLastUpdated } from './LastUpdated';
 import { formatLongDate } from '../../utils/localeFormat';
 
@@ -8,13 +9,10 @@ import { formatLongDate } from '../../utils/localeFormat';
  * (паттерн Отбасы: «актуально на дату»). E-E-A-T-сигнал: контраст с
  * гос-калькуляторами, живущими на МРП прошлых лет.
  *
- * ⚠️ Rollover: при смене года/МРП/МЗП обновить константы ниже разом с
- * калькуляторами (см. скилл calk-constants-check). Значения дублируют
- * реестр regulatory-constants.canonical.json (mrp_value, mzp_value).
+ * Год, МРП и МЗП берутся из src/data/budgetConstants.ts — при смене года
+ * бейдж обновляется вместе с калькуляторами.
  */
-const DATA_YEAR = 2026;
-const MRP_2026 = 4325;
-const MZP_2026 = 85000;
+const DATA_YEAR = BUDGET_YEAR;
 
 /** Категории, где МРП/МЗП — основа расчётов; остальным только «актуально на год». */
 const MRP_CATEGORIES = new Set(['tax', 'auto', 'social', 'legal', 'agriculture']);
@@ -41,9 +39,9 @@ export function DataFreshnessBadge({ categoryId, calculatorId }: DataFreshnessBa
       {showConstants && (
         <>
           <span className="hidden text-emerald-300 sm:inline" aria-hidden="true">•</span>
-          <span>{kk ? 'АЕК' : 'МРП'} {fmt(MRP_2026)}&nbsp;₸</span>
+          <span>{kk ? 'АЕК' : 'МРП'} {fmt(MRP)}&nbsp;₸</span>
           <span className="hidden text-emerald-300 sm:inline" aria-hidden="true">•</span>
-          <span>{kk ? 'ЕТЖ' : 'МЗП'} {fmt(MZP_2026)}&nbsp;₸</span>
+          <span>{kk ? 'ЕТЖ' : 'МЗП'} {fmt(MZP)}&nbsp;₸</span>
         </>
       )}
       {updated && (
