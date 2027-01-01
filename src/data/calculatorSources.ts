@@ -137,7 +137,7 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
   ],
   'parcel-customs': [
     { title: 'Кодекс РК «О таможенном регулировании»', url: 'https://adilet.zan.kz/rus/docs/K1700000123' },
-    { title: 'ЕЭК — пороги беспошлинного ввоза', url: 'https://eec.eaeunion.org/' },
+    { title: 'ЕЭК — правила для товаров электронной торговли с 01.01.2027', url: 'https://eec.eaeunion.org/comission/department/dep_tamoj_zak/ecommerce-goods-movement/' },
     KGD,
   ],
   'vehicle-tco': [

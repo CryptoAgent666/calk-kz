@@ -22,15 +22,14 @@ const VALUE_LIMIT_EUR = 200;
 const WEIGHT_LIMIT_KG = 31;
 const DUTY_RATE_VALUE = 0.15; // 15% от суммы превышения стоимости
 const DUTY_RATE_WEIGHT = 2; // не менее 2 EUR/кг превышения веса
-// E-commerce regime (товары внешней электронной торговли, маркетплейсы). ЕЭК планировала 01.07.2026; в РК глава 45-1
-// Кодекса о таможенном регулировании (Закон № 333-VIII от 02.07.2026) действует с даты вступления в силу Протокола к
-// Договору о ТК ЕАЭС — на 26.10.2026 дата не подтверждена, тексты страницы подают режим как вводимый.
+// Покупки в иностранных интернет-магазинах (товары электронной торговли): действует с 01.01.2027 — Протокол от
+// 25.12.2023 к Договору о ТК ЕАЭС вступил в силу (ЕЭК, 01.01.2027), с ним глава 45-1 КТР РК (Закон № 333-VIII, ст. 2).
 const ECOM_DUTY_RATE_VALUE = 0.05; // 5% от полной таможенной стоимости сверх порога
 const ECOM_DUTY_MIN_EUR_PER_KG = 1; // не менее 1 EUR/кг; весовой лимит 31 кг отменён
-// Импортного НДС с получателя в режиме e-commerce нет: «При уплате таможенной пошлины в отношении товаров
-// электронной торговли таможенные платежи, указанные в подпунктах 1)–4) пункта 1 статьи 74» (в т. ч. НДС
-// при ввозе) «не уплачиваются» (КТР ст. 392-8 п. 16); НДС с продаж маркетплейсов платит иностранная
-// компания (НК ст. 826–827). До 04.11.2026 здесь начислялось 16% НДС получателю сверх 200 €.
+// НДС 16% сверх 200 € — по разъяснению КГД (декабрь 2026), база — стоимость вместе с пошлиной (НК ст. 466 п. 1).
+// В КТР ст. 392-8 п. 16 сказано, что при уплате этой пошлины ввозной НДС не уплачивается, но ст. 74 п. 4 отсылает
+// к Налоговому кодексу; решение владельца 02.01.2027 — считать с НДС, расхождение назвать на странице.
+const ECOM_VAT_RATE = 0.16;
 // Курсы НБРК на 07.10.2026 (nationalbank.kz/rss) — для пререндера и на случай, если
 // /api/nbrk-rates.php недоступен; после загрузки страницы подставляется курс дня.
 const DEFAULT_RATES_DATE = '2026-10-07';
@@ -42,8 +41,7 @@ type ShipmentType = 'standard' | 'ecommerce';
 export default function ParcelCustomsCalculator() {
   const { t } = useTranslation('calculators');
 
-  // По умолчанию — действующий режим (Решение Совета ЕЭК № 107): глава 45-1 КТР ещё не вступила в силу.
-  const [shipmentType, setShipmentType] = useState<ShipmentType>('standard');
+  const [shipmentType, setShipmentType] = useState<ShipmentType>('ecommerce');
   const [itemValue, setItemValue] = useState<string>('300');
   const [currency, setCurrency] = useState<'EUR' | 'USD' | 'KZT'>('EUR');
   const [eurRate, setEurRate] = useState<number>(DEFAULT_EUR_RATE);
@@ -86,6 +84,8 @@ export default function ParcelCustomsCalculator() {
     totalDutyEur: 0,
     vatEur: 0,
     vatKzt: 0,
+    paymentsEur: 0,
+    paymentsKzt: 0,
     totalDutyKzt: 0,
     totalCostKzt: 0,
     isDutyFree: true,
@@ -146,12 +146,12 @@ export default function ParcelCustomsCalculator() {
     const totalDutyKzt = totalDutyEur * eurRate;
     const isDutyFree = totalDutyEur === 0;
     // Личные посылки (физлицо → физлицо) облагаются единым платежом без отдельного НДС
-    const vatEur = 0;
+    const vatEur = shipmentType === 'ecommerce' && isValueExceeded ? (totalValueEur + totalDutyEur) * ECOM_VAT_RATE : 0;
     const vatKzt = vatEur * eurRate;
 
     const valueInKzt = totalValueEur * eurRate;
     const totalCostKzt = valueInKzt + totalDutyKzt + vatKzt;
-    const effectiveDutyRate = valueInKzt > 0 ? (totalDutyKzt / valueInKzt) * 100 : 0;
+    const effectiveDutyRate = valueInKzt > 0 ? ((totalDutyKzt + vatKzt) / valueInKzt) * 100 : 0;
 
     return {
       valueInEur: Math.round(totalValueEur * 100) / 100,
@@ -168,6 +168,8 @@ export default function ParcelCustomsCalculator() {
       totalCostKzt: Math.round(totalCostKzt),
       vatEur: Math.round(vatEur * 100) / 100,
       vatKzt: Math.round(vatKzt),
+      paymentsEur: Math.round((totalDutyEur + vatEur) * 100) / 100,
+      paymentsKzt: Math.round(totalDutyKzt + vatKzt),
       isDutyFree,
       effectiveDutyRate: Number(effectiveDutyRate.toFixed(2))
     };
@@ -541,17 +543,17 @@ export default function ParcelCustomsCalculator() {
               <div className="bg-gradient-to-r from-red-50 to-orange-50 rounded-lg p-6 border border-red-200">
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-lg font-semibold text-gray-900">
-                    {t('parcel-customs.customsDuty')}
+                    {t(shipmentType === 'ecommerce' ? 'parcel-customs.paymentsTotal' : 'parcel-customs.customsDuty')}
                   </span>
                   <div className="flex items-center space-x-2">
                     <Calculator className="w-6 h-6 text-red-600" />
                     <span className="text-2xl font-bold text-red-700">
-                      {formatNumber(results.totalDutyKzt)}
+                      {formatNumber(results.paymentsKzt)}
                     </span>
                   </div>
                 </div>
                 <div className="text-sm text-gray-600">
-                  {formatEur(results.totalDutyEur)}
+                  {formatEur(results.paymentsEur)}
                 </div>
               </div>
             )}
@@ -653,7 +655,7 @@ export default function ParcelCustomsCalculator() {
             {/* Effective Duty Rate */}
             {results.effectiveDutyRate > 0 && (
               <div className="text-center text-gray-600 text-sm">
-                {t('parcel-customs.effectiveRate')}: {results.effectiveDutyRate.toLocaleString(NUMBER_LOCALE)}%
+                {t(shipmentType === 'ecommerce' ? 'parcel-customs.effectiveRateEcom' : 'parcel-customs.effectiveRate')}: {results.effectiveDutyRate.toLocaleString(NUMBER_LOCALE)}%
               </div>
             )}
 
@@ -727,6 +729,7 @@ export default function ParcelCustomsCalculator() {
             data={[
               { name: t('parcel-customs.chart.itemCost'), value: results.valueInKzt },
               { name: t('parcel-customs.chart.duty'), value: results.totalDutyKzt },
+              ...(results.vatKzt > 0 ? [{ name: t('parcel-customs.importVat'), value: results.vatKzt }] : []),
             ]}
             title={t('parcel-customs.chart.title')}
           />

@@ -849,7 +849,7 @@
       "value": 200,
       "unit": "factor",
       "law": "Решение Совета ЕЭК / ТК ЕАЭС (беспошлинный лимит стоимости посылки, EUR)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "occasional",
       "aliases": [
         "customs_parcel_dutyfree_value_eur"
@@ -862,15 +862,15 @@
       "audit_status": "clean",
       "source_url": "https://mybuh.kz/useful/rastamozhka-posylok-dlya-fizicheskikh-lits.html",
       "official_value": "200",
-      "verify_note": "Беспошлинный лимит стоимости посылки = 200 EUR. ВНИМАНИЕ: с 01.07.2026 для товаров е-коммерции порог сохраняется 200 EUR, но ставка превышения меняется на 5% (см. note по rate). На 2026-06-23 действует 200 EUR / 15%.",
-      "reverified": "2026-06-23"
+      "verify_note": "2027-01-02: Протокол от 25.12.2023 вступил в силу 01.01.2027 (ЕЭК); для товаров e-commerce — 200 €, 5% со всей стоимости, не менее 1 €/кг, без лимита веса; для обычных МПО — прежние нормы решения № 107. | Беспошлинный лимит стоимости посылки = 200 EUR. ВНИМАНИЕ: с 01.07.2026 для товаров е-коммерции порог сохраняется 200 EUR, но ставка превышения меняется на 5% (см. note по rate). На 2026-06-23 действует 200 EUR / 15%.",
+      "reverified": "2027-01-02"
     },
     {
       "key": "customs_parcel_dutyfree_weight_kg",
       "value": 31,
       "unit": "factor",
       "law": "ТК ЕАЭС (беспошлинный лимит веса посылки, кг)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "occasional",
       "aliases": [
         "customs_parcel_dutyfree_weight_kg"
@@ -882,15 +882,15 @@
       "audit_status": "clean",
       "source_url": "https://mybuh.kz/useful/rastamozhka-posylok-dlya-fizicheskikh-lits.html",
       "official_value": "31",
-      "verify_note": "Беспошлинный лимит веса = 31 кг (действует на дату проверки). ВНИМАНИЕ: с 01.07.2026 для е-коммерции весовой порог 31 кг отменяется. На 2026-06-23 ещё действует.",
-      "reverified": "2026-06-23"
+      "verify_note": "2027-01-02: Протокол от 25.12.2023 вступил в силу 01.01.2027 (ЕЭК); для товаров e-commerce — 200 €, 5% со всей стоимости, не менее 1 €/кг, без лимита веса; для обычных МПО — прежние нормы решения № 107. | Беспошлинный лимит веса = 31 кг (действует на дату проверки). ВНИМАНИЕ: с 01.07.2026 для е-коммерции весовой порог 31 кг отменяется. На 2026-06-23 ещё действует.",
+      "reverified": "2027-01-02"
     },
     {
       "key": "customs_parcel_excess_duty_value_rate",
       "value": 15,
       "unit": "percent",
       "law": "ТК ЕАЭС (пошлина 15% от стоимости сверх лимита)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "occasional",
       "aliases": [
         "customs_parcel_excess_duty_value_rate"
@@ -903,17 +903,17 @@
       "audit_status": "clean",
       "source_url": "https://kgd.gov.kz/ru/faq/221/227/54077",
       "official_value": "15",
-      "verify_note": "Пошлина 15% от стоимости сверх 200 EUR (но не менее 2 EUR/кг превышения веса) — действует на 2026-06-23. ВНИМАНИЕ: с 01.07.2026 для е-коммерции вводится новая ставка 5% (но не менее 1 EUR/кг) + НДС. Значение верно на текущую дату, но истекает 01.07.2026.",
-      "reverified": "2026-06-23",
+      "verify_note": "2027-01-02: Протокол от 25.12.2023 вступил в силу 01.01.2027 (ЕЭК); для товаров e-commerce — 200 €, 5% со всей стоимости, не менее 1 €/кг, без лимита веса; для обычных МПО — прежние нормы решения № 107. | Пошлина 15% от стоимости сверх 200 EUR (но не менее 2 EUR/кг превышения веса) — действует на 2026-06-23. ВНИМАНИЕ: с 01.07.2026 для е-коммерции вводится новая ставка 5% (но не менее 1 EUR/кг) + НДС. Значение верно на текущую дату, но истекает 01.07.2026.",
+      "reverified": "2027-01-02",
       "ecommerce": {
         "value": 5,
         "unit": "percent",
         "basis": "full_customs_value_over_threshold",
-        "effective_from": "2026-07-01",
+        "effective_from": "2027-01-01",
         "law": "Решение Совета ЕЭК (товары внешней электронной торговли, иностранные маркетплейсы)",
-        "source_url": "https://eec.eaeunion.org/news/sovet-eek-ustanovil-porog-besposhlinnogo-vvoza-i-stavki-tamozhennykh-poshlin-dlya-tovarov-vneshney-e/",
-        "note": "Для товаров внешней электронной торговли (покупки физлиц на иностранных маркетплейсах) с 01.07.2026: 5% от ПОЛНОЙ таможенной стоимости при превышении порога 200 EUR (не от суммы превышения), но не менее 1 EUR/кг, + НДС. Порог 200 EUR сохраняется, весовой лимит 31 кг отменён. Классические 15%/2 EUR·кг для обычных МПО (Реш.107) остаются в силе.",
-        "verified": "2026-06-24"
+        "source_url": "https://eec.eaeunion.org/comission/department/dep_tamoj_zak/ecommerce-goods-movement/",
+        "note": "Для товаров внешней электронной торговли (покупки физлиц на иностранных маркетплейсах) с 01.01.2027: 5% от ПОЛНОЙ таможенной стоимости при превышении порога 200 EUR (не от суммы превышения), но не менее 1 EUR/кг, + НДС. Порог 200 EUR сохраняется, весовой лимит 31 кг отменён. Классические 15%/2 EUR·кг для обычных МПО (Реш.107) остаются в силе.",
+        "verified": "2027-01-02"
       }
     },
     {
@@ -921,7 +921,7 @@
       "value": 2,
       "unit": "factor",
       "law": "ТК ЕАЭС (2 EUR за кг сверх лимита веса)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "occasional",
       "aliases": [
         "customs_parcel_excess_duty_weight_eur_per_kg"
@@ -936,12 +936,14 @@
         "value": 1,
         "unit": "factor",
         "basis": "eur_per_kg_full_weight_floor",
-        "effective_from": "2026-07-01",
+        "effective_from": "2027-01-01",
         "law": "Решение Совета ЕЭК (товары внешней электронной торговли, иностранные маркетплейсы)",
-        "source_url": "https://eec.eaeunion.org/news/sovet-eek-ustanovil-porog-besposhlinnogo-vvoza-i-stavki-tamozhennykh-poshlin-dlya-tovarov-vneshney-e/",
-        "note": "Для товаров внешней электронной торговли с 01.07.2026 минимум = 1 EUR/кг (нижняя граница пошлины 5%). Классические 2 EUR/кг для обычных МПО остаются. Весовой лимит 31 кг для e-commerce отменён.",
-        "verified": "2026-06-24"
-      }
+        "source_url": "https://eec.eaeunion.org/comission/department/dep_tamoj_zak/ecommerce-goods-movement/",
+        "note": "Для товаров внешней электронной торговли с 01.01.2027 минимум = 1 EUR/кг (нижняя граница пошлины 5%). Классические 2 EUR/кг для обычных МПО остаются. Весовой лимит 31 кг для e-commerce отменён.",
+        "verified": "2027-01-02"
+      },
+      "reverified": "2027-01-02",
+      "verify_note": "2027-01-02: Протокол от 25.12.2023 вступил в силу 01.01.2027 (ЕЭК); для товаров e-commerce — 200 €, 5% со всей стоимости, не менее 1 €/кг, без лимита веса; для обычных МПО — прежние нормы решения № 107. | "
     },
     {
       "key": "gov_duty_court_property_individual_rate",
@@ -10977,19 +10979,19 @@
       "key": "parcel_ecommerce_vat_rate",
       "value": 16,
       "unit": "percent",
-      "law": "Решение ЕАЭС по товарам электронной торговли (с 01.07.2026): пошлина 5% сверх 200 € + НДС по национальной ставке; НК РК ст. 503",
+      "law": "НК РК 2026 ст. 503, база — ст. 466 п. 1 (стоимость + пошлина); КТР ст. 74 п. 4; разъяснение КГД, декабрь 2026",
       "used_by": [
         "ParcelCustomsCalculator"
       ],
-      "source_url": "https://mybuh.kz/news/normy-vvoza-tovarov-s-inostrannykh-marketpleysov-dlya-fizlits-s-iyulya-2026-goda/",
-      "verify_note": "calkcheck 2026-09-27: калькулятор не прибавлял НДС к пошлине 5% по e-commerce. Номер решения Совета ЕЭК не установлен — вторичный источник.",
-      "year": "2026",
+      "source_url": "https://rus.baq.kz/chto-izmenitsya-dlya-pokupateley-pinduoduo-temu-i-aliexpress-s-2027-goda-320060303/",
+      "verify_note": "2027-01-02: КГД в ответе СМИ — НДС 16% сверх 200 € (пример: 250 € → 40 €, без пошлины в базе). КТР ст. 392-8 п. 16: при уплате этой пошлины ввозной НДС не уплачивается; ст. 74 п. 4 — налоги по НК. На сайте с НДС по решению владельца, расхождение названо в разборе. | calkcheck 2026-09-27: калькулятор не прибавлял НДС к пошлине 5% по e-commerce. Номер решения Совета ЕЭК не установлен — вторичный источник.",
+      "year": "2027",
       "change_frequency": "rare",
       "aliases": [],
       "audit_status": "clean",
-      "reverified": "2026-09-27",
-      "verified_date": "2026-09-27",
-      "verify_method": "calkcheck-secondary",
+      "reverified": "2027-01-02",
+      "verified_date": "2027-01-02",
+      "verify_method": "secondary",
       "status": "current"
     },
     {
