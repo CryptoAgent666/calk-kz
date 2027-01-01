@@ -10,7 +10,7 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
-import { CALENDAR_YEARS, isNonWorkingHolidayIso, isSixDayHolidayIso, parseIsoDate } from '../../utils/workingTime';
+import { CALENDAR_YEARS, isNonWorkingHolidayIso, isSixDayHolidayIso, isWorkingWeekendIso, parseIsoDate } from '../../utils/workingTime';
 import { BUDGET_YEAR } from '../../data/budgetConstants';
 import { NextSteps } from '../ui/NextSteps';
 import { PageGuide } from '../ui/PageGuide';
@@ -61,11 +61,11 @@ function countDays(from: Date, to: Date, sixDay = false) {
     calendar++;
     const dow = cur.getDay(); // 0=вс, 6=сб
     const isHoliday = sixDay ? isSixDayHolidayIso(iso(cur)) : isNonWorkingHolidayIso(iso(cur));
-    if (dow === 0 || (!sixDay && dow === 6)) weekend++;
+    if (dow === 0 || (!sixDay && dow === 6 && !isWorkingWeekendIso(iso(cur)))) weekend++;
     else if (isHoliday) holiday++;
     else {
       working++;
-      if (dow === 6) saturdays++;
+      if (sixDay && dow === 6) saturdays++; // рабочая суббота пятидневки — обычный день, 8 ч
     }
     cur.setDate(cur.getDate() + 1);
   }
@@ -78,12 +78,13 @@ const LAST_YEAR = CALENDAR_YEARS[CALENDAR_YEARS.length - 1];
 const DEFAULT_YEAR = Math.min(Math.max(BUDGET_YEAR, FIRST_YEAR), LAST_YEAR);
 
 type HolidayKey = 'newYear' | 'christmas' | 'womensDay' | 'constitutionDay' | 'nauryz' | 'unityDay'
-  | 'defenderDay' | 'victoryDay' | 'kurbanAit' | 'capitalDay' | 'republicDay' | 'independenceDay';
+  | 'defenderDay' | 'victoryDay' | 'kurbanAit' | 'capitalDay' | 'republicDay' | 'independenceDay' | 'movedRest';
 
 /** Праздники и выходные дни (7 января, Курбан-айт) по годам; movedTo — куда перенесён выходной,
- *  если праздник выпал на субботу/воскресенье (ст. 5 Закона «О праздниках»). Должны давать
+ *  если праздник выпал на субботу/воскресенье (ст. 5 Закона «О праздниках»); movedFrom — рабочая суббота,
+ *  с которой отдых перенёс Минтруд (ТК ст. 85 п. 3, только пятидневка). Должны давать
  *  ровно NON_WORKING_DAYS из workingTime.ts. */
-const HOLIDAY_LIST: Record<number, { date: string; key: HolidayKey; movedTo?: string; dayOff?: boolean; firstTime?: boolean }[]> = {
+const HOLIDAY_LIST: Record<number, { date: string; key: HolidayKey; movedTo?: string; movedFrom?: string; dayOff?: boolean; firstTime?: boolean }[]> = {
   2026: [
     { date: '2026-01-01', key: 'newYear' },
     { date: '2026-01-02', key: 'newYear' },
@@ -113,9 +114,11 @@ const HOLIDAY_LIST: Record<number, { date: string; key: HolidayKey; movedTo?: st
     { date: '2027-05-07', key: 'defenderDay' },
     { date: '2027-05-09', key: 'victoryDay', movedTo: '2027-05-10' },
     { date: '2027-05-16', key: 'kurbanAit', dayOff: true },
+    { date: '2027-07-05', key: 'movedRest', movedFrom: '2027-07-03' },
     { date: '2027-07-06', key: 'capitalDay' },
     { date: '2027-10-25', key: 'republicDay' },
     { date: '2027-12-16', key: 'independenceDay' },
+    { date: '2027-12-17', key: 'movedRest', movedFrom: '2027-12-11' },
   ],
 };
 
@@ -433,6 +436,7 @@ ${t('production-calendar.results')}:
                 const onWeekend = dow === 0 || dow === 6;
                 let note = '';
                 if (h.movedTo) note = t('production-calendar.restMoved', { date: fmtDay(h.movedTo) });
+                else if (h.movedFrom) note = t('production-calendar.restSwap', { date: fmtDay(h.movedFrom) });
                 else if (h.dayOff && onWeekend) note = t('production-calendar.restNoTransfer');
                 return (
                   <tr key={h.date} className="border-b border-gray-100 align-top">
@@ -455,7 +459,7 @@ ${t('production-calendar.results')}:
         </p>
         {tableYear === 2027 && (
           <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-            {t('production-calendar.draft2027')}
+            {t('production-calendar.transfers2027')}
           </div>
         )}
       </section>
@@ -478,6 +482,7 @@ ${t('production-calendar.results')}:
         sources={[
           { title: lang === 'kk' ? '«Қазақстан Республикасындағы мерекелер туралы» Заң, 3, 5-баптар' : 'Закон «О праздниках в Республике Казахстан», ст. 3, 5', url: `https://adilet.zan.kz/${lang === 'kk' ? 'kaz' : 'rus'}/docs/Z010000267_` },
           { title: lang === 'kk' ? 'ҚР Еңбек кодексі, 68, 71, 84, 85-баптар' : 'Трудовой кодекс РК, ст. 68, 71, 84, 85', url: `https://adilet.zan.kz/${lang === 'kk' ? 'kaz' : 'rus'}/docs/K1500000414` },
+          { title: lang === 'kk' ? 'Еңбекминінің 2027 жылғы өндірістік күнтізбесі (gov.kz)' : 'Производственный календарь Минтруда на 2027 год (gov.kz)', url: `https://www.gov.kz/org/enbek/documents/details/1119065?lang=${lang}` },
         ]}
       />
 

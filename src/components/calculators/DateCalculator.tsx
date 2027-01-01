@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clampInput } from '../../utils/clampInput';
-import { toIsoDateLocal, isWorkingDay } from '../../utils/workingTime';
+import { toIsoDateLocal, isWorkingDay, isWorkingWeekendIso } from '../../utils/workingTime';
 import { Calendar, Calculator, Plus, Minus, Clock, Info, RotateCcw, Copy, Download, ArrowRight, CalendarDays, BarChart3 } from 'lucide-react';
 import { FAQSection } from '../ui/FAQSection';
 import { ExpertBlock } from '../ui/ExpertBlock';
@@ -155,7 +155,7 @@ export default function DateCalculator() {
 
     const resultDateISO = toIsoDateLocal(resultDate);
     const dayOfWeek = dayNames[resultDate.getDay()];
-    const isWeekend = resultDate.getDay() === 0 || resultDate.getDay() === 6;
+    const isWeekend = (resultDate.getDay() === 0 || resultDate.getDay() === 6) && !isWorkingWeekendIso(resultDateISO);
     // По-русски после числа — родительный падеж («27 сентября»), в ключах i18n — именительный.
     const monthName = monthNames[resultDate.getMonth()];
     const monthInDate = i18n.language === 'kk' ? monthName.toLowerCase() : MONTHS_RU_GENITIVE[resultDate.getMonth()];
