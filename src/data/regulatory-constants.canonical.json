@@ -4713,7 +4713,7 @@
       "value": 54.81,
       "unit": "KZT",
       "law": "АРЕМ — регулируемые тарифы на природный газ (Астана)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "market",
       "aliases": [
         "gas_tariff_astana_per_m3"
@@ -4729,11 +4729,11 @@
         "insulationData"
       ],
       "audit_status": "clean",
-      "reverified": "2026-12-27",
-      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc",
+      "reverified": "2027-01-02",
+      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/12/ceny-s-01.01.2027-rus-3.doc",
       "official_value": "47 250,00 ₸ за 1000 м³ без НДС (1 группа, с транспортировкой, с 01.07.2026) = 54,81 ₸/м³ с НДС 16%",
-      "verify_note": "2026-12-27: сверено с прайсом QazaqGaz Aimaq с 01.12.2026. | Phase-4 29.08.2026: значение синхронизировано с кодом (GasBillCalculator). Прайс АО «QazaqGaz Aimaq» с 01.08.2026, указано с НДС 16 %. До Tier-2 23.08 в реестре и коде стояла таблица, расходившаяся с прайсом в обе стороны. Астана: 47 230,48 ₸/1000 м³ без НДС. | calkcheck 2026-10-06 б8: прайс QazaqGaz Aimaq с 01.10.2026 — 47 250,00 ₸/1000 м³ без НДС (1 гр., с транспортировкой) → 54.81 ₸/м³ с НДС 16%; было 54.79 (прайс 01.08.2026).",
-      "verified_date": "2026-12-27",
+      "verify_note": "2027-01-02: прайс QazaqGaz Aimaq с 01.01.2027 (rus-3, все филиалы), цена прежняя. | 2026-12-27: сверено с прайсом QazaqGaz Aimaq с 01.12.2026. | Phase-4 29.08.2026: значение синхронизировано с кодом (GasBillCalculator). Прайс АО «QazaqGaz Aimaq» с 01.08.2026, указано с НДС 16 %. До Tier-2 23.08 в реестре и коде стояла таблица, расходившаяся с прайсом в обе стороны. Астана: 47 230,48 ₸/1000 м³ без НДС. | calkcheck 2026-10-06 б8: прайс QazaqGaz Aimaq с 01.10.2026 — 47 250,00 ₸/1000 м³ без НДС (1 гр., с транспортировкой) → 54.81 ₸/м³ с НДС 16%; было 54.79 (прайс 01.08.2026).",
+      "verified_date": "2027-01-02",
       "verify_method": "primary"
     },
     {
@@ -4757,11 +4757,11 @@
         "insulationData"
       ],
       "audit_status": "clean",
-      "reverified": "2026-12-27",
-      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/12/ceny-s-01.01.2027-rus.doc",
+      "reverified": "2027-01-02",
+      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/12/ceny-s-01.01.2027-rus-3.doc",
       "official_value": "16 224,14 ₸ за 1000 м³ без НДС (1 группа, с транспортировкой, с 01.01.2027) = 18,82 ₸/м³ с НДС 16%",
-      "verify_note": "27.12.2026: прайс QazaqGaz Aimaq с 01.01.2027: 16 224,14 ₸/1000 м³ без НДС → 18,82 (было 15 431,30 → 17,90). | calkcheck 2026-10-26: прайс QazaqGaz Aimaq с 01.10.2026: 1 гр с транспортировкой 15 431,30 ₸/1000 м³ без НДС → 17,90 (было 11 691,95 → 13,56 в прайсах 01.07–09.09). | Phase-4 29.08.2026: значение синхронизировано с кодом (GasBillCalculator). Прайс АО «QazaqGaz Aimaq» с 01.08.2026, указано с НДС 16 %. До Tier-2 23.08 в реестре и коде стояла таблица, расходившаяся с прайсом в обе стороны. Атырау: 11 691,95 ₸/1000 м³ без НДС. Было 44,60 — завышено втрое.",
-      "verified_date": "2026-12-27",
+      "verify_note": "2027-01-02: прайс QazaqGaz Aimaq с 01.01.2027 (rus-3, все филиалы), цена прежняя. | 27.12.2026: прайс QazaqGaz Aimaq с 01.01.2027: 16 224,14 ₸/1000 м³ без НДС → 18,82 (было 15 431,30 → 17,90). | calkcheck 2026-10-26: прайс QazaqGaz Aimaq с 01.10.2026: 1 гр с транспортировкой 15 431,30 ₸/1000 м³ без НДС → 17,90 (было 11 691,95 → 13,56 в прайсах 01.07–09.09). | Phase-4 29.08.2026: значение синхронизировано с кодом (GasBillCalculator). Прайс АО «QazaqGaz Aimaq» с 01.08.2026, указано с НДС 16 %. До Tier-2 23.08 в реестре и коде стояла таблица, расходившаяся с прайсом в обе стороны. Атырау: 11 691,95 ₸/1000 м³ без НДС. Было 44,60 — завышено втрое.",
+      "verified_date": "2027-01-02",
       "verify_method": "primary"
     },
     {
@@ -4769,7 +4769,7 @@
       "value": 54.81,
       "unit": "KZT",
       "law": "АРЕМ — регулируемые тарифы на природный газ (Караганда)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "market",
       "aliases": [
         "gas_tariff_karaganda_per_m3"
@@ -4785,11 +4785,11 @@
         "insulationData"
       ],
       "audit_status": "clean",
-      "reverified": "2026-12-27",
-      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc",
+      "reverified": "2027-01-02",
+      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/12/ceny-s-01.01.2027-rus-3.doc",
       "official_value": "47 250,00 ₸ за 1000 м³ без НДС (1 группа, с транспортировкой, с 01.07.2026) = 54,81 ₸/м³ с НДС 16%",
-      "verify_note": "2026-12-27: сверено с прайсом QazaqGaz Aimaq с 01.12.2026. | Phase-4 29.08.2026: значение синхронизировано с кодом (GasBillCalculator). Прайс АО «QazaqGaz Aimaq» с 01.08.2026, указано с НДС 16 %. До Tier-2 23.08 в реестре и коде стояла таблица, расходившаяся с прайсом в обе стороны. Караганда: 47 250,00 ₸/1000 м³ без НДС. | calkcheck 2026-10-06 б8: значение совпадает с прайсом QazaqGaz Aimaq с 01.10.2026.",
-      "verified_date": "2026-12-27",
+      "verify_note": "2027-01-02: прайс QazaqGaz Aimaq с 01.01.2027 (rus-3, все филиалы), цена прежняя. | 2026-12-27: сверено с прайсом QazaqGaz Aimaq с 01.12.2026. | Phase-4 29.08.2026: значение синхронизировано с кодом (GasBillCalculator). Прайс АО «QazaqGaz Aimaq» с 01.08.2026, указано с НДС 16 %. До Tier-2 23.08 в реестре и коде стояла таблица, расходившаяся с прайсом в обе стороны. Караганда: 47 250,00 ₸/1000 м³ без НДС. | calkcheck 2026-10-06 б8: значение совпадает с прайсом QazaqGaz Aimaq с 01.10.2026.",
+      "verified_date": "2027-01-02",
       "verify_method": "primary"
     },
     {
@@ -4835,7 +4835,7 @@
       "value": 19.1,
       "unit": "KZT",
       "law": "АРЕМ — регулируемые тарифы на природный газ (Актобе)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "market",
       "aliases": [
         "gas_tariff_aktobe_per_m3"
@@ -4851,11 +4851,11 @@
         "insulationData"
       ],
       "audit_status": "clean",
-      "reverified": "2026-12-27",
-      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc",
+      "reverified": "2027-01-02",
+      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/12/ceny-s-01.01.2027-rus-3.doc",
       "official_value": "16 466,94 ₸ за 1000 м³ без НДС (1 группа, с транспортировкой, с 01.01.2026) = 19,10 ₸/м³ с НДС 16%",
-      "verify_note": "2026-12-27: сверено с прайсом QazaqGaz Aimaq с 01.12.2026. | Phase-4 29.08.2026: значение синхронизировано с кодом (GasBillCalculator). Прайс АО «QazaqGaz Aimaq» с 01.08.2026, указано с НДС 16 %. До Tier-2 23.08 в реестре и коде стояла таблица, расходившаяся с прайсом в обе стороны. Актобе: 16 466,94 ₸/1000 м³ без НДС. Было 35,80 — завышено почти вдвое. | calkcheck 2026-10-06 б8: значение совпадает с прайсом QazaqGaz Aimaq с 01.10.2026.",
-      "verified_date": "2026-12-27",
+      "verify_note": "2027-01-02: прайс QazaqGaz Aimaq с 01.01.2027 (rus-3, все филиалы), цена прежняя. | 2026-12-27: сверено с прайсом QazaqGaz Aimaq с 01.12.2026. | Phase-4 29.08.2026: значение синхронизировано с кодом (GasBillCalculator). Прайс АО «QazaqGaz Aimaq» с 01.08.2026, указано с НДС 16 %. До Tier-2 23.08 в реестре и коде стояла таблица, расходившаяся с прайсом в обе стороны. Актобе: 16 466,94 ₸/1000 м³ без НДС. Было 35,80 — завышено почти вдвое. | calkcheck 2026-10-06 б8: значение совпадает с прайсом QazaqGaz Aimaq с 01.10.2026.",
+      "verified_date": "2027-01-02",
       "verify_method": "primary"
     },
     {
@@ -4863,7 +4863,7 @@
       "value": 60.07,
       "unit": "KZT",
       "law": "АРЕМ — регулируемые тарифы на природный газ (Шымкент)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "market",
       "aliases": [
         "gas_tariff_shymkent_per_m3"
@@ -4879,19 +4879,19 @@
         "insulationData"
       ],
       "audit_status": "clean",
-      "reverified": "2026-12-27",
-      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc",
+      "reverified": "2027-01-02",
+      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/12/ceny-s-01.01.2027-rus-3.doc",
       "official_value": "51 782,66 ₸ за 1000 м³ без НДС (1 группа, с транспортировкой, с 01.07.2026) = 60,07 ₸/м³ с НДС 16%",
-      "verify_note": "2026-12-27: сверено с прайсом QazaqGaz Aimaq с 01.12.2026. | Phase-4 29.08.2026: значение синхронизировано с кодом (GasBillCalculator). Прайс АО «QazaqGaz Aimaq» с 01.08.2026, указано с НДС 16 %. До Tier-2 23.08 в реестре и коде стояла таблица, расходившаяся с прайсом в обе стороны. Шымкент: 51 782,66 ₸/1000 м³ без НДС. | calkcheck 2026-10-06 б8: значение совпадает с прайсом QazaqGaz Aimaq с 01.10.2026.",
-      "verified_date": "2026-12-27",
+      "verify_note": "2027-01-02: прайс QazaqGaz Aimaq с 01.01.2027 (rus-3, все филиалы), цена прежняя. | 2026-12-27: сверено с прайсом QazaqGaz Aimaq с 01.12.2026. | Phase-4 29.08.2026: значение синхронизировано с кодом (GasBillCalculator). Прайс АО «QazaqGaz Aimaq» с 01.08.2026, указано с НДС 16 %. До Tier-2 23.08 в реестре и коде стояла таблица, расходившаяся с прайсом в обе стороны. Шымкент: 51 782,66 ₸/1000 м³ без НДС. | calkcheck 2026-10-06 б8: значение совпадает с прайсом QazaqGaz Aimaq с 01.10.2026.",
+      "verified_date": "2027-01-02",
       "verify_method": "primary"
     },
     {
       "key": "gas_tariff_almaty_per_m3",
-      "value": 62.75,
+      "value": 62.76,
       "unit": "KZT",
       "law": "АРЕМ — регулируемые тарифы на природный газ (Алматы)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "market",
       "aliases": [
         "gas_tariff_almaty_per_m3"
@@ -4907,11 +4907,11 @@
         "insulationData"
       ],
       "audit_status": "clean",
-      "reverified": "2026-12-27",
-      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc",
-      "official_value": "54 095,11 ₸ за 1000 м³ без НДС (1 группа, с транспортировкой, с 05.09.2026) = 62,75 ₸/м³ с НДС 16%",
-      "verify_note": "2026-12-27: сверено с прайсом QazaqGaz Aimaq с 01.12.2026. | Phase-4 29.08.2026: значение синхронизировано с кодом (GasBillCalculator). Прайс АО «QazaqGaz Aimaq» с 01.08.2026, указано с НДС 16 %. До Tier-2 23.08 в реестре и коде стояла таблица, расходившаяся с прайсом в обе стороны. Алматы: 53 814,98 ₸/1000 м³ без НДС. Было 27,69 — занижено более чем вдвое. | calkcheck 2026-10-06 б8: прайс QazaqGaz Aimaq с 01.10.2026 — 54 095,11 ₸/1000 м³ без НДС (1 гр., с транспортировкой) → 62.75 ₸/м³ с НДС 16%; было 62.43 (прайс 01.08.2026).",
-      "verified_date": "2026-12-27",
+      "reverified": "2027-01-02",
+      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/12/ceny-s-01.01.2027-rus-3.doc",
+      "official_value": "54 101,15 ₸ за 1000 м³ без НДС (1 группа, с транспортировкой, с 01.01.2027) = 62,76 ₸/м³ с НДС 16%",
+      "verify_note": "2027-01-02: прайс QazaqGaz Aimaq с 01.01.2027 (rus-3, все филиалы): 54 101,15 ₸/1000 м³ без НДС → 62,76 (было 54 095,11 → 62,75). | 2026-12-27: сверено с прайсом QazaqGaz Aimaq с 01.12.2026. | Phase-4 29.08.2026: значение синхронизировано с кодом (GasBillCalculator). Прайс АО «QazaqGaz Aimaq» с 01.08.2026, указано с НДС 16 %. До Tier-2 23.08 в реестре и коде стояла таблица, расходившаяся с прайсом в обе стороны. Алматы: 53 814,98 ₸/1000 м³ без НДС. Было 27,69 — занижено более чем вдвое. | calkcheck 2026-10-06 б8: прайс QazaqGaz Aimaq с 01.10.2026 — 54 095,11 ₸/1000 м³ без НДС (1 гр., с транспортировкой) → 62.75 ₸/м³ с НДС 16%; было 62.43 (прайс 01.08.2026).",
+      "verified_date": "2027-01-02",
       "verify_method": "primary"
     },
     {
@@ -4919,7 +4919,7 @@
       "value": 58.37,
       "unit": "KZT",
       "law": "Прайс АО «QazaqGaz Aimaq», 1 группа (население)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "market",
       "aliases": [],
       "status": "current",
@@ -4935,18 +4935,18 @@
       "origin": "gas-cities-2026-12-27",
       "audit_status": "clean",
       "official_value": "50 317,76 ₸ за 1000 м³ без НДС (1 группа, с транспортировкой, с 01.07.2026) = 58,37 ₸/м³ с НДС 16%",
-      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc",
-      "reverified": "2026-12-27",
-      "verified_date": "2026-12-27",
+      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/12/ceny-s-01.01.2027-rus-3.doc",
+      "reverified": "2027-01-02",
+      "verified_date": "2027-01-02",
       "verify_method": "primary",
-      "verify_note": "2026-12-27: прайс с 01.12.2026, строка «с учётом тарифа на транспортировку»."
+      "verify_note": "2027-01-02: прайс QazaqGaz Aimaq с 01.01.2027 (rus-3, все филиалы), цена прежняя. | 2026-12-27: прайс с 01.12.2026, строка «с учётом тарифа на транспортировку»."
     },
     {
       "key": "gas_tariff_kostanay_per_m3",
       "value": 41.87,
       "unit": "KZT",
       "law": "Прайс АО «QazaqGaz Aimaq», 1 группа (население)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "market",
       "aliases": [],
       "status": "current",
@@ -4962,18 +4962,18 @@
       "origin": "gas-cities-2026-12-27",
       "audit_status": "clean",
       "official_value": "36 090,89 ₸ за 1000 м³ без НДС (1 группа, с транспортировкой, с 01.07.2026) = 41,87 ₸/м³ с НДС 16%",
-      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc",
-      "reverified": "2026-12-27",
-      "verified_date": "2026-12-27",
+      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/12/ceny-s-01.01.2027-rus-3.doc",
+      "reverified": "2027-01-02",
+      "verified_date": "2027-01-02",
       "verify_method": "primary",
-      "verify_note": "2026-12-27: прайс с 01.12.2026, строка «с учётом тарифа на транспортировку»."
+      "verify_note": "2027-01-02: прайс QazaqGaz Aimaq с 01.01.2027 (rus-3, все филиалы), цена прежняя. | 2026-12-27: прайс с 01.12.2026, строка «с учётом тарифа на транспортировку»."
     },
     {
       "key": "gas_tariff_kyzylorda_per_m3",
       "value": 36.78,
       "unit": "KZT",
       "law": "Прайс АО «QazaqGaz Aimaq», 1 группа (население)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "market",
       "aliases": [],
       "status": "current",
@@ -4989,18 +4989,18 @@
       "origin": "gas-cities-2026-12-27",
       "audit_status": "clean",
       "official_value": "31 708,55 ₸ за 1000 м³ без НДС (1 группа, с транспортировкой, с 01.07.2026) = 36,78 ₸/м³ с НДС 16%",
-      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc",
-      "reverified": "2026-12-27",
-      "verified_date": "2026-12-27",
+      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/12/ceny-s-01.01.2027-rus-3.doc",
+      "reverified": "2027-01-02",
+      "verified_date": "2027-01-02",
       "verify_method": "primary",
-      "verify_note": "2026-12-27: прайс с 01.12.2026, строка «с учётом тарифа на транспортировку»."
+      "verify_note": "2027-01-02: прайс QazaqGaz Aimaq с 01.01.2027 (rus-3, все филиалы), цена прежняя. | 2026-12-27: прайс с 01.12.2026, строка «с учётом тарифа на транспортировку»."
     },
     {
       "key": "gas_tariff_uralsk_per_m3",
       "value": 25.18,
       "unit": "KZT",
       "law": "Прайс АО «QazaqGaz Aimaq», 1 группа (население)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "market",
       "aliases": [],
       "status": "current",
@@ -5016,18 +5016,18 @@
       "origin": "gas-cities-2026-12-27",
       "audit_status": "clean",
       "official_value": "21 703,08 ₸ за 1000 м³ без НДС (1 группа, с транспортировкой, с 01.09.2026) = 25,18 ₸/м³ с НДС 16%",
-      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc",
-      "reverified": "2026-12-27",
-      "verified_date": "2026-12-27",
+      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/12/ceny-s-01.01.2027-rus-3.doc",
+      "reverified": "2027-01-02",
+      "verified_date": "2027-01-02",
       "verify_method": "primary",
-      "verify_note": "2026-12-27: прайс с 01.12.2026, строка «с учётом тарифа на транспортировку»."
+      "verify_note": "2027-01-02: прайс QazaqGaz Aimaq с 01.01.2027 (rus-3, все филиалы), цена прежняя. | 2026-12-27: прайс с 01.12.2026, строка «с учётом тарифа на транспортировку»."
     },
     {
       "key": "gas_tariff_aktau_per_m3",
       "value": 25.32,
       "unit": "KZT",
       "law": "Прайс АО «QazaqGaz Aimaq», 1 группа (население)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "market",
       "aliases": [],
       "status": "current",
@@ -5043,18 +5043,18 @@
       "origin": "gas-cities-2026-12-27",
       "audit_status": "clean",
       "official_value": "21 827,81 ₸ за 1000 м³ без НДС (1 группа, с транспортировкой, с 01.07.2026) = 25,32 ₸/м³ с НДС 16%",
-      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc",
-      "reverified": "2026-12-27",
-      "verified_date": "2026-12-27",
+      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/12/ceny-s-01.01.2027-rus-3.doc",
+      "reverified": "2027-01-02",
+      "verified_date": "2027-01-02",
       "verify_method": "primary",
-      "verify_note": "2026-12-27: прайс с 01.12.2026, строка «с учётом тарифа на транспортировку»."
+      "verify_note": "2027-01-02: прайс QazaqGaz Aimaq с 01.01.2027 (rus-3, все филиалы), цена прежняя. | 2026-12-27: прайс с 01.12.2026, строка «с учётом тарифа на транспортировку»."
     },
     {
       "key": "gas_tariff_taldykorgan_per_m3",
-      "value": 64.42,
+      "value": 57.98,
       "unit": "KZT",
       "law": "Прайс АО «QazaqGaz Aimaq», 1 группа (население)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "market",
       "aliases": [],
       "status": "current",
@@ -5069,19 +5069,19 @@
       "note": "Талдыкорган",
       "origin": "gas-cities-2026-12-27",
       "audit_status": "clean",
-      "official_value": "55 535,29 ₸ за 1000 м³ без НДС (1 группа, с транспортировкой, с 01.09.2026) = 64,42 ₸/м³ с НДС 16%",
-      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc",
-      "reverified": "2026-12-27",
-      "verified_date": "2026-12-27",
+      "official_value": "49 981,76 ₸ за 1000 м³ без НДС (1 группа, с транспортировкой, с 01.01.2027) = 57,98 ₸/м³ с НДС 16%",
+      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/12/ceny-s-01.01.2027-rus-3.doc",
+      "reverified": "2027-01-02",
+      "verified_date": "2027-01-02",
       "verify_method": "primary",
-      "verify_note": "2026-12-27: прайс с 01.12.2026, строка «с учётом тарифа на транспортировку»."
+      "verify_note": "2027-01-02: прайс QazaqGaz Aimaq с 01.01.2027 (rus-3, все филиалы): 49 981,76 ₸/1000 м³ без НДС → 57,98 (было 55 535,29 → 64,42). | 2026-12-27: прайс с 01.12.2026, строка «с учётом тарифа на транспортировку»."
     },
     {
       "key": "gas_tariff_zaisan_per_m3",
       "value": 13.85,
       "unit": "KZT",
       "law": "Прайс АО «QazaqGaz Aimaq», 1 группа (население)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "market",
       "aliases": [],
       "status": "current",
@@ -5097,18 +5097,18 @@
       "origin": "gas-cities-2026-12-27",
       "audit_status": "clean",
       "official_value": "11 942,77 ₸ за 1000 м³ без НДС (1 группа, с транспортировкой, с 01.01.2026) = 13,85 ₸/м³ с НДС 16%",
-      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc",
-      "reverified": "2026-12-27",
-      "verified_date": "2026-12-27",
+      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/12/ceny-s-01.01.2027-rus-3.doc",
+      "reverified": "2027-01-02",
+      "verified_date": "2027-01-02",
       "verify_method": "primary",
-      "verify_note": "2026-12-27: прайс с 01.12.2026, строка «с учётом тарифа на транспортировку»."
+      "verify_note": "2027-01-02: прайс QazaqGaz Aimaq с 01.01.2027 (rus-3, все филиалы), цена прежняя. | 2026-12-27: прайс с 01.12.2026, строка «с учётом тарифа на транспортировку»."
     },
     {
       "key": "gas_tariff_aid_recipients_per_m3",
-      "value": "Алматы 34,02; Астана 36,50; Шымкент 36,19; Актау 13,24; Актобе 11,73; Атырау 7,52; Зайсан 11,77; Караганда 39,89; Костанай 28,53; Кызылорда 16,42; Талдыкорган 35,32; Тараз 31,42; Уральск 20,20",
+      "value": "Алматы 34,03; Астана 36,50; Шымкент 36,19; Актау 13,24; Актобе 11,73; Атырау 7,52; Зайсан 11,77; Караганда 39,89; Костанай 28,53; Кызылорда 16,42; Талдыкорган 31,79; Тараз 31,42; Уральск 20,20",
       "unit": "₸/м³ с НДС 16%",
       "law": "Прайс АО «QazaqGaz Aimaq», IX группа (получатели АСП и жилищной помощи)",
-      "year": "2026",
+      "year": "2027",
       "change_frequency": "market",
       "aliases": [],
       "status": "current",
@@ -5121,12 +5121,12 @@
       "note": "Скидка по ваучеру, в пределах нормы акимата (приказ G25JVM00286)",
       "origin": "gas-cities-2026-12-27",
       "audit_status": "clean",
-      "official_value": "Алматы 34,02; Астана 36,50; Шымкент 36,19; Актау 13,24; Актобе 11,73; Атырау 7,52; Зайсан 11,77; Караганда 39,89; Костанай 28,53; Кызылорда 16,42; Талдыкорган 35,32; Тараз 31,42; Уральск 20,20",
-      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/11/ceny-s-01.12.2026-rus.doc",
-      "reverified": "2026-12-27",
-      "verified_date": "2026-12-27",
+      "official_value": "Алматы 34,03; Астана 36,50; Шымкент 36,19; Актау 13,24; Актобе 11,73; Атырау 7,52; Зайсан 11,77; Караганда 39,89; Костанай 28,53; Кызылорда 16,42; Талдыкорган 31,79; Тараз 31,42; Уральск 20,20",
+      "source_url": "https://www.aimaq.kz/wp-content/uploads/2026/12/ceny-s-01.01.2027-rus-3.doc",
+      "reverified": "2027-01-02",
+      "verified_date": "2027-01-02",
       "verify_method": "primary",
-      "verify_note": "2026-12-27: прайсы с 01.12.2026 и (Атырау) с 01.01.2027."
+      "verify_note": "2027-01-02: прайс QazaqGaz Aimaq с 01.01.2027 (rus-3, все филиалы): Алматы 34,03, Талдыкорган 31,79. | 2026-12-27: прайсы с 01.12.2026 и (Атырау) с 01.01.2027."
     },
     {
       "key": "gas_norms_without_meter",
