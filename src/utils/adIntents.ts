@@ -4,6 +4,7 @@
  * ответ закрыты от вставок, тексты и таблицы — нет.
  *
  * Страницы пробы: customs-clearance, teacher-salary, sick-leave, vehicle-tax, gpa, roman-numerals.
+ * sick-leave с 02.01.2027 в итог не входит: страницу переделали посреди пробы, класс на ней оставлен.
  * Для сравнения без изменений: insurance-premium, gas, pension, alimony, unemployment.
  * Отменить пробу — поставить здесь пустую строку.
  *

@@ -1,8 +1,11 @@
 import type { PageGuide } from './types';
 import { shy } from './shy';
+import { calendarDays, sickPay } from '../../utils/sickPay';
+import { formatLongDate } from '../../utils/localeFormat';
 
-// ⚠️ Rollover: константы года — 2027 (ветка rollover-2027): MRP 4 693 (budgetConstants.ts),
-// лимит 25 МРП = 117 325 ₸; рабочих дней в 2027 тоже 247 (workingTime.ts).
+// Пример и больничный через Новый год считает та же функция, что и калькулятор (utils/sickPay.ts), — разойтись не могут.
+// ⚠️ Rollover: константы года — 2027: MRP 4 693 (budgetConstants.ts), лимит 25 МРП = 117 325 ₸; рабочих дней и за 2026-й,
+// и за 2027 год 247 (workingTime.ts). Сдвинуть EX_PERIOD и CROSS_PERIOD; проверка — tools/sick-leave/math.mjs.
 const YEAR = 2027;
 const MRP = 4693;
 const WORKING_DAYS_YEAR = 247;
@@ -12,9 +15,9 @@ const OPV = 0.1;
 const VOSMS = 0.02;
 const IPN = 0.1;
 
-// Пример: зарплата 400 000 ₸ все 12 месяцев, больничный 7 рабочих дней в одном месяце
+// Пример: зарплата 400 000 ₸ все 12 месяцев, семь рабочих дней в одном месяце
 const SALARY = 400_000;
-const DAYS = 7;
+const EX_PERIOD = { first: '2027-01-11', last: '2027-01-19' };
 
 const TABLE_SALARIES = [150_000, 250_000, 400_000, 600_000, 1_000_000];
 const TABLE_DAYS = [5, 10]; // столбец «за 1 день» — средний дневной заработок
@@ -27,17 +30,20 @@ const LIMIT_YEARS = [
 ];
 const LIMIT_TABLE_DAYS = [5, 10];
 const SHORT_DAYS = 3; // «больничный на 3 дня»
-// Болезнь 24.12.2026 – 14.01.2027: рабочие дни по workingTime.ts (1, 4 и 7 января — нерабочие)
-const CROSS = [
-  { month: '12.2026', days: 6, mrp: 4325 },
-  { month: '01.2027', days: 7, mrp: 4693 },
-];
+// Болезнь через Новый год: 1, 4 и 7 января — нерабочие
+const CROSS_PERIOD = { first: '2026-12-24', last: '2027-01-14' };
+
+const calc = (period: { first: string; last: string }) => sickPay({
+  basis: { kind: 'month', pay: SALARY, months: 12 }, period, workDays: 0, week: 5, limited: true, deduction: false,
+})!;
 
 export const sickLeaveGuide: PageGuide = (lang, f) => {
   const kk = lang === 'kk';
   const limit = LIMIT_MRP * MRP;
-  const income12 = SALARY * 12;
-  const daily = income12 / WORKING_DAYS_YEAR;
+  const ex = calc(EX_PERIOD);
+  const DAYS = ex.paidDays;
+  const income12 = ex.earned;
+  const daily = ex.daily;
   const gross = daily * DAYS;
   const paid = Math.min(gross, limit);
   const opv = paid * OPV;
@@ -45,7 +51,7 @@ export const sickLeaveGuide: PageGuide = (lang, f) => {
   const ipnBase = paid - opv - vosms;
   const ipn = ipnBase * IPN;
   const net = paid - opv - vosms - ipn;
-  const m2 = (n: number) => `${f.num(n, Number.isInteger(n) ? 0 : 2)} ₸`;
+  const m2 = (n: number) => `${f.num(n, Number.isInteger(n) ? 0 : 2)}\u00A0₸`;
 
   const rows = TABLE_SALARIES.map((s) => {
     const d = (s * 12) / WORKING_DAYS_YEAR;
@@ -69,20 +75,21 @@ export const sickLeaveGuide: PageGuide = (lang, f) => {
     [label('full'), ...limits.map((v) => f.num(netFull(v)))],
   ];
   const short = daily * SHORT_DAYS;
-  const cross = CROSS.map((c) => ({ ...c, full: daily * c.days, limit: LIMIT_MRP * c.mrp }));
-  const crossPaid = cross.reduce((s, c) => s + Math.min(c.full, c.limit), 0);
+  const cross = calc(CROSS_PERIOD);
   const crossRows = (total: string) => [
-    ...cross.map((c) => [c.month, String(c.days), f.num(c.full), f.num(c.limit), f.num(Math.min(c.full, c.limit))]),
-    [total, String(CROSS.reduce((s, c) => s + c.days, 0)), f.num(cross.reduce((s, c) => s + c.full, 0)), '—', f.num(crossPaid)],
+    ...cross.months.map((m) => [`${String(m.month).padStart(2, '0')}.${m.year}`, String(m.days), f.num(cross.daily * m.days), f.num(m.limit), f.num(m.amount)]),
+    [total, String(cross.paidDays), f.num(cross.uncapped), '—', f.num(cross.gross)],
   ];
+  const day = (date: string) => formatLongDate(date, lang);
+  const exDays = calendarDays(EX_PERIOD.first, EX_PERIOD.last);
 
   if (kk) {
     return {
       heading: `Ауру парағы қалай есептеледі: ${YEAR} жылғы сандармен мысал`,
-      intro: `Қызметкер 12 ай бойы ${f.money(SALARY)} жалақы алған және бір айдың ішінде ${DAYS} жұмыс күні ауырды. Ауру кәдімгі (еңбек жарақаты емес), электрондық ауру парағын дәрігер берген.`,
+      intro: `Қызметкер 12 ай бойы ${f.money(SALARY)} жалақы алған және ${Number(EX_PERIOD.first.slice(8))}–${day(EX_PERIOD.last)} аралығында ауырды: күнтізбелік ${exDays} күн, оның ${DAYS}-і — жұмыс күні. Ауру кәдімгі (еңбек жарақаты емес), электрондық ауру парағын дәрігер берген.`,
       steps: [
         { title: '12 айдағы табыс', calc: `${f.money(SALARY)} × 12 ай`, value: f.money(income12), law: 'ҚР Еңбек кодексі, 114-бап 2-т.' },
-        { title: 'Орташа күндік табыс', calc: `${f.num(income12)} ÷ ${WORKING_DAYS_YEAR} жұмыс күні (${YEAR} жылғы өндірістік күнтізбе)`, value: m2(Math.round(daily * 100) / 100), law: 'Орташа жалақыны есептеудің бірыңғай қағидалары, 8-т.' },
+        { title: 'Орташа күндік табыс', calc: `${f.num(income12)} ÷ ${ex.baseDays} жұмыс күні (${YEAR - 1} жылғы қаңтар–желтоқсан)`, value: m2(Math.round(daily * 100) / 100), law: 'Орташа жалақыны есептеудің бірыңғай қағидалары, 8-т.' },
         { title: 'Шектеуге дейінгі жәрдемақы', calc: `${f.num(daily, 2)} × ${DAYS} жұмыс күні — демалыс пен мереке күндері төленбейді`, value: f.money(gross), law: 'ҚР Еңбек кодексі, 133-бап 4-1-т.' },
         { title: `Айлық шектеу ${LIMIT_MRP} АЕК`, calc: `${LIMIT_MRP} × ${f.num(MRP)} = ${f.money(limit)}; ${f.money(gross)} шектен асады, сондықтан ${f.money(limit)} есептеледі`, value: f.money(paid), law: 'ҚР Еңбек кодексі, 133-бап 4-1-т.' },
         { title: 'МЗЖ 10%', calc: `${f.num(paid)} × 10%`, value: m2(opv), law: 'ҚР Әлеуметтік кодексі, 249-бап 1-т.' },
@@ -126,7 +133,7 @@ export const sickLeaveGuide: PageGuide = (lang, f) => {
         intro: `Жалақы ${f.money(SALARY)}, ауру 2026 жылғы 24 желтоқсаннан 2027 жылғы 14 қаңтарға дейін созылды. Әр ай өз АЕК-імен бөлек есептеледі.`,
         columns: ['Ай', 'Жұм. күні', shy('Есеп|телді, ₸'), 'Шек, ₸', shy('Төле|неді, ₸')],
         rows: crossRows('Жиыны'),
-        note: `Қолға ${f.money(netPart(crossPaid))} тиеді. 1, 4 және 7 қаңтар — жұмыс күні емес. Өз күндеріңізді калькуляторға басталу күнімен бірге енгізіңіз.`,
+        note: `Қолға ${f.money(cross.net)} тиеді. 1, 4 және 7 қаңтар — жұмыс күні емес. Өз мерзіміңізді калькуляторға енгізіңіз.`,
       }],
       lawHeading: 'Нормативтік база: есеп қандай заңдарға негізделген',
       laws: [
@@ -146,10 +153,10 @@ export const sickLeaveGuide: PageGuide = (lang, f) => {
 
   return {
     heading: `Как рассчитать больничный: пример на цифрах ${YEAR} года`,
-    intro: `Работник 12 месяцев получал зарплату ${f.money(SALARY)} и проболел ${DAYS} рабочих дней в одном месяце. Обычное заболевание (не трудовое увечье), электронный лист нетрудоспособности выдал врач.`,
+    intro: `Работник 12 месяцев получал зарплату ${f.money(SALARY)} и болел с ${Number(EX_PERIOD.first.slice(8))} по ${day(EX_PERIOD.last)}: ${exDays} календарных дней, из них ${DAYS} рабочих. Обычное заболевание (не трудовое увечье), электронный лист нетрудоспособности выдал врач.`,
     steps: [
       { title: 'Доход за 12 месяцев', calc: `${f.money(SALARY)} × 12 месяцев`, value: f.money(income12), law: 'ТК РК, ст. 114 п. 2' },
-      { title: 'Средний дневной заработок', calc: `${f.num(income12)} ÷ ${WORKING_DAYS_YEAR} рабочих дней (производственный календарь ${YEAR} года)`, value: m2(Math.round(daily * 100) / 100), law: 'Единые правила исчисления средней зарплаты, п. 8' },
+      { title: 'Средний дневной заработок', calc: `${f.num(income12)} ÷ ${ex.baseDays} рабочих дней (январь–декабрь ${YEAR - 1} года)`, value: m2(Math.round(daily * 100) / 100), law: 'Единые правила исчисления средней зарплаты, п. 8' },
       { title: 'Пособие до лимита', calc: `${f.num(daily, 2)} × ${DAYS} рабочих дней — выходные и праздники не оплачиваются`, value: f.money(gross), law: 'ТК РК, ст. 133 п. 4-1' },
       { title: `Лимит ${LIMIT_MRP} МРП в месяц`, calc: `${LIMIT_MRP} × ${f.num(MRP)} = ${f.money(limit)}; ${f.money(gross)} больше лимита, поэтому начисляется ${f.money(limit)}`, value: f.money(paid), law: 'ТК РК, ст. 133 п. 4-1' },
       { title: 'ОПВ 10%', calc: `${f.num(paid)} × 10%`, value: m2(opv), law: 'Социальный кодекс РК, ст. 249 п. 1' },
@@ -193,7 +200,7 @@ export const sickLeaveGuide: PageGuide = (lang, f) => {
       intro: `Зарплата ${f.money(SALARY)}, болезнь с 24 декабря 2026 года по 14 января 2027 года. Каждый месяц считают отдельно и со своим МРП.`,
       columns: ['Месяц', 'Раб. дни', shy('Начис|лено, ₸'), 'Предел, ₸', shy('К вы|плате, ₸')],
       rows: crossRows('Итого'),
-      note: `На руки — ${f.money(netPart(crossPaid))}. 1, 4 и 7 января — нерабочие дни. Свои даты можно посчитать в калькуляторе: укажите дату начала больничного.`,
+      note: `На руки — ${f.money(cross.net)}. 1, 4 и 7 января — нерабочие дни. Свои даты можно посчитать в калькуляторе.`,
     }],
     laws: [
       { act: 'Трудовой кодекс РК', article: 'ст. 133 п. 1–3', what: 'пособие по временной нетрудоспособности платит работодатель за счёт своих средств — с первого дня болезни до выздоровления.', doc: 'K1500000414' },

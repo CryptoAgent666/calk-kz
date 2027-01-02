@@ -182,23 +182,6 @@ export function countWorkingDays(from: Date, to: Date, week: WorkWeek = 5): numb
   return n;
 }
 
-/** Наибольшее число рабочих дней в одном календарном месяце 2026 (22 — апрель, июнь,
- *  июль, сентябрь, декабрь). Нужен, чтобы по одному числу рабочих дней оценить,
- *  на сколько календарных месяцев минимум приходится период (лимит больничного
- *  25 МРП действует на каждый месяц отдельно, ст. 133 п. 4-1 ТК РК). */
-export const MAX_WORKING_DAYS_IN_MONTH = Math.max(
-  ...Array.from({ length: 12 }, (_, m) => countWorkingDays(new Date(2026, m, 1), new Date(2026, m + 1, 0)))
-);
-
-export interface MonthWorkingDays {
-  /** 'YYYY-MM' */
-  month: string;
-  /** рабочих дней события в этом месяце */
-  days: number;
-  /** всего рабочих дней в месяце по календарю */
-  monthWorkingDays: number;
-}
-
 /** 'YYYY-MM-DD' → локальная дата без сдвига часового пояса (new Date('2026-09-28')
  *  читается как полночь UTC и западнее Гринвича уезжает на день назад). */
 export function parseIsoDate(value: string): Date | null {
@@ -212,39 +195,6 @@ export function parseIsoDate(value: string): Date | null {
  *  (UTC+5) с полуночи до 05:00 «сегодня» превращалось во вчера. */
 export function toIsoDateLocal(d: Date = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-/**
- * Раскладывает N рабочих дней подряд, начиная с даты start, по календарным месяцам.
- * Нужна больничному: лимит 25 МРП действует на пособие за каждый месяц отдельно
- * (ст. 133 п. 4-1 ТК РК). Праздники известны на 2026 и 2027 годы.
- */
-export function splitWorkingDaysByMonth(start: Date, workingDays: number): MonthWorkingDays[] {
-  const out: MonthWorkingDays[] = [];
-  if (isNaN(+start) || !Number.isFinite(workingDays) || workingDays <= 0) return out;
-  const cur = new Date(start);
-  let left = Math.round(workingDays);
-  for (let guard = 0; left > 0 && guard < 800; guard++) {
-    if (isWorkingDay(cur)) {
-      const month = iso(cur).slice(0, 7);
-      let last = out[out.length - 1];
-      if (!last || last.month !== month) {
-        last = {
-          month,
-          days: 0,
-          monthWorkingDays: countWorkingDays(
-            new Date(cur.getFullYear(), cur.getMonth(), 1),
-            new Date(cur.getFullYear(), cur.getMonth() + 1, 0)
-          ),
-        };
-        out.push(last);
-      }
-      last.days++;
-      left--;
-    }
-    cur.setDate(cur.getDate() + 1);
-  }
-  return out;
 }
 
 /** Рабочие дни года при пяти- и шестидневке. */

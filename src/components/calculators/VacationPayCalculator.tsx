@@ -6,19 +6,17 @@ import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
-import { MoneyInput } from '../ui/MoneyInput';
+import { PayDetails, PayFields, CHOICE, FIELD, Checkbox, FieldLabel, fieldBorder, usePayBasis } from '../ui/PayBasis';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { EmbedWidget } from '../ui/EmbedWidget';
-import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { NUMBER_LOCALE, formatFixed, formatLongDate, formatMonthYear, formatShortDate, toUiLang } from '../../utils/localeFormat';
 import { pluralizeRu, unitWord } from '../../utils/pluralize';
 import { CALENDAR_YEARS } from '../../utils/workingTime';
-import {
-  DEDUCTION_MRP, isKnownStart, MAX_PAY, MAX_PERIOD_DAYS, MAX_VACATION_DAYS, OPV_CAP_MZP, periodWorkDays, VOSMS_CAP_MZP, vacationPay,
-} from '../../utils/vacationPay';
+import { isKnownStart } from '../../utils/averageDay';
+import { DEDUCTION_MRP, MAX_VACATION_DAYS, OPV_CAP_MZP, VOSMS_CAP_MZP, vacationPay } from '../../utils/vacationPay';
 import { monthOf, yearOf, type Week } from '../../data/averageEarnings';
 import { MRP, MZP, BUDGET_YEAR } from '../../data/budgetConstants';
 import { getSources } from '../../data/calculatorSources';
@@ -27,14 +25,6 @@ import { PageGuide } from '../ui/PageGuide';
 import { vacationPayGuide } from '../../data/guides/vacation-pay';
 
 const LAST_CALENDAR_YEAR = CALENDAR_YEARS[CALENDAR_YEARS.length - 1];
-const FULL_YEAR = 12;
-
-const FIELD = 'h-[54px] w-full min-w-0 rounded-lg border bg-white px-3 text-base text-gray-900 focus:border-transparent focus:outline-none focus:ring-2';
-const border = (invalid: boolean) => (invalid ? 'border-red-300 bg-red-50 focus:ring-red-500' : 'border-gray-300 focus:ring-emerald-600');
-const choice = (active: boolean) => `min-h-[48px] rounded-lg border-2 px-2 py-1.5 text-sm font-medium leading-tight transition-colors ${
-  active ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : 'border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50'
-}`;
-
 const digits = (text: string, max: number) => text.replace(/\D/g, '').slice(0, max);
 const tenge = (n: number) => `${Math.round(n).toLocaleString(NUMBER_LOCALE)}\u00A0₸`;
 const number = (n: number) => n.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: 1 });
@@ -44,25 +34,13 @@ export default function VacationPayCalculator() {
   const kk = i18n.language === 'kk';
   const lang = toUiLang(i18n.language);
   const tr = (key: string, options?: Record<string, unknown>) => t(`vacation-pay.${key}`, options) as string;
+  const pb = (key: string) => t(`common:payBasis.${key}`) as string;
   const mrp = kk ? 'АЕК' : 'МРП';
   const mzp = kk ? 'ЕТЖ' : 'МЗП';
 
-  const [mode, setMode] = useState<'month' | 'total'>('month');
-  const [pay, setPay] = useState('250000');
-  // null — поле ещё не трогали: показываем сумму и дни, которые следуют из зарплаты в месяц
-  const [typedSum, setTypedSum] = useState<string | null>(null);
-  const [typedSumDays, setTypedSumDays] = useState<string | null>(null);
   const [days, setDays] = useState('24');
   const [startText, setStartText] = useState('');
 
-  const [months, setMonths] = useState(FULL_YEAR);
-  const [changed, setChanged] = useState(false);
-  const [earlierPay, setEarlierPay] = useState('');
-  const [earlierMonths, setEarlierMonths] = useState(6);
-  const [raised, setRaised] = useState(true);
-  const [before, setBefore] = useState('');
-  const [rateFrom, setRateFrom] = useState('');
-  const [rateTo, setRateTo] = useState('');
   const [week, setWeek] = useState<Week>(5);
   const [resident, setResident] = useState(true);
   const [deduction, setDeduction] = useState(true);
@@ -73,25 +51,15 @@ export default function VacationPayCalculator() {
   const dayCount = Number(days);
   const daysInvalid = days !== '' && (dayCount < 1 || dayCount > MAX_VACATION_DAYS);
 
-  const sum = typedSum ?? String(Math.round(Number(pay) * FULL_YEAR) || '');
-  const sumDays = typedSumDays ?? String(Math.round(periodWorkDays(start, FULL_YEAR, week)));
-  const sumDaysInvalid = Number(sumDays) > MAX_PERIOD_DAYS;
-  const base = Number(mode === 'month' ? pay : sum);
-  const tooLarge = base > MAX_PAY;
-  const oldMonths = Math.min(earlierMonths, months);
+  const form = usePayBasis({ start, week, initialPay: '250000' });
+  const { mode, pay, sum, basis } = form;
 
   // Расчёт СИНХРОННЫЙ: пререндер сохраняет страницу уже с числами, и первый клиентский рендер обязан дать те же.
-  const result = useMemo(() => {
-    if (tooLarge || daysInvalid || (mode === 'total' && sumDaysInvalid)) return null;
-    return vacationPay({
-      basis: mode === 'month'
-        ? { kind: 'month', pay: Number(pay), months, earlier: changed ? { pay: Number(earlierPay), months: oldMonths, raised } : undefined }
-        : { kind: 'total', sum: Number(sum), days: Number(sumDays), raise: changed ? { before: Number(before), from: Number(rateFrom), to: Number(rateTo) } : undefined },
-      days: dayCount, start, week, resident, deduction,
-    });
-  }, [tooLarge, daysInvalid, sumDaysInvalid, mode, pay, months, changed, earlierPay, oldMonths, raised, sum, sumDays, before, rateFrom, rateTo, dayCount, start, week, resident, deduction]);
+  const result = useMemo(
+    () => (basis && !daysInvalid ? vacationPay({ basis, days: dayCount, start, week, resident, deduction }) : null),
+    [basis, daysInvalid, dayCount, start, week, resident, deduction],
+  );
 
-  const monthsText = (n: number) => `${n}\u00A0${unitWord(lang, n, 'month', 'ай')}`;
   const daysText = (n: number) => `${n}\u00A0${unitWord(lang, n, 'day', 'күнге')}`;
   const workDaysText = (n: number) => {
     const shown = Math.round(n * 10) / 10;
@@ -105,10 +73,10 @@ export default function VacationPayCalculator() {
 
   interface Line { label: string; value: string; strong?: boolean }
   const baseLines: Line[] = result ? [
-    ...(result.baseMonths && mode === 'month' ? [{ label: tr('basePeriod'), value: result.baseMonths.map(monthName).join(' – ') }] : []),
-    { label: tr('earned'), value: tenge(result.earned) },
-    ...(result.raisedBy > 0 ? [{ label: tr('raisedBy'), value: tenge(result.raisedBy) }] : []),
-    { label: tr('baseDays'), value: number(result.baseDays) },
+    ...(result.baseMonths && mode === 'month' ? [{ label: pb('basePeriod'), value: [...new Set(result.baseMonths)].map(monthName).join(' – ') }] : []),
+    { label: pb('earned'), value: tenge(result.earned) },
+    ...(result.raisedBy > 0 ? [{ label: pb('raisedBy'), value: tenge(result.raisedBy) }] : []),
+    { label: pb('baseDays'), value: number(result.baseDays) },
     { label: tr('averageDailyPay'), value: `${formatFixed(result.daily, 2)}\u00A0₸` },
     { label: tr('paidWorkingDays') + (period ? '' : ` ${tr('approx')}`), value: number(result.paidDays) },
     { label: tr('grossVacationPay'), value: tenge(result.gross), strong: true },
@@ -134,19 +102,6 @@ export default function VacationPayCalculator() {
     </div>
   );
 
-  const checkbox = (id: string, label: string, checked: boolean, set: (v: boolean) => void, hint?: string) => (
-    <div>
-      <label htmlFor={id} className="flex min-h-[44px] items-center gap-3 text-sm text-gray-800">
-        <input id={id} type="checkbox" checked={checked} onChange={(e) => set(e.target.checked)} className="h-5 w-5 flex-shrink-0 rounded border-gray-300 accent-emerald-700" />
-        <span>{label}</span>
-      </label>
-      {hint && <p className="pl-8 text-xs text-gray-600">{hint}</p>}
-    </div>
-  );
-  const label = (htmlFor: string, text: string) => (
-    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-gray-700">{text}</label>
-  );
-
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-5 flex items-center space-x-3 sm:mb-8">
@@ -165,63 +120,18 @@ export default function VacationPayCalculator() {
         <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
           <h2 className="sr-only">{tr('parameters')}</h2>
 
-          <div className="grid grid-cols-2 gap-2">
-            {(['month', 'total'] as const).map((id) => (
-              <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)} className={choice(mode === id)}>{tr(`modes.${id}`)}</button>
-            ))}
-          </div>
-
-          <div className="mt-4">
-            {mode === 'month' ? (
-              <>
-                {label('monthlyIncome', tr('pay'))}
-                <MoneyInput id="monthlyIncome" value={pay} onChange={setPay} invalid={tooLarge} placeholder={tr('monthlyIncomePlaceholder')} />
-                {/* Ползунок только с планшета: на телефоне он отодвигал ответ ниже */}
-                <div className="mt-5 hidden sm:block">
-                  <RangeSlider
-                    ariaLabel={tr('pay')}
-                    value={Number(pay) || 0}
-                    onChange={(val) => setPay(String(val))}
-                    min={100000}
-                    max={3000000}
-                    step={10000}
-                    showValue={false}
-                    formatValue={(v) => `${v.toLocaleString(NUMBER_LOCALE)}\u00A0₸`}
-                    color="#10b981"
-                  />
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="grid grid-cols-[1fr_6.5rem] items-end gap-3">
-                  <div>
-                    {label('vacationSum', tr('sum'))}
-                    <MoneyInput compact id="vacationSum" value={sum} onChange={setTypedSum} invalid={tooLarge} placeholder="0" />
-                  </div>
-                  <div>
-                    {label('vacationSumDays', tr('sumDays'))}
-                    <input id="vacationSumDays" type="text" inputMode="numeric" autoComplete="off" value={sumDays} aria-invalid={sumDaysInvalid || undefined}
-                      onChange={(e) => setTypedSumDays(digits(e.target.value, 3))} className={`${FIELD} ${border(sumDaysInvalid)} text-lg font-semibold`} />
-                  </div>
-                </div>
-                <p className={`mt-1.5 text-xs ${sumDaysInvalid ? 'text-red-700' : 'text-gray-600'}`}>
-                  {sumDaysInvalid ? tr('sumDaysError', { max: MAX_PERIOD_DAYS }) : tr('sumHint')}
-                </p>
-              </>
-            )}
-            {tooLarge && <p role="alert" className="mt-1.5 text-sm text-red-700">{tr('tooLarge')}</p>}
-          </div>
+          <PayFields form={form} />
 
           <div className="mt-4 grid grid-cols-[2fr_3fr] items-end gap-3">
             <div>
-              {label('vacationDays', tr('vacationDays'))}
+              <FieldLabel htmlFor="vacationDays">{tr('vacationDays')}</FieldLabel>
               <input id="vacationDays" type="text" inputMode="numeric" autoComplete="off" value={days} aria-invalid={daysInvalid || undefined}
-                onChange={(e) => setDays(digits(e.target.value, 3))} className={`${FIELD} ${border(daysInvalid)} text-lg font-semibold`} />
+                onChange={(e) => setDays(digits(e.target.value, 3))} className={`${FIELD} ${fieldBorder(daysInvalid)} text-lg font-semibold`} />
             </div>
             <div>
-              {label('vacationStart', tr('vacationStart'))}
+              <FieldLabel htmlFor="vacationStart">{tr('vacationStart')}</FieldLabel>
               <input id="vacationStart" type="date" value={startText} min={`${CALENDAR_YEARS[0]}-01-01`} max={`${LAST_CALENDAR_YEAR}-12-31`} aria-invalid={startInvalid || undefined}
-                onChange={(e) => setStartText(e.target.value)} className={`${FIELD} ${border(startInvalid)}`} />
+                onChange={(e) => setStartText(e.target.value)} className={`${FIELD} ${fieldBorder(startInvalid)}`} />
             </div>
           </div>
           {/* Место под подсказку занято всегда: ответ под подсказкой не прыгает, когда она сменяется ошибкой */}
@@ -240,75 +150,20 @@ export default function VacationPayCalculator() {
               <ChevronDown className="h-4 w-4 flex-shrink-0 text-gray-500 transition-transform group-open:rotate-180" aria-hidden="true" />
             </summary>
             <div className="space-y-4 pt-4">
-              {mode === 'month' && (
-                <div>
-                  {label('workMonths', tr('workMonths'))}
-                  <select id="workMonths" value={months} onChange={(e) => setMonths(Number(e.target.value))} className={`${FIELD} ${border(false)}`}>
-                    {Array.from({ length: FULL_YEAR }, (_, i) => FULL_YEAR - i).map((n) => (
-                      <option key={n} value={n}>{n === FULL_YEAR ? tr('fullYear') : monthsText(n)}</option>
-                    ))}
-                  </select>
-                  {months < FULL_YEAR && !start && <p className="mt-1.5 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">{tr('monthsNoDate')}</p>}
-                </div>
-              )}
-
-              <div>
-                {checkbox('payChanged', tr(mode === 'month' ? 'changed' : 'changedTotal'), changed, setChanged)}
-                {changed && mode === 'month' && (
-                  <div className="mt-2 space-y-3">
-                    <div className="grid grid-cols-[3fr_2fr] items-end gap-3">
-                      <div>
-                        {label('earlierPay', tr('earlierPay'))}
-                        <MoneyInput compact id="earlierPay" value={earlierPay} onChange={setEarlierPay} placeholder="0" />
-                      </div>
-                      <div>
-                        {label('earlierMonths', tr('earlierMonths'))}
-                        <select id="earlierMonths" value={oldMonths} onChange={(e) => setEarlierMonths(Number(e.target.value))} className={`${FIELD} ${border(false)}`}>
-                          {Array.from({ length: months }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{monthsText(n)}</option>)}
-                        </select>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      {[true, false].map((v) => (
-                        <button key={String(v)} type="button" aria-pressed={raised === v} onClick={() => setRaised(v)} className={choice(raised === v)}>{tr(v ? 'reasonRaise' : 'reasonOther')}</button>
-                      ))}
-                    </div>
-                    <p className="text-xs text-gray-600">{tr(raised ? 'raiseHint' : 'otherHint')}</p>
-                  </div>
-                )}
-                {changed && mode === 'total' && (
-                  <div className="mt-2 space-y-3">
-                    <div>
-                      {label('sumBefore', tr('sumBefore'))}
-                      <MoneyInput id="sumBefore" value={before} onChange={setBefore} placeholder="0" />
-                    </div>
-                    <div className="grid grid-cols-2 items-end gap-3">
-                      <div>
-                        {label('rateFrom', tr('rateFrom'))}
-                        <MoneyInput compact id="rateFrom" value={rateFrom} onChange={setRateFrom} placeholder="0" />
-                      </div>
-                      <div>
-                        {label('rateTo', tr('rateTo'))}
-                        <MoneyInput compact id="rateTo" value={rateTo} onChange={setRateTo} placeholder="0" />
-                      </div>
-                    </div>
-                    <p className="text-xs text-gray-600">{tr('raiseTotalHint')}</p>
-                  </div>
-                )}
-              </div>
+              <PayDetails form={form} noDateHint={tr('monthsNoDate')} />
 
               <div role="group" aria-labelledby="vacationWeek">
                 <div id="vacationWeek" className="mb-1.5 text-sm font-medium text-gray-700">{tr('week')}</div>
                 <div className="grid grid-cols-2 gap-2">
                   {([5, 6] as const).map((w) => (
-                    <button key={w} type="button" aria-pressed={week === w} onClick={() => setWeek(w)} className={choice(week === w)}>{tr(`weeks.${w}`)}</button>
+                    <button key={w} type="button" aria-pressed={week === w} onClick={() => setWeek(w)} className={CHOICE(week === w)}>{tr(`weeks.${w}`)}</button>
                   ))}
                 </div>
               </div>
 
               <div>
-                {checkbox('isResident', tr('isResident'), resident, setResident)}
-                {resident && checkbox('deduction', tr('deduction', { n: DEDUCTION_MRP }), deduction, setDeduction, tr('deductionHint'))}
+                <Checkbox id="isResident" label={tr('isResident')} checked={resident} onChange={setResident} />
+                {resident && <Checkbox id="deduction" label={tr('deduction', { n: DEDUCTION_MRP })} checked={deduction} onChange={setDeduction} hint={tr('deductionHint')} />}
               </div>
 
               <LocalizedLink to="/calculator/average-earnings/" className="inline-flex min-h-[44px] items-center text-sm font-medium text-emerald-800 underline">
@@ -459,8 +314,8 @@ export default function VacationPayCalculator() {
                   title: t('vacation-pay.export.inputSection'),
                   data: [
                     mode === 'month'
-                      ? { label: tr('pay'), value: tenge(Number(pay)) }
-                      : { label: tr('sum'), value: tenge(Number(sum)) },
+                      ? { label: pb('pay'), value: tenge(Number(pay)) }
+                      : { label: pb('sum'), value: tenge(Number(sum)) },
                     { label: tr('vacationDays'), value: days },
                     ...(period && start ? [
                       { label: tr('vacationStart'), value: formatShortDate(start) },
