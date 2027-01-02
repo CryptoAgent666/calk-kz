@@ -12,26 +12,20 @@ import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { MoneyInput } from '../ui/MoneyInput';
 import { NextSteps } from '../ui/NextSteps';
 import { PageGuide } from '../ui/PageGuide';
-import { CHOICE, FIELD, FieldLabel, fieldBorder } from '../ui/PayBasis';
+import { FIELD, FieldLabel, fieldBorder } from '../ui/PayBasis';
 import { QuickAnswer } from '../ui/QuickAnswer';
+import { PlanTable, RepaymentSavings, RepaymentSchedule } from '../ui/RepaymentTables';
 import { getSources } from '../../data/calculatorSources';
 import { EARLY_BANKS, EARLY_BANKS_CHECKED, type EarlyBank } from '../../data/earlyRepaymentBanks';
 import { earlyRepaymentGuide } from '../../data/guides/early-repayment';
-import { earlyRepayment, type KeepMode, type PaymentScheme, type RepaymentPlan } from '../../utils/earlyRepayment';
-import { NUMBER_LOCALE, toUiLang } from '../../utils/localeFormat';
+import { earlyRepayment, type KeepMode, type PaymentScheme } from '../../utils/earlyRepayment';
+import { toUiLang } from '../../utils/localeFormat';
 import { cleanSum, showSum } from '../../utils/moneyText';
-import { unitWord } from '../../utils/pluralize';
+import { bankMinimum, digits, exportTables, MAX_DEBT, MAX_MONTHS, repaymentView, tenge, termText } from '../../utils/repaymentView';
 
-const MAX_BALANCE = 10_000_000_000;
-const MAX_MONTHS = 600;
 const EVERY = [1, 3, 6, 12];
 const SCHEMES: PaymentScheme[] = ['equal', 'declining'];
-const FIRST_ROWS = 12;
 const FAQ_COUNT = 10;
-
-const number = (n: number) => Math.round(n).toLocaleString(NUMBER_LOCALE);
-const tenge = (n: number) => `${number(n)}\u00A0₸`;
-const digits = (text: string) => text.replace(/\D/g, '').slice(0, 3);
 
 export default function EarlyRepaymentCalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -47,13 +41,12 @@ export default function EarlyRepaymentCalculator() {
   const [after, setAfter] = useState('');
   const [scheme, setScheme] = useState<PaymentScheme>('equal');
   const [shown, setShown] = useState<KeepMode>('term');
-  const [allRows, setAllRows] = useState(false);
 
   const debt = Number(balance);
   const term = Number(months);
   const lumpAfter = Number(after);
   const valid = {
-    balance: debt > 0 && debt <= MAX_BALANCE,
+    balance: debt > 0 && debt <= MAX_DEBT,
     rate: rate !== '' && Number(rate) <= 100,
     months: term >= 1 && term <= MAX_MONTHS,
     after: lumpAfter === 0 || lumpAfter < term,
@@ -75,57 +68,11 @@ export default function EarlyRepaymentCalculator() {
     .filter((id) => !valid[id] && (id !== 'after' || valid.months))
     .map((id) => tr(`errors.${id}`, { max: term - 1 }));
 
-  const termText = (n: number) => {
-    const years = Math.floor(n / 12);
-    const rest = n % 12;
-    return [
-      years ? `${years}\u00A0${unitWord(lang, years, 'year', 'жыл')}` : '',
-      rest || !years ? `${rest}\u00A0${unitWord(lang, rest, 'month', 'ай')}` : '',
-    ].filter(Boolean).join(' ');
-  };
-  const declining = scheme === 'declining';
-  const added = result ? result.term.extra : 0;
-  const closed = !!result?.closedNow;
-  const free = Number(rate) === 0;
+  const view = result && repaymentView(result, scheme, tr, lang);
+  const added = view?.added ?? 0;
+  const closed = !!view?.closed;
   const smallest = Math.min(...[lump, regular].map(Number).filter((n) => n > 0));
   const tooSmall = !!result && !closed && added > 0 && smallest < result.payment;
-
-  const lines: Record<KeepMode, string[]> = { term: [], payment: [] };
-  if (result && !closed && added > 0) {
-    const ending = (p: { term: number; earlier: number }, same: string) => (p.earlier > 0
-      ? tr('closes', { term: termText(p.term), earlier: termText(p.earlier) })
-      : tr(same, { term: termText(p.term) }));
-    const { term: shorter, smaller } = result;
-    const drop = result.basePayment - (smaller.nextPayment ?? 0);
-    lines.term = [
-      ending(shorter, 'sameTerm'),
-      shorter.nextPayment === null ? tr('closedByExtra') : tr(declining ? 'nextPayment' : 'samePayment', { pay: tenge(declining ? shorter.nextPayment : result.payment) }),
-    ];
-    lines.payment = [
-      smaller.nextPayment === null ? tr('closedByExtra') : tr(drop >= 1 ? 'newPayment' : 'nextPayment', { pay: tenge(smaller.nextPayment), diff: tenge(drop) }),
-      ending(smaller, 'sameTerm'),
-    ];
-  }
-  const diff = result ? result.term.saved - result.smaller.saved : 0;
-  const verdict = diff >= 1 ? tr('verdict', { diff: tenge(diff) }) : tr('verdictSame');
-
-  const cell = (p: RepaymentPlan, first: number | null) => [first === null ? '—' : number(first), String(p.term), number(p.interest), number(p.total)];
-  const columns = result ? [
-    { id: 'base', title: tr('columns.base'), cells: cell(result.base, result.payment) },
-    ...(closed
-      ? [{ id: 'now', title: tr('columns.now'), cells: cell(result.term, null) }]
-      : added > 0
-        ? [
-          { id: 'term', title: tr('columns.term'), cells: cell(result.term, result.term.nextPayment) },
-          { id: 'payment', title: tr('columns.payment'), cells: cell(result.smaller, result.smaller.nextPayment) },
-        ]
-        : []),
-  ] : [];
-  const rowTitles = ['payment', 'count', 'interest', 'total'].map((id) => tr(`rows.${id}`));
-
-  const plan = result && (added > 0 ? (shown === 'term' ? result.term : result.smaller) : result.base);
-  const rows = plan ? (allRows ? plan.rows : plan.rows.slice(0, FIRST_ROWS)) : [];
-  const variant = closed ? tr('columns.now') : added > 0 ? tr(`columns.${shown}`) : tr('columns.base');
 
   const inputs = [
     { label: tr('balance'), value: tenge(debt) },
@@ -134,28 +81,9 @@ export default function EarlyRepaymentCalculator() {
     ...(Number(lump) > 0 ? [{ label: lumpAfter > 0 ? tr('lumpLater', { n: lumpAfter }) : tr('lump'), value: tenge(Number(lump)) }] : []),
     ...(Number(regular) > 0 ? [{ label: tr(`regular.${every}`), value: tenge(Number(regular)) }] : []),
   ];
-  const headline = !result || added === 0 ? '' : closed
-    ? `${tr('fullTitle')}: ${tr('saved')} ${tenge(result.term.saved)}`
-    : `${tr('saved')}: ${tr('termTitle')} — ${tenge(result.term.saved)}, ${tr('paymentTitle')} — ${tenge(result.smaller.saved)}`;
-  const results = !result || added === 0 ? [] : closed
-    ? [{ label: tr('fullTitle'), value: tenge(result.term.saved) }]
-    : [
-      { label: `${tr('termTitle')}: ${tr('saved').toLowerCase()}`, value: tenge(result.term.saved) },
-      { label: `${tr('paymentTitle')}: ${tr('saved').toLowerCase()}`, value: tenge(result.smaller.saved) },
-    ];
-  const tableText = rowTitles.map((title, i) => `${title}: ${columns.map((c) => `${c.title} — ${c.cells[i]}${i === 1 || c.cells[i] === '—' ? '' : '\u00A0₸'}`).join('; ')}`).join('\n');
+  const tables = result && view && exportTables(result, view, shown, tr);
 
-  const minimum = (bank: EarlyBank) => ('tenge' in bank.min ? tr('banks.from', { sum: tenge(bank.min.tenge) }) : tr(`banks.payments${bank.min.payments}`));
   const yours = (bank: EarlyBank) => (result && 'payments' in bank.min ? tr('banks.yours', { sum: tenge(result.payment * bank.min.payments) }) : '');
-
-  const card = (id: KeepMode, title: string, saved: number) => (
-    <div id={id === 'term' ? 'erTerm' : 'erPayment'} className={`min-w-0 rounded-lg p-3 sm:p-4 ${id === 'term' ? 'bg-emerald-50' : 'bg-sky-50'}`}>
-      <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
-      <div className="mt-1 text-xs text-gray-700">{tr('saved')}</div>
-      <div className={`font-bold ${id === 'term' ? 'text-emerald-800' : 'text-sky-900'} ${saved < 1e7 ? 'text-xl sm:text-2xl' : 'text-base sm:text-xl'}`}>{tenge(saved)}</div>
-      {lines[id].map((line) => <p key={line} className="mt-1.5 text-sm leading-snug text-gray-800">{line}</p>)}
-    </div>
-  );
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -190,7 +118,7 @@ export default function EarlyRepaymentCalculator() {
           </div>
           {bad.rate && <p className="mt-1.5 text-xs text-red-700">{tr('errors.rate')}</p>}
           {bad.months && <p className="mt-1.5 text-xs text-red-700">{tr('errors.months')}</p>}
-          <p className="mt-1.5 text-xs text-gray-600">{tr('rateHint')}{valid.months && term >= 12 ? ` ${tr('termHint', { n: term, term: termText(term) })}` : ''}</p>
+          <p className="mt-1.5 text-xs text-gray-600">{tr('rateHint')}{valid.months && term >= 12 ? ` ${tr('termHint', { n: term, term: termText(lang, term) })}` : ''}</p>
 
           <div className="mt-4 grid grid-cols-2 items-end gap-3">
             <div>
@@ -240,30 +168,15 @@ export default function EarlyRepaymentCalculator() {
         <div className="space-y-5">
           <div id="erResult" className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
             <h2 className="mb-3 text-lg font-semibold text-gray-900">{tr('resultTitle')}</h2>
-            {!result ? (
+            {!result || !view ? (
               <div className="py-6 text-center text-gray-700">
                 {errors.map((text) => <p key={text}>{text}</p>)}
               </div>
             ) : added === 0 ? (
               <p className="text-gray-800">{tr('noExtra', { pay: tenge(result.payment), interest: tenge(result.base.interest) })}</p>
-            ) : closed ? (
-              <div id="erFull" className="rounded-lg bg-emerald-50 p-4">
-                <h3 className="font-semibold text-gray-900">{tr('fullTitle')}</h3>
-                <div className="mt-1 text-sm text-gray-700">{tr('saved')}</div>
-                <div className="text-3xl font-bold text-emerald-800">{tenge(result.term.saved)}</div>
-                <p className="mt-2 text-sm text-gray-800">{tr('fullText', { balance: tenge(debt) })}</p>
-                {Number(lump) - debt >= 1 && <p className="mt-2 text-sm text-gray-800">{tr('fullOver', { over: tenge(Number(lump) - debt) })}</p>}
-              </div>
             ) : (
-              <>
-                <div className="grid grid-cols-1 gap-3 min-[340px]:grid-cols-2">
-                  {card('term', tr('termTitle'), result.term.saved)}
-                  {card('payment', tr('paymentTitle'), result.smaller.saved)}
-                </div>
-                {!free && <p id="erVerdict" className="mt-3 text-sm font-medium text-gray-900">{verdict}</p>}
-              </>
+              <RepaymentSavings prefix="er" result={result} view={view} tr={tr} debt={debt} lump={Number(lump)} free={Number(rate) === 0} />
             )}
-            {result && free && added > 0 && <p id="erFree" className="mt-3 text-sm text-gray-800">{tr('freeRate')}</p>}
             {tooSmall && (
               <p id="erMin" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
                 {tr('minNote', { pay: tenge(result.payment) })}{' '}
@@ -272,29 +185,11 @@ export default function EarlyRepaymentCalculator() {
             )}
           </div>
 
-          {result && (
+          {view && (
             <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
               <h2 className="mb-2 text-lg font-semibold text-gray-900">{tr('compareTitle')}</h2>
-              {/* Суммы от сотен миллионов на телефоне прокручиваются внутри карточки */}
-              <div className="table-scroll -mx-3 px-1 min-[360px]:mx-0 min-[360px]:px-0">
-              <table id="erCompare" className="w-full text-xs min-[360px]:text-[13px] sm:text-sm">
-                <thead>
-                  <tr className="border-b border-gray-300 text-xs text-gray-600">
-                    <td />
-                    {columns.map((c) => <th key={c.id} scope="col" className="py-2 pl-1.5 text-right align-bottom font-medium min-[360px]:pl-2">{c.title}</th>)}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rowTitles.map((title, i) => (
-                    <tr key={title} className="border-b border-gray-100 last:border-0">
-                      <th scope="row" className="py-2 text-left font-normal text-gray-700">{title}</th>
-                      {columns.map((c) => <td key={c.id} className="whitespace-nowrap py-2 pl-1.5 text-right font-semibold text-gray-900 min-[360px]:pl-2">{c.cells[i]}</td>)}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              </div>
-              <SharePrintButtons className="mt-4" title={tr('title')} description={headline || tr('resultTitle')} results={`${inputs.map((x) => `${x.label}: ${x.value}`).join('\n')}\n\n${tableText}`} />
+              <PlanTable id="erCompare" columns={view.columns} rowTitles={view.rowTitles} />
+              <SharePrintButtons className="mt-4" title={tr('title')} description={view.headline || tr('resultTitle')} results={`${inputs.map((x) => `${x.label}: ${x.value}`).join('\n')}\n\n${view.tableText}`} />
             </div>
           )}
         </div>
@@ -302,49 +197,7 @@ export default function EarlyRepaymentCalculator() {
 
       <NextSteps calculatorId="early-repayment" />
 
-      {plan && plan.rows.length > 0 && (
-        <div className="mt-8 rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
-          <h2 className="mb-3 text-xl font-semibold text-gray-900">{tr('scheduleTitle')}</h2>
-          {added > 0 && !closed && (
-            <div role="group" aria-label={tr('scheduleTitle')} className="mb-3 grid grid-cols-2 gap-2 sm:max-w-md">
-              {(['term', 'payment'] as const).map((id) => (
-                <button key={id} type="button" aria-pressed={shown === id} onClick={() => setShown(id)} className={CHOICE(shown === id)}>{tr(id === 'term' ? 'termTitle' : 'paymentTitle')}</button>
-              ))}
-            </div>
-          )}
-          <div className="table-scroll -mx-3 px-1 min-[360px]:mx-0 min-[360px]:px-0">
-          <table id="erSchedule" className="w-full text-xs min-[360px]:text-[13px] sm:text-sm">
-            <thead>
-              <tr className="border-b border-gray-300 text-right text-xs text-gray-600">
-                <th scope="col" className="py-2 text-left font-medium">{tr('schedule.month')}</th>
-                <th scope="col" className="py-2 pl-2 font-medium">{tr('schedule.payment')}</th>
-                <th scope="col" className="py-2 pl-2 font-medium">{tr('schedule.interest')}</th>
-                <th scope="col" className="py-2 pl-2 font-medium">{tr('schedule.balance')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.month} className={`border-b border-gray-100 text-right align-top ${row.month === 0 ? 'bg-emerald-50' : ''}`}>
-                  <th scope="row" className="py-2 text-left font-normal text-gray-700">{row.month || tr('schedule.now')}</th>
-                  <td className="whitespace-nowrap py-2 pl-2 text-gray-900">
-                    {row.month > 0 && number(row.payment)}
-                    {row.extra > 0 && <span className="block font-semibold text-emerald-800">+{'\u00A0'}{number(row.extra)}</span>}
-                  </td>
-                  <td className="whitespace-nowrap py-2 pl-2 text-gray-700">{row.month > 0 && number(row.interest)}</td>
-                  <td className="whitespace-nowrap py-2 pl-2 font-medium text-gray-900">{number(row.balance)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          </div>
-          {plan.rows.length > FIRST_ROWS && (
-            <button type="button" aria-expanded={allRows} onClick={() => setAllRows((v) => !v)} className="mt-3 min-h-[44px] w-full rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-800 hover:bg-gray-50 sm:w-auto">
-              {allRows ? tr('schedule.less') : tr('schedule.all', { n: plan.term })}
-            </button>
-          )}
-          <p className="mt-3 text-xs text-gray-600">{tr('schedule.note')}</p>
-        </div>
-      )}
+      {result && view && <RepaymentSchedule prefix="er" result={result} view={view} tr={tr} shown={shown} onShow={setShown} />}
 
       <div id="er-banks" className="mt-8 scroll-mt-24 rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
         <h2 className="mb-2 flex items-start gap-2 text-xl font-semibold text-gray-900">
@@ -356,7 +209,7 @@ export default function EarlyRepaymentCalculator() {
           {EARLY_BANKS.map((bank) => (
             <div key={bank.id} className="rounded-lg border border-gray-200 p-4">
               <h3 className="font-semibold text-gray-900">{bank.name}</h3>
-              <p className="mt-1 text-sm font-semibold text-emerald-800">{minimum(bank)}</p>
+              <p className="mt-1 text-sm font-semibold text-emerald-800">{bankMinimum(bank, tr)}</p>
               {yours(bank) && <p className="text-xs text-gray-600">{yours(bank)}</p>}
               <p className="mt-2 text-sm text-gray-700">{bank.note[lang]}</p>
               <a href={bank.source.url[lang]} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-[44px] items-center gap-1 text-sm text-blue-700 underline underline-offset-2 hover:text-blue-800">
@@ -392,24 +245,17 @@ export default function EarlyRepaymentCalculator() {
         sources={getSources('early-repayment')}
       />
 
-      {result && plan && (
+      {view && tables && (
         <div className="mt-8">
           <ExportButtons
             data={{
               title: tr('title'),
-              subtitle: headline,
+              subtitle: view.headline,
               sections: [
                 { title: tr('inputData'), data: inputs },
-                ...(results.length ? [{ title: tr('resultTitle'), data: results }] : []),
-                { title: tr('compareTitle'), data: [], table: { head: ['', ...columns.map((c) => c.title)], rows: rowTitles.map((title, i) => [title, ...columns.map((c) => c.cells[i])]) } },
-                {
-                  title: `${tr('scheduleTitle')}: ${variant}`,
-                  data: [],
-                  table: {
-                    head: [tr('schedule.month'), tr('schedule.payment'), tr('schedule.extra'), tr('schedule.interest'), tr('schedule.balance')],
-                    rows: plan.rows.map((r) => [r.month || tr('schedule.now'), Math.round(r.payment), Math.round(r.extra), Math.round(r.interest), Math.round(r.balance)]),
-                  },
-                },
+                ...(view.results.length ? [{ title: tr('resultTitle'), data: view.results }] : []),
+                tables.compare,
+                tables.schedule,
               ],
               footer: t('common:buttons.calculatedOn'),
             }}

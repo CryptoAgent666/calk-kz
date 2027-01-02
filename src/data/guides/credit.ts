@@ -1,3 +1,4 @@
+import { earlyRepayment } from '../../utils/earlyRepayment';
 import type { PageGuide } from './types';
 
 // Констант года нет: формулы аннуитета и дифференцированного платежа (Требования к условиям банковской
@@ -5,7 +6,7 @@ import type { PageGuide } from './types';
 // предел ГЭСВ 46 % / 35 % (совм. пост. № 84/51, п. 1 — для потребительских займов в 2027 не меняется;
 // ипотечный предел меняется с 01.01.2027, здесь не упоминается) и КДН 0,5 (Нормативы НБ РК № 52, п. 36)
 // от года не зависят — при rollover файл не меняется.
-// Логика — копия CreditCalculator.tsx: аннуитет, месячная ставка = годовая ÷ 12, график с Math.round по полям.
+// Логика та же, что в калькуляторе (utils/earlyRepayment.ts): месячная ставка = годовая ÷ 12; доплаты считает он сам.
 
 // Пример = дефолты калькулятора: 1 000 000 ₸, 20 % годовых, 24 месяца
 const AMOUNT = 1000000;
@@ -18,6 +19,9 @@ const GESV_CAP_SECURED = 35;
 const TABLE_AMOUNTS = [500000, 1000000, 2000000, 3000000, 5000000, 10000000];
 const TABLE_TERMS = [12, 24, 36, 60];
 const SCHEDULE_MONTHS = [1, 2, 3, 6, 12, 18, 24];
+const TABLE_EXTRAS = [5000, 10000, 20000, 50000]; // доплата каждый месяц
+const LUMP = 100000;
+const LUMP_AFTER = 12;
 const TABLE_RATES = [10, 15, 18, 20, 25, 30, 35, 38];
 const RATE_TABLE_AMOUNT = 1000000;
 const RATE_TABLE_MONTHS = 12;
@@ -111,6 +115,12 @@ export const creditGuide: PageGuide = (lang, f) => {
       f.num(p * RATE_TABLE_MONTHS - RATE_TABLE_AMOUNT),
     ];
   });
+  const early = (extra: { regular?: number; lump?: number; lumpAfter?: number }) => earlyRepayment({ balance: AMOUNT, rate: RATE, months: MONTHS, ...extra })!.term;
+  const extraRows = TABLE_EXTRAS.map((sum) => {
+    const e = early({ regular: sum });
+    return [f.num(sum), String(e.term), String(e.earlier), f.num(e.saved)];
+  });
+  const lump = early({ lump: LUMP, lumpAfter: LUMP_AFTER });
   const gesv38 = gesvApprox(38);
   const gesv40 = gesvApprox(40);
 
@@ -141,6 +151,13 @@ export const creditGuide: PageGuide = (lang, f) => {
           columns: ['Ай', 'Аннуи\u00ADтет, төлем', 'сыйақы', 'Сара\u00ADланған, төлем', 'сыйақы'],
           rows: scheduleRows,
           note: `Барлығы ${MONTHS} айда: аннуитетпен ${f.money(c.total)}, оның ішінде сыйақы ${f.money(c.interest)}; сараланған әдіспен ${f.money(AMOUNT + c.diffInterest)}, сыйақы ${f.money(c.diffInterest)}. Кестедегі сомалар — теңгемен. Банктің кестесі төлем күндеріне және сыйақы есептеу базасына (365/366 немесе 360/30) байланысты бірнеше теңгеге өзгеше болуы мүмкін.`,
+        },
+        {
+          heading: `Қосымша төлемі бар несие: ${f.money(AMOUNT)}, ${MONTHS} ай`,
+          intro: `Жылдық ${RATE}%. Қосымшаны ай сайын ${f.money(c.pay)} төлеммен бірге енгізеді, банк мерзімді қысқартады.`,
+          columns: ['Айлық қосымша, ₸', 'Төлем саны', 'Қанша ай ерте', 'Үнем, ₸'],
+          rows: extraRows,
+          note: `${LUMP_AFTER}-төлемнен кейінгі ${f.money(LUMP)} бір реттік жарна ${f.money(lump.saved)} үнемдейді. Мерзімінен бұрын жарнаның ең аз сомасын әр банк өзі белгілейді, шағын қосымшаны қабылдамауы мүмкін.`,
         },
         {
           heading: 'Жылдық 38% — айына қанша: мөлшерлемелер және ЖТСМ',
@@ -190,6 +207,13 @@ export const creditGuide: PageGuide = (lang, f) => {
         columns: ['Месяц', 'Аннуи\u00ADтет, платёж', 'из него про\u00ADценты', 'Дифф., платёж', 'из него про\u00ADценты'],
         rows: scheduleRows,
         note: `Всего за ${MONTHS} месяца: аннуитет — ${f.money(c.total)}, из них проценты ${f.money(c.interest)}; дифференцированный — ${f.money(AMOUNT + c.diffInterest)}, проценты ${f.money(c.diffInterest)}. Суммы в таблице — в тенге. График банка может отличаться на несколько тенге из-за дат платежей и базы начисления процентов (365/366 или 360/30 дней).`,
+      },
+      {
+        heading: `Кредит с доплатой: ${f.money(AMOUNT)} на ${MONTHS} месяца`,
+        intro: `Ставка ${RATE}% годовых. Доплату вносят каждый месяц вместе с платежом ${f.money(c.pay)}, банк сокращает срок.`,
+        columns: ['Доплата в месяц, ₸', 'Платежей', 'Раньше на, мес.', 'Экономия, ₸'],
+        rows: extraRows,
+        note: `Разовый взнос ${f.money(LUMP)} после платежа ${LUMP_AFTER} экономит ${f.money(lump.saved)}. Минимальный досрочный взнос у каждого банка свой, небольшую доплату могут не принять.`,
       },
       {
         heading: '38% годовых — это сколько в месяц: ставки и ГЭСВ',
