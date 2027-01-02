@@ -16,6 +16,7 @@ import { electricityVars } from '../data/electricityVars';
 import { fuelVars } from '../data/fuelVars';
 import { gasVars } from '../data/gasVars';
 import { aspVars } from '../data/aspVars';
+import { ogpoVars } from '../data/ogpoVars';
 import { familyLevelVars } from '../data/familyLevelVars';
 import { pilgrimageVars } from '../data/pilgrimagePrices';
 import { houseHeatingVars } from '../data/houseHeatingVars';
@@ -79,6 +80,7 @@ i18n
         ...housingVars, // цены квартир {{hpAlmAsk}} и др. — из data/housingPrices.ts
         ...electricityVars, // тарифы на свет {{elAstana1}} и др. — из data/electricityTariffs.ts
         ...aspVars, // черта бедности и суммы АСП {{aspLine}} и др. — из data/povertyLines.ts
+        ...ogpoVars, // цены полиса ОГПО {{ogAlmaty}} и др. — из data/ogpoCoefficients.ts
         ...familyLevelVars, // доход на человека для уровней A–E {{fwA}} и др. — из utils/familyLevel.ts
         ...gasVars, // цены на газ {{gsAlmaty}} и др. — из data/gasTariffs.ts
         ...houseHeatingVars, // счета за отопление {{hhGasAstana}} и др. — из data/houseHeating.ts

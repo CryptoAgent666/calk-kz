@@ -1,819 +1,376 @@
-import React, { useState, useMemo } from 'react';
-import { Shield, Calculator, ChevronRight, ChevronLeft, Users, MapPin, Car, Award, Info, AlertTriangle } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TopNote } from '../ui/TopNote';
+import { ChevronDown, MapPin, Plus, Shield, X } from 'lucide-react';
+import SharePrintButtons from '../SharePrintButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
 import { LastUpdated } from '../ui/LastUpdated';
 import { EmbedWidget } from '../ui/EmbedWidget';
-import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
-import { TaxPieChart } from '../ui/ChartComponents';
-import {
-  OGPO_BASE_PREMIUM_MRP,
-  OGPO_EXPLOITATION_OVER_7Y_COEFF,
-  OGPO_EXPLOITATION_THRESHOLD_YEARS,
-  OGPO_OTHER_SETTLEMENT_COEFF,
-  OGPO_REGIONS,
-  OGPO_VEHICLE_TYPES,
-  findOgpoRegion,
-  ogpoAgeExperienceCoeff,
-  ogpoTerritoryCoeff
-} from '../../data/ogpoCoefficients';
-import { NUMBER_LOCALE } from '../../utils/localeFormat';
-import { MRP, BUDGET_YEAR } from '../../data/budgetConstants';
 import { QuickAnswer } from '../ui/QuickAnswer';
-import { pluralize } from '../../utils/pluralize';
 import { PageGuide } from '../ui/PageGuide';
-import { insurancePremiumGuide } from '../../data/guides/insurance-premium';
 import { NextSteps } from '../ui/NextSteps';
+import { CHOICE, Checkbox, FIELD, FieldLabel, fieldBorder } from '../ui/PayBasis';
+import { insurancePremiumGuide } from '../../data/guides/insurance-premium';
+import { getSources } from '../../data/calculatorSources';
+import {
+  OGPO_CLASSES,
+  OGPO_CLASS_ORDER,
+  OGPO_CORRECTION_ACT,
+  OGPO_DRAFT,
+  OGPO_ENTRY_COEFF,
+  OGPO_ENTRY_TERMS,
+  OGPO_EXPLOITATION_THRESHOLD_YEARS,
+  OGPO_REGIONS,
+  OGPO_TERM_DAYS,
+  OGPO_VEHICLE_TYPES,
+  OGPO_YEAR_DAYS,
+  ogpoRegionsFor,
+  type OgpoClass,
+} from '../../data/ogpoCoefficients';
+import { BUDGET_YEAR } from '../../data/budgetConstants';
+import { ogpoPremium, type OgpoDriver, type OgpoOwner, type OgpoPlan } from '../../utils/ogpoPremium';
+import { NUMBER_LOCALE, toUiLang } from '../../utils/localeFormat';
+import { unitWord } from '../../utils/pluralize';
 
-interface Driver {
-  id: string;
-  age: number;
-  experience: number;
-}
+const MAX_DRIVERS = 10;
+const OWNERS: OgpoOwner[] = ['person', 'ip', 'company'];
+const PLANS: OgpoPlan[] = ['year', 'season', 'transit', 'entry'];
+/** Машине больше 7 лет — коэффициент 1,1 (ст. 19 п. 9): в 2027 году это машины 2019 года и старше */
+const NEW_FROM = BUDGET_YEAR - OGPO_EXPLOITATION_THRESHOLD_YEARS;
+const CALM: OgpoDriver = { young: false, novice: false, bmClass: '3' };
+
+const factor = (n: number) => `×\u00A0${n.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: 2 })}`;
+const number = (n: number) => Math.round(n).toLocaleString(NUMBER_LOCALE);
+const tenge = (n: number) => `${number(n)}\u00A0₸`;
+const percent = (coeff: number) => `${coeff < 1 ? '−' : '+'}${Math.round(Math.abs(coeff - 1) * 100)}%`;
+
+interface Line { label: string; value: string; strong?: boolean }
+
+/** Цены таблицы от формы не зависят: обычная машина и водитель, класс 3, год */
+const PRICES = Object.fromEntries(OGPO_REGIONS.map((r) => [r.id, ogpoPremium({ region: r.id, vehicle: 'passenger-car', drivers: [CALM] })]));
 
 export default function InsuranceCalculator() {
   const { t, i18n } = useTranslation('calculators');
-  const [currentStep, setCurrentStep] = useState(1);
-  const [region, setRegion] = useState<string>('astana-city');
-  const [vehicleType, setVehicleType] = useState<string>('passenger-car');
-  const [manufactureYear, setManufactureYear] = useState<string>('2020');
-  const [settlementType, setSettlementType] = useState<'city' | 'other'>('city');
-  const [drivers, setDrivers] = useState<Driver[]>([{ id: '1', age: 30, experience: 5 }]);
-  const [bonusMalusClass, setBonusMalusClass] = useState<string>('3');
-  // Ст. 20 Закона № 446-II: ветераны ВОВ и приравненные, ветераны боевых действий, лица с инвалидностью
-  // I–II групп и пенсионеры платят 50% премии — если ТС не водят другие лица без этой льготы.
-  const [hasBenefit, setHasBenefit] = useState<boolean>(false);
+  const lang = toUiLang(i18n.language);
+  const tr = (key: string, options?: Record<string, unknown>) => t(`insurance-premium.${key}`, options) as string;
 
-  // Результаты считаются СИНХРОННО (useMemo ниже), а не через
-  // useState(нули) + useEffect: пререндер сохраняет страницу уже с числами, и
-  // если первый клиентский рендер отдаёт нули — гидратация падает (#418/#425).
-  const EMPTY_RESULTS = {
-    basePremium: 0,
-    registrationCoeff: 0,
-    correctionCoeff: 0,
-    territoryCoeff: 0,
-    settlementCoeff: 1,
-    vehicleTypeCoeff: 0,
-    ageExperienceCoeff: 0,
-    exploitationCoeff: 0,
-    benefitCoeff: 1,
-    bonusMalusCoeff: 0,
-    finalPremium: 0,
-    insurerMin: 0,
-    insurerMax: 0,
-    vehicleAge: 0,
-    worstDriver: null as { age: number; experience: number } | null
-  };
+  const [owner, setOwner] = useState<OgpoOwner>('person');
+  const [regionId, setRegionId] = useState('almaty-city');
+  const [village, setVillage] = useState(false);
+  const [vehicle, setVehicle] = useState('passenger-car');
+  const [old, setOld] = useState(false);
+  const [drivers, setDrivers] = useState<(OgpoDriver & { id: number })[]>([{ id: 1, ...CALM }]);
+  const [carrier, setCarrier] = useState(false);
+  const [benefit, setBenefit] = useState(false);
+  const [plan, setPlan] = useState<OgpoPlan>('year');
+  const [days, setDays] = useState({ season: '184', transit: '10' });
+  const [entryTerm, setEntryTerm] = useState(0);
 
-  // МРП — из закона о бюджете текущего года (data/budgetConstants); год — для возраста ТС
-  const BASE_PREMIUM_MRP = OGPO_BASE_PREMIUM_MRP;
-  const CURRENT_YEAR = BUDGET_YEAR;
+  const termKind = plan === 'season' || plan === 'transit' ? plan : null;
+  const limits = termKind && OGPO_TERM_DAYS[termKind];
+  const dayCount = termKind ? Number(days[termKind]) : OGPO_YEAR_DAYS;
+  const daysValid = !limits || (dayCount >= limits.min && dayCount <= limits.max);
 
-  // Территориальная часть премии — ДВА сомножителя (ст. 19 п. 3 и п. 3-1
-  // Закона № 446-II): коэффициент по территории регистрации из самого Закона
-  // и поправочный коэффициент АРРФР (пост. Правления № 72 от 13.11.2025),
-  // который «дополнительно применяется» к первому. Таблицы — в
-  // src/data/ogpoCoefficients.ts, общие с CarTransferCalculator.
-  const territoryCoefficients = OGPO_REGIONS.map((r) => ({
-    ...r,
-    name: t(r.labelKey),
-    coefficient: ogpoTerritoryCoeff(r)
-  }));
+  const result = useMemo(
+    () => ogpoPremium({ region: regionId, village, vehicle, old, owner, carrier, drivers, benefit, plan, days: dayCount, entryTerm }),
+    [regionId, village, vehicle, old, owner, carrier, drivers, benefit, plan, dayCount, entryTerm],
+  );
+  const { region, usesRegion } = result;
+  const paid = result.drivers[result.payer];
+  const draft = OGPO_DRAFT ? result.draft : null;
 
-  // Коэффициенты по типу ТС — ст. 19 п. 6 Закона № 446-II.
-  const vehicleTypeCoefficients = OGPO_VEHICLE_TYPES.map((v) => ({
-    ...v,
-    name: t(v.labelKey)
-  }));
+  const regionName = (id: string) => tr(`regions.${OGPO_REGIONS.find((r) => r.id === id)?.labelKey.split('.').pop()}`);
+  const vehicleName = t(OGPO_VEHICLE_TYPES.find((v) => v.id === vehicle)?.labelKey ?? '') as string;
+  const className = (id: OgpoClass) => (/^(\d|1\d)$/.test(id) && id !== '3'
+    ? tr('classes.numbered', { n: id, percent: percent(OGPO_CLASSES[id]) })
+    : tr(`classes.${id}`));
+  const term = plan === 'entry' ? tr(`entryTerms.${entryTerm}`) : `${dayCount}\u00A0${unitWord(i18n.language, dayCount, 'day', 'күн')}`;
+  const label = tr(`label.${plan}`, { term });
 
-  // Правила расчёта бонус-малус (V1600013928) в ред. пост. Председателя АРРФР от 30.11.2026 № 171,
-  // действует с 15.12.2026 (опубликовано в ЭКБ НПА 04.12.2026, вводится через 10 календарных дней):
-  // 15 классов M…13, классов M1/M2 больше нет, классы 4–13 — 0,97…0,70 (было 0,95…0,50).
-  // Надбавки к классу: первый договор — 3 + 20 % (п. 4), аренда/лизинг легковых, автобусы, такси —
-  // 3 + 80 % (п. 9), ДТП с гибелью или в опьянении — M + 20 % = 2,45 × 1,2 (пп. 7, 14, 15).
-  // Юрлица — класс 3 (п. 8). Сверка с текстом акта 15.12.2026.
-  const bonusMalusClasses: { class: string; label?: string; coefficient: number; description: string }[] = [
-    { class: 'Mplus', label: 'M + 20%', coefficient: 2.94, description: t('insurance-premium.bonusMalus.classMplus') },
-    { class: 'M', coefficient: 2.45, description: t('insurance-premium.bonusMalus.classM') },
-    { class: '0', coefficient: 2.30, description: t('insurance-premium.bonusMalus.class0') },
-    { class: '3taxi', label: '3 + 80%', coefficient: 1.80, description: t('insurance-premium.bonusMalus.class3taxi') },
-    { class: '1', coefficient: 1.55, description: t('insurance-premium.bonusMalus.class1') },
-    { class: '2', coefficient: 1.40, description: t('insurance-premium.bonusMalus.class2') },
-    { class: '3first', label: '3 + 20%', coefficient: 1.20, description: t('insurance-premium.bonusMalus.class3first') },
-    { class: '3', coefficient: 1.00, description: t('insurance-premium.bonusMalus.class3') },
-    { class: '4', coefficient: 0.97, description: t('insurance-premium.bonusMalus.class4') },
-    { class: '5', coefficient: 0.94, description: t('insurance-premium.bonusMalus.class5') },
-    { class: '6', coefficient: 0.91, description: t('insurance-premium.bonusMalus.class6') },
-    { class: '7', coefficient: 0.88, description: t('insurance-premium.bonusMalus.class7') },
-    { class: '8', coefficient: 0.85, description: t('insurance-premium.bonusMalus.class8') },
-    { class: '9', coefficient: 0.82, description: t('insurance-premium.bonusMalus.class9') },
-    { class: '10', coefficient: 0.79, description: t('insurance-premium.bonusMalus.class10') },
-    { class: '11', coefficient: 0.76, description: t('insurance-premium.bonusMalus.class11') },
-    { class: '12', coefficient: 0.73, description: t('insurance-premium.bonusMalus.class12') },
-    { class: '13', coefficient: 0.70, description: t('insurance-premium.bonusMalus.class13') },
+  const updateDriver = (id: number, change: Partial<OgpoDriver>) => setDrivers((list) => list.map((d) => (d.id === id ? { ...d, ...change } : d)));
+  const addDriver = () => setDrivers((list) => [...list, { id: Math.max(...list.map((d) => d.id)) + 1, ...CALM }]);
+
+  const calcLines: Line[] = [
+    { label: tr('line.base'), value: `${result.base.toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: 1 })}\u00A0₸` },
+    ...(usesRegion ? [
+      { label: tr('line.region', { region: regionName(region.id) }), value: factor(region.registrationCoeff) },
+      { label: tr('line.correction', { year: OGPO_CORRECTION_ACT.year }), value: factor(region.correctionCoeff) },
+    ] : []),
+    ...(plan === 'entry' ? [{ label: tr('line.entry'), value: factor(OGPO_ENTRY_COEFF) }] : []),
+    ...(result.settlement < 1 ? [{ label: tr('line.village'), value: factor(result.settlement) }] : []),
+    { label: vehicleName, value: factor(result.vehicle) },
+    { label: tr(old ? 'line.old' : 'line.new'), value: factor(result.exploitation) },
+    { label: tr(owner === 'company' ? 'line.company' : 'line.ageExp'), value: factor(paid.ageExp) },
+    { label: className(paid.bmClass), value: factor(paid.bonus) },
+    ...(result.benefit < 1 ? [{ label: tr('line.benefit'), value: factor(result.benefit) }] : []),
+    ...(plan === 'entry' ? [{ label: `${tr('line.term')}: ${term}`, value: factor(result.term) }] : []),
+    ...(termKind ? [{ label: `${tr('line.term')}: ${term}`, value: `×\u00A0${dayCount}\u00A0/\u00A0${OGPO_YEAR_DAYS}` }] : []),
+    { label: tr('line.total'), value: tenge(result.total), strong: true },
   ];
+  const severalDrivers = owner !== 'company' && drivers.length > 1;
+  const extraLines: Line[] = [
+    ...(severalDrivers ? result.drivers.map((d, i) => ({ label: tr('driver', { n: i + 1 }), value: tenge(d.premium) })) : []),
+    { label: tr('range'), value: `${number(result.min)}\u00A0– ${tenge(result.max)}` },
+    ...(draft !== null ? [{ label: tr('draft', { year: OGPO_DRAFT?.year }), value: tenge(draft) }] : []),
+  ];
+  const headline = `${label}: ${tenge(result.total)}`;
+  const asText = (lines: Line[]) => lines.map((l) => `${l.label}: ${l.value}`).join('\n');
 
-  // Вилка цены у разных страховщиков. П. 16 Правил бонус-малус: коэффициент класса страховщик
-  // применяет в пределах 90–110 % по своей оценке риска, кроме первого договора (п. 4: ровно 1,2).
-  // Ст. 19 п. 3-1 Закона: поправочный коэффициент региона — ±10 %. Оба отклонения перемножаются.
-  const BM_INSURER_MIN = 0.9;
-  const BM_INSURER_MAX = 1.1;
-  const CORRECTION_INSURER_MIN = 0.9;
-  const CORRECTION_INSURER_MAX = 1.1;
-
-  const calculatePremium = () => {
-    if (!region || !vehicleType || !manufactureYear || drivers.length === 0 || !bonusMalusClass) {
-      return EMPTY_RESULTS;
-    }
-
-    const selectedRegion = findOgpoRegion(region);
-    const selectedVehicleType = vehicleTypeCoefficients.find(v => v.id === vehicleType);
-    const selectedBonusMalus = bonusMalusClasses.find(b => b.class === bonusMalusClass);
-
-    if (!selectedRegion || !selectedVehicleType || !selectedBonusMalus) {
-      return EMPTY_RESULTS;
-    }
-
-    const basePremium = BASE_PREMIUM_MRP * MRP;
-
-    // Территория: коэффициент регистрации (п. 3) × поправочный АРРФР (п. 3-1).
-    const registrationCoeff = selectedRegion.registrationCoeff;
-    const correctionCoeff = selectedRegion.correctionCoeff;
-    const territoryCoeff = ogpoTerritoryCoeff(selectedRegion);
-
-    // П. 4: для иных городов и населённых пунктов области — ещё ×0,8.
-    // Для столицы и городов республиканского значения неприменимо.
-    const settlementCoeff = !selectedRegion.isCity && settlementType === 'other'
-      ? OGPO_OTHER_SETTLEMENT_COEFF
-      : 1.0;
-
-    const vehicleTypeCoeff = selectedVehicleType.coefficient;
-
-    // Возраст/стаж — одна комбинированная таблица (п. 7); в полис вписывают
-    // несколько водителей, премию считают по наихудшему из них.
-    let ageExperienceCoeff = 1.0;
-    let worstDriver = null as { age: number; experience: number } | null;
-
-    drivers.forEach(driver => {
-      const driverCoeff = ogpoAgeExperienceCoeff(driver.age, driver.experience);
-      if (driverCoeff > ageExperienceCoeff) {
-        ageExperienceCoeff = driverCoeff;
-        worstDriver = { age: driver.age, experience: driver.experience };
-      }
-    });
-
-    // Коэффициент срока эксплуатации (п. 9): до 7 лет включительно — 1,00.
-    const year = parseInt(manufactureYear) || CURRENT_YEAR;
-    const vehicleAge = Math.max(0, CURRENT_YEAR - year);
-    const exploitationCoeff = vehicleAge > OGPO_EXPLOITATION_THRESHOLD_YEARS
-      ? OGPO_EXPLOITATION_OVER_7Y_COEFF
-      : 1.0;
-
-    const bonusMalusCoeff = selectedBonusMalus.coefficient;
-
-    const benefitCoeff = hasBenefit ? 0.5 : 1;
-    const finalPremium = basePremium * territoryCoeff * settlementCoeff *
-                        vehicleTypeCoeff * ageExperienceCoeff * exploitationCoeff *
-                        bonusMalusCoeff * benefitCoeff;
-
-    const bmFixed = bonusMalusClass === '3first';
-    const insurerMin = Math.round(finalPremium * CORRECTION_INSURER_MIN * (bmFixed ? 1 : BM_INSURER_MIN));
-    const insurerMax = Math.round(finalPremium * CORRECTION_INSURER_MAX * (bmFixed ? 1 : BM_INSURER_MAX));
-
-    return {
-      basePremium: Math.round(basePremium),
-      registrationCoeff,
-      correctionCoeff,
-      territoryCoeff,
-      settlementCoeff,
-      vehicleTypeCoeff,
-      ageExperienceCoeff,
-      exploitationCoeff,
-      bonusMalusCoeff,
-      benefitCoeff,
-      finalPremium: Math.round(finalPremium),
-      insurerMin,
-      insurerMax,
-      vehicleAge,
-      worstDriver
-    };
-  };
-
-  // Синхронный расчёт: значения готовы уже на ПЕРВОМ рендере, поэтому
-  // клиентская разметка совпадает с пререндеренной и гидратация проходит.
-  const results = useMemo(
-    calculatePremium,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [region, vehicleType, manufactureYear, settlementType, drivers, bonusMalusClass, hasBenefit]
+  const pair = (id: string, text: string, value: boolean, from: string, to: string, onChange: (v: boolean) => void) => (
+    <div>
+      <FieldLabel htmlFor={id}>{text}</FieldLabel>
+      <select id={id} value={value ? 'to' : 'from'} onChange={(e) => onChange(e.target.value === 'to')} className={`${FIELD} ${fieldBorder(false)}`}>
+        <option value="from">{from}</option>
+        <option value="to">{to}</option>
+      </select>
+    </div>
   );
 
-  const formatNumber = (num: number) => {
-    return num.toLocaleString('ru-KZ') + '\u00A0₸';
-  };
-
-  const addDriver = () => {
-    const newId = (drivers.length + 1).toString();
-    setDrivers([...drivers, { id: newId, age: 30, experience: 5 }]);
-  };
-
-  const removeDriver = (id: string) => {
-    if (drivers.length > 1) {
-      setDrivers(drivers.filter(d => d.id !== id));
-    }
-  };
-
-  const updateDriver = (id: string, field: 'age' | 'experience', value: number) => {
-    setDrivers(drivers.map(d =>
-      d.id === id ? { ...d, [field]: value } : d
-    ));
-  };
-
-  const nextStep = () => {
-    setCurrentStep(prev => Math.min(prev + 1, 5));
-  };
-
-  const prevStep = () => {
-    setCurrentStep(prev => Math.max(prev - 1, 1));
-  };
-
-  const selectedRegionData = findOgpoRegion(region);
-
-  // «22 года» / «22 жас»: возраст водителя, стаж и возраст ТС в подсказках результата.
-  const yearsText = (n: number, kkWord: string) =>
-    `${n} ${i18n.language === 'kk' ? kkWord : pluralize(i18n.language, n, 'год', 'года', 'лет')}`;
-
-  const steps = [
-    t('insurance-premium.steps.territory'),
-    t('insurance-premium.steps.vehicle'),
-    t('insurance-premium.steps.drivers'),
-    t('insurance-premium.steps.bonusMalus'),
-    t('insurance-premium.steps.result')
-  ];
-
-  const canProceed = () => {
-    switch (currentStep) {
-      case 1: return region !== '';
-      case 2: return vehicleType !== '' && manufactureYear !== '';
-      case 3: return drivers.every(d => d.age > 0 && d.experience >= 0);
-      case 4: return bonusMalusClass !== '';
-      default: return true;
-    }
-  };
-
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="mb-8">
-        <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
-            <Shield className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('insurance-premium.title')}</h1>
-            <p className="text-gray-600">{t('insurance-premium.description')}</p>
-          </div>
+    <div className="max-w-6xl mx-auto">
+      <div className="mb-5 flex items-center space-x-3 sm:mb-8">
+        <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
+          <Shield className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">{tr('heading')}</h1>
+          <p className="hidden text-gray-600 sm:block">{tr('lead')}</p>
         </div>
       </div>
 
-      <QuickAnswer calculatorId="insurance-premium" />
+      {/* Форма и цена — сразу под заголовком. На телефоне карточки идут подряд, на компьютере цена справа. */}
+      <div className="grid gap-5 lg:grid-cols-2 lg:gap-x-8">
+        <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6 lg:self-start">
+          <h2 className="sr-only">{tr('inputData')}</h2>
 
-      <TopNote className="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-6">
-        <div className="flex items-start space-x-3">
-          <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
-          <p className="text-amber-800">
-            {i18n.language === 'kk'
-              ? 'Есеп № 446-II Заңның 19-бабы бойынша жүргізіледі. Сақтандырушы өңірдің түзету коэффициентін ±10%-ға өзгертуге құқылы (3-1-тармақ), сондықтан нақты полистің бағасы есептелгеннен осы шекте өзгеше болуы мүмкін.'
-              : 'Расчёт ведётся по ст. 19 Закона № 446-II. Страховщик вправе отклонить поправочный коэффициент региона на ±10% (п. 3-1), поэтому цена конкретного полиса может отличаться от расчётной в этих пределах.'}
-          </p>
-        </div>
-      </TopNote>
+          <div role="group" aria-label={tr('owner.label')} className="grid grid-cols-[5fr_3fr_5fr] gap-2 min-[360px]:grid-cols-3">
+            {OWNERS.map((id) => (
+              <button key={id} type="button" aria-pressed={owner === id} onClick={() => setOwner(id)} className={CHOICE(owner === id)}>{tr(`owner.${id}`)}</button>
+            ))}
+          </div>
 
-      {/* Progress Bar */}
-      <div className="mb-8">
-        <div className="flex items-center justify-between mb-4">
-          {steps.map((step, index) => (
-            <div key={index} className="flex items-center">
-              <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium ${
-                currentStep > index + 1 ? 'bg-green-700 text-white' :
-                currentStep === index + 1 ? 'bg-blue-600 text-white' :
-                'bg-gray-200 text-gray-600'
-              }`}>
-                {currentStep > index + 1 ? '✓' : index + 1}
+          <div className="mt-4">
+            <FieldLabel htmlFor="ogRegion">{tr('region')}</FieldLabel>
+            <select id="ogRegion" value={regionId} disabled={!usesRegion} onChange={(e) => setRegionId(e.target.value)} className={`${FIELD} ${fieldBorder(false)} disabled:bg-gray-100 disabled:text-gray-500`}>
+              {ogpoRegionsFor(lang).map((r) => <option key={r.id} value={r.id}>{regionName(r.id).replace(/ область$/, '').replace(/ облысы$/, ' обл.')}</option>)}
+            </select>
+          </div>
+          {!region.isCity && <div className="mt-1"><Checkbox id="ogVillage" label={tr('village')} checked={village} onChange={setVillage} /></div>}
+
+          <div className="mt-4 grid grid-cols-1 items-end gap-3 min-[360px]:grid-cols-[3fr_2fr]">
+            <div>
+              <FieldLabel htmlFor="ogVehicle">{tr('vehicle')}</FieldLabel>
+              <select id="ogVehicle" value={vehicle} onChange={(e) => setVehicle(e.target.value)} className={`${FIELD} ${fieldBorder(false)}`}>
+                {OGPO_VEHICLE_TYPES.map((v) => <option key={v.id} value={v.id}>{t(v.labelKey)}</option>)}
+              </select>
+            </div>
+            {pair('ogYear', tr('year'), old, tr('yearNew', { from: NEW_FROM, to: BUDGET_YEAR }), tr('yearOld', { from: NEW_FROM, last: NEW_FROM - 1 }), setOld)}
+          </div>
+
+          {owner === 'company' ? (
+            <p className="mt-4 text-sm text-gray-700">{tr('companyHint')}</p>
+          ) : (
+            <>
+              {drivers.map((d, i) => (
+                <div key={d.id} className={severalDrivers ? 'mt-4 border-t border-gray-200 pt-3' : 'mt-4'}>
+                  {severalDrivers && (
+                    <div className="mb-1 flex items-center justify-between">
+                      <h3 className="text-sm font-semibold text-gray-900">{tr('driver', { n: i + 1 })}</h3>
+                      <button type="button" aria-label={tr('removeDriver', { n: i + 1 })} onClick={() => setDrivers((list) => list.filter((x) => x.id !== d.id))} className="-my-2 flex h-11 w-11 items-center justify-end rounded-lg text-gray-500 hover:bg-gray-50 hover:text-gray-700">
+                        <X className="h-5 w-5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                  {/* «25 жасқа дейін» не помещается в половину экрана шириной 320 */}
+                  <div className={`grid items-end gap-3 ${lang === 'kk' ? 'grid-cols-1 min-[360px]:grid-cols-2' : 'grid-cols-2'}`}>
+                    {pair(`ogAge${d.id}`, tr('age'), d.young, tr('ageFrom'), tr('ageTo'), (young) => updateDriver(d.id, { young }))}
+                    {pair(`ogExp${d.id}`, tr('experience'), d.novice, tr('experienceFrom'), tr('experienceTo'), (novice) => updateDriver(d.id, { novice }))}
+                  </div>
+                  {owner === 'person' && (
+                    <div className="mt-3">
+                      <FieldLabel htmlFor={`ogClass${d.id}`}>{tr('bmClass')}</FieldLabel>
+                      <select id={`ogClass${d.id}`} value={plan === 'entry' ? '13' : d.bmClass} disabled={plan === 'entry'} onChange={(e) => updateDriver(d.id, { bmClass: e.target.value as OgpoClass })} className={`${FIELD} ${fieldBorder(false)} disabled:bg-gray-100 disabled:text-gray-500`}>
+                        {OGPO_CLASS_ORDER.map((id) => <option key={id} value={id}>{className(id)}</option>)}
+                      </select>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {owner === 'person' && <p className="mt-1.5 text-xs text-gray-600">{tr('classHint')}</p>}
+              {drivers.length < MAX_DRIVERS && (
+                <button type="button" onClick={addDriver} className="mt-1 flex min-h-[44px] items-center gap-2 text-sm font-medium text-emerald-800 hover:text-emerald-900">
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  {tr('addDriver')}
+                </button>
+              )}
+            </>
+          )}
+          {owner !== 'person' && <div className="mt-2"><Checkbox id="ogCarrier" label={tr('carrier')} checked={carrier} onChange={setCarrier} hint={tr('carrierHint')} /></div>}
+
+          <details className="group mt-2 border-t border-gray-200">
+            <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 pt-2 text-sm [&::-webkit-details-marker]:hidden">
+              <span>
+                <span className="block font-medium text-gray-900">{tr('more')}</span>
+                <span className="block text-xs text-gray-600">{tr('moreHint')}</span>
+              </span>
+              <ChevronDown className="h-4 w-4 flex-shrink-0 text-gray-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <div className="space-y-4 pt-3">
+              {owner === 'person' && <Checkbox id="ogBenefit" label={tr('benefit')} checked={benefit} onChange={setBenefit} hint={tr('benefitHint')} />}
+              <div>
+                <FieldLabel htmlFor="ogPlan">{tr('plan')}</FieldLabel>
+                <select id="ogPlan" value={plan} onChange={(e) => setPlan(e.target.value as OgpoPlan)} className={`${FIELD} ${fieldBorder(false)}`}>
+                  {PLANS.map((id) => <option key={id} value={id}>{tr(`plans.${id}`)}</option>)}
+                </select>
+                <p className="mt-1.5 text-xs text-gray-600">{tr('planHint')}</p>
               </div>
-              {index < steps.length - 1 && (
-                <div className={`w-6 sm:w-16 h-1 mx-1 sm:mx-2 ${
-                  currentStep > index + 1 ? 'bg-green-500' : 'bg-gray-200'
-                }`} />
+              {termKind && limits && (
+                <div>
+                  <FieldLabel htmlFor="ogDays">{tr('days')}</FieldLabel>
+                  <input
+                    id="ogDays"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={days[termKind]}
+                    aria-describedby="ogDaysHint"
+                    aria-invalid={!daysValid}
+                    onChange={(e) => { const value = e.target.value.replace(/\D/g, '').slice(0, 3); setDays((d) => ({ ...d, [termKind]: value })); }}
+                    className={`${FIELD} ${fieldBorder(!daysValid)}`}
+                  />
+                  <p id="ogDaysHint" className={`mt-1.5 text-xs ${daysValid ? 'text-gray-600' : 'text-red-700'}`}>{tr(termKind === 'season' ? 'daysSeason' : 'daysTransit', limits)}</p>
+                </div>
+              )}
+              {plan === 'entry' && (
+                <div>
+                  <FieldLabel htmlFor="ogEntry">{tr('entryTerm')}</FieldLabel>
+                  <select id="ogEntry" value={entryTerm} onChange={(e) => setEntryTerm(Number(e.target.value))} className={`${FIELD} ${fieldBorder(false)}`}>
+                    {OGPO_ENTRY_TERMS.map((_, i) => <option key={i} value={i}>{tr(`entryTerms.${i}`)}</option>)}
+                  </select>
+                </div>
               )}
             </div>
-          ))}
+          </details>
         </div>
-        <div className="text-center">
-          <span className="text-lg font-semibold text-gray-700">
-            {t('insurance-premium.stepIndicator', { current: currentStep, total: steps.length, step: steps[currentStep - 1] })}
-          </span>
-        </div>
-      </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 min-h-[500px]">
-        {/* Step 1: Territory */}
-        {currentStep === 1 && (
-          <div>
-            <div className="flex items-center space-x-2 mb-6">
-              <MapPin className="w-6 h-6 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">{t('insurance-premium.territoryTitle')}</h2>
-            </div>
-
-            <p className="text-gray-600 mb-6">
-              {t('insurance-premium.territoryDescription')}
-            </p>
-
-            <div className="grid md:grid-cols-2 gap-4">
-              {territoryCoefficients.map((territory) => (
-                <button
-                  key={territory.id}
-                  onClick={() => setRegion(territory.id)}
-                  className={`p-4 rounded-lg border-2 transition-all text-left ${
-                    region === territory.id
-                      ? 'border-blue-500 bg-blue-50 text-blue-700'
-                      : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700'
-                  }`}
-                >
-                  <div className="font-medium">{territory.name}</div>
-                  <div className="text-sm text-gray-600">
-                    {t('insurance-premium.coefficient')}: {territory.coefficient.toLocaleString(NUMBER_LOCALE)}
-                  </div>
-                  <div className="text-xs text-gray-500">
-                    {territory.registrationCoeff.toLocaleString(NUMBER_LOCALE)} × {territory.correctionCoeff.toLocaleString(NUMBER_LOCALE)}
-                  </div>
-                </button>
-              ))}
-            </div>
-
-            {selectedRegionData && !selectedRegionData.isCity && (
-              <div className="mt-6">
-                <h3 className="text-sm font-medium text-gray-700 mb-3">
-                  {t('insurance-premium.settlementTitle')}
-                </h3>
-                <div className="grid sm:grid-cols-2 gap-3">
-                  {(['city', 'other'] as const).map((option) => (
-                    <button
-                      key={option}
-                      onClick={() => setSettlementType(option)}
-                      className={`p-3 rounded-lg border-2 transition-all text-left ${
-                        settlementType === option
-                          ? 'border-blue-500 bg-blue-50 text-blue-700'
-                          : 'border-gray-200 hover:border-gray-300 text-gray-600'
-                      }`}
-                    >
-                      <div className="font-medium">
-                        {option === 'city'
-                          ? t('insurance-premium.settlementCity')
-                          : t('insurance-premium.settlementOther')}
+        <div className="space-y-5">
+          <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+            <h2 className="mb-3 text-lg font-semibold text-gray-900">{tr('resultTitle')}</h2>
+            {daysValid ? (
+              <div className="space-y-3">
+                <div id="ogResult" className="rounded-lg bg-gradient-to-r from-emerald-50 to-teal-50 p-4">
+                  <div className="text-sm text-gray-700">{label}</div>
+                  <div className="text-3xl font-bold text-emerald-800">{tenge(result.total)}</div>
+                  <div className="mt-3 space-y-1.5 border-t border-emerald-200 pt-3 text-sm">
+                    {extraLines.map((l) => (
+                      <div key={l.label} className="flex flex-wrap justify-between gap-x-3">
+                        <span className="text-gray-700">{l.label}</span>
+                        <span className="ml-auto font-semibold text-gray-900">{l.value}</span>
                       </div>
-                      <div className="text-sm text-gray-600">
-                        {t('insurance-premium.coefficient')}: {(option === 'city' ? 1 : OGPO_OTHER_SETTLEMENT_COEFF).toLocaleString(NUMBER_LOCALE)}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-                <p className="text-xs text-gray-500 mt-2">{t('insurance-premium.settlementNote')}</p>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Step 2: Vehicle */}
-        {currentStep === 2 && (
-          <div>
-            <div className="flex items-center space-x-2 mb-6">
-              <Car className="w-6 h-6 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">{t('insurance-premium.vehicleTitle')}</h2>
-            </div>
-
-            <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">
-                  {t('insurance-premium.vehicleTypeLabel')}
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {vehicleTypeCoefficients.map((type) => (
-                    <button
-                      key={type.id}
-                      onClick={() => setVehicleType(type.id)}
-                      className={`p-3 rounded-lg border-2 transition-all text-left ${
-                        vehicleType === type.id
-                          ? 'border-blue-500 bg-blue-50 text-blue-700'
-                          : 'border-gray-200 hover:border-gray-300 text-gray-600'
-                      }`}
-                    >
-                      <div className="font-medium">{type.name}</div>
-                      <div className="text-sm text-gray-600">
-                        {t('insurance-premium.coefficient')}: {type.coefficient.toLocaleString(NUMBER_LOCALE)}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  {t('insurance-premium.manufactureYearLabel')}
-                </label>
-                <RangeSlider
-                ariaLabel={t('insurance-premium.manufactureYearLabel')}
-                  value={parseInt(manufactureYear) || 2020}
-                  onChange={(val) => setManufactureYear(String(val))}
-                  min={1990}
-                  max={CURRENT_YEAR}
-                  step={1}
-                  formatValue={(v) => `${v} г.`}
-                  color="#3b82f6"
-                />
-                <input
-                  type="number"
-                  id="manufactureYear"
-                  value={manufactureYear}
-                  onChange={(e) => setManufactureYear(e.target.value)}
-                  placeholder={t('insurance-premium.manufactureYearPlaceholder')}
-                  min="1990"
-                  max={CURRENT_YEAR}
-                  className="w-full mt-3 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  {t('insurance-premium.manufactureYearHint')}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Step 3: Drivers */}
-        {currentStep === 3 && (
-          <div>
-            <div className="flex items-center space-x-2 mb-6">
-              <Users className="w-6 h-6 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">{t('insurance-premium.driversTitle')}</h2>
-            </div>
-
-            <p className="text-gray-600 mb-6">
-              {t('insurance-premium.driversDescription')}
-            </p>
-
-            <div className="space-y-4">
-              {drivers.map((driver, index) => (
-                <div key={driver.id} className="p-4 border border-gray-200 rounded-lg">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-medium text-gray-900">{t('insurance-premium.driverLabel', { number: index + 1 })}</h3>
-                    {drivers.length > 1 && (
-                      <button
-                        onClick={() => removeDriver(driver.id)}
-                        className="text-red-600 hover:text-red-700 text-sm"
-                      >
-                        {t('insurance-premium.removeDriver')}
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        {t('insurance-premium.ageLabel')}
-                      </label>
-                      <input aria-label={t('insurance-premium.ageLabel')}
-                        type="number"
-                        value={driver.age}
-                        onChange={(e) => updateDriver(driver.id, 'age', parseInt(e.target.value) || 0)}
-                        placeholder={t('insurance-premium.agePlaceholder')}
-                        min="18"
-                        max="100"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        {t('insurance-premium.experienceLabel')}
-                      </label>
-                      <input aria-label={t('insurance-premium.experienceLabel')}
-                        type="number"
-                        value={driver.experience}
-                        onChange={(e) => updateDriver(driver.id, 'experience', parseInt(e.target.value) || 0)}
-                        placeholder={t('insurance-premium.experiencePlaceholder')}
-                        min="0"
-                        max="60"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
+                    ))}
                   </div>
                 </div>
-              ))}
-
-              <button
-                onClick={addDriver}
-                className="w-full p-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-blue-400 hover:text-blue-600 transition-colors"
-              >
-                {t('insurance-premium.addDriver')}
-              </button>
-            </div>
-
-            <div className="mt-6 bg-blue-50 rounded-lg p-4">
-              <h4 className="font-medium text-blue-900 mb-2">{t('insurance-premium.ageExperienceCoefficientsTitle')}</h4>
-              <ul className="text-sm text-blue-800 space-y-1">
-                <li>{t('insurance-premium.ageExperienceCoeff1')}</li>
-                <li>{t('insurance-premium.ageExperienceCoeff2')}</li>
-                <li>{t('insurance-premium.ageExperienceCoeff3')}</li>
-                <li>{t('insurance-premium.ageExperienceCoeff4')}</li>
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {/* Step 4: Bonus-Malus */}
-        {currentStep === 4 && (
-          <div>
-            <div className="flex items-center space-x-2 mb-6">
-              <Award className="w-6 h-6 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">{t('insurance-premium.bonusMalusTitle')}</h2>
-            </div>
-
-            <p className="text-gray-600 mb-6">
-              {t('insurance-premium.bonusMalusDescription')}
-            </p>
-
-            <div className="grid md:grid-cols-2 gap-3 max-h-96 overflow-y-auto">
-              {bonusMalusClasses.map((bmClass) => (
-                <button
-                  key={bmClass.class}
-                  onClick={() => setBonusMalusClass(bmClass.class)}
-                  className={`p-3 rounded-lg border-2 transition-all text-left ${
-                    bonusMalusClass === bmClass.class
-                      ? 'border-blue-500 bg-blue-50 text-blue-700'
-                      : 'border-gray-200 hover:border-gray-300 text-gray-600'
-                  }`}
-                >
-                  <div className="flex justify-between items-center mb-1">
-                    <span className="font-medium">{t('insurance-premium.classLabel')} {bmClass.label ?? bmClass.class}</span>
-                    <span className="text-sm font-semibold">×{bmClass.coefficient}</span>
-                  </div>
-                  <div className="text-xs text-gray-600">
-                    {bmClass.description}
-                  </div>
-                </button>
-              ))}
-            </div>
-
-            <label className="flex items-start gap-2 mt-4 p-3 bg-green-50 border border-green-200 rounded-lg cursor-pointer">
-              <input type="checkbox" checked={hasBenefit} onChange={(e) => setHasBenefit(e.target.checked)} className="h-4 w-4 mt-0.5" />
-              <span className="text-sm text-gray-700">{t('insurance-premium.benefitLabel')}</span>
-            </label>
-
-            <div className="mt-6 bg-amber-50 border border-amber-200 rounded-lg p-4">
-              <div className="flex items-start space-x-2">
-                <Info className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="font-medium text-amber-900 mb-1">
-                    {t('insurance-premium.bonusMalusInfoTitle')}
-                  </h4>
-                  <p className="text-amber-800 text-sm">
-                    {t('insurance-premium.bonusMalusInfoText')}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Step 5: Results */}
-        {currentStep === 5 && (
-          <div>
-            <div className="flex items-center space-x-2 mb-6">
-              <Calculator className="w-6 h-6 text-green-600" />
-              <h2 className="text-xl font-semibold text-gray-900">{t('insurance-premium.resultsTitle')}</h2>
-            </div>
-
-            <div className="space-y-6">
-              <div className="bg-green-50 rounded-lg p-6">
-                <div className="flex justify-between items-center">
-                  <span className="text-lg font-semibold text-gray-900">{t('insurance-premium.premiumCost')}</span>
-                  <span className="text-2xl font-bold text-green-700">{formatNumber(results.finalPremium)}</span>
-                </div>
-                {results.finalPremium > 0 && (
-                  <p className="mt-3 text-sm text-gray-600">
-                    {t(bonusMalusClass === '3first' ? 'insurance-premium.insurerRangeFirst' : 'insurance-premium.insurerRange', {
-                      min: formatNumber(results.insurerMin),
-                      max: formatNumber(results.insurerMax)
-                    })}
-                    {bonusMalusClass === '13' && ` ${t('insurance-premium.insurerRange13')}`}
+                {severalDrivers && <p id="og-drivers" className="text-sm text-gray-700">{tr('driversNote')}</p>}
+                {owner === 'person' && plan !== 'entry' && paid.bmClass === '13' && <p id="og-class13" className="text-sm text-gray-700">{tr('class13Note')}</p>}
+                {plan === 'transit' && <p id="og-transit" className="text-sm text-gray-700">{tr('transitNote')}</p>}
+                {plan === 'entry' && <p id="og-entry" className="text-sm text-gray-700">{tr('entryNote')}</p>}
+                {draft !== null && (
+                  <p id="og-draft" className="text-sm text-gray-700">
+                    {tr('draftNote')}{' '}
+                    <a href="#og-regions" className="font-medium text-emerald-800 underline">{tr('draftLink')}</a>
                   </p>
                 )}
               </div>
-
-              <div className="bg-white border border-gray-200 rounded-lg p-6 text-gray-700">
-                <h3 className="font-semibold text-gray-900 mb-4">{t('insurance-premium.calculationDetails')}</h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span>{t('insurance-premium.basePremium')}</span>
-                    <span>{formatNumber(results.basePremium)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>{t('insurance-premium.registrationCoefficient')}</span>
-                    <span>×{results.registrationCoeff.toLocaleString(NUMBER_LOCALE)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>{t('insurance-premium.correctionCoefficient')}</span>
-                    <span>×{results.correctionCoeff.toLocaleString(NUMBER_LOCALE)}</span>
-                  </div>
-                  <div className="flex justify-between text-gray-500">
-                    <span>{t('insurance-premium.territoryCoefficient')}</span>
-                    <span>×{results.territoryCoeff.toLocaleString(NUMBER_LOCALE)}</span>
-                  </div>
-                  {results.settlementCoeff !== 1 && (
-                    <div className="flex justify-between">
-                      <span>{t('insurance-premium.settlementCoefficient')}</span>
-                      <span>×{results.settlementCoeff.toLocaleString(NUMBER_LOCALE)}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between">
-                    <span>{t('insurance-premium.vehicleTypeCoefficient')}</span>
-                    <span>×{results.vehicleTypeCoeff.toLocaleString(NUMBER_LOCALE)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>{t('insurance-premium.ageExperienceCoefficient')}</span>
-                    <span>×{results.ageExperienceCoeff.toLocaleString(NUMBER_LOCALE)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>{t('insurance-premium.exploitationCoefficient')}</span>
-                    <span>×{results.exploitationCoeff.toLocaleString(NUMBER_LOCALE)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>{t('insurance-premium.bonusMalusCoefficient')}</span>
-                    <span>×{results.bonusMalusCoeff.toLocaleString(NUMBER_LOCALE)}</span>
-                  </div>
-                  {results.benefitCoeff < 1 && (
-                    <div className="flex justify-between">
-                      <span>{t('insurance-premium.benefitCoefficient')}</span>
-                      <span>×{results.benefitCoeff.toLocaleString(NUMBER_LOCALE)}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {results.worstDriver && (
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                  <div className="flex items-start space-x-2">
-                    <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <h4 className="font-medium text-amber-900 mb-1">
-                        {t('insurance-premium.coefficientCalculatedBy')}
-                      </h4>
-                      <p className="text-amber-800 text-sm">
-                        {t('insurance-premium.worstDriverInfo', {
-                          age: yearsText(results.worstDriver.age, 'жас'),
-                          experience: yearsText(results.worstDriver.experience, 'жыл'),
-                          coefficient: results.ageExperienceCoeff
-                        })}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {results.vehicleAge > 7 && (
-                <div className="bg-blue-50 rounded-lg p-4">
-                  <p className="text-blue-800 text-sm">
-                    {t('insurance-premium.vehicleAgeInfo', { age: yearsText(results.vehicleAge, 'жыл'), coefficient: results.exploitationCoeff })}
-                  </p>
-                </div>
-              )}
-            </div>
+            ) : (
+              <p className="py-8 text-center text-gray-600">{tr('fillDays')}</p>
+            )}
           </div>
-        )}
-      </div>
 
-      {/* Navigation */}
-      <div className="mt-8 flex justify-between">
-        <button
-          onClick={prevStep}
-          disabled={currentStep === 1}
-          className={`flex items-center space-x-2 px-6 py-3 rounded-lg transition-colors ${
-            currentStep === 1
-              ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-          }`}
-        >
-          <ChevronLeft className="w-4 h-4" />
-          <span>{t('insurance-premium.back')}</span>
-        </button>
-
-        {currentStep < 5 ? (
-          <button
-            onClick={nextStep}
-            disabled={!canProceed()}
-            className={`flex items-center space-x-2 px-6 py-3 rounded-lg transition-colors ${
-              canProceed()
-                ? 'bg-blue-600 text-white hover:bg-blue-700'
-                : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-            }`}
-          >
-            <span>{t('insurance-premium.next')}</span>
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        ) : (
-          <button
-            onClick={() => setCurrentStep(1)}
-            className="flex items-center space-x-2 px-6 py-3 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors"
-          >
-            <span>{t('insurance-premium.newCalculation')}</span>
-          </button>
-        )}
+          {daysValid && (
+            <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+              <h3 className="mb-2 text-lg font-semibold text-gray-900">{tr('howTitle')}</h3>
+              <div id="ogLines" className="divide-y divide-gray-100 text-sm">
+                {calcLines.map(({ label: name, value, strong }) => (
+                  <div key={name} className={`flex flex-wrap items-baseline justify-between gap-x-3 py-2 ${strong ? 'font-semibold text-gray-900' : 'text-gray-700'}`}>
+                    <span className="min-w-0">{name}</span>
+                    <span className="ml-auto text-right text-gray-900">{value}</span>
+                  </div>
+                ))}
+              </div>
+              <SharePrintButtons className="mt-4" title={tr('title')} description={headline} results={`${asText(extraLines)}\n\n${asText(calcLines)}`} />
+            </div>
+          )}
+        </div>
       </div>
 
       <NextSteps calculatorId="insurance-premium" />
 
-      {/* Formula Info */}
-      <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('insurance-premium.formulaTitle')}</h3>
-        <div className="bg-gray-50 rounded-lg p-4 font-mono text-sm text-gray-700">
-          {t('insurance-premium.formula')}
-        </div>
-        <p className="text-gray-600 text-sm mt-3">
-          {t('insurance-premium.formulaNote')}
-        </p>
+      <div id="og-regions" className="mt-8 scroll-mt-24 rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+        <h2 className="mb-2 flex items-start gap-2 text-xl font-semibold text-gray-900">
+          <MapPin className="mt-1 h-5 w-5 flex-shrink-0 text-blue-600" aria-hidden="true" />
+          <span>{tr('regionsTitle', { year: BUDGET_YEAR })}</span>
+        </h2>
+        <p className="mb-4 text-sm text-gray-700">{tr('regionsIntro')}</p>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-gray-300 text-left text-xs text-gray-600">
+              <th scope="col" className="py-2 pr-2 font-medium">{tr('regionColumn')}</th>
+              <th scope="col" className="w-[27%] py-2 pr-2 text-right font-medium">{tr('nowColumn')}</th>
+              {OGPO_DRAFT && <th scope="col" className="w-[27%] py-2 text-right font-medium">{tr('draftColumn')}</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {ogpoRegionsFor(lang).map((r) => {
+              const mine = usesRegion && r.id === regionId;
+              return (
+                <tr key={r.id} className={`border-b border-gray-100 ${mine ? 'bg-emerald-50' : ''}`}>
+                  <th scope="row" className={`py-2 pr-2 text-left ${mine ? 'font-semibold text-emerald-900' : 'font-normal text-gray-800'}`}>{regionName(r.id)}</th>
+                  <td className="py-2 pr-2 text-right font-semibold text-gray-900">{number(PRICES[r.id].total)}</td>
+                  {OGPO_DRAFT && <td className="py-2 text-right text-gray-700">{number(PRICES[r.id].draft as number)}</td>}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p className="mt-3 text-xs text-gray-600">{tr('regionsNote')}</p>
       </div>
 
-      {/* Диаграмма */}
-      {results.finalPremium > 0 && (
-        <div className="mt-8">
-          <TaxPieChart
-            data={[
-              { name: t('insurance-premium.chart.premium'), value: results.finalPremium },
-            ]}
-            title={t('insurance-premium.chart.title')}
-          />
-        </div>
-      )}
+      <div className="mt-8">
+        <QuickAnswer calculatorId="insurance-premium" />
+      </div>
 
-      {/* Экспорт результатов */}
-      {results.finalPremium > 0 && (
+      <PageGuide guide={insurancePremiumGuide} />
+
+      <MethodologySection calculatorId="insurance-premium" />
+
+      <FAQSection
+        items={Array.from({ length: 10 }, (_, i) => ({ question: tr(`faq.q${i + 1}`), answer: tr(`faq.a${i + 1}`) }))}
+        sources={getSources('insurance-premium')}
+      />
+
+      {daysValid && (
         <div className="mt-8">
           <ExportButtons
             data={{
-              title: t('insurance-premium.export.title'),
-              // В выгрузку — названия, а не id (раньше шли «astana-city», «passenger-car», «3first»)
-              subtitle: `${t('insurance-premium.export.region')}: ${territoryCoefficients.find(r => r.id === region)?.name ?? region}`,
+              title: tr('title'),
+              subtitle: headline,
               sections: [
-                {
-                  title: t('insurance-premium.export.parameters'),
-                  data: [
-                    { label: t('insurance-premium.export.region'), value: territoryCoefficients.find(r => r.id === region)?.name ?? region },
-                    { label: t('insurance-premium.export.vehicleType'), value: vehicleTypeCoefficients.find(v => v.id === vehicleType)?.name ?? vehicleType },
-                    { label: t('insurance-premium.export.manufactureYear'), value: manufactureYear },
-                  ]
-                },
-                {
-                  title: t('insurance-premium.export.results'),
-                  data: [
-                    { label: t('insurance-premium.export.premium'), value: `${results.finalPremium.toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
-                    { label: t('insurance-premium.export.bonusMalusClass'), value: bonusMalusClasses.find(b => b.class === bonusMalusClass)?.description ?? bonusMalusClass },
-                  ]
-                }
+                { title: tr('resultTitle'), data: extraLines.map(({ label: name, value }) => ({ label: name, value })) },
+                { title: tr('howTitle'), data: calcLines.map(({ label: name, value }) => ({ label: name, value })) },
               ],
-              footer: t('insurance-premium.export.footer')
+              footer: t('common:buttons.calculatedOn'),
             }}
             filename="insurance-calculation"
           />
         </div>
       )}
 
-      <PageGuide guide={insurancePremiumGuide} />
-
-      <MethodologySection calculatorId="insurance-premium" />
-
-      {/* FAQ */}
-      <FAQSection
-        items={[
-          { question: t('insurance-premium.faq.q1'), answer: t('insurance-premium.faq.a1') },
-          { question: t('insurance-premium.faq.q2'), answer: t('insurance-premium.faq.a2') },
-          { question: t('insurance-premium.faq.q3'), answer: t('insurance-premium.faq.a3') },
-          { question: t('insurance-premium.faq.q4'), answer: t('insurance-premium.faq.a4') },
-          { question: t('insurance-premium.faq.q5'), answer: t('insurance-premium.faq.a5') }
-        ]}
-        sources={[
-          { title: t('insurance-premium.sources.law'), url: 'https://adilet.zan.kz/rus/docs/Z030000446_' },
-          { title: t('insurance-premium.sources.finreg'), url: 'https://finreg.kz/' },
-        ]}
-      />
-
       {/* Виджет для встраивания */}
       <LegalDisclaimer type="finance" />
       <ExpertBlock />
-      <EmbedWidget
-        calculatorId="insurance-premium"
-        calculatorTitle={t('insurance-premium.title')}
-      />
+      <EmbedWidget calculatorId="insurance-premium" calculatorTitle={tr('title')} />
       <LastUpdated calculatorId="insurance-premium" />
     </div>
   );

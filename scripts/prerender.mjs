@@ -171,6 +171,18 @@ async function prerenderRoute(page, distPath, lang, route) {
     throw new Error(`lang did not switch to ${expectedLang} within 15s (got ${await page.evaluate(() => document.documentElement.lang)})`);
   }
 
+  // Ждём, пока React нарисует СВОЮ страницу. Главная снимается первой, и preview-сервер дальше отдаёт её
+  // снимок на любой адрес (SPA-фолбэк). Если скрипты задержались, в HTML ещё лежит главная с верным lang —
+  // 03.01.2027 она так целиком попала в /calculator/cost-of-living/.
+  try {
+    await page.waitForFunction(
+      () => Object.keys(document.getElementById('root')?.firstElementChild ?? {}).some(key => key.startsWith('__react')),
+      { timeout: 15000, polling: 50 } // не по кадрам: в фоновой вкладке Chrome их не даёт
+    );
+  } catch {
+    throw new Error('React did not render within 15s');
+  }
+
   // Wait for hydration markers in parallel (footer + main)
   await Promise.all([
     page.waitForSelector('footer', { timeout: 3000 }).catch(() => {}),

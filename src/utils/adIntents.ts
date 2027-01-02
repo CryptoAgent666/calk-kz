@@ -5,7 +5,8 @@
  *
  * Страницы пробы: customs-clearance, teacher-salary, sick-leave, vehicle-tax, gpa, roman-numerals.
  * sick-leave с 02.01.2027 в итог не входит: страницу переделали посреди пробы, класс на ней оставлен.
- * Для сравнения без изменений: insurance-premium, gas, pension, alimony, unemployment.
+ * Для сравнения без изменений: gas, pension, alimony, unemployment. insurance-premium из сравнения исключена:
+ * её тоже переделали 02.01.2027.
  * Отменить пробу — поставить здесь пустую строку.
  *
  * Класс из справки AdSense: support.google.com/adsense/answer/13844047. На объявления Auto ads
