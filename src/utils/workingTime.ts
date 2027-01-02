@@ -88,15 +88,21 @@ const PUBLIC_HOLIDAYS = new Set([...PUBLIC_HOLIDAYS_2026, ...PUBLIC_HOLIDAYS_202
 
 /** Годы, для которых заданы праздники и переносы. */
 export const CALENDAR_YEARS = [2026, 2027] as const;
+/** С этого года календаря ещё нет: праздники берутся по постоянным датам закона, без Курбан-айта и переносов Минтруда. */
+const UNKNOWN_FROM = CALENDAR_YEARS[CALENDAR_YEARS.length - 1] + 1;
+/** Рабочая неделя: пятидневка или шестидневка. */
+export type WorkWeek = 5 | 6;
 
 /** Праздник или перенесённый выходной (нерабочий будний день), дата 'YYYY-MM-DD'. */
 export function isNonWorkingHolidayIso(isoDate: string): boolean {
   return NON_WORKING_DAYS.has(isoDate);
 }
 
-/** Праздничный день (ТК ст. 90 п. 1: не входит в календарные дни отпуска и продлевает его) — для разбора отпускных. */
+/** Праздничный день (ТК ст. 90 п. 1: не входит в календарные дни отпуска и продлевает его). */
 export function isPublicHolidayIso(isoDate: string): boolean {
-  return PUBLIC_HOLIDAYS.has(isoDate);
+  if (Number(isoDate.slice(0, 4)) < UNKNOWN_FROM) return PUBLIC_HOLIDAYS.has(isoDate);
+  const md = isoDate.slice(5);
+  return md !== '01-07' && FIXED_HOLIDAYS_MD.includes(md);
 }
 
 /** Шестидневка (ТК ст. 84 п. 3: общий выходной — воскресенье). Нерабочие дни у неё другие: суббота
@@ -111,6 +117,8 @@ const SIX_DAY_EXTRA_OFF = new Set([
 
 /** Праздник, перенесённый выходной или 7 января / Курбан-айт при шестидневной неделе (воскресенья — отдельно). */
 export function isSixDayHolidayIso(isoDate: string): boolean {
+  const year = Number(isoDate.slice(0, 4));
+  if (year >= UNKNOWN_FROM) return fixedHolidaysOf(year, 6).has(isoDate);
   return PUBLIC_HOLIDAYS.has(isoDate) || SIX_DAY_EXTRA_OFF.has(isoDate);
 }
 
@@ -127,11 +135,12 @@ function iso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** Рабочий ли день (5-дневка): не суббота/воскресенье (кроме рабочих суббот) и не праздник. */
-export function isWorkingDay(d: Date): boolean {
+/** Рабочий ли день. Пятидневка: не суббота/воскресенье (кроме рабочих суббот) и не праздник; шестидневка: выходной — воскресенье. */
+export function isWorkingDay(d: Date, week: WorkWeek = 5): boolean {
   const dow = d.getDay(); // 0=вс, 6=сб
+  if (week === 6) return dow !== 0 && !isSixDayHolidayIso(iso(d));
   if (dow === 0 || dow === 6) return WORKING_WEEKENDS.has(iso(d));
-  if (d.getFullYear() >= 2028) return !fixedHolidaysOf(d.getFullYear()).has(iso(d));
+  if (d.getFullYear() >= UNKNOWN_FROM) return !fixedHolidaysOf(d.getFullYear()).has(iso(d));
   return !NON_WORKING_DAYS.has(iso(d));
 }
 
@@ -141,31 +150,33 @@ export function isWorkingDay(d: Date): boolean {
  *  кроме 7 января. Не учтены Курбан-айт (лунный) и переносы постановлением Правительства. */
 const FIXED_HOLIDAYS_MD = ['01-01', '01-02', '01-07', '03-08', '03-15', '03-21', '03-22', '03-23',
   '05-01', '05-07', '05-09', '07-06', '10-25', '12-16'];
-const fixedHolidayCache = new Map<number, Set<string>>();
-function fixedHolidaysOf(year: number): Set<string> {
-  const cached = fixedHolidayCache.get(year);
+const fixedHolidayCache = new Map<string, Set<string>>();
+function fixedHolidaysOf(year: number, week: WorkWeek = 5): Set<string> {
+  const key = `${year}-${week}`;
+  const cached = fixedHolidayCache.get(key);
   if (cached) return cached;
+  const isWeekend = (d: Date) => d.getDay() === 0 || (week === 5 && d.getDay() === 6);
   const off = new Set(FIXED_HOLIDAYS_MD.map(md => `${year}-${md}`));
   for (const md of FIXED_HOLIDAYS_MD) {
     if (md === '01-07') continue;
     const h = new Date(year, +md.slice(0, 2) - 1, +md.slice(3));
-    if (h.getDay() !== 0 && h.getDay() !== 6) continue;
+    if (!isWeekend(h)) continue;
     const c = new Date(h);
     do c.setDate(c.getDate() + 1);
-    while (c.getDay() === 0 || c.getDay() === 6 || off.has(iso(c)));
+    while (isWeekend(c) || off.has(iso(c)));
     off.add(iso(c));
   }
-  fixedHolidayCache.set(year, off);
+  fixedHolidayCache.set(key, off);
   return off;
 }
 
 /** Рабочие дни в диапазоне [from, to] включительно. */
-export function countWorkingDays(from: Date, to: Date): number {
+export function countWorkingDays(from: Date, to: Date, week: WorkWeek = 5): number {
   if (isNaN(+from) || isNaN(+to) || to < from) return 0;
   let n = 0;
   const cur = new Date(from);
   while (cur <= to) {
-    if (isWorkingDay(cur)) n++;
+    if (isWorkingDay(cur, week)) n++;
     cur.setDate(cur.getDate() + 1);
   }
   return n;
@@ -236,34 +247,47 @@ export function splitWorkingDaysByMonth(start: Date, workingDays: number): Month
   return out;
 }
 
+/** Рабочие дни года при пяти- и шестидневке. */
+const yearDays = (year: number, week: WorkWeek) => countWorkingDays(new Date(year, 0, 1), new Date(year, 11, 31), week);
+
 /**
- * Оплачиваемые рабочие дни ОТПУСКА длиной calendarDays календарных дней.
- *
- * Праздники в календарные дни отпуска не входят и продлевают его (ТК ст. 90 п. 1),
- * оплачиваются рабочие дни получившегося периода (п. 7 Правил № 908).
- * Если известна дата начала — идём по календарю. Если нет — оцениваем по годовой
- * доле: 247 рабочих дней на 353 «отпускных» (365 минус 12 праздничных дней 2026). Раньше делили
- * на 365, и праздники не продлевали отпуск: 24 дня давали 16,2 рабочего вместо 16,8.
+ * Оплачиваемые рабочие дни отпуска длиной calendarDays календарных дней, когда дата начала неизвестна:
+ * доля рабочих дней в году расчёта. 2027 — 247 рабочих на 365 − 13 праздничных = 352 календарных
+ * (праздники в дни отпуска не входят, ТК ст. 90 п. 1). С датой начала — vacationPeriod.
  */
-export function workingDaysForPeriod(calendarDays: number, startDate?: string): number {
+export function workingDaysForPeriod(calendarDays: number, week: WorkWeek = 5): number {
   if (!Number.isFinite(calendarDays) || calendarDays <= 0) return 0;
-  if (startDate) {
-    const from = parseIsoDate(startDate) ?? new Date(startDate);
-    if (!isNaN(+from)) {
-      const cur = new Date(from);
-      let counted = 0;
-      let paid = 0;
-      for (let guard = 0; counted < Math.round(calendarDays) && guard < 800; guard++) {
-        if (!PUBLIC_HOLIDAYS.has(iso(cur))) {
-          counted++;
-          if (isWorkingDay(cur)) paid++;
-        }
-        cur.setDate(cur.getDate() + 1);
-      }
-      return paid;
+  return calendarDays * (yearDays(2027, week) / (365 - PUBLIC_HOLIDAYS_2027.size));
+}
+
+export interface VacationPeriod {
+  /** Последний день отпуска, 'YYYY-MM-DD' */
+  last: string;
+  /** Первый рабочий день после отпуска */
+  back: string;
+  /** Оплачиваемые рабочие дни (п. 7 Правил № 908) */
+  paid: number;
+  /** Праздники внутри отпуска: в его дни не входят и продлевают его (ТК ст. 90 п. 1) */
+  holidays: string[];
+}
+
+/** Отпуск по календарю: days календарных дней с даты start. Праздник в самом конце отпуска в него уже не входит. */
+export function vacationPeriod(start: string, days: number, week: WorkWeek = 5): VacationPeriod | null {
+  const cur = parseIsoDate(start);
+  if (!cur || !Number.isFinite(days) || days < 1) return null;
+  const holidays: string[] = [];
+  let last = start;
+  let paid = 0;
+  for (let left = Math.round(days), guard = 0; left > 0 && guard < 800; guard++) {
+    const day = iso(cur);
+    if (isPublicHolidayIso(day)) holidays.push(day);
+    else {
+      left--;
+      last = day;
+      if (isWorkingDay(cur, week)) paid++;
     }
+    cur.setDate(cur.getDate() + 1);
   }
-  // Без даты — доля рабочих дней в году расчёта: 2027 — 247 рабочих на 365 − 13 праздничных = 352
-  // календарных (15 марта добавилось). До 01.01.2027 здесь был баланс 2026 года: 247 ÷ 353.
-  return calendarDays * (YEAR_WORKING_DAYS_2027 / (365 - PUBLIC_HOLIDAYS_2027.size));
+  while (!isWorkingDay(cur, week)) cur.setDate(cur.getDate() + 1);
+  return { last, back: iso(cur), paid, holidays };
 }

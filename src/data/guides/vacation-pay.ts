@@ -1,17 +1,16 @@
 import type { PageGuide } from './types';
-import { isPublicHolidayIso, isWorkingDay } from '../../utils/workingTime';
+import { vacationPay } from '../../utils/vacationPay';
+import { formatMonthYear } from '../../utils/localeFormat';
+import { monthOf, yearOf } from '../averageEarnings';
+import { MRP_BY_YEAR } from '../budgetConstants';
 
-// Исключение из правила «гайд без импортов»: календарь праздников и переносов берётся из того же
-// utils/workingTime.ts, что и в калькуляторе (модуль без импортов), — разойтись не могут.
-// ⚠️ Rollover: константы года. В ветке rollover-2027: YEAR 2027, MRP 4 693, EX_START '2027-03-01',
-// в TABLE_STARTS без 2026 года. Сверка с calculateVacationPay — vac/check.mjs в scratchpad.
+// Исключение из правила «гайд без импортов»: все числа даёт та же функция, что и в калькуляторе
+// (utils/vacationPay.ts), — разойтись не могут.
+// ⚠️ Rollover: сдвинуть EX_START и TABLE_STARTS; проверка против отдельного расчёта — tools/vacation/vac.mjs.
 //
-// Нормы (прочитаны 10.12.2026 на zakon.uchet.kz): ТК РК (K1500000414) ст. 84 п. 5, 88, 89, 90 п. 1,
-// 92 п. 3–4, 94, 96 п. 2; Единые правила исчисления средней заработной платы (приказ МЗСР № 908,
-// V1500012533, ред. 16.10.2025) п. 2 пп. 2, п. 4, 7, 8, 13, 15 и приложение.
-const YEAR = 2027;
-const MRP = 4693;
-const YEAR_WORKING_DAYS = 247;
+// Нормы (прочитаны 10.12.2026 на zakon.uchet.kz, 02.01.2027 на old.adilet.zan.kz): ТК РК (K1500000414) ст. 84 п. 5,
+// 88, 89, 90 п. 1, 92 п. 3–4, 94, 96 п. 2; Единые правила исчисления средней заработной платы (приказ МЗСР № 908,
+// V1500012533) п. 2 пп. 2, п. 4, 7, 8, 13, 15 и приложение.
 
 // Пример: зарплата 400 000 ₸ все 12 месяцев перед отпуском, 24 календарных дня с понедельника
 const SALARY = 400000;
@@ -19,37 +18,16 @@ const MONTHS = 12;
 const VACATION_DAYS = 24;
 const EX_START = '2027-03-01';
 const TABLE_STARTS = ['2027-01-04', '2027-03-01', '2027-04-19', '2027-06-01', '2027-08-02', '2027-10-18'];
-
-const OPV = 0.10;
-const VOSMS = 0.02;
-const IPN = 0.10;
+const YEAR = Number(EX_START.slice(0, 4));
 const DEDUCTION_MRP = 30;
 
 const NBSP = String.fromCharCode(160);
 
-const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const ruDate = (iso: string) => iso.split('-').reverse().join('.');
 
-/** Отпуск по ТК ст. 90 п. 1: праздники в календарные дни не входят; оплачиваются рабочие дни периода (Правила, п. 7). */
-function period(startIso: string, days: number) {
-  const [y, m, d] = startIso.split('-').map(Number);
-  const cur = new Date(y, m - 1, d);
-  let counted = 0;
-  let paid = 0;
-  let last = startIso;
-  const holidays: string[] = [];
-  for (let guard = 0; counted < days && guard < 400; guard++) {
-    const iso = isoOf(cur);
-    if (isPublicHolidayIso(iso)) holidays.push(iso);
-    else {
-      counted++;
-      if (isWorkingDay(cur)) paid++;
-      last = iso;
-    }
-    cur.setDate(cur.getDate() + 1);
-  }
-  return { last, paid, holidays };
-}
+const calc = (start: string, deduction = true) => vacationPay({
+  basis: { kind: 'month', pay: SALARY, months: MONTHS }, days: VACATION_DAYS, start, week: 5, resident: true, deduction,
+})!;
 
 // Склейка для телефона: «п. 7», «ст. 90», «24 дня» не должны рваться на строке.
 const glue = (text: string) => text
@@ -70,31 +48,25 @@ export const vacationPayGuide: PageGuide = (lang, f) => polish(build(lang, f));
 const build: PageGuide = (lang, f) => {
   const kk = lang === 'kk';
 
-  const earned = SALARY * MONTHS;
-  const daily = earned / YEAR_WORKING_DAYS;
-  const ex = period(EX_START, VACATION_DAYS);
-  const gross = daily * ex.paid;
-  const opv = Math.round(gross * OPV);
-  const vosms = Math.round(gross * VOSMS);
-  const deduction = DEDUCTION_MRP * MRP;
-  const ipn = Math.round(Math.max(0, gross - gross * OPV - gross * VOSMS - deduction) * IPN);
-  const net = Math.round(gross - gross * OPV - gross * VOSMS - Math.max(0, gross - gross * OPV - gross * VOSMS - deduction) * IPN);
-  const ipnNoDeduction = Math.round((gross - gross * OPV - gross * VOSMS) * IPN);
-  const netNoDeduction = Math.round(gross - gross * OPV - gross * VOSMS - (gross - gross * OPV - gross * VOSMS) * IPN);
-  const exHoliday = ex.holidays.map(ruDate).join(', ');
-  const n = ex.holidays.length;
+  const ex = calc(EX_START);
+  const { earned, daily, baseDays, gross, opv, vosms, ipn, net } = ex;
+  const period = ex.period!;
+  const deduction = DEDUCTION_MRP * MRP_BY_YEAR[YEAR];
+  const { ipn: ipnNoDeduction, net: netNoDeduction } = calc(EX_START, false);
+  const baseSpan = ex.baseMonths!.map((m) => formatMonthYear(new Date(yearOf(m), monthOf(m), 1), lang)).join(' – ');
+  const exHoliday = period.holidays.map(ruDate).join(', ');
+  const n = period.holidays.length;
   const holidayRu = n === 0 ? 'праздников нет' : n === 1 ? `праздник ${exHoliday} не считается` : `праздники ${exHoliday} не считаются`;
   const holidayKk = n === 0 ? 'мереке күндері жоқ' : `${exHoliday} мереке ${n === 1 ? 'күні' : 'күндері'} есептелмейді`;
 
-  const rows = TABLE_STARTS.map((s) => {
-    const p = period(s, VACATION_DAYS);
-    return [
-      ruDate(s),
-      p.holidays.length ? `${ruDate(p.last)} (+${p.holidays.length})` : ruDate(p.last),
-      f.num(p.paid),
-      f.num(daily * p.paid),
-    ];
-  });
+  const table = TABLE_STARTS.map((s) => ({ start: s, ...calc(s) }));
+  const rows = table.map(({ start, period: p, paidDays, gross: sum }) => [
+    ruDate(start),
+    p!.holidays.length ? `${ruDate(p!.last)} (+${p!.holidays.length})` : ruDate(p!.last),
+    f.num(paidDays),
+    f.num(sum),
+  ]);
+  const dailies = [...new Set(table.map((r) => r.daily))].sort((a, b) => a - b).map((v) => f.num(v));
 
   if (kk) {
     return {
@@ -102,18 +74,18 @@ const build: PageGuide = (lang, f) => {
       intro: `Демалыс алдындағы ${MONTHS} айдың бәрінде жалақы — ${f.money(SALARY)}. Еңбек демалысы — ${VACATION_DAYS} күнтізбелік күн, ${ruDate(EX_START)} бастап (бес күндік жұмыс аптасы). Резидент, негізгі жұмыс орны.`,
       steps: [
         { title: 'Есеп айырысу кезеңіндегі жалақы', calc: `${f.num(SALARY)} × ${MONTHS} ай`, value: f.money(earned), law: 'Бірыңғай қағидалар, 2-т. 2) тармақша' },
-        { title: 'Орташа күндік жалақы', calc: `${f.num(earned)} ÷ ${YEAR_WORKING_DAYS} жұмыс күні`, value: `${f.num(daily, 2)}${NBSP}₸`, law: '8-т.' },
-        { title: 'Демалыс кезеңі', calc: `${VACATION_DAYS} күн, ${holidayKk}`, value: `${ruDate(ex.last)} дейін, ${ex.paid} жұмыс күні`, law: 'Еңбек кодексі, 90-бап 1-т.' },
-        { title: 'Демалыс ақысы', calc: `${f.num(daily, 2)} × ${ex.paid}`, value: f.money(gross), law: 'Бірыңғай қағидалар, 7-т.' },
-        { title: 'МЗЖ 10% және МӘМС 2%', calc: `${f.num(Math.round(gross))} × 10% және × 2%`, value: `${f.money(opv)} және ${f.money(vosms)}` },
-        { title: `ЖТС 10% (${DEDUCTION_MRP} АЕК шегеріммен)`, calc: `(${f.num(Math.round(gross))} − ${f.num(opv + vosms)} − ${f.num(deduction)}) × 10%`, value: f.money(ipn) },
+        { title: 'Орташа күндік жалақы', calc: `${f.num(earned)} ÷ ${baseDays} жұмыс күні`, value: `${f.num(daily, 2)}${NBSP}₸`, law: '8-т.' },
+        { title: 'Демалыс кезеңі', calc: `${VACATION_DAYS} күн, ${holidayKk}`, value: `${ruDate(period.last)} дейін, ${period.paid} жұмыс күні`, law: 'Еңбек кодексі, 90-бап 1-т.' },
+        { title: 'Демалыс ақысы', calc: `${f.num(daily, 2)} × ${period.paid}`, value: f.money(gross), law: 'Бірыңғай қағидалар, 7-т.' },
+        { title: 'МЗЖ 10% және МӘМС 2%', calc: `${f.num(gross)} × 10% және × 2%`, value: `${f.money(opv)} және ${f.money(vosms)}` },
+        { title: `ЖТС 10% (${DEDUCTION_MRP} АЕК шегеріммен)`, calc: `(${f.num(gross)} − ${f.num(opv + vosms)} − ${f.num(deduction)}) × 10%`, value: f.money(ipn) },
       ],
       result: { label: 'Қолға тиеді', value: f.money(net) },
-      note: `${YEAR_WORKING_DAYS} — ${YEAR} жылғы жұмыс уақыты балансы бойынша бес күндік аптадағы жұмыс күндері (калькулятор да солай есептейді). Нақты саны — демалыс алдындағы 12 айыңыздың жұмыс күндері: ауырған, бұрынғы демалыстағы және орташа жалақы сақталған басқа күндер мен оларға есептелген сомалар алынып тасталады (4-т.). ${DEDUCTION_MRP} АЕК базалық шегерім айына бір рет барлық табысқа беріледі: егер ол осы айда жалақыға қолданылса, демалыс ақысынан ЖТС — ${f.money(ipnNoDeduction)}, қолға — ${f.money(netNoDeduction)}.`,
+      note: `${baseDays} — демалыс алдындағы 12 айдың (${baseSpan}) бес күндік аптадағы жұмыс күндері. Олардан ауырған, бұрынғы демалыстағы және орташа жалақы сақталған басқа күндер мен оларға есептелген сомалар алынып тасталады (4-т.): ондай күндеріңіз болса, калькуляторда «Сома мен күндер» дегенді таңдаңыз. ${DEDUCTION_MRP} АЕК базалық шегерім айына бір рет барлық табысқа беріледі: егер ол осы айда жалақыға қолданылса, демалыс ақысынан ЖТС — ${f.money(ipnNoDeduction)}, қолға — ${f.money(netNoDeduction)}.`,
       tables: [
         {
           heading: `${VACATION_DAYS} күн демалыс: басталу күніне қарай қанша жұмыс күні төленеді`,
-          intro: `Жалақы ${f.money(SALARY)}, орташа күндік жалақы ${f.num(daily, 2)}${NBSP}₸. Жақшада — демалыс ішіндегі мереке күндері: демалыс сонша күнге ұзарады.`,
+          intro: `Жалақы ${f.money(SALARY)}, орташа күндік жалақы — ${dailies.join(' немесе ')}${NBSP}₸: демалыс алдындағы 12 айдағы жұмыс күндерінің санына байланысты. Жақшада — демалыс ішіндегі мереке күндері: демалыс сонша күнге ұзарады.`,
           columns: ['Басталуы', 'Соңғы күні', 'Жұм. күні', 'Төлем, ₸'],
           rows,
           note: '7 қаңтар, Құрбан айттың 1-күні және ауыстырылған демалыс күндері мереке емес: демалысқа кіреді, бірақ төленбейді және оны ұзартпайды. 2027 жыл — «Мерекелер туралы» заң мен Еңбекминінің өндірістік күнтізбесі бойынша: 3 шілде мен 11 желтоқсан — жұмыс күні, 5 шілде мен 17 желтоқсан — демалыс.',
@@ -149,18 +121,18 @@ const build: PageGuide = (lang, f) => {
     intro: `Зарплата ${f.money(SALARY)} все ${MONTHS} месяцев перед отпуском. Отпуск — ${VACATION_DAYS} календарных дня с ${ruDate(EX_START)}, пятидневка. Резидент, основное место работы.`,
     steps: [
       { title: 'Заработок за расчётный период', calc: `${f.num(SALARY)} × ${MONTHS} мес.`, value: f.money(earned), law: 'Единые правила, п. 2 пп. 2' },
-      { title: 'Средний дневной заработок', calc: `${f.num(earned)} ÷ ${YEAR_WORKING_DAYS} рабочих дней`, value: `${f.num(daily, 2)}${NBSP}₸`, law: 'п. 8' },
-      { title: 'Период отпуска', calc: `${VACATION_DAYS} дня, ${holidayRu}`, value: `до ${ruDate(ex.last)}, ${ex.paid} рабочих дней`, law: 'ТК РК, ст. 90 п. 1' },
-      { title: 'Отпускные', calc: `${f.num(daily, 2)} × ${ex.paid}`, value: f.money(gross), law: 'Единые правила, п. 7' },
-      { title: 'ОПВ 10% и ВОСМС 2%', calc: `${f.num(Math.round(gross))} × 10% и × 2%`, value: `${f.money(opv)} и ${f.money(vosms)}` },
-      { title: `ИПН 10% (с вычетом ${DEDUCTION_MRP} МРП)`, calc: `(${f.num(Math.round(gross))} − ${f.num(opv + vosms)} − ${f.num(deduction)}) × 10%`, value: f.money(ipn) },
+      { title: 'Средний дневной заработок', calc: `${f.num(earned)} ÷ ${baseDays} рабочих дней`, value: `${f.num(daily, 2)}${NBSP}₸`, law: 'п. 8' },
+      { title: 'Период отпуска', calc: `${VACATION_DAYS} дня, ${holidayRu}`, value: `до ${ruDate(period.last)}, ${period.paid} рабочих дней`, law: 'ТК РК, ст. 90 п. 1' },
+      { title: 'Отпускные', calc: `${f.num(daily, 2)} × ${period.paid}`, value: f.money(gross), law: 'Единые правила, п. 7' },
+      { title: 'ОПВ 10% и ВОСМС 2%', calc: `${f.num(gross)} × 10% и × 2%`, value: `${f.money(opv)} и ${f.money(vosms)}` },
+      { title: `ИПН 10% (с вычетом ${DEDUCTION_MRP} МРП)`, calc: `(${f.num(gross)} − ${f.num(opv + vosms)} − ${f.num(deduction)}) × 10%`, value: f.money(ipn) },
     ],
     result: { label: 'На руки', value: f.money(net) },
-    note: `${YEAR_WORKING_DAYS} — рабочие дни по балансу рабочего времени ${YEAR} года при пятидневке (так считает и калькулятор). Точное число — рабочие дни ваших 12 месяцев перед отпуском: из них исключают дни больничного, прошлого отпуска и другие периоды с сохранением среднего заработка вместе с начисленными за них суммами (п. 4). Вычет ${DEDUCTION_MRP} МРП даётся раз в месяц на все доходы: если в этом месяце он уже учтён в зарплате, ИПН с отпускных — ${f.money(ipnNoDeduction)}, на руки — ${f.money(netNoDeduction)}.`,
+    note: `${baseDays} — рабочие дни 12 месяцев перед отпуском (${baseSpan}) при пятидневке. Из них исключают дни больничного, прошлого отпуска и другие периоды с сохранением среднего заработка вместе с начисленными за них суммами (п. 4): если такие дни были, выберите в калькуляторе «Сумма и дни». Вычет ${DEDUCTION_MRP} МРП даётся раз в месяц на все доходы: если в этом месяце он уже учтён в зарплате, ИПН с отпускных — ${f.money(ipnNoDeduction)}, на руки — ${f.money(netNoDeduction)}.`,
     tables: [
       {
         heading: `Отпуск ${VACATION_DAYS} дня: сколько рабочих дней оплатят в зависимости от даты начала`,
-        intro: `Зарплата ${f.money(SALARY)}, средний дневной заработок ${f.num(daily, 2)}${NBSP}₸. В скобках — праздники внутри отпуска: на столько дней он продлевается.`,
+        intro: `Зарплата ${f.money(SALARY)}, средний дневной заработок — ${dailies.join(' или ')}${NBSP}₸: зависит от числа рабочих дней в 12 месяцах до отпуска. В скобках — праздники внутри отпуска: на столько дней он продлевается.`,
         columns: ['Начало', 'Последний день', 'Раб. дней', 'Отпуск\u00ADные, ₸'],
         rows,
         note: '7 января, 1-й день Курбан-айта и перенесённые выходные — не праздники: они входят в отпуск, но не оплачиваются и его не продлевают. 2027 год — по Закону «О праздниках» и производственному календарю Минтруда: 3 июля и 11 декабря — рабочие, 5 июля и 17 декабря — выходные.',

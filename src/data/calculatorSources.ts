@@ -263,7 +263,11 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     FAMILY_CODE,
     { title: 'Судебная практика по алиментам', url: 'https://sud.gov.kz/' },
   ],
-  'vacation-pay': [TK_RK],
+  'vacation-pay': [
+    { title: 'Единые правила исчисления средней заработной платы (приказ № 908)', url: 'https://adilet.zan.kz/rus/docs/V1500012533' },
+    TK_RK,
+    NK_RK,
+  ],
   'severance-pay': [TK_RK],
   'salary-reverse': [TK_RK, NK_RK],
   'business-trip': [
