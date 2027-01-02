@@ -106,14 +106,16 @@
       "status": "current",
       "conflict": "Two naming variants of the same threshold: черта бедности не ниже 70% ПМ. Both =70%, merged. Distinct from the 35%-of-median threshold (different base — ПМ vs median income), so NOT merged with it.",
       "used_by": [
-        "SocialAssistanceCalculator"
+        "SocialAssistanceCalculator",
+        "povertyLines.ts"
       ],
       "audit_status": "clean",
       "source_url": "https://adilet.zan.kz/rus/docs/V2300032547",
       "official_value": "70",
-      "verify_note": "Черта бедности = не ниже 70% прожиточного минимума. В 2026: 70% × 50851 = 35596 ₸. Подтверждено. | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
-      "reverified": "2026-06-23",
-      "secondary_source_url": "https://adilet.zan.kz/rus/docs/K2300000224"
+      "verify_note": "Черта бедности = не ниже 70% регионального ПМ за квартал перед обращением (не законодательного ПМ из бюджета). Подтверждено по V2300032547. | 2027-01-02: применяется в src/data/povertyLines.ts к ПМ БНС за IV кв. 2026.",
+      "reverified": "2027-01-02",
+      "secondary_source_url": "https://adilet.zan.kz/rus/docs/K2300000224",
+      "verified_date": "2027-01-02"
     },
     {
       "key": "asp_poverty_threshold_pct_of_median",
@@ -129,15 +131,16 @@
       "status": "current",
       "conflict": "Two naming variants of the same threshold: черта бедности = 35% медианного дохода. Both =35%, merged. Separate real-world constant from the 70%-of-ПМ threshold (different base).",
       "used_by": [
-        "SocialAssistanceCalculator"
+        "SocialAssistanceCalculator",
+        "povertyLines.ts"
       ],
       "audit_status": "clean",
       "source_url": "https://adilet.zan.kz/rus/docs/V2300032547",
       "official_value": "35",
-      "verify_note": "Черта бедности устанавливается на уровне 35% медианного дохода, но не ниже 70% ПМ. Оба порога подтверждены. | calkcheck 2026-09-27: СК ст. 120 п. 3–4 — черту по РК определяет Минтруда от медианы, по регионам её ежеквартально рассчитывают МИО; фактически 70% регионального ПМ (Алматы, III кв. 2025 — 41 073,2 ₸, ctm-almaty.kz). В калькуляторе были выдуманные «медианы» (Алматы 180 000 → 63 000); заменено полем ввода с ориентиром 47 333 ₸ = 70% × 67 618 (ПМ РК II кв. 2026). | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet)",
-      "reverified": "2026-09-27",
-      "changes_next_fy": "С 01.01.2027 порядок расчёта черты бедности по регионам закрепляется приказом МТСЗН (Закон № 306-VIII исключает нормы из ст. 120) — перепроверить.",
-      "verified_date": "2026-09-27",
+      "verify_note": "Черта бедности устанавливается на уровне 35% медианного дохода, но не ниже 70% ПМ. Оба порога подтверждены. | calkcheck 2026-09-27: СК ст. 120 п. 3–4 — черту по РК определяет Минтруда от медианы, по регионам её ежеквартально рассчитывают МИО; фактически 70% регионального ПМ (Алматы, III кв. 2025 — 41 073,2 ₸, ctm-almaty.kz). В калькуляторе были выдуманные «медианы» (Алматы 180 000 → 63 000); заменено полем ввода с ориентиром 47 333 ₸ = 70% × 67 618 (ПМ РК II кв. 2026). | law-ref fix 2026-12-03: ссылка переведена на действующий НПА (сверено с текстом на adilet) | 2027-01-02: БНС печатает ПМ по регионам поквартально (раздел цен, «Величина прожиточного минимума»); IV кв. 2026: РК 69 319 → 48 523 ₸, Алматы 77 415 → 54 191 ₸, ЗКО 60 493 → 42 345 ₸. В калькуляторе — таблица 20 регионов src/data/povertyLines.ts вместо одной цифры 47 333 ₸; медианный доход по регионам поквартально не публикуют, поэтому берём нижнюю границу 70% ПМ и поле для цифры акимата.",
+      "reverified": "2027-01-02",
+      "changes_next_fy": "Каждый квартал новый ПМ: следующая публикация БНС — 31.03.2027, обновить src/data/povertyLines.ts. С 01.01.2027 расчёт черты по регионам — приказ № 160 п. 1-1 (приказ № 454).",
+      "verified_date": "2027-01-02",
       "verify_method": "calkcheck-primary",
       "secondary_source_url": "https://adilet.zan.kz/rus/docs/K2300000224"
     },
