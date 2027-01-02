@@ -15,6 +15,8 @@ import { BUDGET_YEAR } from '../../data/budgetConstants';
 import { NextSteps } from '../ui/NextSteps';
 import { PageGuide } from '../ui/PageGuide';
 import { productionCalendarGuide } from '../../data/guides/production-calendar';
+import { YearCalendar } from '../ui/YearCalendar';
+import { HOLIDAY_LIST, MONTH_NAMES, dayLabel } from '../../data/yearCalendar';
 
 /**
  * Производственный календарь РК: рабочие дни/часы между датами + годовая норма.
@@ -24,7 +26,7 @@ import { productionCalendarGuide } from '../../data/guides/production-calendar';
  * на 2026 год, а поля дат не давали выбрать 2027. Норма года считается тем же подсчётом:
  * 2026 и 2027 — по 247 рабочих дней (1 976 ч при 40 ч, 1 778,4 ч при 36 ч).
  * 7 января и 1-й день Курбан-айта — выходные дни без переноса (ТК ст. 84 п. 5), не праздники.
- * ⚠️ Rollover: новый год — добавить его наборы в workingTime.ts, в CALENDAR_YEARS и в HOLIDAY_LIST ниже.
+ * ⚠️ Rollover: новый год — добавить его наборы в workingTime.ts, в CALENDAR_YEARS и в HOLIDAY_LIST (data/yearCalendar.ts).
  *
  * С 07.12.2026 под калькулятором — таблица по месяцам и список праздников с переносами по годам
  * (по запросам «производственный календарь 2027», «праздники 2027»). Таблица считается тем же
@@ -32,6 +34,8 @@ import { productionCalendarGuide } from '../../data/guides/production-calendar';
  *
  * С 25.12.2026 — шестидневка (общий выходной — воскресенье; 40 ч = 5 дней по 7 ч + суббота 5 ч, 36 ч = 6 дней
  * по 6 ч), строки кварталов и полугодия, выгрузка всего баланса года в PDF/Excel, разбор на цифрах.
+ *
+ * С 02.01.2027 под кратким ответом — календарь по месяцам (YearCalendar) с PDF на одну страницу.
  */
 const WORK_MODES = {
   '5x40': { six: false, weekday: 8, saturday: 0 },
@@ -77,65 +81,6 @@ const LAST_YEAR = CALENDAR_YEARS[CALENDAR_YEARS.length - 1];
 // Год по умолчанию — бюджетный (в main до выкладки rollover — последний заданный, 2027).
 const DEFAULT_YEAR = Math.min(Math.max(BUDGET_YEAR, FIRST_YEAR), LAST_YEAR);
 
-type HolidayKey = 'newYear' | 'christmas' | 'womensDay' | 'constitutionDay' | 'nauryz' | 'unityDay'
-  | 'defenderDay' | 'victoryDay' | 'kurbanAit' | 'capitalDay' | 'republicDay' | 'independenceDay' | 'movedRest';
-
-/** Праздники и выходные дни (7 января, Курбан-айт) по годам; movedTo — куда перенесён выходной,
- *  если праздник выпал на субботу/воскресенье (ст. 5 Закона «О праздниках»); movedFrom — рабочая суббота,
- *  с которой отдых перенёс Минтруд (ТК ст. 85 п. 3, только пятидневка). Должны давать
- *  ровно NON_WORKING_DAYS из workingTime.ts. */
-const HOLIDAY_LIST: Record<number, { date: string; key: HolidayKey; movedTo?: string; movedFrom?: string; dayOff?: boolean; firstTime?: boolean }[]> = {
-  2026: [
-    { date: '2026-01-01', key: 'newYear' },
-    { date: '2026-01-02', key: 'newYear' },
-    { date: '2026-01-07', key: 'christmas', dayOff: true },
-    { date: '2026-03-08', key: 'womensDay', movedTo: '2026-03-09' },
-    { date: '2026-03-21', key: 'nauryz', movedTo: '2026-03-24' },
-    { date: '2026-03-22', key: 'nauryz', movedTo: '2026-03-25' },
-    { date: '2026-03-23', key: 'nauryz' },
-    { date: '2026-05-01', key: 'unityDay' },
-    { date: '2026-05-07', key: 'defenderDay' },
-    { date: '2026-05-09', key: 'victoryDay', movedTo: '2026-05-11' },
-    { date: '2026-05-27', key: 'kurbanAit', dayOff: true },
-    { date: '2026-07-06', key: 'capitalDay' },
-    { date: '2026-10-25', key: 'republicDay', movedTo: '2026-10-26' },
-    { date: '2026-12-16', key: 'independenceDay' },
-  ],
-  2027: [
-    { date: '2027-01-01', key: 'newYear' },
-    { date: '2027-01-02', key: 'newYear', movedTo: '2027-01-04' },
-    { date: '2027-01-07', key: 'christmas', dayOff: true },
-    { date: '2027-03-08', key: 'womensDay' },
-    { date: '2027-03-15', key: 'constitutionDay', firstTime: true },
-    { date: '2027-03-21', key: 'nauryz', movedTo: '2027-03-24' },
-    { date: '2027-03-22', key: 'nauryz' },
-    { date: '2027-03-23', key: 'nauryz' },
-    { date: '2027-05-01', key: 'unityDay', movedTo: '2027-05-03' },
-    { date: '2027-05-07', key: 'defenderDay' },
-    { date: '2027-05-09', key: 'victoryDay', movedTo: '2027-05-10' },
-    { date: '2027-05-16', key: 'kurbanAit', dayOff: true },
-    { date: '2027-07-05', key: 'movedRest', movedFrom: '2027-07-03' },
-    { date: '2027-07-06', key: 'capitalDay' },
-    { date: '2027-10-25', key: 'republicDay' },
-    { date: '2027-12-16', key: 'independenceDay' },
-    { date: '2027-12-17', key: 'movedRest', movedFrom: '2027-12-11' },
-  ],
-};
-
-// Названия месяцев и дней недели — массивами, без Intl: пререндер и гидратация дают один текст.
-const MONTH_NAMES = {
-  ru: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
-  kk: ['Қаңтар', 'Ақпан', 'Наурыз', 'Сәуір', 'Мамыр', 'Маусым', 'Шілде', 'Тамыз', 'Қыркүйек', 'Қазан', 'Қараша', 'Желтоқсан'],
-};
-const MONTH_GENITIVE = {
-  ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
-  kk: ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'],
-};
-const WEEKDAYS = {
-  ru: ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'],
-  kk: ['жс', 'дс', 'сс', 'ср', 'бс', 'жм', 'сб'],
-};
-
 /** Баланс года: месяцы, кварталы, полугодие, 9 месяцев — как в балансе рабочего времени Минтруда. */
 type BalanceRow = { key: string; from: number; to: number };
 const BALANCE_ROWS: BalanceRow[] = [
@@ -164,10 +109,7 @@ export default function ProductionCalendarCalculator() {
   const rows = useMemo(() => balanceRows(tableYear), [tableYear]);
   const rowName = (r: BalanceRow) => (r.key === 'm' ? MONTH_NAMES[lang][r.from]
     : r.key === 'year' ? t('production-calendar.totalYear') : t(`production-calendar.period.${r.key}`));
-  const fmtDay = (isoDate: string) => {
-    const d = parseIsoDate(isoDate)!;
-    return `${d.getDate()} ${MONTH_GENITIVE[lang][d.getMonth()]}, ${WEEKDAYS[lang][d.getDay()]}`;
-  };
+  const fmtDay = (isoDate: string) => dayLabel(isoDate, lang, true);
 
   // Результаты считаются СИНХРОННО (useMemo ниже), а не через
   // useState(нули) + useEffect: пререндер сохраняет страницу уже с числами, и
@@ -238,6 +180,15 @@ ${t('production-calendar.results')}:
       </div>
 
       <QuickAnswer calculatorId="production-calendar" />
+
+      <YearCalendar
+        year={tableYear}
+        years={CALENDAR_YEARS}
+        onYear={setTableYear}
+        months={rows.filter((r) => r.key === 'm').map((r) => ({ days: r.five.working, hours: hoursOf(r.five, '5x40') }))}
+        total={{ days: rows[rows.length - 1].five.working, h40: hoursOf(rows[rows.length - 1].five, '5x40'), h36: hoursOf(rows[rows.length - 1].five, '5x36') }}
+      />
+
       <div className="grid lg:grid-cols-2 gap-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
           <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('production-calendar.parameters')}</h2>
