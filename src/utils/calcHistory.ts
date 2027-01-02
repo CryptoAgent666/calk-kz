@@ -52,7 +52,9 @@ function fingerprint(sections: HistorySection[]): string {
 }
 
 /** Зовётся из ExportButtons на каждое изменение данных; сам дебаунсит и дедупит. */
-export function saveCalcSnapshot(key: string, title: string, sections: HistorySection[]): void {
+export function saveCalcSnapshot(key: string, title: string, all: HistorySection[]): void {
+  // Таблицы (график на сотни платежей) в историю не пишем: место в localStorage ограничено
+  const sections = all?.filter((s) => !('table' in s));
   if (!key || !sections?.length) return;
   const existing = timers.get(key);
   if (existing) clearTimeout(existing);

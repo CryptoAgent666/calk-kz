@@ -196,8 +196,9 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
     NBK,
   ],
   'early-repayment': [
-    { title: 'Закон о банках', url: 'https://adilet.zan.kz/rus/docs/Z2600000258' },
-    NBK,
+    { title: 'Закон о банках № 258-VIII, ст. 53 и 57', url: 'https://adilet.zan.kz/rus/docs/Z2600000258' },
+    { title: 'Закон о микрофинансовой деятельности, ст. 4, 7 и 9', url: 'https://adilet.zan.kz/rus/docs/Z1200000056' },
+    { title: 'Гражданский кодекс РК (Особенная часть), ст. 722', url: 'https://adilet.zan.kz/rus/docs/K990000409_' },
   ],
   'otbasy-bank': [
     { title: 'Отбасы банк', url: 'https://hcsbk.kz/' },
@@ -565,6 +566,9 @@ export const CALCULATOR_SOURCES: Record<string, CalculatorSource[]> = {
 // KK titles for source labels (RU key -> KK). Registered proper nouns (Отбасы банк, Алматы Су,
 // Астана Су Арнасы, Оператор РОП) intentionally omitted -> fall back to their RU/original name.
 const SOURCE_TITLE_KK: Record<string, string> = {
+  'Закон о банках № 258-VIII, ст. 53 и 57': '№ 258-VIII Банктер туралы заң, 53 және 57-баптар',
+  'Закон о микрофинансовой деятельности, ст. 4, 7 и 9': 'Микроқаржылық қызмет туралы заң, 4, 7 және 9-баптар',
+  'Гражданский кодекс РК (Особенная часть), ст. 722': 'ҚР Азаматтық кодексі (Ерекше бөлім), 722-бап',
   'Закон об ОГПО ВТС, ст. 13, 19 и 20': 'КҚИ АҚЖМС туралы заң, 13, 19 және 20-баптар',
   'Правила бонус-малус: классы и коэффициенты': 'Бонус-малус қағидалары: сыныптар мен коэффициенттер',
   'Поправочные коэффициенты регионов на 2026 год (АРРФР, № 72)': 'Өңірлердің 2026 жылғы түзету коэффициенттері (ҚНРРА, № 72)',
