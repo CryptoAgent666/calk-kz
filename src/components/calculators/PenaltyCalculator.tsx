@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { unitWord } from '../../utils/pluralize';
 import { AlertTriangle, Calculator, Clock, DollarSign, Info, Calendar, TrendingUp, FileText, BarChart3 } from 'lucide-react';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
@@ -302,7 +303,7 @@ export default function PenaltyCalculator() {
                   <h3 className="font-medium text-gray-900 mb-2">{t('penalty.calculationParams')}</h3>
                   <div className="text-sm text-gray-700 space-y-1">
                     <div>{t('penalty.debtAmountLabel')} <strong>{formatNumber(parseFloat(debtAmount) || 0)}</strong></div>
-                    <div>{t('penalty.daysOverdueLabel')} <strong>{daysOverdue} {t('penalty.days')}</strong></div>
+                    <div>{t('penalty.daysOverdueLabel')} <strong>{daysOverdue} {unitWord(i18n.language, daysOverdue, 'day', t('penalty.days'))}</strong></div>
                     <div>{t('penalty.penaltyRateLabel')} <strong>{decimalComma(penaltyRate)}{t('penalty.perDay')}</strong></div>
                   </div>
                 </div>
@@ -314,7 +315,7 @@ export default function PenaltyCalculator() {
                   </div>
 
                   <div className="flex justify-between items-center py-3 bg-orange-50 rounded-lg px-4">
-                    <span className="font-medium text-orange-900">{t('penalty.totalPenaltyForDays')} {daysOverdue} {t('penalty.days')}</span>
+                    <span className="font-medium text-orange-900">{t('penalty.totalPenaltyForDays')} {daysOverdue} {unitWord(i18n.language, daysOverdue, 'day', t('penalty.days'))}</span>
                     <span className="text-lg font-bold text-orange-700">{formatNumber(results.totalPenalty)}</span>
                   </div>
 
@@ -353,7 +354,7 @@ export default function PenaltyCalculator() {
                 <div className="bg-gray-50 rounded-lg p-4">
                   <h4 className="text-sm font-medium text-gray-700 mb-2">{t('penalty.formula')}</h4>
                   <div className="font-mono text-sm text-gray-900 bg-white p-3 rounded border">
-                    {formatNumber(parseFloat(debtAmount) || 0)} × {decimalComma(penaltyRate)} ÷ 100 × {daysOverdue} {t('penalty.days')} = {formatNumber(results.totalPenalty)}
+                    {formatNumber(parseFloat(debtAmount) || 0)} × {decimalComma(penaltyRate)} ÷ 100 × {daysOverdue} {unitWord(i18n.language, daysOverdue, 'day', t('penalty.days'))} = {formatNumber(results.totalPenalty)}
                   </div>
                 </div>
               </>

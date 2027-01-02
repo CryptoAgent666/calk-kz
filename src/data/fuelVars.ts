@@ -1,3 +1,4 @@
+import { unitWord } from '../utils/pluralize';
 import { FUEL_CITIES, FUEL_DATE_TEXT, FUEL_MAIN, type FuelRange } from './fuelPrices';
 import { FUEL_ROUTES, LPG_RATIO } from './fuelRoutes';
 
@@ -51,4 +52,6 @@ export const fuelVars = {
   fuelSaveShare: Math.round((saveYear / petrolYear) * 100),
   fuelPaybackMin: Math.ceil(100000 / (saveYear / 12)),
   fuelPaybackMax: Math.ceil(400000 / (saveYear / 12)),
+  // «за 6–22 месяца»: слово согласуется со вторым числом; в казахском тексте не используется
+  fuelPaybackWord: unitWord('ru', Math.ceil(400000 / (saveYear / 12)), 'month', ''),
 };

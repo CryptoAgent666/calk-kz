@@ -62,8 +62,11 @@ export function useCurrencyRates(onDate: string | null): CurrencyRatesResult {
   useEffect(() => {
     if (!onDate) return;
     if (onDate < MIN_RATES_DATE) {
-      setDated({ date: onDate, rates: null, previous: null, status: 'too-old' });
-      return;
+      // Год набирают по цифре: «2» в поле — это уже 0002 год. Ждём, пока допишут, иначе на каждой
+      // цифре мелькало «курсы с 2000 года», а обе таблицы исчезали и страница прыгала (02.01.2027).
+      setDated((d) => ({ date: onDate, rates: null, previous: d?.rates ?? d?.previous ?? null, status: 'loading' }));
+      const timer = setTimeout(() => setDated({ date: onDate, rates: null, previous: null, status: 'too-old' }), 1200);
+      return () => clearTimeout(timer);
     }
     let cancelled = false;
     setDated((d) => ({ date: onDate, rates: null, previous: d?.rates ?? d?.previous ?? null, status: 'loading' }));

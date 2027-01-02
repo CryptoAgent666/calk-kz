@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { unitWord } from '../../utils/pluralize';
 import { TopNote } from '../ui/TopNote';
 import { GraduationCap, Calculator, PiggyBank, TrendingUp, Baby, Users, DollarSign, Info, AlertTriangle, Target, BookOpen, Star, BarChart3 } from 'lucide-react';
 import { FAQSection } from '../ui/FAQSection';
@@ -463,7 +464,7 @@ export default function GONSCalculator() {
                 <div className="text-sm text-gray-700 space-y-1">
                   <div>{t('gons.totalReturn')}: <strong>{formatPercent(results.effectiveReturn)}</strong></div>
                   <div>{t('gons.incomeFromStateAndBank')}: <strong>{formatNumber(results.bankReward + results.totalStatePremium)}</strong></div>
-                  <div>{t('gons.savingPeriodYears')}: <strong>{savingPeriodYears} {t('gons.years')}</strong></div>
+                  <div>{t('gons.savingPeriodYears')}: <strong>{savingPeriodYears} {unitWord(i18n.language, savingPeriodYears, 'year', t('gons.years'))}</strong></div>
                 </div>
               </div>
 
@@ -805,7 +806,7 @@ export default function GONSCalculator() {
           <ExportButtons
             data={{
               title: t('gons.gonsCalculation'),
-              subtitle: `${t('gons.for')} ${savingPeriodYears} ${t('gons.years')}`,
+              subtitle: `${t('gons.for')} ${savingPeriodYears} ${unitWord(i18n.language, savingPeriodYears, 'year', t('gons.years'))}`,
               sections: [
                 {
                   title: t('gons.parameters'),

@@ -26,7 +26,7 @@ import { kaskoGuide } from '../../data/guides/kasko';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { getSources } from '../../data/calculatorSources';
-import { pluralize } from '../../utils/pluralize';
+import { pluralize, unitWordGenitive } from '../../utils/pluralize';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 
 type Region = 'almaty-astana' | 'shymkent-karaganda' | 'other';
@@ -306,7 +306,7 @@ export default function KaskoCalculator() {
                 max="60"
                 className="w-full mt-3 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
               />
-              {results.expError && <p className="text-sm text-red-600 mt-1" role="alert">{t('kasko.expError', { max: results.maxExperience })}</p>}
+              {results.expError && <p className="text-sm text-red-600 mt-1" role="alert">{t('kasko.expError', { max: results.maxExperience, maxUnit: unitWordGenitive(i18n.language, results.maxExperience, 'year', '') })}</p>}
             </div>
 
             {/* Region */}

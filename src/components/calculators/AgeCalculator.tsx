@@ -10,7 +10,7 @@ import { ExpertBlock } from '../ui/ExpertBlock';
 import { LastUpdated } from '../ui/LastUpdated';
 import { formatLongDate } from '../../utils/localeFormat';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
-import { pluralizeRu } from '../../utils/pluralize';
+import { pluralizeRu, unitWord } from '../../utils/pluralize';
 import { toIsoDateLocal } from '../../utils/workingTime';
 import { RETIREMENT_AGE_MEN, WOMEN_AGE_MONTHS, womenAgeMonthsInYear } from '../../data/retirementAge';
 
@@ -283,7 +283,7 @@ export default function AgeCalculator() {
                 <div className="grid grid-cols-3 gap-3 text-center">
                   <div className="bg-white rounded-lg p-3">
                     <div className="text-2xl font-bold text-purple-700">{results.years}</div>
-                    <div className="text-xs text-gray-600">{t('age.yearsUnit')}</div>
+                    <div className="text-xs text-gray-600">{unitWord(i18n.language, results.years, 'year', t('age.yearsUnit'))}</div>
                   </div>
                   <div className="bg-white rounded-lg p-3">
                     <div className="text-2xl font-bold text-pink-700">{results.months}</div>

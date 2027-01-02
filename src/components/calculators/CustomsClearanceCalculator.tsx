@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Truck, Calculator, DollarSign, AlertTriangle, Info, Calendar, BarChart3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { pluralize } from '../../utils/pluralize';
 import { TopNote } from '../ui/TopNote';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { RangeSlider } from '../ui/RangeSlider';
@@ -453,7 +454,7 @@ export default function CustomsClearanceCalculator() {
                   <span className="text-sm font-medium text-gray-900">{t('customs-clearance.vehicleAge')}</span>
                 </div>
                 <div className="text-lg font-semibold text-gray-900">
-                  {results.vehicleAge} {results.vehicleAge === 1 ? t('customs-clearance.year') : results.vehicleAge < 5 ? t('customs-clearance.years2to4') : t('customs-clearance.years5plus')}
+                  {results.vehicleAge} {pluralize(i18n.language, results.vehicleAge, t('customs-clearance.year'), t('customs-clearance.years2to4'), t('customs-clearance.years5plus'))}
                 </div>
                 {results.isOldVehicle && !results.isPersonal && (
                   <div className="text-xs text-orange-600 mt-1">

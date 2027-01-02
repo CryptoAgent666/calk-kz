@@ -12,7 +12,7 @@ import { LastUpdated } from '../ui/LastUpdated';
 import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import LocalizedLink from '../LocalizedLink';
-import { pluralize } from '../../utils/pluralize';
+import { pluralize, unitWord } from '../../utils/pluralize';
 import { otbasyTwoStage, OTBASY_MIN_TERM_YEARS, OTBASY_STAGE1_YEARS } from '../../utils/otbasyTwoStage';
 import { decimalComma } from '../../utils/localeFormat';
 
@@ -140,7 +140,7 @@ export default function MortgageCompareCalculator() {
   const generateExportData = () => {
     if (!programs.length || loan <= 0) return '';
     const rows = programs
-      .map((pr) => `- ${t(`mortgage-compare.program_${pr.id}`)} (${rateText(pr)}${pr.term !== (parseFloat(termYears) || 0) ? `, ${pr.term} ${t('mortgage-compare.yearsShort')}` : ''}): ${pr.eligible ? `${fmt(pr.monthly)}/${t('mortgage-compare.monthShort')}, ${t('mortgage-compare.overpayLabel')} ${fmt(pr.overpay)}` : t('mortgage-compare.notEligible')}`)
+      .map((pr) => `- ${t(`mortgage-compare.program_${pr.id}`)} (${rateText(pr)}${pr.term !== (parseFloat(termYears) || 0) ? `, ${pr.term} ${unitWord(i18n.language, pr.term, 'year', t('mortgage-compare.yearsShort'))}` : ''}): ${pr.eligible ? `${fmt(pr.monthly)}/${t('mortgage-compare.monthShort')}, ${t('mortgage-compare.overpayLabel')} ${fmt(pr.overpay)}` : t('mortgage-compare.notEligible')}`)
       .join('\n');
     return `${t('mortgage-compare.parameters')}:
 - ${t('mortgage-compare.priceLabel')}: ${fmt(parseFloat(price) || 0)}
@@ -269,7 +269,7 @@ ${rows}`;
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-sm font-semibold text-gray-900">{t(`mortgage-compare.program_${pr.id}`)}</span>
-                    <span className="ml-2 text-xs text-gray-500">{rateText(pr)} · {pr.term} {t('mortgage-compare.yearsShort')}</span>
+                    <span className="ml-2 text-xs text-gray-500">{rateText(pr)} · {pr.term} {unitWord(i18n.language, pr.term, 'year', t('mortgage-compare.yearsShort'))}</span>
                     {best && pr.id === best.id && pr.eligible && (
                       <span className="ml-2 rounded bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">{t('mortgage-compare.bestBadge')}</span>
                     )}

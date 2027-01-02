@@ -15,7 +15,7 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart, TrendLineChart, ComparisonBarChart } from '../ui/ChartComponents';
 import { ScenarioComparison } from '../ui/ScenarioComparison';
-import { pluralize } from '../../utils/pluralize';
+import { pluralize, unitWord, unitWordGenitive } from '../../utils/pluralize';
 import { decimalComma, NUMBER_LOCALE } from '../../utils/localeFormat';
 import { PM, BUDGET_YEAR, MIN_PENSION } from '../../data/budgetConstants';
 import { NextSteps } from '../ui/NextSteps';
@@ -506,7 +506,7 @@ export default function PensionAnnuityCalculator() {
 
               <div className="flex justify-between items-center py-2 border-b border-gray-100">
                 <span className="text-gray-600">{t('pension-annuity.results.payoutStart')}</span>
-                <span className="font-semibold text-gray-900 text-right">{t('pension-annuity.results.payoutStartValue', { annuity: decimalComma(String(results.startAge)), enpf: decimalComma(String(results.retirementAge)) })}</span>
+                <span className="font-semibold text-gray-900 text-right">{t('pension-annuity.results.payoutStartValue', { annuity: decimalComma(String(results.startAge)), annuityUnit: unitWordGenitive(i18n.language, results.startAge, 'year', ''), enpf: decimalComma(String(results.retirementAge)), enpfUnit: unitWordGenitive(i18n.language, results.retirementAge, 'year', '') })}</span>
               </div>
 
               <div className="flex justify-between items-center py-2 border-b border-gray-100">
@@ -590,7 +590,7 @@ export default function PensionAnnuityCalculator() {
                 </div>
                 <div className="flex flex-col sm:flex-row sm:justify-between space-y-1 sm:space-y-0">
                   <span className="text-sm text-gray-600">{t('pension-annuity.comparison.enpf.payoutPeriod')}</span>
-                  <span className="font-semibold text-gray-900">{results.enpfPayoutPeriod} {t('pension-annuity.comparison.enpf.years')}</span>
+                  <span className="font-semibold text-gray-900">{results.enpfPayoutPeriod} {unitWord(i18n.language, results.enpfPayoutPeriod, 'year', t('pension-annuity.comparison.enpf.years'))}</span>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:justify-between space-y-1 sm:space-y-0">
                   <span className="text-sm text-gray-600">{t('pension-annuity.comparison.enpf.totalPayouts')}</span>
@@ -631,8 +631,8 @@ export default function PensionAnnuityCalculator() {
                     {results.isAnnuityBetter
                       ? t('pension-annuity.comparison.advantage.annuityBetterMessage', { amount: formatNumber(Math.abs(results.annuityAdvantage)) })
                       : results.breakEvenWithinLife
-                        ? t('pension-annuity.comparison.advantage.enpfBetterMessage', { amount: formatNumber(Math.abs(results.annuityAdvantage)), age: results.breakEvenAge })
-                        : t('pension-annuity.comparison.advantage.enpfBetterNoCatchUp', { amount: formatNumber(Math.abs(results.annuityAdvantage)), life: results.lifeExpectancy.toLocaleString(NUMBER_LOCALE) })
+                        ? t('pension-annuity.comparison.advantage.enpfBetterMessage', { amount: formatNumber(Math.abs(results.annuityAdvantage)), age: results.breakEvenAge, ageUnit: unitWordGenitive(i18n.language, results.breakEvenAge, 'year', '') })
+                        : t('pension-annuity.comparison.advantage.enpfBetterNoCatchUp', { amount: formatNumber(Math.abs(results.annuityAdvantage)), life: results.lifeExpectancy.toLocaleString(NUMBER_LOCALE), lifeUnit: unitWord(i18n.language, results.lifeExpectancy, 'year', '') })
                     }
                   </p>
                 </div>
@@ -787,7 +787,7 @@ export default function PensionAnnuityCalculator() {
             <div className="text-gray-600 text-sm space-y-1">
               <div>{t('pension-annuity.longevityContext.men.avgLife')}: <strong>{(LIFE_EXPECTANCY.male).toLocaleString(NUMBER_LOCALE)} {pluralize(i18n.language, LIFE_EXPECTANCY.male, 'год', 'года', 'лет')}</strong></div>
               <div className="break-words">{t('pension-annuity.longevityContext.men.retirementAge')}: <strong>63 {pluralize(i18n.language, 63, 'год', 'года', 'лет')}</strong></div>
-              <div className="break-words">{t('pension-annuity.longevityContext.men.avgPeriod')}: <strong>≈{Math.round(getLifeExpectancy(63, 'male') - 63)} {t('pension-annuity.longevityContext.years')}</strong></div>
+              <div className="break-words">{t('pension-annuity.longevityContext.men.avgPeriod')}: <strong>≈{Math.round(getLifeExpectancy(63, 'male') - 63)} {unitWord(i18n.language, Math.round(getLifeExpectancy(63, 'male') - 63), 'year', t('pension-annuity.longevityContext.years'))}</strong></div>
             </div>
           </div>
 
@@ -799,7 +799,7 @@ export default function PensionAnnuityCalculator() {
             <div className="text-gray-600 text-sm space-y-1">
               <div>{t('pension-annuity.longevityContext.women.avgLife')}: <strong>{(LIFE_EXPECTANCY.female).toLocaleString(NUMBER_LOCALE)} {pluralize(i18n.language, LIFE_EXPECTANCY.female, 'год', 'года', 'лет')}</strong></div>
               <div className="break-words">{t('pension-annuity.longevityContext.women.retirementAge')}: <strong>61 {pluralize(i18n.language, 61, 'год', 'года', 'лет')}</strong></div>
-              <div className="break-words">{t('pension-annuity.longevityContext.women.avgPeriod')}: <strong>≈{Math.round(getLifeExpectancy(61, 'female') - 61)} {t('pension-annuity.longevityContext.years')}</strong></div>
+              <div className="break-words">{t('pension-annuity.longevityContext.women.avgPeriod')}: <strong>≈{Math.round(getLifeExpectancy(61, 'female') - 61)} {unitWord(i18n.language, Math.round(getLifeExpectancy(61, 'female') - 61), 'year', t('pension-annuity.longevityContext.years'))}</strong></div>
             </div>
           </div>
 

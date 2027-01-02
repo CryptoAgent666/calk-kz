@@ -14,7 +14,7 @@ import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { QuickAnswer } from '../ui/QuickAnswer';
-import { pluralize } from '../../utils/pluralize';
+import { pluralize, unitWord } from '../../utils/pluralize';
 import { NUMBER_LOCALE } from '../../utils/localeFormat';
 import { MRP } from '../../data/budgetConstants';
 import {
@@ -264,7 +264,7 @@ ${t('vehicle-tco.vehiclePrice')}: ${formatCurrency(parseFloat(vehiclePrice))}
 ${t('vehicle-tco.engineVolume')}: ${engineVolume} ${t('vehicle-tco.cm3')}
 ${t('vehicle-tco.consumption')}: ${consumption} ${selectedFuel === 'electric' ? t('vehicle-tco.kwhPer100km') : t('vehicle-tco.lPer100km')}
 ${t('vehicle-tco.yearlyMileage')}: ${yearlyMileage} ${t('vehicle-tco.km')}
-${t('vehicle-tco.period')}: ${period} ${t('vehicle-tco.years')}
+${t('vehicle-tco.period')}: ${period} ${unitWord(i18n.language, period, 'year', t('vehicle-tco.years'))}
 
 ${t('vehicle-tco.resultsTitle')}:
 ─────────────────────────────
@@ -516,7 +516,7 @@ calk.kz`;
                   <span className="text-2xl font-bold text-green-700">{formatCurrency(results.totalTCO)}</span>
                 </div>
                 <div className="text-sm text-gray-600">
-                  {t('vehicle-tco.totalCost')} {period} {t('vehicle-tco.years')}
+                  {t('vehicle-tco.totalCost')} {period} {unitWord(i18n.language, period, 'year', t('vehicle-tco.years'))}
                 </div>
               </div>
 

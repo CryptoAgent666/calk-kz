@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { unitWord, unitWordGenitive } from '../../utils/pluralize';
 import { HeartPulse, Calculator, Wallet, AlertTriangle, Info, TrendingDown, FileText, CheckCircle, Clock } from 'lucide-react';
 import SharePrintButtons from '../SharePrintButtons';
 import { RangeSlider } from '../ui/RangeSlider';
@@ -42,7 +43,7 @@ interface MonthBenefit extends MonthWorkingDays {
 }
 
 export default function SickLeaveCalculator() {
-  const { t } = useTranslation('calculators');
+  const { t, i18n } = useTranslation('calculators');
   const [averageMonthlyIncome, setAverageMonthlyIncome] = useState<string>('300000');
   const [sickDays, setSickDays] = useState<string>('5');
   const [monthsWorked, setMonthsWorked] = useState<string>('12');
@@ -204,8 +205,8 @@ export default function SickLeaveCalculator() {
 ${t('sick-leave.exportInputData')}:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 • ${t('sick-leave.averageMonthlyIncome')}: ${formatNumber(parseFloat(averageMonthlyIncome))}
-• ${t('sick-leave.sickDaysCount')}: ${sickDays} ${t('sick-leave.days')}
-${startDate ? `• ${t('sick-leave.startDateShort')}: ${startDate}\n` : ''}• ${t('sick-leave.monthsWorked')}: ${monthsWorked} ${t('sick-leave.months')}
+• ${t('sick-leave.sickDaysCount')}: ${sickDays} ${unitWord(i18n.language, sickDays, 'day', t('sick-leave.days'))}
+${startDate ? `• ${t('sick-leave.startDateShort')}: ${startDate}\n` : ''}• ${t('sick-leave.monthsWorked')}: ${monthsWorked} ${unitWord(i18n.language, monthsWorked, 'month', t('sick-leave.months'))}
 • ${t('sick-leave.sickLeaveType')}: ${sickLeaveType === 'regular' ? t('sick-leave.regularDisease') : t('sick-leave.occupationalDisease')}
 
 ${t('sick-leave.benefitCalculation')}:
@@ -423,7 +424,7 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
                       <span className="text-lg font-bold text-blue-900">{formatNumber(results.averageDailyIncome)}</span>
                     </div>
                     <p className="text-xs text-blue-700 mt-1">
-                      {t('sick-leave.calculatedBasedOn')} {hasLessThanYear ? monthsWorked : '12'} {t('sick-leave.months')}
+                      {t('sick-leave.calculatedBasedOn')} {hasLessThanYear ? monthsWorked : '12'} {unitWordGenitive(i18n.language, hasLessThanYear ? monthsWorked : 12, 'month', t('sick-leave.months'))}
                     </p>
                   </div>
 
@@ -433,7 +434,7 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
                       <span className="text-lg font-bold text-gray-900">{formatNumber(results.grossBenefit)}</span>
                     </div>
                     <p className="text-xs text-gray-500">
-                      {formatNumber(results.averageDailyIncome)} × {sickDays} {t('sick-leave.days')}
+                      {formatNumber(results.averageDailyIncome)} × {sickDays} {unitWord(i18n.language, sickDays, 'day', t('sick-leave.days'))}
                       {results.isAtLimit && ` (${t('sick-leave.limitAppliedShort')})`}
                     </p>
                     {results.perMonth.length > 1 && (
@@ -687,7 +688,7 @@ ${t('sick-leave.calculationDate')}: ${new Date().toLocaleDateString('ru-KZ')}
           <ExportButtons
             data={{
               title: t('sick-leave.exportReportTitle'),
-              subtitle: `${sickDays} ${t('sick-leave.days')}`,
+              subtitle: `${sickDays} ${unitWord(i18n.language, sickDays, 'day', t('sick-leave.days'))}`,
               sections: [
                 {
                   title: t('sick-leave.resultsTitle'),

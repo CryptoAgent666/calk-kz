@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { unitWord } from '../../utils/pluralize';
 import { Home, TrendingUp, Info, Calculator, MapPin, Calendar } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { EmbedWidget } from '../ui/EmbedWidget';
@@ -52,7 +53,9 @@ const TRANSPORT_K: Record<Transport, number> = { near: 1.05, mid: 1.0, far: 0.93
 const ROOMS_K: Record<Rooms, number> = { studio: 1.05, '1': 1.0, '2': 0.97, '3': 0.94, '4': 0.9 };
 
 export default function FairRentalPriceCalculator() {
-  const { t } = useTranslation('calculators');
+  const { t, i18n } = useTranslation('calculators');
+  // Срок всегда показан с десятыми («15,0 года»), поэтому слово — как после дроби
+  const yearsWord = unitWord(i18n.language, 0.5, 'year', t('fair-rental-price.years'));
 
   const [cityId, setCityId] = useState<string>('almaty');
   const [location, setLocation] = useState<Location>('middle');
@@ -125,7 +128,7 @@ export default function FairRentalPriceCalculator() {
           { label: t('fair-rental-price.daily'), value: `${formatCurrency(result.dailyMin)} — ${formatCurrency(result.dailyMax)}` },
           ...(result.paybackYears > 0
             ? [
-                { label: t('fair-rental-price.payback'), value: formatFixed(result.paybackYears, 1) + ' ' + t('fair-rental-price.years') },
+                { label: t('fair-rental-price.payback'), value: formatFixed(result.paybackYears, 1) + ' ' + yearsWord },
                 { label: t('fair-rental-price.yield'), value: formatFixed(result.yieldPercent, 2) + '%' },
               ]
             : []),
@@ -365,7 +368,7 @@ export default function FairRentalPriceCalculator() {
             <div className="bg-teal-50 rounded-lg p-4">
               <div className="text-sm text-teal-800 mb-1">{t('fair-rental-price.payback')}</div>
               <div className="text-3xl font-bold text-teal-700">
-                {formatFixed(result.paybackYears, 1)} <span className="text-lg">{t('fair-rental-price.years')}</span>
+                {formatFixed(result.paybackYears, 1)} <span className="text-lg">{yearsWord}</span>
               </div>
             </div>
             <div className="bg-cyan-50 rounded-lg p-4">

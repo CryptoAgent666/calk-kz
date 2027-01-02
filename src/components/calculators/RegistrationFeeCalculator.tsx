@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { FileCheck, Calculator, AlertTriangle, Info, Calendar, Car, BarChart3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { pluralize } from '../../utils/pluralize';
 import { FAQSection } from '../ui/FAQSection';
 import { ExpertBlock } from '../ui/ExpertBlock';
 import { LegalDisclaimer } from '../ui/LegalDisclaimer';
@@ -256,7 +257,7 @@ export default function RegistrationFeeCalculator() {
                 <div className="flex items-center space-x-2 mb-2">
                   <Calendar className={`w-5 h-5 ${results.isHighFee ? 'text-red-600' : 'text-blue-600'}`} />
                   <span className={`text-sm font-medium ${results.isHighFee ? 'text-red-900' : 'text-blue-900'}`}>
-                    {selectedVehicleType?.name} • {results.vehicleAge} {results.vehicleAge === 1 ? t('registration-fee.year') : results.vehicleAge < 5 ? t('registration-fee.years2to4') : t('registration-fee.years5plus')}
+                    {selectedVehicleType?.name} • {results.vehicleAge} {pluralize(i18n.language, results.vehicleAge, t('registration-fee.year'), t('registration-fee.years2to4'), t('registration-fee.years5plus'))}
                   </span>
                 </div>
                 <div className={`text-sm ${results.isHighFee ? 'text-red-800' : 'text-blue-800'}`}>

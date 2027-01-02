@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { unitWord } from '../../utils/pluralize';
 import { Scale, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
@@ -23,7 +24,7 @@ import { MRP, MZP } from '../../data/budgetConstants';
 type Procedure = 'extraJudicial' | 'judicial' | 'restructuring' | 'none' | 'notYet';
 
 export default function BankruptcyCalculator() {
-  const { t } = useTranslation('calculators');
+  const { t, i18n } = useTranslation('calculators');
   const [totalDebt, setTotalDebt] = useState<string>('5000000');
   const [monthlyIncome, setMonthlyIncome] = useState<string>('200000');
   const [monthlyExpenses, setMonthlyExpenses] = useState<string>('150000');
@@ -177,7 +178,7 @@ export default function BankruptcyCalculator() {
             <div className="bg-gray-50 rounded-lg p-3 flex justify-between">
               <span>{t('bankruptcy.payoffTime')}</span>
               <span className="font-semibold">
-                {results.debtToIncomeMonths !== null ? `~${Math.round(results.debtToIncomeMonths / 12)} ${t('bankruptcy.years')}` : '—'}
+                {results.debtToIncomeMonths !== null ? `~${Math.round(results.debtToIncomeMonths / 12)} ${unitWord(i18n.language, Math.round(results.debtToIncomeMonths / 12), 'year', t('bankruptcy.years'))}` : '—'}
               </span>
             </div>
             <div className="bg-gray-50 rounded-lg p-3 flex justify-between">

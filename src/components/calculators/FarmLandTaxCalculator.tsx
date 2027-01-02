@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { unitWord } from '../../utils/pluralize';
 import { Wheat } from 'lucide-react';
 import LocalizedLink from '../LocalizedLink';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -128,8 +129,8 @@ export default function FarmLandTaxCalculator() {
     const free = type === 'garden' && benefit === 'full';
     tax = free ? 0 : r.tax;
     note = free ? tr('notes.benefit') : tr('notes.garden', { ha: plain(sotki / 100, 4) });
-    lines.push({ label: tr('lines.gardenFirst', { area: plain(r.first), rate: rateText(GARDEN.low) }), value: tenge(r.first * GARDEN.low) });
-    if (r.over > 0) lines.push({ label: tr('lines.gardenOver', { area: plain(r.over), rate: rateText(GARDEN.high) }), value: tenge(r.over * GARDEN.high) });
+    lines.push({ label: tr('lines.gardenFirst', { area: plain(r.first), areaUnit: unitWord(lang, r.first, 'sotka', ''), rate: rateText(GARDEN.low) }), value: tenge(r.first * GARDEN.low) });
+    if (r.over > 0) lines.push({ label: tr('lines.gardenOver', { area: plain(r.over), areaUnit: unitWord(lang, r.over, 'sotka', ''), rate: rateText(GARDEN.high) }), value: tenge(r.over * GARDEN.high) });
     if (months < 12) lines.push({ label: tr('lines.fullYear'), value: tenge(r.year) });
   } else {
     const inCity = type === 'city';

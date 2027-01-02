@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { unitWord } from '../../utils/pluralize';
 import { clampInput } from '../../utils/clampInput';
 import { CreditCard, TrendingDown, Calendar, BarChart3 } from 'lucide-react';
 import InputField from '../InputField';
@@ -63,7 +64,7 @@ export default function CreditCalculator() {
     return `${t('credit.exportParameters')}
 - ${t('credit.exportLoanAmount')} ${formatNumber(loanAmount)}
 - ${t('credit.exportInterestRate')} ${interestRate}% ${t('credit.exportYearly')}
-- ${t('credit.exportLoanTerm')} ${loanTerm} ${t('credit.exportMonths')}
+- ${t('credit.exportLoanTerm')} ${loanTerm} ${unitWord(i18n.language, loanTerm, 'month', t('credit.exportMonths'))}
 
 ${t('credit.exportResults')}
 - ${t('credit.exportMonthlyPayment')} ${formatNumber(results.monthlyPayment)}

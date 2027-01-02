@@ -309,9 +309,9 @@ export default function DateCalculator() {
       }
     } else if (results.resultDateFormatted) {
       const periodStr = [
-        years && `${years} ${t('date-calculator.yearsText')}`,
-        months && `${months} ${t('date-calculator.monthsText')}`,
-        days && `${days} ${t('date-calculator.daysText')}`
+        years && unit(Number(years), 'years'),
+        months && unit(Number(months), 'months'),
+        days && unit(Number(days), 'days')
       ].filter(Boolean).join(' ');
 
       content = `${operation === 'add' ? t('date-calculator.add') : t('date-calculator.subtract')} ${periodStr}\n`;
@@ -339,9 +339,9 @@ export default function DateCalculator() {
         }
       } else {
         const periodStr = [
-          years && `${years} ${t('date-calculator.yearsText')}`,
-          months && `${months} ${t('date-calculator.monthsText')}`,
-          days && `${days} ${t('date-calculator.daysText')}`
+          years && unit(Number(years), 'years'),
+          months && unit(Number(months), 'months'),
+          days && unit(Number(days), 'days')
         ].filter(Boolean).join(' ');
 
         content += `${operation === 'add' ? t('date-calculator.addingPeriod') : t('date-calculator.subtractingPeriod')}:\n`;

@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TopNote } from '../ui/TopNote';
-import { pluralize } from '../../utils/pluralize';
+import { pluralize, unitWord } from '../../utils/pluralize';
 import { TrendingUp, Calculator, DollarSign, Target, BarChart3, PieChart, Info, AlertTriangle, Percent, Calendar } from 'lucide-react';
 import SharePrintButtons from '../SharePrintButtons';
 import { TaxPieChart, TrendLineChart } from '../ui/ChartComponents';
@@ -501,7 +501,7 @@ ${results.yearlyData.map(data =>
                   {t('compound-interest.compoundPowerTitle')}
                 </h3>
                 <div className="text-blue-800 text-xs sm:text-sm space-y-1">
-                  <div>• {t('compound-interest.capitalGrew')} {results.totalPersonalContributions > 0 ? (results.finalAmount / results.totalPersonalContributions).toLocaleString('ru-KZ', { maximumFractionDigits: 1 }) : '0'} {t('compound-interest.times')}</div>
+                  <div>• {t('compound-interest.capitalGrew')} {results.totalPersonalContributions > 0 ? (results.finalAmount / results.totalPersonalContributions).toLocaleString('ru-KZ', { maximumFractionDigits: 1 }) : '0'} {unitWord(i18n.language, results.totalPersonalContributions > 0 ? Math.round((results.finalAmount / results.totalPersonalContributions) * 10) / 10 : 0, 'time', t('compound-interest.times'))}</div>
                   <div>• {t('compound-interest.interestPercentage')} {results.finalAmount > 0 ? ((results.totalInterestEarned / results.finalAmount) * 100).toLocaleString('ru-KZ', { maximumFractionDigits: 1 }) : '0'}% {t('compound-interest.ofTotal')}</div>
                   <div>• {t('compound-interest.averageAnnualProfit')} {investmentYears > 0 ? formatNumber(Math.round(results.totalInterestEarned / investmentYears)) : formatNumber(0)}</div>
                 </div>

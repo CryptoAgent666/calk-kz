@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { pluralize } from '../../utils/pluralize';
 import { TopNote } from '../ui/TopNote';
 import { Moon, Calculator, Users, Calendar, Heart, Star, Info, AlertTriangle, Gift, Clock, Book, Target, BarChart3 } from 'lucide-react';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
@@ -366,7 +367,7 @@ export default function RamadanSadaqahCalculator() {
                       </div>
                     </div>
                     <div className="text-sm text-gray-600">
-                      {familyMembers} {parseInt(familyMembers) === 1 ? t('ramadan-sadaqah.person1') : parseInt(familyMembers) < 5 ? t('ramadan-sadaqah.person24') : t('ramadan-sadaqah.person5plus')} × {formatNumber(results.fitrPerPerson)} ({results.fitrBasedOn})
+                      {familyMembers} {pluralize(i18n.language, parseInt(familyMembers) || 0, t('ramadan-sadaqah.person1'), t('ramadan-sadaqah.person24'), t('ramadan-sadaqah.person5plus'))} × {formatNumber(results.fitrPerPerson)} ({results.fitrBasedOn})
                     </div>
                   </div>
 
@@ -386,7 +387,7 @@ export default function RamadanSadaqahCalculator() {
                     </div>
                   </div>
                   <div className="text-sm text-gray-600">
-                    {missedFastingDays} {parseInt(missedFastingDays) === 1 ? t('ramadan-sadaqah.day1') : parseInt(missedFastingDays) < 5 ? t('ramadan-sadaqah.day24') : t('ramadan-sadaqah.day5plus')} × {formatNumber(results.fidyaPerDay)}
+                    {missedFastingDays} {pluralize(i18n.language, parseInt(missedFastingDays) || 0, t('ramadan-sadaqah.day1'), t('ramadan-sadaqah.day24'), t('ramadan-sadaqah.day5plus'))} × {formatNumber(results.fidyaPerDay)}
                   </div>
                 </div>
               )}

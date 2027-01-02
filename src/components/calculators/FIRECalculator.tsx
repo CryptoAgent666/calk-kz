@@ -25,6 +25,8 @@ export default function FIRECalculator() {
   const { t, i18n } = useTranslation('calculators');
   // kk не склоняет: «жыл» (лет/год) и «жас» (возраст) — без плюрализации
   const yWord = (n: number) => i18n.language === 'kk' ? 'жыл' : pluralize(i18n.language, n, 'год', 'года', 'лет');
+  // Числа с десятыми («5,0 года») — слово как после дроби
+  const yWord1 = yWord(0.5);
   const ageWord = (n: number) => i18n.language === 'kk' ? 'жас' : pluralize(i18n.language, n, 'год', 'года', 'лет');
   const [currentAge, setCurrentAge] = useState<string>('30');
   const [monthlyExpenses, setMonthlyExpenses] = useState<string>('300000');
@@ -168,7 +170,7 @@ export default function FIRECalculator() {
                 </div>
                 {results.achieved ? (
                   <>
-                    <div className="text-3xl font-bold text-orange-700">{formatFixed(results.years, 1)} {yWord(results.years)}</div>
+                    <div className="text-3xl font-bold text-orange-700">{formatFixed(results.years, 1)} {yWord1}</div>
                     <div className="text-sm text-orange-800">{t('fire.atAge')}: {results.ageAtFIRE} {ageWord(results.ageAtFIRE)}</div>
                   </>
                 ) : (
@@ -199,7 +201,7 @@ export default function FIRECalculator() {
                     <div key={idx} className="bg-gray-50 rounded p-2 flex justify-between">
                       <span>{t('fire.saving')}: {formatNumber(s.monthlySaving)}</span>
                       <span className="font-semibold">{s.achieved
-                        ? <>{formatFixed(s.years, 1)} {yWord(s.years)} ({formatFixed(s.ageAtFIRE, 1)} {ageWord(s.ageAtFIRE)})</>
+                        ? <>{formatFixed(s.years, 1)} {yWord1} ({formatFixed(s.ageAtFIRE, 1)} {ageWord(0.5)})</>
                         : t('fire.notAchievedShort')}</span>
                     </div>
                   ))}
@@ -218,7 +220,7 @@ export default function FIRECalculator() {
               subtitle: t(`fire.types.${fireType}`),
               sections: [{ title: t('fire.resultsTitle'), data: [
                 { label: t('fire.fireNumber', { mult: results.multiplier }), value: formatNumber(results.fireNumber) },
-                { label: t('fire.timeToFire'), value: `${formatFixed(results.years, 1)} ${yWord(results.years)}` },
+                { label: t('fire.timeToFire'), value: `${formatFixed(results.years, 1)} ${yWord1}` },
                 { label: t('fire.atAge'), value: `${results.ageAtFIRE} ${ageWord(results.ageAtFIRE)}` },
                 { label: t('fire.monthlyFromCapital'), value: formatNumber(results.withdrawalMonthly) },
               ]}],

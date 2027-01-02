@@ -66,3 +66,37 @@ export function pluralize(lang: string, n: number, one: string, few: string, man
   if (lang === 'kk') return pluralizeKk(n, one, few, many);
   return pluralizeRu(n, one, few, many);
 }
+
+/** Формы единиц после числа: 1 / 2–4 и дроби / 5 и больше. */
+export type RuUnit = 'year' | 'month' | 'day' | 'time' | 'sotka';
+const RU_UNITS: Record<RuUnit, readonly [string, string, string]> = {
+  year: ['год', 'года', 'лет'],
+  month: ['месяц', 'месяца', 'месяцев'],
+  day: ['день', 'дня', 'дней'],
+  time: ['раз', 'раза', 'раз'],
+  sotka: ['сотка', 'сотки', 'соток'],
+};
+
+/** Число из поля ввода: строка, возможно с запятой; пустая строка — 0. */
+const toUnitNumber = (n: number | string) => (typeof n === 'number' ? n : Number(n.replace(',', '.')) || 0);
+
+/**
+ * Слово после числа: «21 день», «2 года», «5 месяцев», «2,5 года».
+ * На казахской странице слово не меняется — возвращается готовый перевод `kk`.
+ *
+ * @example unitWord(i18n.language, daysOverdue, 'day', t('penalty.days'))
+ */
+export function unitWord(lang: string, n: number | string, unit: RuUnit, kk: string): string {
+  return lang === 'kk' ? kk : pluralizeRu(toUnitNumber(n), ...RU_UNITS[unit]);
+}
+
+/**
+ * То же в родительном падеже — после «с», «до», «после», «больше», «на основе»:
+ * «с 61 года», «после 82 лет», «на основе 1 месяца», «до 85,5 года».
+ */
+export function unitWordGenitive(lang: string, n: number | string, unit: RuUnit, kk: string): string {
+  if (lang === 'kk') return kk;
+  const [, few, many] = RU_UNITS[unit];
+  const x = toUnitNumber(n);
+  return x % 1 !== 0 ? few : pluralizeRu(x, few, many, many);
+}

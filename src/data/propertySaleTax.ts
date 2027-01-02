@@ -45,7 +45,8 @@ const TRANSITION_END = '2028-01-01';
 const DAY = 86_400_000;
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const utc = (date: string) => Date.parse(`${date}T00:00:00Z`);
-export const isDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(utc(date));
+/** Год — от 1900 до 2199: недописанный «0202» и 9999 считаем незаполненной датой. */
+export const isDate = (date: string) => /^(19|20|21)\d{2}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(utc(date));
 
 /** День после годовщины: с запасом в один день. 29 февраля → последний день февраля. */
 function dayAfterAnniversary(date: string, years: number): string {

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { unitWord } from '../../utils/pluralize';
 import { Banknote, AlertTriangle, Calendar, Percent, TrendingUp, Info, UserCheck, Award, BookOpen, BarChart3 } from 'lucide-react';
 import InputField from '../InputField';
 import SharePrintButtons from '../SharePrintButtons';
@@ -152,7 +153,9 @@ export default function MicroloanCalculator() {
   const generateExportData = () => {
     if (!results) return null;
 
-    const termLabel = currentLoanType.termUnit === 'days' ? t('microloan.units.days') : t('microloan.units.months');
+    const termLabel = currentLoanType.termUnit === 'days'
+      ? unitWord(i18n.language, term, 'day', t('microloan.units.days'))
+      : unitWord(i18n.language, term, 'month', t('microloan.units.months'));
 
     return `${t('microloan.export.title')}
 ========================
@@ -493,7 +496,7 @@ ${t('microloan.export.calculator')}: Calk.kz`;
                       data: [
                         { label: t('microloan.export.loanAmount'), value: `${parseFloat(amount).toLocaleString(NUMBER_LOCALE)}\u00A0₸` },
                         { label: t('microloan.export.interestRate'), value: `${decimalComma(rate)}${t(currentLoanType.rateLabel)}` },
-                        { label: t('microloan.export.term'), value: `${term} ${currentLoanType.termUnit === 'days' ? t('microloan.units.days') : t('microloan.units.monthsShort')}` },
+                        { label: t('microloan.export.term'), value: `${term} ${currentLoanType.termUnit === 'days' ? unitWord(i18n.language, term, 'day', t('microloan.units.days')) : t('microloan.units.monthsShort')}` },
                       ]
                     },
                     {

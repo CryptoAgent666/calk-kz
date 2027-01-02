@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Activity, Calculator, Users, TrendingUp, AlertTriangle, Info, Target, Heart, BarChart3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { unitWord } from '../../utils/pluralize';
 import InputField from '../InputField';
 import SharePrintButtons from '../SharePrintButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
@@ -78,7 +79,7 @@ export default function BMICalculator() {
     return `${t('bmi.yourData')}:
 - ${t('bmi.height')}: ${height} ${heightUnit === 'cm' ? t('bmi.heightUnitCm') : t('bmi.heightUnitM')}
 - ${t('bmi.weight')}: ${weight} ${t('bmi.weightUnit')}
-- ${t('bmi.age')}: ${age} ${t('bmi.ageUnit')}
+- ${t('bmi.age')}: ${age} ${unitWord(i18n.language, age, 'year', t('bmi.ageUnit'))}
 - ${t('bmi.gender')}: ${gender === 'male' ? t('bmi.male') : t('bmi.female')}
 
 ${t('bmi.results')}:
