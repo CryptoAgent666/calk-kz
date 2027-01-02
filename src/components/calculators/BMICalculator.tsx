@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { Activity, Calculator, Users, TrendingUp, AlertTriangle, Info, Target, Heart, BarChart3 } from 'lucide-react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Activity, Users, AlertTriangle, Target, Heart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { unitWord } from '../../utils/pluralize';
 import InputField from '../InputField';
@@ -11,12 +11,43 @@ import { QuickAnswer } from '../ui/QuickAnswer';
 import { CalculatorExamples } from '../ui/CalculatorExamples';
 import { PageGuide } from '../ui/PageGuide';
 import { bmiGuide } from '../../data/guides/bmi';
+import { ASIAN_SCALE, BMI_CATEGORY_KEYS, WHO_SCALE, bmiCategoryKey, type BmiCategoryKey, type BmiScale } from '../../data/bmiScales';
 import { RangeSlider } from '../ui/RangeSlider';
 import { ExportButtons } from '../ui/ExportButtons';
 import { FAQSection, MethodologySection } from '../ui/FAQSection';
 import { MedicalDisclaimer } from '../ui/MedicalDisclaimer';
 import { EmbedWidget } from '../ui/EmbedWidget';
-import { formatFixed, NUMBER_LOCALE } from '../../utils/localeFormat';
+import { formatFixed } from '../../utils/localeFormat';
+
+/** Ответ по одной шкале: категория, норма веса для роста и сколько килограммов до неё. */
+interface ScaleResult {
+  key: BmiCategoryKey;
+  min: number;
+  max: number;
+  /** > 0 — выше верхней границы нормы, < 0 — ниже нижней, 0 — норма. */
+  diff: number;
+}
+
+const CATEGORY_TEXT: Record<BmiCategoryKey, string> = {
+  underweight: 'text-blue-700',
+  normal: 'text-green-700',
+  overweight: 'text-yellow-700',
+  obese1: 'text-orange-700',
+  obese2: 'text-red-700',
+  obese3: 'text-red-700',
+};
+
+const CATEGORY_BG: Record<BmiCategoryKey, string> = {
+  underweight: 'from-blue-50 to-cyan-50',
+  normal: 'from-green-50 to-emerald-50',
+  overweight: 'from-yellow-50 to-amber-50',
+  obese1: 'from-orange-50 to-red-50',
+  obese2: 'from-red-50 to-pink-50',
+  obese3: 'from-red-50 to-pink-50',
+};
+
+const NBSP = '\u00a0';
+const round1 = (n: number) => Number(n.toFixed(1));
 
 export default function BMICalculator() {
   const { t, i18n } = useTranslation('calculators');
@@ -30,14 +61,11 @@ export default function BMICalculator() {
   // useState(нули) + useEffect: пререндер сохраняет страницу уже с числами, и
   // если первый клиентский рендер отдаёт нули/пустые блоки — структура не
   // совпадает и React валит гидратацию целиком (#418/#423).
+  const EMPTY_SCALE: ScaleResult = { key: 'normal', min: 0, max: 0, diff: 0 };
   const EMPTY_RESULTS = {
     bmi: 0,
-    category: '',
-    categoryDescription: '',
-    healthRisk: '',
-    normalWeightRange: { min: 0, max: 0 },
-    weightDifference: 0,
-    ageAdjustedCategory: '',
+    who: EMPTY_SCALE,
+    asian: EMPTY_SCALE,
     recommendations: [] as string[]
   };
 
@@ -73,36 +101,30 @@ export default function BMICalculator() {
     return null;
   };
 
+  const formatWeight = (kg: number) => `${formatFixed(kg, 1)}${NBSP}${t('bmi.weightUnit')}`;
+  const formatRange = (scale: ScaleResult) => `${formatFixed(scale.min, 1)}–${formatWeight(scale.max)}`;
+  const categoryName = (scale: ScaleResult) => t(`bmi.categories.${scale.key}`);
+
   const generateExportData = () => {
     if (results.bmi === 0) return null;
 
+    const scaleLine = (label: string, scale: ScaleResult) =>
+      `- ${label}: ${categoryName(scale)}. ${t('bmi.normFor')} ${formatRange(scale)}`;
+
     return `${t('bmi.yourData')}:
 - ${t('bmi.height')}: ${height} ${heightUnit === 'cm' ? t('bmi.heightUnitCm') : t('bmi.heightUnitM')}
-- ${t('bmi.weight')}: ${weight} ${t('bmi.weightUnit')}
-- ${t('bmi.age')}: ${age} ${unitWord(i18n.language, age, 'year', t('bmi.ageUnit'))}
+- ${t('bmi.weight')}: ${weight} ${t('bmi.weightUnit')}${parseInt(age) > 0 ? `
+- ${t('bmi.ageLabel')}: ${age} ${unitWord(i18n.language, age, 'year', t('bmi.ageUnit'))}` : ''}
 - ${t('bmi.gender')}: ${gender === 'male' ? t('bmi.male') : t('bmi.female')}
 
 ${t('bmi.results')}:
-- ${t('bmi.yourBMI')}: ${results.bmi.toLocaleString(NUMBER_LOCALE)}
-- ${t('bmi.category')}: ${results.category}
-- ${t('bmi.categoryDescription')}: ${results.categoryDescription}
-- ${t('bmi.healthRisk')}: ${results.healthRisk}
-
-${t('bmi.normalWeightRange')}
-${results.normalWeightRange.min.toLocaleString(NUMBER_LOCALE)} - ${results.normalWeightRange.max.toLocaleString(NUMBER_LOCALE)} ${t('bmi.weightUnit')}
+- ${t('bmi.yourBMI')}: ${formatFixed(results.bmi, 1)}
+${isChild ? t('bmi.childNote') : `${scaleLine(t('bmi.whoScale'), results.who)}
+${scaleLine(t('bmi.asianScale'), results.asian)}
 
 ${t('bmi.recommendations')}
-${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
+${results.recommendations.map(rec => `• ${rec}`).join('\n')}`}`;
   };
-
-  const bmiCategories = [
-    { min: 0, max: 18.5, category: t('bmi.categories.underweight'), description: t('bmi.categories.underweightDesc'), risk: t('bmi.categories.underweightRisk'), color: 'blue' },
-    { min: 18.5, max: 25, category: t('bmi.categories.normal'), description: t('bmi.categories.normalDesc'), risk: t('bmi.categories.normalRisk'), color: 'green' },
-    { min: 25, max: 30, category: t('bmi.categories.overweight'), description: t('bmi.categories.overweightDesc'), risk: t('bmi.categories.overweightRisk'), color: 'yellow' },
-    { min: 30, max: 35, category: t('bmi.categories.obese1'), description: t('bmi.categories.obese1Desc'), risk: t('bmi.categories.obese1Risk'), color: 'orange' },
-    { min: 35, max: 40, category: t('bmi.categories.obese2'), description: t('bmi.categories.obese2Desc'), risk: t('bmi.categories.obese2Risk'), color: 'red' },
-    { min: 40, max: Infinity, category: t('bmi.categories.obese3'), description: t('bmi.categories.obese3Desc'), risk: t('bmi.categories.obese3Risk'), color: 'red' }
-  ];
 
   const computeBMI = () => {
     const weightKg = parseFloat(weight) || 0;
@@ -114,48 +136,21 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
       heightM = parseFloat(height) || 0;
     }
     
-    const ageYears = parseInt(age) || 0;
-    
-    if (weightKg <= 0 || heightM <= 0) {
-      return { results: EMPTY_RESULTS, errors: { height: '', weight: '', age: '' } };
-    }
+    // Возраст на ИМТ не влияет: ошибка в нём видна под полем, но ответа не стирает
+    if (weightKg <= 0 || heightM <= 0 || validateHeight(height) || validateWeight(weight)) return EMPTY_RESULTS;
 
-    // Валидация при расчете
-    const heightError = validateHeight(height);
-    const weightError = validateWeight(weight);
-    const ageError = validateAge(age);
+    // ИМТ с точностью до 0,1 — то же число, что на экране: по нему и категория, и подсветка в таблице
+    const bmi = round1(weightKg / (heightM * heightM));
 
-    const validationErrors = {
-      height: heightError || '',
-      weight: weightError || '',
-      age: ageError || ''
+    const byScale = (scale: BmiScale): ScaleResult => {
+      const key = bmiCategoryKey(bmi, scale);
+      const min = scale.from[0] * heightM * heightM;
+      const max = scale.normalMax * heightM * heightM;
+      const diff = key === 'underweight' ? weightKg - min : key === 'normal' ? 0 : weightKg - max;
+      return { key, min: round1(min), max: round1(max), diff: round1(diff) };
     };
 
-    // Если есть ошибки, не рассчитываем
-    if (heightError || weightError || (age && ageError)) {
-      return { results: EMPTY_RESULTS, errors: validationErrors };
-    }
-    // Расчет ИМТ
-    const bmi = weightKg / (heightM * heightM);
-    
-    // Определение категории
-    const categoryInfo = bmiCategories.find(cat => bmi >= cat.min && bmi < cat.max) || bmiCategories[bmiCategories.length - 1];
-    
-    // Расчет нормального диапазона веса
-    const normalMinWeight = 18.5 * heightM * heightM;
-    const normalMaxWeight = 24.9 * heightM * heightM;
-    
-    // Разница с нормальным весом
-    let weightDifference = 0;
-    if (weightKg < normalMinWeight) {
-      weightDifference = normalMinWeight - weightKg; // Нужно набрать
-    } else if (bmi >= 25) {
-      weightDifference = weightKg - normalMaxWeight; // Нужно сбросить
-    }
-
     // Отдельной «возрастной нормы» ИМТ после 65 лет нет ни у ВОЗ, ни в протоколе МЗ РК — категория одна
-    const ageAdjustedCategory = categoryInfo.category;
-
     const recommendations = [];
 
     if (bmi < 18.5) {
@@ -188,50 +183,62 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
       recommendations.push(t('bmi.recommendationsList.abdominalControl'));
     }
 
-    return { results: {
-      bmi: Number(bmi.toFixed(1)),
-      category: categoryInfo.category,
-      categoryDescription: categoryInfo.description,
-      healthRisk: categoryInfo.risk,
-      normalWeightRange: { 
-        min: Number(normalMinWeight.toFixed(1)), 
-        max: Number(normalMaxWeight.toFixed(1)) 
-      },
-      weightDifference: Number(Math.abs(weightDifference).toFixed(1)),
-      ageAdjustedCategory,
-      recommendations
-    }, errors: validationErrors };
+    return { bmi, who: byScale(WHO_SCALE), asian: byScale(ASIAN_SCALE), recommendations };
   };
 
   // Синхронный расчёт: значения готовы уже на ПЕРВОМ рендере, поэтому
   // клиентская разметка совпадает с пререндеренной и гидратация проходит.
-  const isChild = parseInt(age) > 0 && parseInt(age) < 18;
+  const isChild = parseInt(age) < 18;
 
-  const { results, errors } = useMemo(
+  const results = useMemo(
     computeBMI,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [height, weight, age, gender, heightUnit, i18n.language]
+    [height, weight, gender, heightUnit, i18n.language]
   );
 
-  const formatWeight = (weight: number) => {
-    return formatFixed(weight, 1) + ' ' + t('bmi.weightUnit');
+  // Возраст и пол на телефоне стоят ПОД ответом, а ответ от них меняет высоту (до 18 лет он короче) —
+  // поле уезжало бы из-под пальца. Возвращаем карточку туда, где её трогали. Удержание самого браузера
+  // (scroll anchoring) здесь цепляется за другой блок, а в Safari его может не быть — на этот миг выключаем.
+  const extraRef = useRef<HTMLDivElement>(null);
+  const extraTop = useRef<number | null>(null);
+  const keepPlace = (update: () => void) => {
+    extraTop.current = extraRef.current?.getBoundingClientRect().top ?? null;
+    update();
+  };
+  useLayoutEffect(() => {
+    const before = extraTop.current;
+    extraTop.current = null;
+    if (before === null || !extraRef.current) return;
+    const root = document.documentElement;
+    root.style.setProperty('overflow-anchor', 'none');
+    const shift = extraRef.current.getBoundingClientRect().top - before;
+    if (shift !== 0) window.scrollBy(0, shift);
+    const timer = setTimeout(() => root.style.removeProperty('overflow-anchor'), 150);
+    return () => { clearTimeout(timer); root.style.removeProperty('overflow-anchor'); };
+  }, [age, gender]);
+
+  /** «Менее 18,5», «18,5–24,9», …, «≥ 40,0»: верх категории на 0,1 меньше начала следующей. */
+  const whoBounds = (index: number) => {
+    const from = WHO_SCALE.from[index - 1];
+    const next = WHO_SCALE.from[index];
+    if (from === undefined) return `${t('common:lessThan')} ${formatFixed(next, 1)}`;
+    if (next === undefined) return `≥${NBSP}${formatFixed(from, 1)}`;
+    return `${formatFixed(from, 1)}–${formatFixed(next - 0.1, 1)}`;
   };
 
-  const getBMIColor = (bmi: number) => {
-    if (bmi < 18.5) return 'text-blue-600';
-    if (bmi < 25) return 'text-green-600';
-    if (bmi < 30) return 'text-yellow-600';
-    if (bmi < 35) return 'text-orange-600';
-    return 'text-red-600';
-  };
-
-  const getBMIBackgroundColor = (bmi: number) => {
-    if (bmi < 18.5) return 'from-blue-50 to-cyan-50';
-    if (bmi < 25) return 'from-green-50 to-emerald-50';
-    if (bmi < 30) return 'from-yellow-50 to-amber-50';
-    if (bmi < 35) return 'from-orange-50 to-red-50';
-    return 'from-red-50 to-pink-50';
-  };
+  const scaleRow = (label: string, scale: ScaleResult) => (
+    <div>
+      <div className="text-sm text-gray-600">{label}</div>
+      <div className={`text-lg font-bold ${CATEGORY_TEXT[scale.key]}`}>{categoryName(scale)}</div>
+      <div className="text-sm text-gray-700">{t(`bmi.categories.${scale.key}Risk`)}</div>
+      <div className="text-sm text-gray-700 mt-1">{t('bmi.normFor')} <span className="whitespace-nowrap">{formatRange(scale)}</span></div>
+      {scale.diff !== 0 && (
+        <div className="text-sm font-semibold text-gray-900">
+          {t(scale.diff > 0 ? 'bmi.aboveNorm' : 'bmi.belowNorm', { kg: formatWeight(Math.abs(scale.diff)) })}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -249,8 +256,9 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
 
       <QuickAnswer calculatorId="bmi" />
 
-      <div className="grid lg:grid-cols-2 gap-6 lg:gap-8">
-        {/* Input Section */}
+      {/* На телефоне карточки идут подряд: рост и вес → результат → возраст, пол, формула.
+          На компьютере первая и третья стоят друг под другом слева, результат — справа на обе строки. */}
+      <div className="grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] gap-6 lg:gap-x-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
           <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('bmi.yourData')}</h2>
 
@@ -313,15 +321,6 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
               />
             </div>
 
-            <div className="bg-blue-50 rounded-lg p-3 sm:p-4">
-              <h3 className="text-sm font-medium text-blue-900 mb-2">{t('bmi.formulaTitle')}</h3>
-              <p className="text-sm text-blue-800">
-                <strong>{t('bmi.formulaText')}</strong>
-                <br />
-                {t('bmi.formulaDescription')}
-              </p>
-            </div>
-
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 {t('bmi.weight')}
@@ -347,119 +346,51 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
                 validation={validateWeight}
               />
             </div>
-
-            <InputField
-              label={t('bmi.age')}
-              value={age}
-              onChange={setAge}
-              type="number"
-              placeholder={t('bmi.agePlaceholder')}
-              step="1"
-              suffix={t('bmi.ageUnit')}
-              validation={validateAge}
-            />
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                {t('bmi.gender')}
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  onClick={() => setGender('male')}
-                  className={`p-3 sm:p-4 rounded-lg border-2 transition-all ${
-                    gender === 'male'
-                      ? 'border-blue-500 bg-blue-50 text-blue-700'
-                      : 'border-gray-200 hover:border-gray-300 text-gray-600'
-                  }`}
-                >
-                  <Users className="w-5 h-5 mx-auto mb-1 sm:mb-2" />
-                  <div className="text-sm font-medium">{t('bmi.male')}</div>
-                </button>
-                <button
-                  onClick={() => setGender('female')}
-                  className={`p-3 sm:p-4 rounded-lg border-2 transition-all ${
-                    gender === 'female'
-                      ? 'border-pink-500 bg-pink-50 text-pink-700'
-                      : 'border-gray-200 hover:border-gray-300 text-gray-600'
-                  }`}
-                >
-                  <Heart className="w-5 h-5 mx-auto mb-1 sm:mb-2" />
-                  <div className="text-sm font-medium">{t('bmi.female')}</div>
-                </button>
-              </div>
-            </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">{t('bmi.results')}</h2>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+          <h2 className="text-xl font-semibold text-gray-900 mb-4 sm:mb-6">{t('bmi.results')}</h2>
 
           {results.bmi > 0 ? (
             <div className="space-y-6">
-              <div className={`bg-gradient-to-r ${getBMIBackgroundColor(results.bmi)} rounded-lg p-4 sm:p-6`}>
+              <div className={`bg-gradient-to-r ${CATEGORY_BG[isChild ? 'underweight' : results.who.key]} rounded-lg p-4 sm:p-6`}>
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-base sm:text-lg font-semibold text-gray-900">{t('bmi.yourBMI')}</span>
                   <div className="flex items-center space-x-2">
                     <Target className="w-6 h-6 text-gray-600" />
-                    <span className={`text-2xl sm:text-3xl font-bold ${getBMIColor(results.bmi)}`}>
-                      {results.bmi.toLocaleString(NUMBER_LOCALE)}
+                    <span className={`text-2xl sm:text-3xl font-bold ${CATEGORY_TEXT[isChild ? 'underweight' : results.who.key]}`}>
+                      {formatFixed(results.bmi, 1)}
                     </span>
                   </div>
                 </div>
                 <div className="text-xs sm:text-sm text-gray-600">
-                  {weight} {t('bmi.weightUnit')} ÷ ({heightUnit === 'cm' ? formatFixed(parseFloat(height) / 100, 2) : height} {t('bmi.heightUnitM')})² = {results.bmi.toLocaleString(NUMBER_LOCALE)}
+                  {weight} {t('bmi.weightUnit')} ÷ ({heightUnit === 'cm' ? formatFixed(parseFloat(height) / 100, 2) : height} {t('bmi.heightUnitM')})² = {formatFixed(results.bmi, 1)}
                 </div>
               </div>
 
-              {results.bmi > 0 && (
-                <SharePrintButtons
-                  title={t('bmi.exportTitle')}
-                  description={t('bmi.exportDescription')}
-                  results={generateExportData() || ''}
-                  disabled={!generateExportData()}
-                />
-              )}
-              <div className="space-y-4">
-                {/* До 18 лет взрослая шкала не применяется: категорию, диапазон веса и советы «сбросить N кг» не показываем. */}
-                {!isChild && (
+              {/* До 18 лет взрослые шкалы не применяются: ни категорий, ни нормы веса, ни советов «сбросить N кг». */}
+              {isChild ? (
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">
+                  {t('bmi.childNote')}
+                </div>
+              ) : (
                 <div className="border border-gray-200 rounded-lg p-4">
-                  <h3 className="font-semibold text-gray-900 mb-2">{t('bmi.whoClassification')}</h3>
-                  <div className={`text-lg font-bold ${getBMIColor(results.bmi)} mb-1`}>
-                    {results.category}
+                  <h3 className="font-semibold text-gray-900 mb-3">{t('bmi.scalesTitle')}</h3>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    {scaleRow(t('bmi.whoScale'), results.who)}
+                    {scaleRow(t('bmi.asianScale'), results.asian)}
                   </div>
-                  <div className="text-sm text-gray-600 mb-2">{results.categoryDescription}</div>
-                  <div className="text-sm text-gray-700">{results.healthRisk}</div>
-                  <div className="text-xs text-gray-500 mt-2">{t('bmi.asianNote')}</div>
+                  <p className="text-xs text-gray-600 mt-3">{t('bmi.asianNote')}</p>
                 </div>
-                )}
+              )}
 
-                {isChild && (
-                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">
-                    {t('bmi.childNote')}
-                  </div>
-                )}
-
-                {!isChild && (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                  <h3 className="font-semibold text-green-900 mb-2">{t('bmi.normalWeightRange')}</h3>
-                  <div className="text-green-800">
-                    <span className="text-lg font-bold">
-                      {formatWeight(results.normalWeightRange.min)} - {formatWeight(results.normalWeightRange.max)}
-                    </span>
-                  </div>
-
-                  {results.weightDifference > 0 && (
-                    <div className="mt-2 text-sm text-green-700">
-                      {parseFloat(weight) < results.normalWeightRange.min ? (
-                        <span>{t('bmi.recommendedGain')} <strong>{formatWeight(results.weightDifference)}</strong></span>
-                      ) : parseFloat(weight) > results.normalWeightRange.max ? (
-                        <span>{t('bmi.recommendedLoss')} <strong>{formatWeight(results.weightDifference)}</strong></span>
-                      ) : null}
-                    </div>
-                  )}
-                </div>
-                )}
-              </div>
+              <SharePrintButtons
+                title={t('bmi.exportTitle')}
+                description={t('bmi.exportDescription')}
+                results={generateExportData() || ''}
+                disabled={!generateExportData()}
+              />
 
               {!isChild && (
               <div className="bg-white border border-gray-200 rounded-lg p-4">
@@ -481,6 +412,63 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
             </div>
           )}
         </div>
+
+        <div ref={extraRef} className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">{t('bmi.extraTitle')}</h2>
+          <p className="text-sm text-gray-600 mb-4">{t('bmi.extraHint')}</p>
+
+          <div className="space-y-6">
+            <InputField
+              label={t('bmi.age')}
+              value={age}
+              onChange={(value) => keepPlace(() => setAge(value))}
+              type="number"
+              placeholder={t('bmi.agePlaceholder')}
+              step="1"
+              suffix={t('bmi.ageUnit')}
+              validation={validateAge}
+            />
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-3">
+                {t('bmi.gender')}
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  onClick={() => keepPlace(() => setGender('male'))}
+                  className={`p-3 sm:p-4 rounded-lg border-2 transition-all ${
+                    gender === 'male'
+                      ? 'border-blue-500 bg-blue-50 text-blue-700'
+                      : 'border-gray-200 hover:border-gray-300 text-gray-600'
+                  }`}
+                >
+                  <Users className="w-5 h-5 mx-auto mb-1 sm:mb-2" />
+                  <div className="text-sm font-medium">{t('bmi.male')}</div>
+                </button>
+                <button
+                  onClick={() => keepPlace(() => setGender('female'))}
+                  className={`p-3 sm:p-4 rounded-lg border-2 transition-all ${
+                    gender === 'female'
+                      ? 'border-pink-500 bg-pink-50 text-pink-700'
+                      : 'border-gray-200 hover:border-gray-300 text-gray-600'
+                  }`}
+                >
+                  <Heart className="w-5 h-5 mx-auto mb-1 sm:mb-2" />
+                  <div className="text-sm font-medium">{t('bmi.female')}</div>
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-blue-50 rounded-lg p-3 sm:p-4">
+              <h3 className="text-sm font-medium text-blue-900 mb-2">{t('bmi.formulaTitle')}</h3>
+              <p className="text-sm text-blue-800">
+                <strong>{t('bmi.formulaText')}</strong>
+                <br />
+                {t('bmi.formulaDescription')}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="mt-6 sm:mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
@@ -497,23 +485,21 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
               </tr>
             </thead>
             <tbody>
-              {bmiCategories.map((category, index) => (
-                <tr key={index} className={`border-b border-gray-100 ${
-                  results.bmi >= category.min && results.bmi < category.max ? 'bg-blue-50' : ''
+              {BMI_CATEGORY_KEYS.map((key, index) => (
+                <tr key={key} className={`border-b border-gray-100 ${
+                  results.bmi > 0 && !isChild && results.who.key === key ? 'bg-blue-50' : ''
                 }`}>
-                  <td className="py-2 sm:py-3 px-2 sm:px-4 text-xs sm:text-sm font-medium">
-                    {category.min === 0
-                      ? `${t('common:lessThan')} ${category.max.toLocaleString(NUMBER_LOCALE)}`
-                      : category.max !== Infinity ? `${category.min.toLocaleString(NUMBER_LOCALE)} - ${category.max.toLocaleString(NUMBER_LOCALE)}` : `${category.min.toLocaleString(NUMBER_LOCALE)}+`}
+                  <td className="py-2 sm:py-3 px-2 sm:px-4 text-xs sm:text-sm font-medium whitespace-nowrap">
+                    {whoBounds(index)}
                   </td>
                   <td className="py-2 sm:py-3 px-2 sm:px-4 text-xs sm:text-sm font-semibold text-gray-900">
-                    {category.category}
+                    {t(`bmi.categories.${key}`)}
                   </td>
                   <td className="py-2 sm:py-3 px-2 sm:px-4 text-xs sm:text-sm text-gray-700 hidden sm:table-cell">
-                    {category.description}
+                    {t(`bmi.categories.${key}Desc`)}
                   </td>
                   <td className="py-2 sm:py-3 px-2 sm:px-4 text-xs sm:text-sm text-gray-600 hidden md:table-cell">
-                    {category.risk}
+                    {t(`bmi.categories.${key}Risk`)}
                   </td>
                 </tr>
               ))}
@@ -630,12 +616,12 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
       />
 
       {/* Диаграмма */}
-      {results && results.bmi > 0 && results.normalWeightRange.max > 0 && (
+      {results.bmi > 0 && !isChild && (
         <div className="mt-8">
           <TaxPieChart
             data={[
               { name: i18n.language === 'kk' ? 'Ағымдағы салмақ' : 'Текущий вес', value: parseFloat(weight) || 0 },
-              { name: i18n.language === 'kk' ? 'Қалыпты салмақ (ең көбі)' : 'Норма (макс.)', value: results.normalWeightRange.max },
+              { name: i18n.language === 'kk' ? 'Қалыпты салмақ (ең көбі)' : 'Норма (макс.)', value: results.who.max },
             ]}
             title={i18n.language === 'kk' ? 'Салмақты салыстыру' : 'Сравнение веса'}
           />
@@ -643,12 +629,12 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
       )}
 
       {/* Экспорт результатов */}
-      {results && results.bmi > 0 && (
+      {results.bmi > 0 && (
         <div className="mt-8">
           <ExportButtons
             data={{
               title: t('bmi.title'),
-              subtitle: results.category,
+              subtitle: isChild ? undefined : categoryName(results.who),
               sections: [
                 {
                   title: t('common:exportDoc.parameters'),
@@ -661,8 +647,12 @@ ${results.recommendations.map(rec => `• ${rec}`).join('\n')}`;
                   title: t('common:exportDoc.results'),
                   data: [
                     { label: t('bmi.exportDoc.bmi'), value: formatFixed(results.bmi, 1) },
-                    { label: t('bmi.exportDoc.category'), value: results.category },
-                    { label: t('bmi.exportDoc.normalWeight'), value: `${results.normalWeightRange.min.toLocaleString(NUMBER_LOCALE)} - ${results.normalWeightRange.max.toLocaleString(NUMBER_LOCALE)} ${t('common:exportDoc.kg')}` },
+                    ...(isChild ? [] : [
+                      { label: t('bmi.whoScale'), value: categoryName(results.who) },
+                      { label: t('bmi.asianScale'), value: categoryName(results.asian) },
+                      { label: t('bmi.exportDoc.normalWeightWho'), value: formatRange(results.who) },
+                      { label: t('bmi.exportDoc.normalWeightAsian'), value: formatRange(results.asian) },
+                    ]),
                   ]
                 }
               ],

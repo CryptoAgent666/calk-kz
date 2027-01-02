@@ -1,4 +1,5 @@
 import type { PageGuide } from './types';
+import { ASIAN_SCALE, WHO_SCALE } from '../bmiScales';
 
 // ИМТ = вес ÷ рост² — как в калькуляторе (BMICalculator, computeBMI): рост в метрах = см ÷ 100,
 // норма веса 18,5 × рост² … 24,9 × рост², «сбросить» = вес − 24,9 × рост², всё с округлением до 0,1.
@@ -18,17 +19,10 @@ const EX_HEIGHT = 175;
 const EX_WEIGHT = 75;
 const EX_AGE = 30;
 
-const WHO_UNDER = 18.5;
-const WHO_NORMAL_MAX = 24.9; // верх нормы, как в калькуляторе
-const WHO_OVER = 25;
-const WHO_OB1 = 30;
-const WHO_OB2 = 35;
-const WHO_OB3 = 40;
-const ASIA_NORMAL_MAX = 22.9;
-const ASIA_OVER = 23;
-const ASIA_OB1 = 27.5;
-const ASIA_OB2 = 32.5;
-const ASIA_OB3 = 37.5;
+const [WHO_UNDER, WHO_OVER, WHO_OB1, WHO_OB2, WHO_OB3] = WHO_SCALE.from;
+const WHO_NORMAL_MAX = WHO_SCALE.normalMax;
+const [, ASIA_OVER, ASIA_OB1, ASIA_OB2, ASIA_OB3] = ASIAN_SCALE.from;
+const ASIA_NORMAL_MAX = ASIAN_SCALE.normalMax;
 const MORBID_WITH_DISEASE = 35;
 
 const WAIST_ASIA_M = 90;
@@ -172,7 +166,7 @@ const build: PageGuide = (lang, f) => {
             'II дәрежелі семіздік — қауіп өте жоғары',
             'III дәрежелі семіздік — қауіп аса жоғары',
           ]),
-          note: `Хаттама ДСИ ${f.num(WHO_OB3)}-тан бастап немесе семіздіктен туған аурулар болса ${f.num(MORBID_WITH_DISEASE)}-тен бастап семіздікті морбидті деп атайды (1.7-т.). Калькулятор нәтижені ДДҰ санатына жатқызады, азиаттық шектер нәтиже астындағы түсіндірмеде берілген.`,
+          note: `Хаттама ДСИ ${f.num(WHO_OB3)}-тан бастап немесе семіздіктен туған аурулар болса ${f.num(MORBID_WITH_DISEASE)}-тен бастап семіздікті морбидті деп атайды (1.7-т.). Калькулятор санатты бірден екі шкала бойынша көрсетеді.`,
         },
         {
           heading: 'Нормаға дейін қанша тастау керек және қанша уақыт',
@@ -237,7 +231,7 @@ const build: PageGuide = (lang, f) => {
           'Ожирение II степени — риск очень высокий',
           'Ожирение III степени — риск чрезвычайно высокий',
         ]),
-        note: `Морбидным протокол называет ожирение с ИМТ от ${f.num(WHO_OB3)} или от ${f.num(MORBID_WITH_DISEASE)}, если уже есть болезни, вызванные ожирением (п. 1.7). Калькулятор относит результат к категории ВОЗ, азиатские пороги приводит в пояснении под результатом.`,
+        note: `Морбидным протокол называет ожирение с ИМТ от ${f.num(WHO_OB3)} или от ${f.num(MORBID_WITH_DISEASE)}, если уже есть болезни, вызванные ожирением (п. 1.7). Калькулятор показывает категорию сразу по обеим шкалам.`,
       },
       {
         heading: 'Сколько сбросить до нормы и за какой срок',
