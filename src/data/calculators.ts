@@ -548,6 +548,14 @@ export const calculatorCategories: CalculatorCategory[] = [
         component: React.lazy(() => import('../components/calculators/UnemploymentBenefitCalculator'))
       },
       {
+        id: 'family-wellbeing',
+        title: 'Калькулятор социального благополучия семьи',
+        description: 'Признаки уровней A и B, пособия, которые от них зависят, и что делать, если данные неверны',
+        category: 'social',
+        icon: 'Layers',
+        component: React.lazy(() => import('../components/calculators/FamilyWellbeingCalculator'))
+      },
+      {
         id: 'social-assistance',
         title: 'Калькулятор адресной социальной помощи (АСП)',
         description: 'Определение права на государственную поддержку семей с низким доходом',

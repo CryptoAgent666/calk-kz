@@ -249,7 +249,7 @@ export const CHANGES_2027: Change2027[] = [
     },
     source: { ru: 'Постановление Правительства от 05.10.2026 № 870, приложение 2', kk: 'Үкіметтің 05.10.2026 № 870 қаулысы, 2-қосымша (орысша)' },
     sourceUrl: 'https://zakon.uchet.kz/rus/docs/P2600000870',
-    calculators: ['maternity-benefits'],
+    calculators: ['family-wellbeing', 'maternity-benefits'],
   },
   {
     id: 'asp',

@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Baby, Briefcase, Building2, Calendar, CheckCircle, ChevronDown, Clock, FileText, Users } from 'lucide-react';
+import LocalizedLink from '../LocalizedLink';
 import SharePrintButtons from '../SharePrintButtons';
 import { TaxPieChart } from '../ui/ChartComponents';
 import { ExpertBlock } from '../ui/ExpertBlock';
@@ -361,6 +362,9 @@ export default function MaternityBenefitsCalculator() {
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-gray-700">
           {['fund', 'monthly', 'consent', 'where', 'term'].map((key) => <li key={key}>{tr(`levelFacts.${key}`)}</li>)}
         </ul>
+        <p className="mt-4 text-sm">
+          <LocalizedLink to="/calculator/family-wellbeing/" className="font-medium text-emerald-800 underline">{tr('levelPage')}</LocalizedLink>
+        </p>
       </div>
 
       <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">

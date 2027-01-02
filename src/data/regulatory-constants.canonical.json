@@ -11498,6 +11498,69 @@
         "QuarterGradeCalculator",
         "guides/quarter-grade.ts"
       ]
+    },
+    {
+      "key": "family_level_income_pm",
+      "value": "7 / 6 / 4 / 2",
+      "official_value": "7 / 6 / 4 / 2",
+      "unit": "PM_per_person",
+      "law": "Методика оценки социального благополучия семьи (совместный приказ от 30.09.2026, рег. № 40090, V2600040090) — текст не опубликован, значения с брифинга министра труда 16.10.2026",
+      "source_url": "https://the-tenge.kz/articles/kak-izmenili-metodiku-opredeleniya-blagopoluchiya",
+      "verify_note": "2027-01-02: доход на человека: A — от 7 ПМ, B — 6–7, C — 4–6, D — 1–2; от 2 до 4 ПМ ориентир не назван. Суммы 356 и 305 тыс. тенге на брифинге = ПМ 2026 года (50 851). Сверить с приказом, как только появится в «Әділет».",
+      "year": "2027",
+      "change_frequency": "rare",
+      "aliases": [],
+      "status": "uncertain",
+      "audit_status": "clean",
+      "reverified": "2027-01-02",
+      "verified_date": "2027-01-02",
+      "verify_method": "press-briefing",
+      "used_by": [
+        "utils/familyLevel.ts",
+        "FamilyWellbeingCalculator"
+      ]
+    },
+    {
+      "key": "family_level_housing_m2",
+      "value": "120 / 60",
+      "official_value": "120 / 60",
+      "unit": "m2_per_person",
+      "law": "Методика оценки социального благополучия семьи (совместный приказ от 30.09.2026, рег. № 40090, V2600040090) — текст не опубликован, значения с брифинга министра труда 16.10.2026",
+      "source_url": "https://the-tenge.kz/articles/kak-izmenili-metodiku-opredeleniya-blagopoluchiya",
+      "verify_note": "2027-01-02: несколько объектов жилья: A — больше 120 м² на человека, B — 60–120. Одно жильё признаком не названо. «Условные метры» не раскрыты.",
+      "year": "2027",
+      "change_frequency": "rare",
+      "aliases": [],
+      "status": "uncertain",
+      "audit_status": "clean",
+      "reverified": "2027-01-02",
+      "verified_date": "2027-01-02",
+      "verify_method": "press-briefing",
+      "used_by": [
+        "utils/familyLevel.ts",
+        "FamilyWellbeingCalculator"
+      ]
+    },
+    {
+      "key": "family_level_signs_needed",
+      "value": "2",
+      "official_value": "2",
+      "unit": "count",
+      "law": "Методика оценки социального благополучия семьи (совместный приказ от 30.09.2026, рег. № 40090, V2600040090) — текст не опубликован, значения с брифинга министра труда 16.10.2026",
+      "source_url": "https://the-tenge.kz/articles/kak-izmenili-metodiku-opredeleniya-blagopoluchiya",
+      "verify_note": "2027-01-02: для A или B нужны минимум два признака одновременно (zanmedia.kz/komu-polozhena-podderzhka/167526).",
+      "year": "2027",
+      "change_frequency": "rare",
+      "aliases": [],
+      "status": "uncertain",
+      "audit_status": "clean",
+      "reverified": "2027-01-02",
+      "verified_date": "2027-01-02",
+      "verify_method": "press-briefing",
+      "used_by": [
+        "utils/familyLevel.ts",
+        "FamilyWellbeingCalculator"
+      ]
     }
   ],
   "estimates_excluded": [
