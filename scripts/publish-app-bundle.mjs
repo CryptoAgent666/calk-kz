@@ -77,13 +77,17 @@ const { FTP_HOST, FTP_USER, FTP_PASS, FTP_REMOTE_DIR } = env;
 if (!FTP_HOST || !FTP_USER || !FTP_PASS || !FTP_REMOTE_DIR) die('в .env.deploy нет FTP_* переменных');
 
 const remoteDir = `${FTP_REMOTE_DIR.replace(/\/$/, '')}/${REMOTE_SUBDIR}`;
+// cmd:fail-exit — не долился архив, значит и манифест не отправляем: иначе приложения получат
+// ссылку на обрезанный файл (02.01.2027 передача архива зависла на середине).
 const lftpScript = `
 set ftp:ssl-allow yes
 set ftp:ssl-force no
 set ssl:verify-certificate no
 set net:timeout 30
+set net:max-retries 2
 open -u ${FTP_USER},${FTP_PASS} ${FTP_HOST}
 mkdir -p ${remoteDir}
+set cmd:fail-exit yes
 cd ${remoteDir}
 put -O . ${zipPath}
 put -O . ${manifestPath}
